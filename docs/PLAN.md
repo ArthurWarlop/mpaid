@@ -290,7 +290,7 @@ maintainer.
 
 | Phase | Name | Status |
 |---|---|---|
-| 0 | Bootstrap the repo | in progress |
+| 0 | Bootstrap the repo | done (2026-12-03) |
 | 1 | Literature and repository survey -> the checklist | not started |
 | 2 | Datasets | not started |
 | 3 | Evaluation harness, score cache and baselines | not started |

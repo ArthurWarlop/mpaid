@@ -4,12 +4,18 @@ _Last updated: 2026-12-03_
 
 ## Current phase
 
-**Phase 0: Bootstrap the repo.** In progress. Exit criteria (`docs/PLAN.md` §8):
+**Phase 0 (bootstrap) is done**, pending the maintainer's check-in. **Next: Phase 1**, the
+literature and repository survey.
+
+Phase 0 exit criteria (`docs/PLAN.md` §8):
 
 - [x] `make test` passes on the Mac: lint, pyright (strict on `src/`) and 83 unit tests, including
       the MPS check. The CI setup (Python 3.11, no PyTorch) also passes: 81 passed, 2 skipped.
-- [ ] The repo is pushed to `ArthurWarlop/mpaid` (public).
-- [ ] Branch protection is on for `main`.
+- [x] The repo is pushed: <https://github.com/ArthurWarlop/mpaid> (public), initial commit
+      `167af5d`. Its CI run on `main` passed on Python 3.11 and 3.12.
+- [x] Branch protection is on for `main`: ruleset "Protect main" (id 28686744) requires a pull
+      request (0 approvals) and the `ci-ok` check from GitHub Actions on an up-to-date branch, and
+      blocks force-pushes and deletion, with no bypass actors.
 
 ## Last session (2026-12-03)
 
@@ -21,14 +27,16 @@ _Last updated: 2026-12-03_
 - Code: the pass contract (`passes/base.py`), image loading (`image.py`), the device helper,
   data-root paths, registry validation, and `mpaid info [--check] [--json]`.
 - Recorded the maintainer's Phase 0 answers in the decision log of `docs/PLAN.md`.
+- Created the public repo `ArthurWarlop/mpaid`, pushed `main`, turned on the ruleset above, and
+  added the issue labels `technique`, `dataset` and `status:backlog|in-progress|merged|rejected`.
 
 ## Next steps
 
-1. Push the initial commit, turn on the `main` ruleset, create the issue labels, and check that CI
-   is green.
-2. Phase 0 check-in with the maintainer; mark Phase 0 done.
-3. Phase 1: literature and repository survey, producing `registry/papers.yaml`,
-   `registry/repos.yaml`, `docs/survey/` and one technique issue per candidate.
+1. Phase 0 check-in: the maintainer reviews `CLAUDE.md`, `docs/PLAN.md` and the open questions
+   below, and merges this status update.
+2. Phase 1: literature and repository survey, producing `registry/papers.yaml`,
+   `registry/repos.yaml`, `docs/survey/` and one technique issue per candidate. The Project board
+   needs open question 2 answered first.
 
 ## Blockers
 
