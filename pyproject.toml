@@ -1,0 +1,137 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mpaid"
+version = "0.1.0.dev0"
+description = "MPAID: Multi-Pass AI Image Detector. Open, local-first, multi-pass AI-image detection, with honest benchmarks."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11"
+authors = [{ name = "The MPAID Authors" }]
+keywords = [
+    "ai-generated-images",
+    "synthetic-image-detection",
+    "image-forensics",
+    "c2pa",
+    "watermark-detection",
+    "deepfake-detection",
+]
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Typing :: Typed",
+]
+dependencies = [
+    "numpy>=2.4.6",
+    "pillow>=13.0.0",
+    "pyyaml>=6.0.4",
+]
+
+[project.optional-dependencies]
+ml = [
+    "torch>=2.15.0",
+]
+
+[project.scripts]
+mpaid = "mpaid.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ArthurWarlop/mpaid"
+Issues = "https://github.com/ArthurWarlop/mpaid/issues"
+Plan = "https://github.com/ArthurWarlop/mpaid/blob/main/docs/PLAN.md"
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pyright[nodejs]>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mpaid"]
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["third_party", "docs/archive"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",  # pycodestyle
+    "F",       # pyflakes
+    "I",       # isort
+    "N",       # pep8-naming
+    "UP",      # pyupgrade
+    "B",       # bugbear
+    "S",       # bandit: security
+    "C4",      # comprehensions
+    "SIM",     # simplify
+    "PIE",
+    "RET",
+    "PT",      # pytest style
+    "PTH",     # pathlib over os.path
+    "NPY",     # numpy
+    "TID",     # tidy imports, banned APIs
+    "T10",     # debugger calls
+    "RUF",
+]
+ignore = [
+    "E501",  # line length: the formatter handles code; long URLs in comments are fine
+    "N803",  # argument names like X, H, W are normal in array code
+    "N806",  # same for local variables
+    "N812",  # `import torch.nn.functional as F` is idiomatic
+    "S105", "S106", "S107",  # "hardcoded password" heuristics fire on every `pass_id`: here a pass is a detection pass
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S603"]  # pytest asserts; subprocess with sys.executable
+
+[tool.ruff.lint.flake8-tidy-imports]
+ban-relative-imports = "all"
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+# CLAUDE.md rule 10: downloaded files are untrusted. Unpickling runs arbitrary code.
+"pickle".msg = "Unpickling runs arbitrary code. Use safetensors (CLAUDE.md rule 10)."
+"dill".msg = "Unpickling runs arbitrary code. Use safetensors (CLAUDE.md rule 10)."
+"cloudpickle".msg = "Unpickling runs arbitrary code. Use safetensors (CLAUDE.md rule 10)."
+"joblib.load".msg = "joblib.load unpickles. Use safetensors or JSON (CLAUDE.md rule 10)."
+"pandas.read_pickle".msg = "read_pickle unpickles. Use Parquet (CLAUDE.md rule 10)."
+"torch.load".msg = "Use the audited checkpoint loader: weights_only=True behind a registry SHA-256 check (CLAUDE.md rule 10)."
+"torch.hub.load".msg = "torch.hub.load runs code from a downloaded repo. Vendor it into third_party/ at a pinned commit (CLAUDE.md rule 10)."
+
+# ---------------------------------------------------------------- pyright
+[tool.pyright]
+include = ["src", "tests", "scripts"]
+exclude = ["third_party", "docs", "**/__pycache__", ".venv"]
+venvPath = "."
+venv = ".venv"
+pythonVersion = "3.11"
+typeCheckingMode = "standard"
+strict = ["src"]
+reportUnnecessaryTypeIgnoreComment = "error"
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+minversion = "8.0"
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = [
+    "slow: takes more than a few seconds (skipped by `make test`)",
+    "network: needs internet access (skipped by `make test`)",
+    "mps: needs PyTorch with a working Apple MPS backend (skipped elsewhere)",
+]

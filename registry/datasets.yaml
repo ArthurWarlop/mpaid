@@ -1,0 +1,21 @@
+# Datasets MPAID evaluates on or calibrates with (CLAUDE.md rule 8; docs/PLAN.md section 4.1).
+# Validated by `make test` (src/mpaid/registry.py). One entry per dataset version.
+#
+# Required:
+#   id             unique across registry/, lowercase: [a-z0-9][a-z0-9._-]*
+#   name           display name
+#   url            https:// landing or download page
+#   version        release, tag, revision or access date
+#   license        SPDX id or the exact license name; "unknown" until verified
+#   gating         none | click-through | approval
+#   size           e.g. "48 GB, 1.35M images"
+#   sha256         {file-or-manifest: 64 lowercase hex}; {} until downloaded
+#   generators     AI generators covered ([] for real-only datasets)
+#   real_sources   real-image sources ([] for AI-only datasets)
+#   contamination  public detectors known to have trained on this dataset
+# Optional:
+#   license_flags  any of: non-commercial, research-only, no-redistribution, copyleft, custom
+#   datasheet      path to docs/datasets/<id>.md
+#   notes          free text
+schema_version: 1
+entries: []

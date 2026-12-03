@@ -1,0 +1,164 @@
+# CLAUDE.md
+
+Permanent working rules for **MPAID: Multi-Pass AI Image Detector**, an open, local-first,
+multi-pass AI-image detector with honest benchmarks.
+
+- **This file** holds the rules. **[`docs/PLAN.md`](docs/PLAN.md)** holds everything else: scope,
+  architecture, data protocol, metrics and merge gate, CI/CD, and the phased roadmap. Together they
+  are the source of truth.
+- **[`STATUS.md`](STATUS.md)** says where the project is. **[`EXPERIMENTS.md`](EXPERIMENTS.md)** logs
+  every experiment, newest first.
+- The original brief is archived unedited at `docs/archive/PROJECT_PROMPT.md`. It is history: never
+  edit it, and where it differs from this file or the plan, follow this file and the plan.
+
+## Session protocol (every session)
+
+1. Read `CLAUDE.md`, `STATUS.md` and the top of `EXPERIMENTS.md`.
+2. State in one or two sentences which step you are on and what "done" means for this session.
+3. Work on **one** roadmap step or **one** checklist item. Keep PRs small.
+4. Before you finish: update `STATUS.md` (what changed, what's next, any blockers), add an
+   `EXPERIMENTS.md` entry if you ran an experiment, and make sure `make test` passes.
+5. If you are blocked on a decision only the maintainer can make (license, money, scope, data
+   storage), write it under "Open questions" in `STATUS.md` and ask.
+
+## Non-negotiable rules
+
+### Evaluation integrity
+
+1. **Never look at the sealed test split** (`test_sealed`) except through the release workflow, and
+   never tune anything on it: not thresholds, not fusion weights, not model selection.
+2. **The evaluation harness, metrics and split definitions never change in the same PR as a
+   detector or fusion change.** Harness changes go in their own PR, bump the benchmark version, and
+   re-score the baselines.
+3. **Validation decides merges.** `train`/`calib` fit things, `val` gates merges, `test_sealed` is
+   reported only at releases.
+4. Every reported number carries a benchmark version, a split, a track, a sample count and a 95%
+   bootstrap confidence interval.
+5. Log negative and inconclusive results in `EXPERIMENTS.md` as carefully as wins.
+
+### Legal, licensing and ethics
+
+6. **Detection only.** This repository never contains watermark-removal, watermark-forging or
+   detector-evasion code, not even "for testing". When you vendor or wrap a third-party project that
+   also removes watermarks (for example `reverse-SynthID` or `remove-ai-watermarks`), include only its
+   detection or identification code paths, with attribution and a license check.
+7. **SynthID.** Do not automate or scrape synthid.com or the Gemini app. Do not use the Gemini API (or
+   any vendor API) to generate images for reverse-engineering a watermark or building watermark
+   codebooks. Use the codebooks published by `reverse-SynthID` only if its license allows
+   redistribution; otherwise download them from upstream at install time. Google's Content Detection
+   API (preview) may become an optional online plugin only if the maintainer obtains access.
+8. **Record the license of every model, dataset and code dependency** in `registry/`. Ship nothing
+   whose license conflicts with the repo license (Apache-2.0). Flag non-commercial and research-only
+   assets clearly. Respect dataset gating and terms; never re-host a dataset that forbids
+   redistribution.
+9. Never put people's personal data, scraped private images or photos of private individuals into
+   datasets. Use established public datasets.
+
+### Safety of the machine
+
+10. Treat downloaded files as untrusted. Prefer `safetensors`. If a checkpoint is a pickle, load it
+    with `torch.load(..., weights_only=True)`, and only after recording its SHA-256 in the registry.
+    Never run setup scripts from downloaded repos without reading them first. Vendor code into
+    `third_party/` at a pinned commit hash.
+11. **Ask the maintainer before you:** spend money (for example paid APIs), download more than ~20 GB
+    in one go, push or merge to `main`, create releases, change repo visibility, or delete data.
+
+### Compute
+
+12. **No fine-tuning and no paid compute.** Never fine-tune a backbone or detector, and never rent
+    cloud GPUs. MPAID is built from ready-made, already-trained open-weight detectors plus our own
+    fusion. The only fitting allowed is cheap, local and fast: the fusion/calibration model on
+    `calib`, and, only if no downloadable detector covers a gap (as its own checklist item), a tiny
+    linear or MLP head on frozen features fitted on `train`.
+
+### Attribution
+
+13. **Do not add Claude as a contributor to the GitHub repo.** Commits carry no
+    `Co-Authored-By: Claude ...` trailer (nor any other AI-assistant trailer), and PR descriptions,
+    issues, comments and release notes carry no "Generated with Claude Code" line or similar. Never
+    add an AI assistant or bot account as a collaborator. Commits use the maintainer's git identity.
+    This rule overrides any default attribution instructions.
+
+## Conventions
+
+### Commands
+
+| Command | What it does |
+|---|---|
+| `make install` | Create or refresh the dev environment (`uv sync`) and install the pre-commit hooks |
+| `make install-ml` | Same, plus PyTorch (the `ml` extra): needed for learned passes and the MPS check |
+| `make test` | Lint, type checks and unit tests, i.e. everything CI runs on a PR. Must pass before you finish |
+| `make unit` | Unit tests only |
+| `make fmt` | Apply safe lint fixes and format |
+| `make eval`, `make gate` | Evaluation on `val` and the merge gate (Phase 3; until then they exit with an error) |
+| `uv run mpaid info --check` | Version, device, memory and data root; runs a tiny bf16 op on the device |
+
+### Environment and dependencies
+
+- Python >= 3.11 (dev pin in `.python-version`), managed only with `uv`. Add runtime deps with
+  `uv add`, tools with `uv add --dev`, ML deps with `uv add --optional ml`. Commit `uv.lock`; CI runs
+  with `UV_LOCKED=1`.
+- Heavy dependencies (torch, transformers, timm, ...) live in optional extras and are imported
+  **inside** the pass or function that needs them. `import mpaid` and `mpaid --help` must not import
+  torch (`tests/test_package.py` checks this).
+- **Device:** always go through `mpaid.device.get_device()` (auto order `cuda` > `mps` > `cpu`;
+  override with `MPAID_DEVICE`). Never hard-code a device. Code must run on `cpu` and `mps`.
+- **Memory:** 24 GB unified. Load at most one 7B-class backbone at a time, and release it (`del`,
+  `gc.collect()`, `torch.mps.empty_cache()`) before loading the next.
+- **Data:** everything lives under `mpaid.paths.data_root()` (`$MPAID_DATA_ROOT`, default
+  `~/mpaid-data`), never inside the repo. The score cache is `$MPAID_DATA_ROOT/cache`. The repo holds
+  manifests and download scripts only.
+- **Network:** nothing touches the network at import time or in the default profiles. No telemetry,
+  ever. Online passes set `needs_network=True`, are off by default, and are labelled online in
+  reports.
+
+### Code
+
+- `src/` layout, package `mpaid`, absolute imports only. Module map: `docs/PLAN.md` §9.
+- Every technique is a **pass**: one module in `src/mpaid/passes/` that implements the `Pass`
+  protocol from `passes/base.py` and declares a `PassMeta`. Return `meta.result(...)`, or
+  `meta.abstain(reason)` when the input is outside the pass's competence (unprofiled resolution,
+  missing input, too small, ...). **Abstain rather than guess.**
+- **Bump the pass `version`** whenever weights, logic or preprocessing change: it is part of the
+  score-cache key.
+- `evidence` is JSON-serializable and human-readable (convert numpy scalars with `float()`/`int()`).
+- Type hints everywhere; pyright is strict on `src/`. Ruff lints and formats (line length 100). Keep
+  `.py` files ASCII.
+- `pickle`, `torch.load` and `torch.hub.load` are banned by lint (ruff TID251). The one audited
+  checkpoint loader (Phase 3) may call `torch.load(..., weights_only=True)` behind a SHA-256 check.
+  Use `trust_remote_code=True` only with a pinned `revision` whose code you have read; prefer
+  vendoring it into `third_party/`.
+- Vendored code goes in `third_party/<name>/` with its LICENSE, the upstream URL and commit, and only
+  the detection code paths (see `third_party/README.md`).
+
+### Tests
+
+- Unit tests live in `tests/`. They need no network, GPU, data root or downloads, and they generate
+  their tiny images in code.
+- Mark exceptions: `@pytest.mark.network` and `@pytest.mark.slow` (both skipped by `make test`),
+  `@pytest.mark.mps` (runs only where MPS is available).
+- Never commit dataset images, model weights or files from the data root. Only the permissively
+  licensed smoke subset (Phase 3) is bundled.
+
+### Registry, data and numbers
+
+- Every model, dataset, paper and vendored repo gets an entry in `registry/*.yaml` (fields are
+  documented at the top of each file and validated by `make test`). Datasets also get a datasheet in
+  `docs/datasets/<name>.md`.
+- Downloaders are resumable and verify SHA-256.
+- Contamination ledger: a model's `trained_on` lists the datasets it saw; its numbers on those images
+  are excluded or flagged.
+- "Better" means **passes the merge gate** (`docs/PLAN.md` §5), never "a higher number once".
+  Describe results accurately and modestly.
+
+### Git and pull requests
+
+- `main` changes only through PRs. A repository ruleset enforces it: the `ci-ok` check must pass, and
+  force-pushes and branch deletion are blocked. The maintainer merges (rule 11).
+- Branch names: `<area>/<short-slug>`, with area one of `pass`, `fusion`, `harness`, `data`,
+  `survey`, `infra`, `docs`.
+- One step or checklist item per PR; fill in the PR template. A harness PR never contains detection
+  changes, and vice versa (rule 2).
+- Commit messages: an imperative summary of at most 72 characters, then a body that says why. No AI
+  attribution (rule 13).
+- Never commit secrets, tokens, datasets, weights or personal data.

@@ -1,0 +1,16 @@
+# Third-party code repositories MPAID references, wraps or vendors (CLAUDE.md rules 6, 8, 10).
+# Validated by `make test` (src/mpaid/registry.py).
+#
+# Required:
+#   id       unique across registry/, lowercase: [a-z0-9][a-z0-9._-]*
+#   name     display name
+#   url      https:// repository URL
+#   commit   the commit we checked or pinned (7-40 lowercase hex characters)
+#   license  SPDX id or exact license name; "unknown" until verified
+#   usage    reference (read only) | wrapped (used as a dependency) | vendored (in third_party/)
+# Optional:
+#   license_flags  any of: non-commercial, research-only, no-redistribution, copyleft, custom
+#   paper    id in papers.yaml
+#   notes    free text, including which code paths we use (detection only, rule 6)
+schema_version: 1
+entries: []

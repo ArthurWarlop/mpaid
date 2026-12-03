@@ -1,0 +1,70 @@
+name: Dataset
+description: Propose a dataset for calibration, validation, the sealed test set or the fresh set.
+title: "[dataset] "
+labels: ["dataset"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Record only what you verified yourself. Nothing is downloaded before a download plan with sizes is agreed; anything over ~20 GB needs the maintainer.
+        Never propose datasets with personal data, scraped private images or photos of private individuals.
+  - type: input
+    id: name
+    attributes:
+      label: Name and version
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: URL
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: License and terms
+      description: SPDX id or exact license name. Is redistribution allowed? Non-commercial or research-only?
+    validations:
+      required: true
+  - type: dropdown
+    id: gating
+    attributes:
+      label: Gating
+      options:
+        - none
+        - click-through
+        - approval
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Size
+      description: Download size and number of images.
+  - type: textarea
+    id: generators
+    attributes:
+      label: AI generators covered
+      description: With versions where known.
+  - type: textarea
+    id: real-sources
+    attributes:
+      label: Real-image sources
+      description: Camera photos, smartphones, art, screenshots, scans, ...
+  - type: textarea
+    id: contamination
+    attributes:
+      label: Known training contamination
+      description: Which public detectors were trained on this dataset?
+    validations:
+      required: true
+  - type: textarea
+    id: shortcuts
+    attributes:
+      label: Possible shortcuts
+      description: Differences between its real and AI images in format, JPEG tables, resolution or metadata.
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes

@@ -1,0 +1,26 @@
+# Model checkpoints MPAID downloads or evaluates (CLAUDE.md rules 8 and 10).
+# Validated by `make test` (src/mpaid/registry.py). One entry per checkpoint version.
+#
+# Required:
+#   id          unique across registry/, lowercase: [a-z0-9][a-z0-9._-]*
+#   name        display name
+#   url         https:// page of the weights (e.g. the Hugging Face repo)
+#   version     revision (a commit SHA is best) or release tag
+#   license     license of the WEIGHTS: SPDX id or exact name (e.g. "DINOv3 License");
+#               "unknown" until verified
+#   gating      none | click-through | approval
+#   size        download size, e.g. "1.2 GB"
+#   sha256      {file: 64 lowercase hex} for every downloaded file; {} until downloaded.
+#               A pickle checkpoint needs this before it is ever loaded (rule 10).
+#   format      safetensors | pickle | onnx | other
+#   family      provenance | watermark | forensic | artifact | frequency | reconstruction |
+#               vfm | zero_shot | mllm
+#   trained_on  datasets the model was trained on: the contamination ledger (docs/PLAN.md 4.3)
+# Optional:
+#   license_flags  any of: non-commercial, research-only, no-redistribution, copyleft, custom
+#   backbone    e.g. "DINOv3 ViT-L/16"
+#   paper       id in papers.yaml
+#   repo        id in repos.yaml
+#   notes       free text
+schema_version: 1
+entries: []

@@ -1,0 +1,16 @@
+# Papers surveyed for MPAID (docs/PLAN.md, Phase 1). Validated by `make test`.
+#
+# Required:
+#   id      unique across registry/, lowercase: [a-z0-9][a-z0-9._-]*
+#   title   full title
+#   url     https:// link (arXiv abstract page, proceedings or DOI)
+#   year    publication year
+#   venue   e.g. "CVPR 2026" or "arXiv"
+#   topics  one or more of: provenance, watermark, forensic, artifact, frequency,
+#           reconstruction, vfm, zero_shot, mllm, fusion, benchmark, dataset, survey, backbone
+# Optional:
+#   code     https:// link to the official code
+#   weights  https:// link to released weights
+#   notes    free text: core idea, reported results AND on which benchmark, caveats
+schema_version: 1
+entries: []

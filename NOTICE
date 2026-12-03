@@ -1,0 +1,9 @@
+MPAID: Multi-Pass AI Image Detector
+Copyright 2026 The MPAID Authors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party code vendored under third_party/ keeps its own license and
+notices, which are reproduced in its directory. Models and datasets that
+MPAID downloads are not part of this distribution; their licenses are
+recorded in registry/.

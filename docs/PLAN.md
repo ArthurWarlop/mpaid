@@ -1,0 +1,488 @@
+# MPAID plan and roadmap
+
+*MPAID: Multi-Pass AI Image Detector. Open, local-first, multi-pass AI-image detection, with honest
+benchmarks.*
+
+This file is the source of truth for scope, architecture, data protocol, metrics, CI/CD and the
+roadmap. The permanent working rules (session protocol, evaluation integrity, licensing, machine
+safety, conventions) are in [`CLAUDE.md`](../CLAUDE.md). The original project brief is archived
+unedited at [`archive/PROJECT_PROMPT.md`](archive/PROJECT_PROMPT.md); where it differs from this plan,
+the plan wins.
+
+The plan changes through pull requests, like code. Changes of scope, money, licensing or data storage
+need the maintainer's approval and go in the [decision log](#decision-log).
+
+**Contents:** [1 Mission and scope](#1-mission-and-scope) ·
+[2 Environment and compute](#2-environment-and-compute) · [3 Architecture](#3-architecture) ·
+[4 Data protocol](#4-data-protocol) · [5 Metrics and the merge gate](#5-metrics-and-the-merge-gate) ·
+[6 CI/CD](#6-cicd) · [7 Experiments and the technique checklist](#7-experiments-and-the-technique-checklist) ·
+[8 Roadmap](#8-roadmap) · [9 Repository layout](#9-repository-layout) ·
+[10 Seed lists](#10-seed-lists) · [11 Definition of "best"](#11-definition-of-best) ·
+[Decision log](#decision-log)
+
+---
+
+## 1. Mission and scope
+
+- **Mission.** Given an image, return **AI / real / inconclusive**, with a calibrated probability and
+  a human-readable evidence report showing which passes fired, what they found and how confident they
+  are.
+- **Primary scope (v1).** Fully AI-generated images: text-to-image, image-to-image and AI-upscaled
+  outputs presented as photos or art.
+- **Secondary scope (later track, separate metrics).** AI-edited or inpainted real photos, and
+  localizing *which region* was edited. These never mix into the v1 metrics.
+- **Local-first.** Everything runs offline on the maintainer's machine. Online checks (for example a
+  SynthID API, if access is granted) are optional plugins, off by default, and clearly labelled.
+- **Honesty over hype.** A detector that says "inconclusive" is better than one that is confidently
+  wrong. Being wrong about a real photo is the most expensive kind of mistake.
+
+## 2. Environment and compute
+
+- **Maintainer machine** (verified 2026-12-03): MacBook Pro, Apple M5, 24 GB unified memory,
+  macOS 26.5. PyTorch runs on the GPU through `mps`.
+- All inference runs locally on this machine, including 7B-class vision backbones in bf16 (one at a
+  time, ~13.4 GB).
+- **No fine-tuning and no paid compute.** MPAID is built from ready-made, already-trained open-weight
+  detectors plus our own fusion. Never fine-tune a backbone or detector, and never rent cloud GPUs.
+- The only "training" allowed is cheap, local and fast (minutes on the Mac, at no cost): fitting the
+  fusion/calibration model on `calib`, and, as an optional checklist item, a tiny linear or MLP head
+  on frozen features *only if* no ready-made detector covers a gap (for example a new generator
+  family). Prefer a downloaded detector whenever one exists.
+- Disk is finite. Never download more than ~20 GB in one go without asking. Datasets live outside the
+  Git repo (§4.2).
+- Python >= 3.11 (development pin: 3.12), managed with `uv`; dependencies pinned in `uv.lock`. Code
+  runs on `cpu` and `mps` (and `cuda` when available) through one device helper,
+  `mpaid.device.get_device()`.
+
+## 3. Architecture
+
+### 3.1 Passes (plugins)
+
+Every technique is a **pass** with a common interface. Each pass returns a score **or abstains**,
+plus the evidence it found. The contract lives in `src/mpaid/passes/base.py`:
+
+- `PassMeta`, declared once per pass: `id`, `version`, `family`, `license`, `needs_network`,
+  `min_memory_gb`, and `inputs` (decoded pixels and/or the original file bytes).
+- `PassResult`, one per image: `pass_id`, `version` (bump it when weights, logic or preprocessing
+  change; it is part of the score-cache key), `family`, `score` (P(AI) in [0, 1], or `None` to
+  abstain), `abstain_reason`, `evidence` (JSON-serializable, human-readable findings: manifest
+  issuer, carrier SNR, heatmap path, ...) and `runtime_ms`.
+- `Pass` protocol: a `meta` attribute and `run(image: LoadedImage) -> PassResult`. `LoadedImage`
+  (`src/mpaid/image.py`) carries the original file bytes, their SHA-256 and the decoded RGB pixels.
+  It never rotates, resizes or re-encodes; each pass does its own preprocessing.
+
+Pass families, in pipeline order (code identifiers in brackets):
+
+1. **Provenance** [`provenance`]. C2PA manifests (`c2pa-python` / `c2patool`), EXIF/XMP generator
+   tags, IPTC "digital source type" / "Made with AI", known vendor signatures. A *positive* is
+   near-proof; a *negative* proves nothing.
+2. **Open watermarks** [`watermark`]. Stable Diffusion `invisible-watermark` (DWT-DCT), Adobe
+   TrustMark, Meta Watermark Anything / Stable Signature where public decoders exist,
+   `reverse-SynthID` spectral detection (experimental; Gemini only; resolution-profiled).
+3. **Classic forensics** [`forensic`]. JPEG quantization and double-compression, noise residual
+   statistics, PRNU-style consistency, error level analysis. Mainly weak features for fusion and
+   explanations, not standalone verdicts.
+4. **Learned pixel detectors** [`artifact`, `frequency`, `vfm`]. Downloaded, already-trained
+   open-weight detectors, preferably ones built on different backbones and families for diversity:
+   for example DINOv3-based (SimLBR, RA-Det, FiSeR), CLIP-based (UnivFD, C2P-CLIP, DRCT),
+   artifact/frequency-based (NPR, SPAI, AIDE) and multi-generator ensembles (Community Forensics).
+   Use multiple scales and crops where it helps. Our own small heads on frozen features are an
+   optional last resort (§2).
+5. **Optional / heavy** [`reconstruction`, `zero_shot`, `mllm`]. Reconstruction-based detectors,
+   zero-shot methods, multimodal-LLM reasoning. Off by default, enabled by the `deep` profile.
+
+### 3.2 Fusion
+
+- A learned stacker (start with logistic regression; try gradient boosting only if it wins on
+  validation) fitted on the **calibration** split, followed by explicit calibration
+  (temperature/isotonic).
+- **Missing values are first-class.** The stacker is trained with realistic abstention patterns, and
+  every fusion model is tested with all-missing and single-survivor inputs. All-missing inputs must
+  yield "inconclusive", never a confident verdict.
+- **Quorum rule.** Saying "AI" from pixel evidence alone requires agreement from at least two passes
+  with **different architectures and different preprocessing**. Correlated passes (same backbone,
+  same preprocessing) count as one vote.
+- **Short-circuits.** A verified provenance or watermark positive can decide "AI" on its own, and the
+  evidence report says so. Provenance or watermark negatives never decide "real".
+- **Tri-state output.** Thresholds for AI / inconclusive / real are set on calibration data to hit a
+  target false-positive rate on real images (default <= 1%).
+
+### 3.3 Hardware profiles
+
+`--profile fast` (CPU-friendly: provenance + watermarks + 1-2 small detectors), `--profile standard`
+(Huge/giant backbones on `mps`), `--profile deep` (adds 7B-class backbones and heavy passes, loaded
+one at a time). Profiles are auto-selected from available memory but can be overridden.
+
+### 3.4 Interfaces
+
+- CLI: `mpaid scan path/or/folder --profile standard --report out.html --json out.json` (Phase 5).
+  Available today: `mpaid info [--check] [--json]`.
+- Python API: `detect(image, profile=...) -> Verdict`.
+- Later: a small local web UI. No telemetry, ever.
+
+## 4. Data protocol
+
+### 4.1 Registry (in Git)
+
+`registry/datasets.yaml`, `registry/models.yaml`, `registry/papers.yaml`, `registry/repos.yaml`.
+Every entry records: name, URL, version/commit, license, gating, size, SHA-256 (files or manifest),
+generators covered, real-image sources, known training contamination ("which public detectors were
+trained on this"), and notes. The exact fields per file are documented at the top of each file and
+validated by `make test` (`src/mpaid/registry.py`). Each dataset also gets a short datasheet in
+`docs/datasets/<name>.md` (template: `docs/datasets/_template.md`).
+
+### 4.2 Storage (not in Git)
+
+Image data lives in a data root outside the repo: `$MPAID_DATA_ROOT`, default `~/mpaid-data`,
+resolved by `mpaid.paths.data_root()`. There is no remote mirror for now (decision log); a private
+Hugging Face dataset or S3/R2 bucket can be added later, for datasets whose terms allow it, without
+changing the layout. The repo stores only **manifests** (Parquet: image id, relative path, SHA-256,
+perceptual hash, label, generator, source, split, track flags) and download scripts. Downloads must
+be resumable and checksum-verified.
+
+Proposed layout of the data root (Phase 2 finalizes it):
+
+```
+~/mpaid-data/
+├── raw/<dataset>/      # downloads as published, verified against the registry SHA-256
+├── derived/<track>/    # clean-normalized and robust-degraded copies
+├── models/             # downloaded checkpoints
+└── cache/              # score cache (§6)
+```
+
+### 4.3 Splits
+
+- **train**: kept small. Used only if an optional local head is ever needed; otherwise unused.
+- **calib**: for fusion and calibration fitting (disjoint from train).
+- **val**: the merge gate.
+- **test_sealed**: release-only. Its manifest is in the repo, but evaluation code refuses to score it
+  outside the release workflow (it checks an environment flag that only the release job sets).
+- **fresh**: a rolling in-the-wild set of newly released generators and recent real photos, added
+  quarterly and versioned.
+
+Split rules:
+
+- Split **by generator and by source**, not at random. Hold out entire generators (and some
+  real-image sources) from train/calib so that val and test measure generalization to **unseen
+  generators**. Report "seen" and "unseen" generator groups separately.
+- **Deduplicate across all splits** with perceptual hashes (and exact SHA-256). Remove
+  near-duplicates and same-prompt siblings that cross splits.
+- **Contamination ledger.** For each downloaded detector, mark which datasets it trained on
+  (`trained_on` in `registry/models.yaml`). Exclude those images from that detector's reported
+  numbers (or report them flagged).
+- Balanced real/AI within each slice where possible. Target sizes: val ~ 20-40k images,
+  test_sealed ~ 20-40k, stratified by generator, content type and degradation. Training data can be
+  larger.
+
+### 4.4 Removing shortcuts
+
+- Real photos tend to be camera JPEGs and fakes tend to be PNGs. **Normalize format.** Every image in
+  val and test exists in a "clean-normalized" version in which both classes went through the same
+  re-encoding pipeline, so file format, JPEG tables, EXIF presence and size cannot give away the
+  label.
+- A unit test trains a trivial classifier on file-level features only (format, size, JPEG
+  quantization tables, metadata presence). If it beats chance by more than a few points on any split,
+  the split is leaking and must be fixed.
+
+### 4.5 Tracks (every metric is reported per track)
+
+- **pixels-only/clean**: metadata stripped, normalized encoding. **This is the primary track.**
+- **pixels-only/robust**: degradations like NTIRE 2026: JPEG at various qualities, resizing,
+  cropping, blur, noise, color shifts, screenshots, social-media-style recompression chains.
+- **with-metadata**: original files, so the provenance passes get credit. Reported separately so they
+  don't inflate the pixel numbers.
+
+> **Open question (see `STATUS.md`).** This section calls pixels-only/clean the primary track, while
+> §5 computes the primary metric (the merge gate) on pixels-only/robust and §11 defines "best" on
+> the robust track. Proposed reading: the gate and "best" use **robust**; **clean** is the headline
+> reference table in every report. To be confirmed by the maintainer before the harness is built
+> (Phase 3).
+
+### 4.6 Hard negatives (real images that are easy to mistake for AI)
+
+Include heavily processed smartphone photos (computational photography, portrait mode, night mode),
+edited/retouched photos, HDR, digital art and illustrations made by people, renders/CGI (label
+decided in the datasheet), screenshots and scanned documents. Report the false-positive rate on
+each.
+
+## 5. Metrics and the merge gate
+
+Report on every run, per track and per slice (generator, seen/unseen, content type, degradation,
+real-image source):
+
+- ROC-AUC, **TPR at 1% FPR** (primary operating metric), TPR at 0.1% FPR, balanced accuracy at the
+  chosen operating point.
+- **False-positive rate on real images** per real-image source.
+- Calibration: ECE and Brier score.
+- Tri-state: coverage (share not "inconclusive") and accuracy on decided cases.
+- Runtime and peak memory per profile.
+
+Every reported number carries a benchmark version, a split, a track, a sample count and a 95%
+bootstrap confidence interval.
+
+**Primary metric:** macro-average over generators of TPR@1%FPR on `val`, track `pixels-only/robust`.
+**Secondary metric:** the same on `pixels-only/clean`.
+
+**Merge gate (enforced by CI).** A PR that changes detection behaviour may merge only if all of
+these hold:
+
+1. The **paired bootstrap 95% CI** of the change in the primary metric is entirely above 0.
+2. No slice with >= 500 images loses more than 2.0 points of TPR@1%FPR (or its CI-adjusted
+   equivalent).
+3. Real-image FPR at the operating threshold stays <= the budget (default 1%) on every real-source
+   slice with >= 500 images.
+4. Calibration does not get noticeably worse (ECE increase <= 0.01).
+5. Runtime of the `standard` profile does not regress by more than 25% without an explicit
+   justification in the PR.
+
+The gate script prints a table that is posted as a PR comment. "Better on validation" always means
+"passes this gate", not "a higher number once".
+
+## 6. CI/CD
+
+- **Score cache.** Every pass writes its outputs to a cache keyed by
+  `(pass_id, pass_version, image_sha256, preprocessing_hash)` (Parquet or SQLite in
+  `$MPAID_DATA_ROOT/cache`). A fusion-only change is re-evaluated in seconds; only new or changed
+  passes need inference.
+- **On every PR (GitHub-hosted runner):** lint (ruff), type checks (pyright), unit tests, the
+  file-level-leakage test, and a smoke evaluation on a tiny bundled subset (a few hundred images with
+  permissive licenses) to catch crashes. *Since Phase 0, `.github/workflows/ci.yml` runs lint, type
+  checks and unit tests on Python 3.11 and 3.12, aggregated into the required check `ci-ok`. The
+  leakage test and the smoke evaluation arrive in Phases 2-3.*
+- **On every PR that changes detection (self-hosted runner on the maintainer's Mac, label
+  `mac-mps`):** full `val` evaluation using the score cache, then the merge gate, then the PR comment
+  with the results table.
+- **On merge to `main`:** update `results/leaderboard.json` and regenerate the README section
+  between `<!-- LEADERBOARD:START -->` and `<!-- LEADERBOARD:END -->` (val metrics, benchmark
+  version, active pass list and fusion version). *Because `main` only accepts PRs, this job has to
+  open a PR (or run as a ruleset bypass actor); decide in Phase 4.*
+- **On a release tag (manual approval through a protected GitHub Environment):** score `test_sealed`
+  and `fresh` exactly once for that release, publish the results in the release notes and
+  `results/releases/`, and attach a model/config bundle.
+- Benchmark versions use semantic versioning. Old numbers are never compared across benchmark
+  versions without re-scoring.
+- Branch protection on `main` (a repository ruleset since Phase 0): PRs only, CI must pass, no
+  force-push, no deletion.
+- Planned additions (Phase 4): an automatic license check of the locked Python dependencies (rule 8
+  of `CLAUDE.md`), and PyTorch (CPU wheels) in CI once passes import it.
+
+## 7. Experiments and the technique checklist
+
+- `EXPERIMENTS.md`: newest first. Each entry has a date, hypothesis, technique/issue link, exact
+  config, results table with CIs, gate outcome (merged / rejected / inconclusive) and the lesson
+  learned.
+- Use MLflow (local file store) or plain JSON in `results/experiments/`. Keep it simple.
+- **The technique checklist is a set of GitHub Issues on a GitHub Project board**, one issue per
+  technique, created from the *Technique* issue form (`.github/ISSUE_TEMPLATE/technique.yml`) with
+  these fields: paper, code URL, weights URL, license, family, compute needs, expected gain and why,
+  risks, result link. **Status** (`backlog / in-progress / merged / rejected`) is the issue's
+  `status:*` label, so it can change without editing the issue body; new issues start as
+  `status:backlog`. `docs/CHECKLIST.md` is generated from the issues by a script and committed by CI,
+  so the README can link to a readable list.
+- Prioritize techniques by expected value, roughly *(likely gain on unseen generators x difference
+  from what we already have) / effort*. A new family that is uncorrelated with existing passes usually
+  beats another member of an existing family.
+
+## 8. Roadmap
+
+Do the phases in order. Each phase ends with a short summary in `STATUS.md` and a check-in with the
+maintainer.
+
+| Phase | Name | Status |
+|---|---|---|
+| 0 | Bootstrap the repo | in progress |
+| 1 | Literature and repository survey -> the checklist | not started |
+| 2 | Datasets | not started |
+| 3 | Evaluation harness, score cache and baselines | not started |
+| 4 | CI/CD | not started |
+| 5 | First detection passes | not started |
+| 6 | Iteration loop | not started |
+| 7 | Maintenance (quarterly) | not started |
+
+### Phase 0: Bootstrap the repo
+
+- Turn the brief into `CLAUDE.md` (rules and conventions, under ~200 lines) and `docs/PLAN.md`
+  (everything else). Move the brief to `docs/archive/`.
+- Repo skeleton (§9), `pyproject.toml` with `uv`, ruff, pyright, pytest, pre-commit, `Makefile`
+  (`make test`, `make eval`, `make gate`), Apache-2.0 license, `README.md`, `STATUS.md`,
+  `EXPERIMENTS.md`, issue templates, PR template.
+- Ask the maintainer for: the GitHub owner/organization and repo visibility, whether `gh` is
+  authenticated, the data root location, and whether a HF/S3 mirror is wanted. *(Answered
+  2026-12-03; see the decision log.)*
+- **Exit:** `make test` passes on the Mac; the repo is pushed; branch protection is on.
+
+### Phase 1: Literature and repository survey -> the checklist
+
+- Organize by family (§3.1). For each candidate record: core idea, reported results *and on which
+  benchmark*, generalization evidence on unseen generators and degraded images, code and weights
+  availability, license, and compute needs. Verify every link and license yourself; do not trust the
+  seed lists (§10) blindly, because the field moves fast and some details may be outdated.
+- Include ensemble and evaluation lessons (negative results matter as much as SOTA claims).
+- **Deliverables:** `registry/papers.yaml`, `registry/repos.yaml`, `docs/survey/` (one page per family
+  plus a summary of the top 15 candidates), and one GitHub Issue per technique worth trying.
+- *Prerequisite:* the GitHub Project board needs the `project` scope on the `gh` token
+  (`gh auth refresh -s project`, run by the maintainer).
+- **Exit:** the maintainer has reviewed the top-15 list.
+
+### Phase 2: Datasets
+
+- Inventory candidate datasets (§10), record them in `registry/datasets.yaml` with licenses and
+  contamination notes, and present a download plan with sizes **before** downloading.
+- Write resumable, checksum-verified downloaders; build manifests; deduplicate; assign splits by the
+  rules in §4.3; create the normalized and robust tracks; add hard negatives; write datasheets.
+- Make sure val/test contain recent generators (including Gemini/Nano Banana, GPT-Image, Midjourney,
+  Flux, Seedream, Qwen-Image, Hunyuan and similar) and the resolutions `reverse-SynthID` has profiles
+  for, so that pass can be measured honestly.
+- Note: smartphone hard negatives are often HEIC, which Pillow cannot decode without a plugin; record
+  the plugin's license in the registry before adding it. `LoadedImage` currently refuses
+  high-bit-depth modes rather than guessing a conversion; decide their handling here.
+- **Exit:** the leakage test passes; split statistics are documented; benchmark v1.0.0 is frozen.
+
+### Phase 3: Evaluation harness, score cache and baselines
+
+- Implement metrics, bootstrap CIs, slicing, the gate script and the score cache.
+- Run downloaded baselines as-is, applying the contamination ledger: at least Community Forensics and
+  AIDE, plus any other strong open detector from Phase 1 with usable weights and license.
+- **Exit:** a baseline leaderboard on val (all tracks) is in the README. This is the number to beat.
+
+### Phase 4: CI/CD
+
+- Set up the workflows in §6, the self-hosted Mac runner (give the maintainer exact setup steps), the
+  leaderboard auto-update and the protected release environment.
+- **Exit:** a dummy PR shows the full loop working: evaluation, gate, PR comment, merge and README
+  update.
+
+### Phase 5: First detection passes
+
+1. Provenance pass (C2PA, EXIF/XMP/IPTC, vendor signatures).
+2. Open-watermark pass (SD invisible-watermark, TrustMark, WAM where decodable).
+3. `reverse-SynthID` spectral detection pass (detection code only; experimental flag; abstains on
+   unprofiled resolutions).
+4. The best one or two downloaded pixel detectors as passes.
+5. First fusion with abstention handling, the quorum rule and calibration.
+
+- Each lands in its own PR through the gate.
+- **Exit:** v0.1.0 release, scored once on `test_sealed` and `fresh`.
+
+### Phase 6: Iteration loop (ongoing)
+
+For each checklist issue, highest priority first:
+
+1. Write the hypothesis in `EXPERIMENTS.md`.
+2. Implement it as a pass (or a fusion change), with unit tests, a license entry and a registry entry.
+3. Fit fusion/calibration only on `calib` (and any optional local head only on `train`), then evaluate
+   on `val` through the cache.
+4. Open a PR. CI runs the gate. Merge only if it passes; otherwise close the PR, label the issue
+   `status:rejected` with the reason, and keep the code on a branch.
+5. Every few merged improvements, cut a release.
+
+Expected early wins to test, all using ready-made weights: the DINOv3-based detectors with released
+weights (SimLBR, RA-Det, FiSeR), multi-scale crops, adding a detector from a family not yet in the
+ensemble (frequency/residual-based, reconstruction-based, zero-shot), and better fusion (quorum
+rules, calibration, per-family weighting). Only if a gap remains that no downloadable detector
+covers, try a tiny local head on frozen features (§2).
+
+### Phase 7: Maintenance (quarterly)
+
+Add new generators to `fresh`; refresh the hard negatives; re-run the survey for new papers; consider
+rotating to a new sealed test set (new benchmark major version) once the old one has been used for
+several releases.
+
+## 9. Repository layout
+
+```
+.
+├── CLAUDE.md               # permanent rules: session protocol, non-negotiables, conventions
+├── README.md               # overview, quickstart, auto-generated leaderboard
+├── STATUS.md               # current phase, last session, next steps, open questions
+├── EXPERIMENTS.md          # experiment log, newest first
+├── LICENSE  NOTICE         # Apache-2.0
+├── Makefile  pyproject.toml  uv.lock  .python-version  .pre-commit-config.yaml
+├── docs/
+│   ├── PLAN.md             # this file
+│   ├── CHECKLIST.md        # generated from the technique issues (Phase 1+)
+│   ├── survey/             # one page per family + top-15 summary (Phase 1)
+│   ├── datasets/           # one datasheet per dataset (Phase 2)
+│   └── archive/            # PROJECT_PROMPT.md, the original brief
+├── registry/               # datasets.yaml models.yaml papers.yaml repos.yaml
+├── src/mpaid/
+│   ├── passes/             # one module per pass + base.py (the pass contract)
+│   ├── fusion/             # stacker, calibration, quorum, tri-state
+│   ├── data/               # manifests, loaders, normalization, degradations, dedupe
+│   ├── eval/               # metrics, bootstrap, slicing, gate, leaderboard
+│   ├── cache/              # score cache
+│   ├── report/             # HTML/JSON evidence reports
+│   ├── image.py            # LoadedImage: original bytes, SHA-256, decoded RGB
+│   ├── device.py           # the one device helper (cuda > mps > cpu)
+│   ├── paths.py            # data root and cache locations
+│   ├── registry.py         # loads and validates registry/*.yaml
+│   └── cli.py              # the `mpaid` command
+├── third_party/            # vendored code at pinned commits, with LICENSE files
+├── scripts/                # download_*.py, build_manifest.py, make_splits.py
+├── tests/                  # unit tests, leakage test, fusion edge cases, smoke subset
+├── results/                # leaderboard.json, experiments/, releases/
+└── .github/                # workflows/, ISSUE_TEMPLATE/, pull_request_template.md
+```
+
+## 10. Seed lists
+
+Starting points only: verify everything.
+
+**Benchmarks and evaluation papers:** AIGIBench ("Is AI-Generated Image Detection a Solved Problem?",
+NeurIPS 2025), the NTIRE 2026 Robust AI-Generated Image Detection in the Wild challenge report and
+dataset, Deepfake-Eval-2024 (TrueMedia), the 2026 zero-shot benchmark of 16 open detectors (arXiv
+2602.07814), AIGI-26 (arXiv 2611.30236), GenImage, Chameleon (from AIDE), WildFake, Community
+Forensics, OpenFake, DF40.
+
+**Ensembles and lessons:** HEDGE (NTIRE 2026, heterogeneous ensemble), FeatDistill (CLIP/SigLIP
+ensemble), QUORUM (negative results on ensemble fusion: abstention failures, correlated detectors,
+JPEG-table confounds), the 2026 fuzzy decision tree with large models.
+
+**Detectors and methods (check code and weights; prefer ones with released weights):** SimLBR (CVPR
+2026, frozen DINOv3 ViT-L/16 + MLP head, weights on Hugging Face `MVRL/SimLBR`), RA-Det (ICML 2026,
+DINOv3 + perturbation-robustness cues, `dongdongunique/RA-Det-Checkpoints`), FiSeR (DINOv3 ViT-L/16
+backbone, `heyongxin233/FiSeR-DINOv3-ViT-L16`), DINO-Detect (blur-robust), Community Forensics, AIDE,
+DRCT, B-Free (bias-free training), DDA (dual data alignment), SPAI (any-resolution spectral
+learning), NPR, UnivFD, C2P-CLIP, CoSpy, SAFE, AEROBLADE, Effort (orthogonal subspace decomposition),
+LTD, IAPL, PPM-CLIP, RAW-RGB-alignment zero-shot detection, MIRROR (DINOv3 manifold), nonescape v0,
+PatchCraft, FreqNet, LGrad, FatFormer, D3.
+
+**Backbones:** DINOv3 (ViT-S ... ViT-7B; custom DINOv3 License), SigLIP2, MetaCLIP2, EVA-CLIP,
+C-RADIOv4, DINOv2 (Apache-2.0 fallback).
+
+**Aggregators and toolkits:** DetectZoo (unified interface for many detectors), DeepFake-o-meter
+v2.0, TrueMedia.org `ml-models` (archived), Sherloq (GPL-3.0 forensics, inspiration only unless the
+licenses are compatible).
+
+**Provenance and watermarks:** `c2pa-python` / `c2patool`, Adobe TrustMark (MIT),
+`invisible-watermark` (SD/SDXL), Meta Watermark Anything, `remove-ai-watermarks` (use only its
+`identify` logic as reference), `reverse-SynthID` (detection only), the SynthID-Image paper (arXiv
+2510.09263) for background, and the Google Content Detection API (optional, needs access).
+
+**Awesome lists to mine:** Awesome-AIGCDetection, nxZhai/Awesome-AI-generated-Image-Detection, and
+the related-work sections of the papers above.
+
+## 11. Definition of "best"
+
+We call a version the best open local detector only when it leads, on a *current* benchmark version,
+on the **unseen-generator, robust, pixels-only** track at TPR@1%FPR with non-overlapping confidence
+intervals, while keeping real-photo false positives within budget on every real-image source.
+Anything less is described accurately and modestly in the README.
+
+---
+
+## Decision log
+
+Newest last. Decisions that change scope, money, licensing or data storage need the maintainer.
+
+| Date | Decision | By |
+|---|---|---|
+| 2026-12-03 | License: **Apache-2.0** | maintainer |
+| 2026-12-03 | GitHub repo: **`ArthurWarlop/mpaid`, public** | maintainer |
+| 2026-12-03 | Data root: **`~/mpaid-data`**, overridable with `MPAID_DATA_ROOT` (namespaced so it cannot collide with another tool's `DATA_ROOT`) | maintainer (location), Phase 0 (variable name) |
+| 2026-12-03 | No remote mirror of the data root for now | maintainer |
+| 2026-12-03 | No AI-assistant attribution in commits, PRs or the contributor list (`CLAUDE.md` rule 13) | maintainer |
+| 2026-12-03 | PyPI distribution name **`mpaid`** (free on PyPI when checked; not reserved) | Phase 0 |
+| 2026-12-03 | Tooling: uv, ruff (lint + format), pyright (strict on `src/`), pytest, pre-commit with tool versions from `uv.lock`; CLI on `argparse`; PyTorch in the optional `ml` extra; dev Python 3.12, CI on 3.11 and 3.12 | Phase 0 |
+| 2026-12-03 | Technique status lives in `status:*` issue labels rather than an issue-body field | Phase 0 |
+| 2026-12-03 | Branch protection as a repository ruleset on `main`: PR required (0 approvals, single maintainer), required check `ci-ok` (aggregates the CI matrix, branch must be up to date), no force-push, no deletion, no bypass actors | Phase 0 |
