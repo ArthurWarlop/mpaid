@@ -371,3 +371,700 @@ entries:
       Checked 2026-12-03; last commit 2026-03-27. GitHub reports NOASSERTION; the license text is a
       custom non-commercial license, while the Hugging Face VINE-B-Dec and VINE-R-Dec cards state
       MIT (conflict). Benchmark of watermark robustness to editing; not needed by MPAID.
+
+  # --- artifact: docs/survey/artifact.md ---
+
+  - id: gh-jeongsoop-community-forensics
+    name: Community Forensics
+    url: https://github.com/JeongsooP/Community-Forensics
+    commit: ee5b71d43db0f3779e1edd64ee927b13f2dd6ad4
+    license: MIT
+    usage: reference
+    paper: community-forensics-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-10-18. Inference code: yes (models.py ViTClassifier with
+      PyTorchModelHubMixin, eval notebook; dataloader.get_transform for test preprocessing). Weights:
+      HF OwensLab/commfor-model-384 (revision 6076002bf0d9dd37537f965ee2f06f826c333b61,
+      model.safetensors 87,262,324 B) and OwensLab/commfor-model-224 (revision
+      26afc31e6b40c312c3fd42c05a758be62446215b, 86,678,644 B), MIT, not gated; also a Dropbox tar of
+      pickles. The constructor calls timm.create_model(pretrained=True) (network fetch; use
+      pretrained=False) and config.json says device cuda. No custom CUDA. Third-party fine-tune:
+      Thermostatic/community-forensics-frontier-detector-2026-08 (MIT, revision
+      16db135220b318d811b207db576d90368980b595, safetensors SHA-256
+      2f445aecc310caee9b55d3ae0aeebc404a32d72e5836e30523ce0a9a1720cd47).
+
+  - id: gh-shilinyan99-aide
+    name: AIDE
+    url: https://github.com/shilinyan99/AIDE
+    commit: 6725b710d5c437ab2f59792908ce0377dfc907de
+    license: MIT
+    usage: reference
+    paper: aide-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-06-04. Inference code: yes (scripts/eval.sh --eval True
+      --resume <ckpt>). Weights: Google Drive folder AIDE_checkpoints (progan_train.pth,
+      sd14_train.pth, GenImage_train.pth), 3.35 GB pickles each, no stated license (all rights
+      reserved by default). Backbone OpenCLIP convnext_xxlarge laion2b_s34b_b82k_augreg_soup (HF card
+      MIT); convnext_path may be None to avoid a download. Stack pins PyTorch 2.0.1 / CUDA 11.8,
+      needs open_clip and kornia; no custom CUDA kernels found. Loading under
+      torch.load(weights_only=True) unverified.
+
+  - id: gh-anisundar18-alignedforensics
+    name: AlignedForensics (Aligned Datasets, Stay-Positive)
+    url: https://github.com/AniSundar18/AlignedForensics
+    commit: e4cc01143812967e97c33a78400c972540c75ef7
+    license: Apache-2.0
+    usage: reference
+    paper: aligned-datasets-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-08-15. Inference code: yes (test_code). License: no root
+      LICENSE; test_code/LICENSE.md and training_code/LICENSE.md are Apache-2.0. Weights: Google
+      Drive pickles linked in the README (Ours, Ours-Sync, Ours shaders, Ours-Sync shaders, Corvi +,
+      Rajan/Ours +), sizes unverified, no stated license. Also hosts the Stay-Positive code
+      (stay-positive-2025). Full-resolution ResNet-50; CUDA-only parts not checked.
+
+  - id: gh-ekko-zn-aigcdetectbenchmark
+    name: AIGCDetectBenchmark
+    url: https://github.com/Ekko-zn/AIGCDetectBenchmark
+    commit: 795ba629d645679b15f3dd4e514695784b297cc1
+    license: "none (all rights reserved)"
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2026-03-09. Inference code: yes (training and evaluation for
+      CNNSpot, FreDect, Fusing, Gram-Net, LGrad, LNP, DIRE, UnivFD; PatchCraft code is in the
+      ModelScope dataset aemilia/AIGCDetectionBenchmark). Weights: Baidu and ModelScope; PatchCraft
+      RPTC.pth 512,674 B pickle; ModelScope metadata says Apache License 2.0 (scope unverified).
+      Test data test_set.zip 36.4 GB on ModelScope. PatchCraft eval_all.py hard-codes .cuda(). Home
+      of patchcraft-2023.
+
+  - id: gh-ouxiang-li-safe
+    name: SAFE
+    url: https://github.com/Ouxiang-Li/SAFE
+    commit: 4e998724651b227def64f5be0cd60c0aa1552c35
+    license: Apache-2.0
+    usage: reference
+    paper: safe-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-06-30. Inference code: yes (scripts/eval.sh,
+      --input_size 256 --transform_mode crop). Weights: checkpoint/checkpoint-best.pth in the repo,
+      5,840,638 B, pickle, Apache-2.0 (repo license), trained on 4-class ProGAN. Depends on
+      pytorch_wavelets (license not checked). No custom CUDA.
+
+  - id: gh-e3ntity-nonescape
+    name: nonescape
+    url: https://github.com/e3ntity/nonescape
+    commit: 52619d5c96ab83f018d9e879d4be14d847ccb15d
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2025-08-20 (repo renamed from aediliclabs/nonescape). Inference
+      code: yes (Python and JavaScript). Weights: unversioned DigitalOcean CDN URLs,
+      nonescape-v0.safetensors 2,385,505,448 B (DINOv2-L features plus EfficientNetV2-L) and
+      nonescape-mini-v0.safetensors 86,666,672 B (EfficientNetV2-S); ONNX link returns 403; README
+      states Apache 2.0. Third-party HF mirror alderstonelabs/nonescape-v0 lists SHA-256
+      4e40808d0720cd999434e4284520618dd5504c3f082769eb581a2e6561558392 (v0) and
+      7a0d0740c813ce199bc32ed16a5f4f4915895c4c9fdee0a98bdbeedd4f3631fd (mini); verify against the CDN.
+      Training data unknown ("1M+ images scraped from across the internet", mirror card). No paper.
+
+  - id: gh-grip-unina-dmimagedetection
+    name: DMimageDetection (Corvi et al.)
+    url: https://github.com/grip-unina/DMimageDetection
+    commit: 745ad9e1eee82bdac4aab6e1e7e7dbf20753633a
+    license: Apache-2.0
+    usage: reference
+    paper: corvi-2023
+    notes: >-
+      Checked 2026-12-04; last commit 2024-05-30. Inference code: yes (test_code, models
+      Grag2021_progan and Grag2021_latent, logit > 0 means fake). Weights: Google Drive zip linked in
+      test_code/README.md; SIDBench mirror lists corvi22_latent_model.pth and
+      corvi22_progan_model.pth, 282.5 MB pickles; no separate weight license. LICENSE.md and
+      test_code/LICENSE.md are Apache-2.0 (Copyright 2024 GRIP-UNINA).
+
+  - id: gh-megum1-co-spy
+    name: CO-SPY
+    url: https://github.com/Megum1/CO-SPY
+    commit: 4be0ba51fc6c96a06d5d3b12e36439d5d1507e16
+    license: MIT
+    usage: reference
+    paper: co-spy-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-10-25. Inference code: yes (evaluate.py, detectors/).
+      Weights: HF ruojiruoli/Co-Spy-Pretrained-Weights (revision
+      890ab2ee8dcf0254ff6ef34bcdc2f4906344007f, MIT), sd-v1_4.zip 316,332,881 B and progan.zip
+      5,397,681 B containing torch.save pickles. Artifact branch builds
+      StableDiffusionPipeline.from_pretrained("CompVis/stable-diffusion-v1-4") to get the VAE (full
+      pipeline download; VAE under CreativeML OpenRAIL-M). Semantic branch: open_clip
+      ViT-SO400M-14-SigLIP-384 or CLIP ViT-L/14.
+
+  - id: gh-barcavia-realtime-deepfakedetection-in-the-realworld
+    name: LaDeDa and Tiny-LaDeDa (WildRF)
+    url: https://github.com/barcavia/RealTime-DeepfakeDetection-in-the-RealWorld
+    commit: e734562bbb6763f5bb2951099e9dc9a38df5e7dd
+    license: "Yissum Software Research License"
+    license_flags: [custom, research-only, non-commercial]
+    usage: reference
+    paper: ladeda-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-11-30. Inference code: yes (test.py). Weights: LaDeDa on
+      Google Drive (folder 1KxNdnPRJJTuqxmzBPiGsg43tXzO8AN2d); Tiny-LaDeDa in the repo
+      (weights/Tiny_LaDeDa/ForenSynth_Tiny_LaDeDa.pth 12,405 B, WildRF_Tiny_LaDeDa.pth 11,654 B,
+      pickles); WildRF- and ForenSynths-trained variants. License: research use only, excludes use
+      or distribution for direct or indirect commercial gain; weights presumably the same.
+
+  - id: gh-hongsong-wang-lota
+    name: LOTA
+    url: https://github.com/hongsong-wang/LOTA
+    commit: 7e2a508201e773aef1a9627a0dda04dc8532c5ad
+    license: MIT
+    usage: reference
+    paper: lota-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-08-28. Inference code: yes; .cuda() hard-coded. Weights:
+      Baidu and Google Drive (GenImage SD v1.4- and SD v1.5-trained), pickle, sizes unverified, no
+      stated license. Backbone in code is a ResNet (2602.07814 says DenseNet-121; unverified).
+
+  - id: gh-mever-team-texture-crop
+    name: TextureCrop
+    url: https://github.com/mever-team/texture-crop
+    commit: 9c6bc67c1b0c5b2c2e98c5f779f95edb478f66b0
+    license: "none (all rights reserved)"
+    usage: reference
+    paper: texturecrop-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-09-23. Inference code: yes (crop selection wrapped around
+      existing detectors). Weights: none needed (training-free). No license file: re-implement from
+      the paper rather than copy code.
+
+  - id: gh-dingding250-aigi-26
+    name: AIGI-26 (MAFDNet)
+    url: https://github.com/Dingding250/AIGI-26
+    commit: b89af7c1fefa6054028318f27d9a9fd3b1fc09e8
+    license: Apache-2.0
+    usage: reference
+    paper: aigi-26-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-12-02. Inference code: unverified in detail. Weights:
+      MAFDNet (1.04M parameters) only via a Quark netdisk link; format and license unverified.
+      Dataset HF Kingsun250/AIGI-26: gated, research only, files announced for after 2026-12-10.
+
+  - id: gh-amamiya-c-probe-aigi-detection
+    name: PROBE
+    url: https://github.com/Amamiya-C/PROBE-AIGI-Detection
+    commit: b145f7130004c02725e9b3703954a3329ebf56de
+    license: "none (all rights reserved)"
+    usage: reference
+    paper: probe-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-06-15. Inference code: yes. Weights: ModelScope
+      shuinishaojiu/PROBE-AIGI-Detection (no license stated): ResNet50_best_model_step_19343.pth
+      94,362,899 B pickle (SHA-256 71ef257eb288ae17c6ad3348085f2ca1ce1a2cfa4273d69ef47b5d3420f0507c)
+      and a 1.22 GB DINOv2 checkpoint. Blocked for shipping (no license).
+
+  - id: gh-peterwang512-cnndetection
+    name: CNNDetection
+    url: https://github.com/PeterWang512/CNNDetection
+    commit: ea0b5622365e3a9cd31d1b54b6b5971131a839ab
+    license: CC-BY-NC-SA-4.0
+    license_flags: [non-commercial, copyleft]
+    usage: reference
+    paper: cnndetection-2020
+    notes: >-
+      Checked 2026-12-04; last commit 2024-07-26. Inference code: yes (demo and eval scripts).
+      Weights: Dropbox blur_jpg_prob0.5.pth (282,442,597 B) and blur_jpg_prob0.1.pth, pickle,
+      ProGAN-trained ResNet-50; same CC BY-NC-SA 4.0 terms presumed. Default branch master.
+
+  - id: gh-grip-unina-ganimagedetection
+    name: GANimageDetection (Gragnaniello et al.)
+    url: https://github.com/grip-unina/GANimageDetection
+    commit: 543943cdf281df7417751e794109431d0975df88
+    license: "GRIP-UNINA custom license (informational and nonprofit purposes only)"
+    license_flags: [custom, non-commercial]
+    usage: reference
+    paper: gragnaniello-2021
+    notes: >-
+      Checked 2026-12-04; last commit 2023-08-02. Inference code: yes. Weights: grip.unina.it
+      gandetection_resnet50nodown_progan.pth and gandetection_resnet50nodown_stylegan2.pth, about
+      282 MB pickles each. License: use "only for informational and nonprofit purposes"; industrial
+      or profit-oriented use "expressively prohibited".
+
+  - id: gh-chuangchuangtan-lgrad
+    name: LGrad
+    url: https://github.com/chuangchuangtan/LGrad
+    commit: 7cb5973821f9ab56b0dbc3aca50b88c835ebc993
+    license: "none (all rights reserved)"
+    usage: reference
+    paper: lgrad-2023
+    notes: >-
+      Checked 2026-12-04; last commit 2023-08-17. Inference code: yes (TF1 docker for the gradient
+      step; a PyTorch img2grad also exists). Weights: Google Drive, no license. Requires NVIDIA's
+      StyleGAN bedroom discriminator .pkl (NVIDIA non-commercial license, exact text unverified; a
+      code-carrying pickle).
+
+  - id: gh-chuangchuangtan-npr-deepfakedetection
+    name: NPR
+    url: https://github.com/chuangchuangtan/NPR-DeepfakeDetection
+    commit: 781ced3f7ca2cdc69ec9dd4ef27e8d0b3c07752a
+    license: "none (all rights reserved)"
+    usage: reference
+    paper: npr-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2025-05-01. Inference code: yes; .cuda() hard-coded. Weights in
+      the repo: NPR.pth 17,393,733 B and model_epoch_last_3090.pth 5,842,385 B, pickle, 4-class
+      ProGAN training, no license.
+
+  - id: gh-bigaandsmallq-d3
+    name: D3
+    url: https://github.com/BigAandSmallq/D3
+    commit: 14f21ad3797ef1e42f2f6090aa8ad4fabf07896c
+    license: "none (all rights reserved)"
+    usage: reference
+    paper: d3-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-06-04. Inference code: yes. Weights: ckpt/classifier.pth
+      in the repo, 12,606,728 B, pickle (head on frozen CLIP ViT-L/14), no license. Overlap with the
+      vfm survey.
+
+  - id: gh-mever-team-sidbench
+    name: SIDBench
+    url: https://github.com/mever-team/sidbench
+    commit: 30a6c2b4964345419d34a5ede00f1f04be65f6e1
+    license: Apache-2.0
+    usage: reference
+    paper: sidbench-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2026-12-03 (active). Inference code: yes (unified loaders for
+      CNNDetect, DIMD, FreqDetect, Fusing, GramNet, LGrad, DIRE, UnivFD, NPR, PatchCraft, DeFake,
+      RINE; JPEG/blur sweeps; CPU mode). Weights: HF mirror dkarageo/sidbench (revision
+      11e0612adc4846e3b4067df35312e2fef9c5b18b, license "other", 31 pickles, 8.74 GB) that
+      redistributes upstream weights including non-commercial ones; do not use the mirror.
+
+  - id: gh-smsd75-synthscope
+    name: SynthScope
+    url: https://github.com/SMSD75/SynthScope
+    commit: ff6747bb45d1df5afe534443865741fd6f32b8e0
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2026-11-29. Inference code: yes (wrappers for 32 published
+      detectors plus 3 DINO baselines, LICENSES.md table of upstream licenses). Weights: none
+      bundled. docs/WILD_BENCHMARKS.md scores 20 image detectors with published weights on
+      RealChain, EvalGEN, SynthWildX, WildRF, BFree-Online and RRDataset (balanced accuracy at 0.5
+      and AUROC; third-party, not peer reviewed). Contains a "Test a generator" feature that calls
+      vendor image-generation APIs (Gemini, OpenAI, xAI); MPAID must not use it (CLAUDE.md rule 7).
+      No paper found.
+
+  - id: gh-sadjadeb-detectzoo
+    name: DetectZoo
+    url: https://github.com/sadjadeb/DetectZoo
+    commit: bcc1be0476a04c10fece73f224a18e143c004519
+    license: "Apache-2.0 (declared in pyproject.toml only; no LICENSE file)"
+    usage: reference
+    paper: detectzoo-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-11-26. Inference code: yes (16 image detectors plus text
+      and audio). Weights: downloaded from upstream at run time and loaded with
+      torch.load(weights_only=False), which conflicts with MPAID rule 10. Reference only.
+
+  - id: gh-truemediaorg-ml-models
+    name: TrueMedia.org ml-models
+    url: https://github.com/truemediaorg/ml-models
+    commit: 9279e9f5458fd3c2216b1af07b5e0464606028d2
+    license: MIT
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2025-02-15. Inference code: yes (image models DistilDIRE and
+      UniversalFakeDetectV2; a reverse-search tool that calls Google Vision, Perplexity and GPT-4,
+      which MPAID must not use by default). Weights: not released (on request for verified users
+      only). Not archived on GitHub.
+
+  # --- vfm: docs/survey/vfm.md ---
+
+  - id: gh-manic-cui-cure
+    name: CuRe
+    url: https://github.com/manic-cui/CuRe
+    commit: 5d87c92e7c2f5997f0f528a6971c23fbf59a95ee
+    license: Apache-2.0
+    usage: reference
+    paper: cure-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-10-20. Inference code: yes (infer.py; CUDA fp16
+      autocast by default, CPU fp32 supported, no mps path). Adapter weights/cure_adapter.pt,
+      pickle, 25,728,649 bytes, with a .sha256 file; mirrored on HF mannicui0/CuRe (revision
+      4a6034187ef3fa643fc179eb894dc82a62710f4a, Apache-2.0, not gated). Backbone HF
+      facebook/PE-Core-L14-336 (revision bafb0f76541d399057e980a25947f67acec76575,
+      PE-Core-L14-336.pt, pickle, 2,684,747,432 bytes, Apache-2.0), downloaded on first use.
+      Preprocessing uses albumentations and OpenCV.
+
+  - id: gh-ultracapture-gapl
+    name: GAPL
+    url: https://github.com/UltraCapture/GAPL
+    commit: ea32aeb2d619b548daffa6db83296ee1aee70605
+    license: "none (no LICENSE file; README shows an MIT badge)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: gapl-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-03-24. Inference code: yes (inference_image.py; CUDA
+      else CPU). Weights: HF AbyssLumine/GAPL (revision ea0341c1ca59862508a1a621fb8072c274bc31dd,
+      MIT, not gated): checkpoint.pt, pickle, 1,223,255,255 bytes, and stage1.pt (prototypes,
+      6,157 bytes). Loads CLIP ViT-L/14 from a hard-coded local HF cache path and the checkpoint
+      with strict=False. Preprocessing: centre crop 224, ImageNet mean and std.
+
+  - id: gh-roy-ch-dual-data-alignment
+    name: DDA (Dual Data Alignment)
+    url: https://github.com/roy-ch/Dual-Data-Alignment
+    commit: 08d6b414a33826403b9096cfdb7758d5eae12dbb
+    license: Apache-2.0
+    usage: reference
+    paper: dda-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-10-19. Inference code: yes. Weights: HF
+      Junwei-Xi/Dual-Data-Alignment (revision 4390d9023899196b437480bb6a441915ef5d816c),
+      DDA_ckpt.pth, pickle, 1,255,621,296 bytes, Apache-2.0. Inference loads DINOv2 via
+      torch.hub.load (replace with timm/transformers) and hard-codes CUDA.
+
+  - id: gh-mvrl-simlbr
+    name: SimLBR
+    url: https://github.com/mvrl/SimLBR
+    commit: ac90f86eafaaffdbce08e274d6b831e40d50887e
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: simlbr-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-10-28. Inference code: yes. Weights: HF MVRL/SimLBR
+      (revision d92b9a5c34c39ed2ea05ce164f85716bf7fa82c9, not gated, MIT): aigc/model.safetensors
+      and genimage/model.safetensors, 2,625,988 bytes each (MLP heads only). Needs DINOv3
+      ViT-L/16 LVD-1689M (gated, DINOv3 License), loaded in the code via torch.hub.load; uses
+      SAT-493M normalization constants.
+
+  - id: gh-yunncheng-omniaid
+    name: OmniAID
+    url: https://github.com/yunncheng/OmniAID
+    commit: 5217acb525892c33f5a30cdf96d37f08f008a164
+    license: MIT
+    usage: reference
+    paper: omniaid-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-10-27. Inference code: yes (eval scripts and a clean
+      scoring script). Weights: HF Yunncheng/OmniAID (revision
+      279cae7398ac6636f46fc4668f755f11210b36bf, not gated, card MIT), five pickle checkpoints of
+      3.24-3.27 GB (DINOv3 ViT-L/16 and CLIP ViT-L/14@336 variants on Mirage-Train; one GenImage
+      SDv1.4 variant); DINO variants embed DINOv3 weights (DINOv3 License applies). Scoring script
+      defaults to CUDA and uses torch.load(weights_only=False). The repo also contains a script for
+      using the detector as a reward model in generator training; not for MPAID.
+
+  - id: gh-grip-unina-b-free
+    name: B-Free
+    url: https://github.com/grip-unina/B-Free
+    commit: c6a9f898782fb466b29af01f21960b67415afb0e
+    license: "GRIP-UNINA custom license (informational and non-profit use only)"
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: b-free-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-01-14. Inference code: yes (code/main_bfree.py,
+      code/main_bfree_single.py; timm). Weights: BFREE_dino2reg4.zip on www.grip.unina.it,
+      321,653,488 bytes, MD5 f3f53fa647848b16cf81c913f148a198 (config.yaml plus pickle
+      model_epoch_best.pth), same non-commercial license. ViT-B/14 with registers (~86M, inferred
+      from the size). Five 504x504 crops at native resolution. No CUDA-only parts seen.
+
+  - id: gh-hzlsaber-fgts
+    name: FGTS (DINOv3 cross-generator detection)
+    url: https://github.com/hzlsaber/FGTS
+    commit: b02d79dda1fbb50327e8c9a0e1914bfc27e6310e
+    license: MIT
+    usage: reference
+    paper: fgts-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-12-02. Inference code: yes. Weights: linear probes in the
+      repo (checkpoints/*/linear_probe.pth, pickle, about 37 KB each), MIT. Needs DINOv3 ViT-7B
+      (gated, DINOv3 License, about 13.4 GB bf16).
+
+  - id: gh-heyongxin233-fiser
+    name: FiSeR
+    url: https://github.com/heyongxin233/FiSeR
+    commit: ad2637cef6477e46d5743652ca768d5920e60a91
+    license: MIT
+    usage: reference
+    paper: fiser-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-07-20. Inference code: yes, but evaluation needs a kNN
+      bank and GPU FAISS. Weights: HF heyongxin233/FiSeR-DINOv3-ViT-L16 (revision
+      0c7bac7680d29bc2e1c5f338caa0ea949703a567, not gated), model.safetensors 606,300,792 bytes,
+      bf16, DINOv3 License (fine-tuned DINOv3). Encoder only, no head. NOTICE: DINOv3, datasets and
+      vendored baselines keep their own terms.
+
+  - id: gh-dongdongunique-ra-det
+    name: RA-Det
+    url: https://github.com/dongdongunique/RA-Det
+    commit: 591d4c0d24798b49dc881af58093883c6fdf45f9
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: ra-det-2026
+    notes: >-
+      Checked 2026-12-03 (branch master); last commit 2026-03-03. Inference code: yes. Weights: HF
+      dongdongunique/RA-Det-Checkpoints (revision 0dc6c271b513b9a5dc7a4fec8aa7f1223491a6b1),
+      checkpoint_best.pt, pickle, 4,368,994,211 bytes with optimizer state, license "other"
+      (research use per card). Needs DINOv3 ViT-L/16 separately. Uses torch.cuda.amp.autocast and
+      torch.load without weights_only.
+
+  - id: gh-yunncheng-remot
+    name: ReMoT
+    url: https://github.com/yunncheng/ReMoT
+    commit: 7e05de1978c75e5614a1bd029c69b87b22d64428
+    license: Apache-2.0
+    usage: reference
+    paper: remot-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-11-26. Inference code: yes. Weights: HF Yunncheng/ReMoT
+      (revision e6d6a04a5fb9183ada35dc8558b6816eb43363cc), remot-vitl16.pth, pickle,
+      1,215,907,084 bytes, bundles DINOv3 weights, DINOv3 License (custom). Needs pytorch_wavelets,
+      peft, transformers 4.57.3; default device cuda.
+
+  - id: gh-beibuwandeluori-drct
+    name: DRCT
+    url: https://github.com/beibuwandeluori/DRCT
+    commit: 01aa7d0b6de903cf3208801f8f6b469edffbc762
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: drct-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2025-04-05. Inference code: yes. Weights: pretrained.zip on
+      ModelScope (BokingChen/DRCT-2M), pickle inside, no license stated; ConvNeXt-Base and CLIP
+      ViT-L/14 variants trained on DRCT-2M or GenImage SDv1.4.
+
+  - id: gh-mever-team-rine
+    name: RINE
+    url: https://github.com/mever-team/rine
+    commit: 9b7fd5857cc205d0412be6aeee0d7611b95bd620
+    license: Apache-2.0
+    usage: reference
+    paper: rine-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2024-11-05. Inference code: yes. Weights in the repo (ckpt/,
+      pickle, trainable parts only, 1.1-42 MB): ProGAN 1/2/4-class and LDM-trained. Loads OpenAI
+      CLIP via the clip package; demo hard-codes cuda:0.
+
+  - id: gh-grip-unina-clipbased-syntheticimagedetection
+    name: ClipBased-SyntheticImageDetection (ClipDet)
+    url: https://github.com/grip-unina/ClipBased-SyntheticImageDetection
+    commit: c76ef7f5e158c5aba9e55b8b94ab0079720d281e
+    license: Apache-2.0
+    usage: reference
+    paper: clipdet-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2024-11-24. Inference code: yes. Weights in the repo via Git
+      LFS (clipdet_latent10k 5,227 bytes pickle; clipdet_latent10k_plus; Corvi2023 ResNet-50),
+      Apache-2.0. Backbone OpenCLIP ViT-L/14 CommonPool.XL (MIT, safetensors on HF). Default script
+      fuses ClipDet with Corvi2023.
+
+  - id: gh-wisconsinaivision-universalfakedetect
+    name: UnivFD (UniversalFakeDetect)
+    url: https://github.com/WisconsinAIVision/UniversalFakeDetect
+    commit: 030495aea3300a8b54c0ec37ec7fe1dd7e63c619
+    license: MIT
+    usage: reference
+    paper: univfd-2023
+    notes: >-
+      Checked 2026-12-03; last commit 2026-08-19. Inference code: yes. Weights in the repo
+      (pretrained_weights/fc_weights.pth, 4,083 bytes, pickle, linear head on OpenAI CLIP
+      ViT-L/14). LICENSE (MIT) added 2025-01-06.
+
+  - id: gh-michel-liu-fatformer
+    name: FatFormer
+    url: https://github.com/Michel-liu/FatFormer
+    commit: febc24c333d38b70fb8a00662ff67a38f681ad42
+    license: Apache-2.0
+    usage: reference
+    paper: fatformer-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2024-08-15. Inference code: yes. Weights: one 4-class ProGAN
+      checkpoint on Google Drive, OneDrive or Baidu (format and size unverified; no separate
+      license). Needs pytorch_wavelets.
+
+  - id: gh-chuangchuangtan-c2p-clip-deepfakedetection
+    name: C2P-CLIP
+    url: https://github.com/chuangchuangtan/C2P-CLIP-DeepfakeDetection
+    commit: 5c1a66cdd70f21e7130a28b9f5ff53e94dea5bc2
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: c2p-clip-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-12-26. Inference code: yes. Weights: Google Drive
+      folder (ProGAN and GenImage SDv1.4 checkpoints, pickle); the default script downloads a zip
+      from a third-party host. .cuda() hard-coded.
+
+  - id: gh-yzy-stack-effort-aigi-detection
+    name: Effort
+    url: https://github.com/YZY-stack/Effort-AIGI-Detection
+    commit: 96f5dea2b534d400cfd7003f053c7e93c8e16461
+    license: "CC-BY-NC-4.0 (README badge only; no LICENSE file)"
+    license_flags: [non-commercial]
+    usage: reference
+    paper: effort-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-07-14. Inference code: yes (demo). Weights: Google Drive
+      folder, four pickle checkpoints (trained on Chameleon, FaceForensics++, SDv1.4,
+      UniversalFakeDetect), no separate license. The Chameleon-trained checkpoint contaminates
+      Chameleon evaluations.
+
+  - id: gh-yywencs-ltd
+    name: LTD
+    url: https://github.com/yywencs/LTD
+    commit: 27a8a7e6acd97c1b50b584f85dcca47c1584614b
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: ltd-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-05-01. Inference code: yes. Weights on Baidu and Google
+      Drive (UniversalFakeDetect/GenImage and DRCT-2M settings), no license stated.
+
+  - id: gh-liyih-iapl
+    name: IAPL
+    url: https://github.com/liyih/IAPL
+    commit: a173e7783bbafaa00d60e6e31774a0bc14411a23
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: iapl-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-06-22. Inference code: yes (test-time adaptation
+      scripts). Weights on ModelScope (yihengli/IAPL_pretrain), no license stated.
+
+  - id: gh-bandaidssssss-ppm-clip
+    name: PPM_CLIP
+    url: https://github.com/bandaidssssss/PPM_CLIP
+    commit: aa79ad0eca6d46a7c03eca0a91e9fe7e9464167b
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: ppm-clip-2026
+    notes: >-
+      Checked 2026-12-03 (branch master); last commit 2026-09-28. Claims to be the official CVPR
+      2026 implementation but is not linked from the paper page. Checkpoint on ModelScope
+      (Noone1/PPM_CLIP, GenImage), no license stated.
+
+  - id: gh-sohailahmedkhan-clipping-the-deception
+    name: CLIPping the Deception
+    url: https://github.com/sohailahmedkhan/CLIPping-the-Deception
+    commit: 8fca9af8b4fa153c2b6fc894b307e9dc3f0ae2f3
+    license: MIT
+    usage: reference
+    paper: clipping-the-deception-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2025-03-25. Inference code: evaluation only (single-image
+      inference marked TODO); Dassl dependency. Weights behind a tinyurl link, no license stated.
+
+  - id: gh-facebookresearch-dinov3
+    name: DINOv3
+    url: https://github.com/facebookresearch/dinov3
+    commit: 6876159a11b4df116f30f667f8c9888617df0751
+    license: "DINOv3 License"
+    license_flags: [custom]
+    usage: reference
+    paper: dinov3-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-07-15. License read in full (last updated 2025-08-19):
+      no non-commercial clause; derivatives redistributed only under the same license; trade-control
+      and military-use restrictions; no reverse engineering; Meta may modify terms. Weights on HF
+      facebook/dinov3-* (gated, manual approval, safetensors, DINOv3 License). Attention via
+      PyTorch SDPA, no xformers; torch.hub entry point (banned by MPAID lint; use transformers).
+
+  - id: gh-facebookresearch-dinov2
+    name: DINOv2
+    url: https://github.com/facebookresearch/dinov2
+    commit: 7764ea0f912e53c92e82eb78a2a1631e92725fc8
+    license: Apache-2.0
+    usage: reference
+    paper: dinov2-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2026-06-03. Weights: HF facebook/dinov2-* (Apache-2.0,
+      ungated, safetensors) and timm ports. xformers optional.
+
+  - id: gh-google-research-big-vision
+    name: big_vision (SigLIP 2)
+    url: https://github.com/google-research/big_vision
+    commit: 7f662cea36eedf97ec34719202edfe3f1953de5b
+    license: Apache-2.0
+    usage: reference
+    paper: siglip2-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03. JAX code. Weights: HF google/siglip2-*
+      (Apache-2.0, ungated, safetensors; transformers and timm ports run on mps).
+
+  - id: gh-facebookresearch-perception-models
+    name: Perception Encoder (perception_models)
+    url: https://github.com/facebookresearch/perception_models
+    commit: 3e352cca660658d4b5c90f42a7808b11469e4c66
+    license: Apache-2.0
+    usage: reference
+    paper: perception-encoder-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-12-18. PE code under Apache-2.0 (LICENSE.PE); the PLM
+      code in the same repo is under the FAIR Research License (not needed). Weights: HF
+      facebook/PE-Core-* (Apache-2.0, .pt pickle); timm safetensors ports. Official install uses
+      xformers CUDA wheels; use timm on mps.
+
+  - id: gh-baaivision-eva
+    name: EVA (EVA-CLIP, EVA-02)
+    url: https://github.com/baaivision/EVA
+    commit: 5623d08bb08a8268c7bc18e1d9b8b4bd651fe4d9
+    license: MIT
+    usage: reference
+    paper: eva-clip-2023
+    notes: >-
+      Checked 2026-12-03 (branch master); last commit 2024-08-01. Weights: HF QuanSun/EVA-CLIP
+      (MIT, .pt pickles), BAAI/EVA-CLIP-8B and -18B (Apache-2.0, pickle), timm eva02 ports (MIT,
+      safetensors). Official code optionally uses xformers, apex and deepspeed.
+
+  - id: gh-openai-clip
+    name: CLIP (OpenAI)
+    url: https://github.com/openai/CLIP
+    commit: d05afc436d78f1c48dc0dbf8e5980a9d471f35f6
+    license: MIT
+    usage: reference
+    paper: clip-2021
+    notes: >-
+      Checked 2026-12-03; last commit 2026-03-25. Weights: HF openai/clip-vit-large-patch14 (MIT,
+      safetensors). Model card: deployed use currently out of scope (usage statement).
+
+  - id: gh-mlfoundations-open-clip
+    name: OpenCLIP
+    url: https://github.com/mlfoundations/open_clip
+    commit: 43dd80c461b73130df4dedad7f53724e7a0baff5
+    license: MIT
+    usage: reference
+    paper: openclip-scaling-2023
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-01. LICENSE text is MIT (GitHub reports
+      NOASSERTION). LAION weights on HF are MIT (safetensors available).
+
+  - id: gh-facebookresearch-metaclip
+    name: MetaCLIP
+    url: https://github.com/facebookresearch/MetaCLIP
+    commit: f47f7841f6a91cc5676729a3d125519393d87d1e
+    license: CC-BY-NC-4.0
+    license_flags: [non-commercial]
+    usage: reference
+    paper: metaclip2-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-11-27. Weights: HF facebook/metaclip-2-* (CC-BY-NC-4.0).
+      Local evaluation only.
+
+  - id: gh-nvlabs-radio
+    name: RADIO (C-RADIOv4)
+    url: https://github.com/NVlabs/RADIO
+    commit: 4ffaf15d0ff48197c194e306772bdb5fb92db230
+    license: "NVIDIA Source Code License-NC"
+    license_flags: [non-commercial, research-only, custom]
+    usage: reference
+    paper: c-radiov4-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-10-06. Weights: HF nvidia/C-RADIOv4-H (652M) and
+      -SO400M (431M) under the NVIDIA Open Model License (commercial use allowed; custom); loading
+      needs trust_remote_code with several Python files in the HF repo (read and pin a revision).

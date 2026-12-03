@@ -251,3 +251,839 @@ entries:
     notes: >-
       arXiv 2404.14055. Multi-key extension of Tree-Ring; same requirement for secret keys and
       inversion. Not pursued. Repository has no license file.
+
+  # --- artifact: docs/survey/artifact.md ---
+
+  - id: community-forensics-2025
+    title: "Community Forensics: Using Thousands of Generators to Train Fake Image Detectors"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Park_Community_Forensics_Using_Thousands_of_Generators_to_Train_Fake_Image_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [artifact, dataset]
+    code: https://github.com/JeongsooP/Community-Forensics
+    weights: https://huggingface.co/OwensLab/commfor-model-384
+    notes: >-
+      ViT-S/16 (timm vit_small_patch16_384.augreg_in21k_ft_in1k init, fully fine-tuned, one logit)
+      trained on about 2.7M fakes from about 4,800 generators (Systematic: 1,919,493 images from
+      4,763 HF diffusers models, SD 1.x/2.x/SDXL family and fine-tunes; Manual: 774,023 images from
+      19 GAN/diffusion/AR models) paired 1:1 with reals (LAION 40.3%, ImageNet 40.3%, CelebA, COCO,
+      LandscapesHQ, FFHQ, IMD2020, AFHQv2, VISION, Forchheim, MetFaces). The release does not name
+      its split; the repo recipe uses Systematic+Manual. Self-reported (Table 2): mean mAP 0.986, mean
+      accuracy 0.923 over ForenSynths, Ojha, Synthbuster, GenImage and the held-out commercial-model
+      sets (384 model; 224 model 0.966/0.889). Independent (arXiv 2602.07814, out of the box, 12
+      datasets): first by median accuracy, median 0.821, mean 0.780, range 0.50-0.97 (its own test
+      set is one of the 12; GenImage and AIGCDetectionBench overlap its training generators).
+      Third-party Thermostatic card (not peer reviewed, 3,912 OpenFake-based images): balanced
+      accuracy 0.79 clean, 0.645 after long-edge 512 + JPEG q40; fitted logit boundary -9.4375, so
+      calibration is required. Test preprocessing: resize short side 440, center crop 384, ImageNet
+      normalization. Weights MIT, safetensors (384: 87,262,324 B, SHA-256
+      b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387, revision 6076002; 224:
+      SHA-256 a6cc439d5a6d2dfadd60c77d27a2838ad55b34e601ecd30f46ad97266d6ac4e0, revision 26afc31).
+      Dataset terms: full set "cc-by-4.0 ... for research purposes only"; Small and Eval CC BY-NC-SA
+      4.0.
+
+  - id: aide-2025
+    title: "A Sanity Check for AI-generated Image Detection"
+    url: https://proceedings.iclr.cc/paper_files/paper/2025/hash/b0303773962ea1b5394c3a83cc7dd066-Abstract-Conference.html
+    year: 2025
+    venue: "ICLR 2025"
+    topics: [artifact, frequency, dataset]
+    code: https://github.com/shilinyan99/AIDE
+    weights: https://drive.google.com/drive/folders/1qx76UFvDpgCxaPLBCmsA2WY-SSzeJrd4
+    notes: >-
+      AIDE: DCT-selected 32x32 patches (2 lowest, 2 highest frequency) through 30 SRM filters and two
+      ResNet-50s, plus a frozen OpenCLIP ConvNeXt-XXL (laion2b_s34b_b82k_augreg_soup) on the whole
+      image resized to 256x256, fused by an MLP (2-class). Also introduces the Chameleon test set
+      (about 26k images; academic research only, by email request). Self-reported:
+      AIGCDetectBenchmark (ProGAN-trained) accuracy 92.77 / AP 98.18; GenImage (SD1.4-trained) 86.88;
+      Chameleon 58.37-65.77 overall with fake accuracy 5.04-26.80; JPEG q50 69.60. Independent,
+      official checkpoints: near chance on AIGI-26 (2025-2026 generators); mid-table in arXiv
+      2602.07814; third-party SynthScope wild table (published weights, not peer reviewed) mean
+      balanced accuracy 58.4 over six recent/in-the-wild sets (AUROC up to 92.7: needs
+      calibration). Retrained by benchmark authors (method evidence only): AIGIBench 74.9/77.6 mean
+      accuracy, RRDataset most stable (fake accuracy 74.72 after transmission), AIGI-26 87.1/94.5.
+      Released checkpoints: progan_train, sd14_train, GenImage_train (ForenSynths ProGAN with LSUN
+      reals; GenImage SD v1.4 with ImageNet reals; all 8 GenImage generators), 3.35 GB pickles each
+      on Google Drive with no stated license (all rights reserved by default). About 0.84B
+      parameters.
+
+  - id: aligned-datasets-2025
+    title: "Aligned Datasets Improve Detection of Latent Diffusion-Generated Images"
+    url: https://arxiv.org/abs/2410.11835
+    year: 2025
+    venue: "ICLR 2025"
+    topics: [artifact]
+    code: https://github.com/AniSundar18/AlignedForensics
+    notes: >-
+      Corvi-style ResNet-50 (no first-layer downsampling, full resolution) trained on real images
+      vs their reconstructions through the latent-diffusion autoencoder, so the classes differ only
+      by decoder traces. Competitor-run comparison in the DDA README (11 benchmarks): average
+      accuracy 75.0 (second to DDA), Chameleon 71.0, WildRF 80.1, Synthwildx 78.8, minimum 53.9 on
+      ForenSynths GANs. Weights (Ours, Ours-Sync, shader variants, Corvi+, Rajan/Ours+) on Google
+      Drive as pickles with no stated license. Venue confirmed via the ICLR 2025 proceedings PDF.
+
+  - id: stay-positive-2025
+    title: "Stay-Positive: A Case for Ignoring Real Image Features in Fake Image Detection"
+    url: https://proceedings.mlr.press/v267/sundara-rajan25a.html
+    year: 2025
+    venue: "ICML 2025"
+    topics: [artifact]
+    code: https://github.com/AniSundar18/AlignedForensics
+    notes: >-
+      Argues detectors should rely only on fake-indicative features and ignore real-image
+      features; retrained "+" variants of the Corvi and Aligned detectors are in the AlignedForensics
+      repo (the AniSundar18/Stay-Positive repo is only a project-page template). PMLR 267:58008-58028.
+      Self-reported results not re-extracted; no independent evaluation found.
+
+  - id: patchcraft-2023
+    title: "PatchCraft: Exploring Texture Patch for Efficient AI-generated Image Detection"
+    url: https://arxiv.org/abs/2311.12397
+    year: 2023
+    venue: "arXiv"
+    topics: [artifact]
+    code: https://github.com/Ekko-zn/AIGCDetectBenchmark
+    weights: https://modelscope.cn/datasets/aemilia/AIGCDetectionBenchmark/files
+    notes: >-
+      Formerly titled "Rich and Poor Texture Contrast". Rebuilds rich- and poor-texture images from
+      small patches (destroying semantics) and classifies the inter-pixel correlation contrast after
+      30 SRM filters with a tiny CNN (about 0.1M parameters). Reported in the AIDE paper:
+      AIGCDetectBenchmark accuracy 89.31 / AP 95.84. Independent (arXiv 2602.07814, official
+      ProGAN-trained weights): third by median accuracy (0.742), mean 0.675. Official code and
+      RPTC.pth (512,674 B, pickle) live in the ModelScope dataset aemilia/AIGCDetectionBenchmark,
+      whose metadata says Apache License 2.0; the GitHub repo has no license. Random patch sampling
+      makes scores non-deterministic.
+
+  - id: safe-2025
+    title: "Improving Synthetic Image Detection Towards Generalization: An Image Transformation Perspective"
+    url: https://doi.org/10.1145/3690624.3709392
+    year: 2025
+    venue: "KDD 2025"
+    topics: [artifact, frequency]
+    code: https://github.com/Ouxiang-Li/SAFE
+    weights: https://github.com/Ouxiang-Li/SAFE/blob/main/checkpoint/checkpoint-best.pth
+    notes: >-
+      SAFE: crop instead of resize, invariant augmentations and patch masking; truncated ResNet-50
+      (layers 1-2) on the DWT HH sub-band; 4-class ProGAN training; center crop 256 at test.
+      README reports 98.92% on GPT-ImgEval. Independent: arXiv 2602.07814 median 0.812 but mean 0.688
+      and range 0.03-1.00; RRDataset (retrained) fake accuracy 98.29 on originals vs 0.88 after
+      internet transmission; AIGIBench (retrained) best mean accuracy 79.2/79.9 but fake accuracy
+      20.1 under JPEG/noise/resampling; AIGI-26 official checkpoint near chance; SynthScope wild
+      table (third-party, published weights) mean balanced accuracy 53.7. Weights in repo
+      (5,840,638 B pickle, Apache-2.0). JPEG-fragile.
+
+  - id: co-spy-2025
+    title: "CO-SPY: Combining Semantic and Pixel Features to Detect Synthetic Images by AI"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Cheng_CO-SPY_Combining_Semantic_and_Pixel_Features_to_Detect_Synthetic_Images_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [artifact, vfm, reconstruction, benchmark]
+    code: https://github.com/Megum1/CO-SPY
+    weights: https://huggingface.co/ruojiruoli/Co-Spy-Pretrained-Weights
+    notes: >-
+      Fuses a semantic branch (SigLIP SO400M-384 or CLIP ViT-L/14) with an artifact branch (ResNet
+      on the residual x - VAE(x), SD v1.4 VAE). Introduces Co-Spy-Bench (22 generators, 5 real
+      sources; HF ruojiruoli/Co-Spy-Bench, MIT). Self-reported: average AP 89.39-99.46 across real
+      sources; ProGAN model on AIGCDetectBenchmark AP 95.21. Third-party (SynthScope, not peer
+      reviewed): re-implementation reproduces 96.6 mAP on Co-Spy-Bench; with published weights,
+      mean balanced accuracy 69.4 on six wild sets, RealChain 71.0 (second of 20), WildRF 61.6.
+      Weights MIT (sd-v1_4.zip 316,332,881 B, progan.zip 5,397,681 B, pickles
+      inside). The SD v1.4 VAE is CreativeML OpenRAIL-M; the code loads the full
+      StableDiffusionPipeline to get it.
+
+  - id: corvi-2023
+    title: "On the detection of synthetic images generated by diffusion models"
+    url: https://doi.org/10.1109/ICASSP49357.2023.10095167
+    year: 2023
+    venue: "ICASSP 2023"
+    topics: [artifact]
+    code: https://github.com/grip-unina/DMimageDetection
+    weights: https://drive.google.com/file/d/1sAoAuOGCWS4dAMBhDkRHgBf4SgBgvkVf/view
+    notes: >-
+      ResNet-50 without first-layer downsampling (Gragnaniello 2021) trained on 200K latent
+      diffusion fakes vs 200K COCO/LSUN reals, full-resolution inference (models Grag2021_latent and
+      Grag2021_progan). arXiv 2211.00680. Competitor-run: 75.6 balanced accuracy in the B-Free paper.
+      Weights: Google Drive zip (SIDBench mirror lists 282.5 MB pickles); no separate weight
+      license; code Apache-2.0.
+
+  - id: gragnaniello-2021
+    title: "Are GAN generated images easy to detect? A critical analysis of the state-of-the-art"
+    url: https://arxiv.org/abs/2104.02617
+    year: 2021
+    venue: "ICME 2021"
+    topics: [artifact]
+    code: https://github.com/grip-unina/GANimageDetection
+    notes: >-
+      ResNet-50 without first-layer downsampling trained on ProGAN or StyleGAN2 images; the
+      architecture behind Corvi 2023 and Aligned Datasets. GAN-only training; superseded. DOI
+      10.1109/ICME51207.2021.9428429 (per Semantic Scholar). Weights on grip.unina.it (about 282 MB
+      pickles each); custom GRIP-UNINA non-commercial license.
+
+  - id: cnndetection-2020
+    title: "CNN-generated images are surprisingly easy to spot... for now"
+    url: https://openaccess.thecvf.com/content_CVPR_2020/html/Wang_CNN-Generated_Images_Are_Surprisingly_Easy_to_Spot..._for_Now_CVPR_2020_paper.html
+    year: 2020
+    venue: "CVPR 2020"
+    topics: [artifact, dataset]
+    code: https://github.com/PeterWang512/CNNDetection
+    weights: https://www.dropbox.com/s/2g2jagq2jn1fd0i/blur_jpg_prob0.5.pth?dl=0
+    notes: >-
+      ResNet-50 trained on ProGAN (20 LSUN classes) with blur/JPEG augmentation; introduced the
+      ForenSynths data. Independent: worst of 16 detectors in arXiv 2602.07814 (mean 0.375); near
+      chance on AIGI-26 with official weights; last of 20 (mean balanced accuracy 50.2) in the
+      third-party SynthScope wild table. Code and weights CC BY-NC-SA 4.0 (non-commercial,
+      share-alike). Historical baseline only.
+
+  - id: lgrad-2023
+    title: "Learning on Gradients: Generalized Artifacts Representation for GAN-Generated Images Detection"
+    url: https://openaccess.thecvf.com/content/CVPR2023/html/Tan_Learning_on_Gradients_Generalized_Artifacts_Representation_for_GAN-Generated_Images_Detection_CVPR_2023_paper.html
+    year: 2023
+    venue: "CVPR 2023"
+    topics: [artifact]
+    code: https://github.com/chuangchuangtan/LGrad
+    notes: >-
+      Classifies gradient maps of a pretrained StyleGAN discriminator with a ResNet-50.
+      Independent: lowest overall on RRDataset (retrained; fake accuracy 18.86 after transmission),
+      AIGIBench 53.4/62.9 (retrained), AIGI-26 55.0/56.1 (retrained). Needs NVIDIA's StyleGAN pickle
+      (non-commercial NVIDIA license, exact text unverified) and a TF1 step; code has no license.
+
+  - id: npr-2024
+    title: "Rethinking the Up-Sampling Operations in CNN-based Generative Network for Generalizable Deepfake Detection"
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Tan_Rethinking_the_Up-Sampling_Operations_in_CNN-based_Generative_Network_for_Generalizable_CVPR_2024_paper.html
+    year: 2024
+    venue: "CVPR 2024"
+    topics: [artifact]
+    code: https://github.com/chuangchuangtan/NPR-DeepfakeDetection
+    weights: https://github.com/chuangchuangtan/NPR-DeepfakeDetection/blob/main/NPR.pth
+    notes: >-
+      NPR: residual between the image and its nearest-neighbour down/up-sampled copy, classified by
+      a truncated ResNet; 4-class ProGAN training. Independent: Deepfake-Eval-2024 AUC 0.53 (official
+      weights); AIGI-26 near chance; AIGIBench 68.2/67.9 (retrained); competitor-run DDA table
+      average 46.1; SynthScope wild table (third-party) mean balanced accuracy 53.4. Code and weights have no license (all rights reserved).
+
+  - id: d3-2025
+    title: "D^3: Scaling Up Deepfake Detection by Learning from Discrepancy"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Yang_D3_Scaling_Up_Deepfake_Detection_by_Learning_from_Discrepancy_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [vfm, artifact]
+    code: https://github.com/BigAandSmallq/D3
+    weights: https://github.com/BigAandSmallq/D3/blob/main/ckpt/classifier.pth
+    notes: >-
+      Frozen CLIP ViT-L/14 features of an image and a distorted copy, with an attention head
+      (ckpt/classifier.pth, 12.6 MB pickle); trained on UFD ProGAN and GenImage. Self-reported 86.7%
+      out-of-distribution accuracy; no independent evaluation found. No license on code or weights.
+      Overlap with the vfm survey.
+
+  - id: ladeda-2024
+    title: "Real-Time Deepfake Detection in the Real-World"
+    url: https://arxiv.org/abs/2406.09398
+    year: 2024
+    venue: "arXiv"
+    topics: [artifact, dataset]
+    code: https://github.com/barcavia/RealTime-DeepfakeDetection-in-the-RealWorld
+    weights: https://drive.google.com/drive/folders/1KxNdnPRJJTuqxmzBPiGsg43tXzO8AN2d
+    notes: >-
+      LaDeDa scores 9x9 patches and pools them; Tiny-LaDeDa is a 4-conv-layer distilled version.
+      Introduces WildRF (Reddit, Facebook, Twitter). Self-reported 93.7% mAP on WildRF. Independent:
+      AIGIBench 68.8/73.4 (retrained); AIGI-26 83.1/90.1 retrained, near chance with official
+      weights. Code and weights under the Yissum Software Research License (research use only, no
+      commercial use). Tiny-LaDeDa weights are in the repo (about 12 KB pickles).
+
+  - id: texturecrop-2025
+    title: "TextureCrop: Enhancing Synthetic Image Detection through Texture-based Cropping"
+    url: https://doi.org/10.1109/WACVW65960.2025.00160
+    year: 2025
+    venue: "WACV 2025 Workshops"
+    topics: [artifact]
+    code: https://github.com/mever-team/texture-crop
+    notes: >-
+      Training-free test-time crop selection by texture for high-resolution images, averaging a
+      detector's scores over the selected crops. Self-reported: +6.1% AUC over center crop and +15%
+      over resize on ForenSynths, Synthbuster and TWIGMA. arXiv 2407.15500; WACVW pages 1369-1378.
+      Code has no license (re-implement from the paper).
+
+  - id: lota-2025
+    title: "LOTA: Bit-Planes Guided AI-Generated Image Detection"
+    url: https://openaccess.thecvf.com/content/ICCV2025/html/Wang_LOTA_Bit-Planes_Guided_AI-Generated_Image_Detection_ICCV_2025_paper.html
+    year: 2025
+    venue: "ICCV 2025"
+    topics: [artifact]
+    code: https://github.com/hongsong-wang/LOTA
+    notes: >-
+      Low-order bit-plane noise, maximum-gradient 32x32 patch selection, small CNN classifier.
+      Self-reported 98.9% average accuracy on GenImage (SD v1.4 training). Evaluated in arXiv
+      2602.07814 (numbers not extracted; backbone reported there as DenseNet-121 vs ResNet in the
+      code, unverified). Weights on Baidu and Google Drive with no license; code MIT.
+
+  - id: aigi-26-2026
+    title: "AIGI-26: A Benchmark for AI-Generated Image Detection Across Diverse Modern Generators"
+    url: https://arxiv.org/abs/2611.30236
+    year: 2026
+    venue: "arXiv"
+    topics: [benchmark, dataset, artifact]
+    code: https://github.com/Dingding250/AIGI-26
+    notes: >-
+      26 recent generators (16 open, 10 closed, e.g. GPT-Image-1.5, HunyuanImage-3.0, SANA-1.5).
+      Official checkpoints of 15 baseline detectors (CNNDetection, LGrad, UnivFD, NPR, LaDeDa,
+      FreqNet, AIDE, SAFE, Effort and others) are near chance (accuracy about 50%, AP <= 59.2%);
+      retrained, AIDE 87.1/94.5 and LaDeDa 83.1/90.1. Proposed MAFDNet (1.04M parameters):
+      self-reported 88.5 accuracy / 94.9 AP, blur-fragile; weights only via a Quark netdisk link
+      (format and license unverified). Dataset HF Kingsun250/AIGI-26 is gated and research only.
+
+  - id: probe-2026
+    title: "Where Detectors Fail: Probing Generative Space for Generalizable AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2605.24906
+    year: 2026
+    venue: "ICML 2026"
+    topics: [artifact, vfm]
+    code: https://github.com/Amamiya-C/PROBE-AIGI-Detection
+    weights: https://modelscope.cn/models/shuinishaojiu/PROBE-AIGI-Detection
+    notes: >-
+      Probes the generative space for regions where detectors fail and trains on them (method
+      details not verified). Releases a ResNet-50 (94,362,899 B pickle, SHA-256
+      71ef257eb288ae17c6ad3348085f2ca1ce1a2cfa4273d69ef47b5d3420f0507c; self-reported average
+      balanced accuracy 78.1) and a 1.22 GB DINOv2 checkpoint. No independent evaluation. No license
+      on code or weights. Venue from the arXiv comment and README; PMLR page not checked.
+
+  - id: deepfake-o-meter-v2-2024
+    title: "DeepFake-O-Meter v2.0: An Open Platform for DeepFake Detection"
+    url: https://doi.org/10.1109/MIPR62202.2024.00075
+    year: 2024
+    venue: "IEEE MIPR 2024"
+    topics: [benchmark]
+    notes: >-
+      Login-only web platform hosting image, video and audio detectors (image: Nodown, GLFF, HIFI,
+      DMImageDetection, CLIP-ViT, NPR). arXiv 2404.13146. No public v2 code found; the 2020 v1 repo
+      yuezunli/deepfake-o-meter (no license) is a face-video toolbox and is not registered.
+
+  - id: sidbench-2024
+    title: "SIDBench: A Python Framework for Reliably Assessing Synthetic Image Detection Methods"
+    url: https://doi.org/10.1145/3643491.3660277
+    year: 2024
+    venue: "MAD '24 (ACM ICMR 2024 workshop)"
+    topics: [benchmark]
+    code: https://github.com/mever-team/sidbench
+    weights: https://huggingface.co/dkarageo/sidbench
+    notes: >-
+      Unified loaders and evaluation (JPEG/blur sweeps, CPU mode) for about 12 detectors. arXiv
+      2404.18552. The HF weight mirror (license "other", 31 pickles, 8.74 GB) redistributes upstream
+      weights including non-commercial ones; fetch weights from upstream instead.
+
+  - id: detectzoo-2026
+    title: "DetectZoo: A Unified Toolkit for AI-Generated Content Detection Across Text, Audio, and Image Modalities"
+    url: https://arxiv.org/abs/2606.04205
+    year: 2026
+    venue: "arXiv"
+    topics: [benchmark]
+    code: https://github.com/sadjadeb/DetectZoo
+    notes: >-
+      Toolkit wrapping 16 image detectors (CNNSpot, LGrad, NPR, FreqNet, LaDeDa, SAFE, UnivFD,
+      FatFormer, C2P-CLIP, D3, CO-SPY, AIDE, DRCT, PatchCraft, AEROBLADE, manifold bias) plus text
+      and audio detectors. Loads upstream pickles with torch.load(weights_only=False); reference
+      only.
+
+  # --- vfm: docs/survey/vfm.md ---
+
+  - id: cure-2026
+    title: "Learning Continuous Source Responses For Generalizable AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2609.14316
+    year: 2026
+    venue: "arXiv"
+    topics: [vfm]
+    code: https://github.com/manic-cui/CuRe
+    weights: https://huggingface.co/mannicui0/CuRe
+    notes: >-
+      CuRe. Frozen Perception Encoder PE-Core L/14 (336 px) adapted with LoRA (rank 64 on q and
+      v) by regressing the mixing ratio of blended real and generated images, then a linear head
+      inside a selected source-response subspace. Trained on GenImage SD v1.4 only. Self: 89.7
+      mean balanced accuracy over ten benchmarks (DDA 84.5, GAPL 82.6 in the same table).
+      Third-party, not peer reviewed (SynthScope wild table, published adapter): mean 90.0, first
+      of 20 detectors; RealChain (7 recent generators, JPEG q60) 79.7. Preprocessing re-encodes
+      PNG as JPEG q96, resizes to 390, centre-crops, resizes to 336 and re-encodes every image
+      as JPEG q70. Code, adapter and backbone Apache-2.0; adapter pickle 25.7 MB.
+
+  - id: gapl-2026
+    title: "Scaling Up AI-Generated Image Detection with Generator-Aware Prototypes"
+    url: https://arxiv.org/abs/2512.12982
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [vfm]
+    code: https://github.com/UltraCapture/GAPL
+    weights: https://huggingface.co/AbyssLumine/GAPL
+    notes: >-
+      GAPL. OpenAI CLIP ViT-L/14 with LoRA and generator-aware forgery prototypes; Stage 1 on
+      ProGAN, GenImage SD v1.4 and Midjourney, Stage 2 on the Community Forensics small training
+      set (about 4.7K generators). Self: mean accuracy 90.4 / AP 94.9 over six benchmarks
+      (Chameleon 71.0). Third party (CuRe paper, a competing method, released checkpoint): 82.6
+      mean balanced accuracy over ten benchmarks; RealChain 62.8, Chameleon 69.1. Code has no
+      LICENSE file (README MIT badge only); weights MIT, pickle 1.22 GB. arXiv 2512.12982;
+      CVPR 2026 per the README.
+
+  - id: dda-2025
+    title: "Dual Data Alignment Makes AI-Generated Image Detector Easier Generalizable"
+    url: https://openreview.net/forum?id=C39ShJwtD5
+    year: 2025
+    venue: "NeurIPS 2025"
+    topics: [vfm]
+    code: https://github.com/roy-ch/Dual-Data-Alignment
+    weights: https://huggingface.co/Junwei-Xi/Dual-Data-Alignment
+    notes: >-
+      DINOv2 ViT-L/14 with LoRA (rank 8 on qkv, proj, fc1, fc2) and a linear head on the CLS
+      token, trained on COCO train2017 reals and their SD-family VAE reconstructions aligned in
+      pixel and frequency content (including JPEG quality). Self: mean accuracy 90.7% over 11
+      benchmarks, 82.4% on Chameleon. Independent: Simplicity Prevails (arXiv 2602.01738) ranks it
+      first among specialized detectors in the wild (0.850 mean accuracy over Chameleon, WildRF,
+      SocialRF, CommunityAI). Third-party, not peer reviewed (SynthScope wild table, published
+      weights): paper numbers reproduced; mean balanced accuracy 86.2, second of 20; RealChain
+      (JPEG q60) 67.2. Preprocessing: centre crop 336 without resize, CLIP mean/std.
+      Weights Apache-2.0, pickle 1.26 GB. arXiv 2505.14359 (spotlight per arXiv comment).
+
+  - id: simlbr-2026
+    title: "SimLBR: Learning to Detect Fake Images by Learning to Detect Real Images"
+    url: https://arxiv.org/abs/2602.20412
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [vfm]
+    code: https://github.com/mvrl/SimLBR
+    weights: https://huggingface.co/MVRL/SimLBR
+    notes: >-
+      Frozen DINOv3 ViT-L/16 CLS embedding plus a 3-layer MLP head trained with Latent Blending
+      Regularization (blend weight from U(0.5, 0.8)). Self (card, after an ADM erratum):
+      ProGAN-trained head 88.4 acc / 96.1 AP on AIGCDetectBenchmark; SDv1.4-trained head 91.1 /
+      97.1 on GenImage; Chameleon accuracy 84.33 and 85.57. Self robustness: JPEG QF75 78.98, QF50
+      73.48. No independent evaluation of SimLBR itself. Preprocessing: squash resize 256x256 and
+      DINOv3 SAT-493M mean/std. Heads are MIT safetensors (2.6 MB each); the backbone is gated
+      under the DINOv3 License. CVPR 2026 confirmed by the CVPR virtual poster page and the CVF
+      supplemental file.
+
+  - id: omniaid-2026
+    title: "OmniAID: Decoupling Semantics and Artifacts for Universal AI-Generated Image Detection in the Wild"
+    url: https://proceedings.mlr.press/v306/guo26ag.html
+    year: 2026
+    venue: "ICML 2026"
+    topics: [vfm, artifact]
+    code: https://github.com/yunncheng/OmniAID
+    weights: https://huggingface.co/Yunncheng/OmniAID
+    notes: >-
+      Hybrid mixture of low-rank SVD-residual experts inside CLIP ViT-L/14@336 or DINOv3 ViT-L/16:
+      routable semantic experts per content type plus a fixed artifact expert trained on
+      VAE-reconstructed reals; trained on the authors' Mirage dataset (Mirage-Test public). No
+      numbers in the abstract; no independent evaluation found. Preprocessing: squash resize to 336
+      (CLIP mean/std) or 448 (ImageNet mean/std). Weights: five pickle checkpoints of about 3.2 GB
+      (full model state with optimizer state per the training code), MIT on the card, but the DINO
+      variants contain DINOv3 weights and so fall under the DINOv3 License. arXiv 2511.08423.
+
+  - id: b-free-2025
+    title: "A Bias-Free Training Paradigm for More General AI-generated Image Detection"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Guillaro_A_Bias-Free_Training_Paradigm_for_More_General_AI-generated_Image_Detection_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [vfm]
+    code: https://github.com/grip-unina/B-Free
+    weights: https://www.grip.unina.it/download/prog/B-Free/weights/BFREE_dino2reg4.zip
+    notes: >-
+      Fakes generated from real COCO images with Stable Diffusion 2.1 (self-conditioned
+      reconstruction and inpainting) plus heavy augmentation; ViT with four registers initialized
+      from DINOv2 and fully fine-tuned; inference averages five 504x504 native-resolution crops.
+      Self: mean balanced accuracy 96.3 and 90.4 in two comparison tables (Synthbuster, newer
+      generators, WildRF), about 92% on viral images, AUC 98.5 on a social-media simulation; in the
+      same tables UnivFD, RINE, FatFormer, C2P-CLIP and AIDE score 53-65 bAcc. Third-party, not
+      peer reviewed (SynthScope wild table, published weights): mean balanced accuracy 85.9, third
+      of 20; RealChain (JPEG q60) 67.6. Code and weights under a custom GRIP-UNINA non-commercial
+      license. arXiv 2412.17671.
+
+  - id: fgts-2025
+    title: "Rethinking Cross-Generator Image Forgery Detection through DINOv3"
+    url: https://arxiv.org/abs/2511.22471
+    year: 2025
+    venue: "arXiv"
+    topics: [vfm]
+    code: https://github.com/hzlsaber/FGTS
+    weights: https://github.com/hzlsaber/FGTS/tree/main/checkpoints
+    notes: >-
+      Frozen DINOv3 ViT-7B with Fisher-guided selection of discriminative patch tokens and a linear
+      probe (also a training-free centroid mode). Self (7B, acc/AUC): so-fake-ood 87.53/95.27,
+      GenImage 92.63/97.88, AIGCDetectionBenchmark 92.45/97.67; ViT-L/16 much weaker (76.55/84.37
+      on so-fake-ood). Probes fitted on 1,000 real and 1,000 fake images. MIT probes (pickle, ~37 KB)
+      in the repo; backbone under the DINOv3 License; deep profile (~13.4 GB bf16).
+
+  - id: fiser-2026
+    title: "FiSeR: Fine-Grained Source Representations for Cross-Domain AI Image Detection"
+    url: https://arxiv.org/abs/2606.00606
+    year: 2026
+    venue: "ICML 2026"
+    topics: [vfm]
+    code: https://github.com/heyongxin233/FiSeR
+    weights: https://huggingface.co/heyongxin233/FiSeR-DINOv3-ViT-L16
+    notes: >-
+      DINOv3 ViT-L/16 fine-tuned on WildFake to separate fine-grained image sources; detection by
+      kNN over training embeddings or a light head. Self: 98.23 AUROC and 93.43 TPR at 5% FPR
+      averaged over WildFake, Community Forensics, AIGIBench, Chameleon and GenImage. No independent
+      evaluation. Only the encoder is released (safetensors, 606 MB, bf16, DINOv3 License); no head
+      or embedding bank. ICML 2026 confirmed by the icml.cc poster page.
+
+  - id: ra-det-2026
+    title: "RA-Det: Towards Universal Detection of AI-Generated Images via Robustness Asymmetry"
+    url: https://proceedings.mlr.press/v306/wang26ad.html
+    year: 2026
+    venue: "ICML 2026"
+    topics: [vfm]
+    code: https://github.com/dongdongunique/RA-Det
+    weights: https://huggingface.co/dongdongunique/RA-Det-Checkpoints
+    notes: >-
+      Real and generated images respond differently to small learned perturbations in frozen DINOv3
+      ViT-L/16 feature space; a U-Net perturbation generator and a four-branch classifier, two
+      backbone passes per image. Self: PatchCraft benchmark (16 generators, ProGAN training) 93.47
+      acc / 97.00 AP vs UnivFD 78.00 in the authors' runs; 1,962 MB and 25 ms per image on their
+      GPU. No independent evaluation. Checkpoint is a 4.37 GB pickle with optimizer state, license
+      "other" (research use); code has no license. arXiv 2603.01544.
+
+  - id: remot-2026
+    title: "Reading, Not Adapting: Unlocking Frozen Visual Knowledge for AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2611.34719
+    year: 2026
+    venue: "arXiv"
+    topics: [vfm]
+    code: https://github.com/yunncheng/ReMoT
+    weights: https://huggingface.co/Yunncheng/ReMoT
+    notes: >-
+      ReMoT: frozen DINOv3 ViT-L/16 read by a tiny module (3,074 trainable parameters) over an RGB
+      view and a wavelet (DWT) view, trained on GenImage SDv1.4. Self: 91.2% mean accuracy over 8
+      benchmark groups. Posted 2026-11-25; no independent evaluation. Weights: pickle 1.2 GB that
+      bundles DINOv3 (DINOv3 License); code Apache-2.0.
+
+  - id: drct-2024
+    title: "DRCT: Diffusion Reconstruction Contrastive Training towards Universal Detection of Diffusion Generated Images"
+    url: https://proceedings.mlr.press/v235/chen24ay.html
+    year: 2024
+    venue: "ICML 2024"
+    topics: [vfm, reconstruction]
+    code: https://github.com/beibuwandeluori/DRCT
+    weights: https://modelscope.cn/datasets/BokingChen/DRCT-2M/files
+    notes: >-
+      Contrastive training with diffusion reconstructions of real images as hard negatives
+      (DRCT-2M); detectors ConvNeXt-Base or frozen CLIP ViT-L/14 with a head. Independent: arXiv
+      2602.07814 gives the CLIP variant 0.718 (SDv2-trained) and 0.721 (SDv1.4-trained) mean
+      accuracy over 12 datasets, but about 52% on WildFake, and ConvNeXt 0.514; the DDA table gives
+      70.1 mean, 56.6 on Chameleon. 2602.07814 calls the backbone ViT-B/16; the code uses ViT-L/14.
+      Code and weights unlicensed.
+
+  - id: rine-2024
+    title: "Leveraging Representations from Intermediate Encoder-blocks for Synthetic Image Detection"
+    url: https://arxiv.org/abs/2402.19091
+    year: 2024
+    venue: "ECCV 2024"
+    topics: [vfm]
+    code: https://github.com/mever-team/rine
+    weights: https://github.com/mever-team/rine/tree/main/ckpt
+    notes: >-
+      Intermediate CLS tokens of OpenAI CLIP ViT-L/14 weighted by a trainable importance estimator,
+      then a small head; trained on ProGAN (1/2/4 classes) or an LDM set. Self: +10.6% mean
+      accuracy over 20 test sets. B-Free tables (authors' runs): 65.0/63.0 bAcc, far below
+      B-Free on newer generators. Apache-2.0 code and in-repo pickle weights; centre crop 224, CLIP mean/std.
+
+  - id: clipdet-2024
+    title: "Raising the Bar of AI-generated Image Detection with CLIP"
+    url: https://openaccess.thecvf.com/content/CVPR2024W/WMF/html/Cozzolino_Raising_the_Bar_of_AI-generated_Image_Detection_with_CLIP_CVPRW_2024_paper.html
+    year: 2024
+    venue: "CVPR Workshops 2024"
+    topics: [vfm]
+    code: https://github.com/grip-unina/ClipBased-SyntheticImageDetection
+    weights: https://github.com/grip-unina/ClipBased-SyntheticImageDetection/tree/main/weights
+    notes: >-
+      Linear classifier on next-to-last features of OpenCLIP ViT-L/14 (CommonPool.XL), trained on
+      about 10k real and 10k LDM images. Self: +6% AUC on out-of-distribution generators and +13%
+      under impairments (abstract). No independent numbers for the released weights recorded.
+      Apache-2.0 code and in-repo weights (pickle, 5 KB); resize 224 and centre crop, CLIP mean/std.
+      arXiv 2312.00195.
+
+  # ---- Detectors: skip or blocked ----
+
+  - id: univfd-2023
+    title: "Towards Universal Fake Image Detectors that Generalize Across Generative Models"
+    url: https://openaccess.thecvf.com/content/CVPR2023/html/Ojha_Towards_Universal_Fake_Image_Detectors_That_Generalize_Across_Generative_Models_CVPR_2023_paper.html
+    year: 2023
+    venue: "CVPR 2023"
+    topics: [vfm]
+    code: https://github.com/WisconsinAIVision/UniversalFakeDetect
+    weights: https://github.com/WisconsinAIVision/UniversalFakeDetect/tree/main/pretrained_weights
+    notes: >-
+      Linear probe on frozen OpenAI CLIP ViT-L/14 embeddings trained on ProGAN. Self: +15.07 mAP
+      and +25.90% accuracy over prior work. Independent, released weights: AIGI-26 52.9 acc / 53.7
+      AP; arXiv 2602.07814 mean accuracy 0.407; Chameleon 57.22 with 3.18% accuracy on fakes (AIDE
+      paper); Deepfake-Eval-2024 AUC 0.56. Useful only as a sanity baseline. arXiv 2302.10174.
+
+  - id: fatformer-2024
+    title: "Forgery-aware Adaptive Transformer for Generalizable Synthetic Image Detection"
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Liu_Forgery-aware_Adaptive_Transformer_for_Generalizable_Synthetic_Image_Detection_CVPR_2024_paper.html
+    year: 2024
+    venue: "CVPR 2024"
+    topics: [vfm, frequency]
+    code: https://github.com/Michel-liu/FatFormer
+    notes: >-
+      CLIP ViT-L/14 with a forgery-aware adapter (spatial and DWT branches) and language-guided
+      alignment, trained on 4-class ProGAN. Self: GANs 98.4 acc / 99.7 AP, diffusion 95.0 / 98.8.
+      Released checkpoint weak on newer generators in third-party tables (DDA 59.6 mean,
+      Chameleon 51.2; B-Free 52.9/58.2 bAcc). arXiv 2312.16649.
+
+  - id: c2p-clip-2025
+    title: "C2P-CLIP: Injecting Category Common Prompt in CLIP to Enhance Generalization in Deepfake Detection"
+    url: https://ojs.aaai.org/index.php/AAAI/article/view/32772
+    year: 2025
+    venue: "AAAI 2025"
+    topics: [vfm]
+    code: https://github.com/chuangchuangtan/C2P-CLIP-DeepfakeDetection
+    notes: >-
+      LoRA-tuned CLIP ViT-L/14 image encoder guided by category-common prompts during training;
+      inference uses the image encoder and a linear head. Self: +12.4% accuracy over CLIP.
+      Third-party tables: DDA 62.1 mean (Chameleon 51.1), B-Free 60.0/64.2 bAcc. Code unlicensed;
+      weights on Google Drive. arXiv 2408.09647.
+
+  - id: effort-2025
+    title: "Orthogonal Subspace Decomposition for Generalizable AI-Generated Image Detection"
+    url: https://proceedings.mlr.press/v267/yan25b.html
+    year: 2025
+    venue: "ICML 2025"
+    topics: [vfm]
+    code: https://github.com/YZY-stack/Effort-AIGI-Detection
+    notes: >-
+      Effort: SVD of CLIP ViT-L/14 attention weights; the principal subspace stays frozen and the
+      orthogonal residual is trained. Independent: AIGI-26 official checkpoint 47.6 acc / 45.8 AP
+      (below chance), 70.3 when retrained on AIGI-26. Released checkpoints include one trained on
+      Chameleon (contaminates Chameleon evaluations). Code license only a CC BY-NC 4.0 README
+      badge. arXiv 2411.15633.
+
+  - id: ltd-2026
+    title: "Layer Consistency Matters: Elegant Latent Transition Discrepancy for Generalizable Synthetic Image Detection"
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Yang_Layer_Consistency_Matters_Elegant_Latent_Transition_Discrepancy_for_Generalizable_Synthetic_CVPR_2026_paper.html
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [vfm]
+    code: https://github.com/yywencs/LTD
+    notes: >-
+      LTD: frozen CLIP ViT; classifies the discrepancy of latent representations between
+      consecutive layers. Self: +14.35% mean accuracy over its baseline. Independent: AIGI-26
+      official checkpoints 50.0 acc / 49.4 AP (chance), 87.1 when retrained. Code unlicensed.
+      arXiv 2603.10598.
+
+  - id: iapl-2026
+    title: "Towards Generalizable AI-Generated Image Detection via Image-Adaptive Prompt Learning"
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Li_Towards_Generalizable_AI-Generated_Image_Detection_via_Image-Adaptive_Prompt_Learning_CVPR_2026_paper.html
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [vfm]
+    code: https://github.com/liyih/IAPL
+    notes: >-
+      IAPL: CLIP ViT with adapters and image-adaptive prompts tuned per test image (test-time
+      adaptation). Self: UniversalFakeDetect benchmark 95.61 mAcc / 99.32 mAP, GenImage 96.7 /
+      99.5, Chameleon 60.70 / 50.43 (ProGAN training). Independent: AIGI-26 official checkpoint
+      38.8 acc / 41.2 AP, 82.8 when retrained. Code unlicensed; weights on ModelScope. arXiv
+      2508.01603.
+
+  - id: ppm-clip-2026
+    title: "PPM-CLIP: Probabilistic Prompt Modeling for Generalizable AI-Generated Image Detection"
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Wang_PPM-CLIP_Probabilistic_Prompt_Modeling_for_Generalizable_AI-Generated_Image_Detection_CVPR_2026_paper.html
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [vfm]
+    notes: >-
+      Probabilistic prompt modelling for CLIP-based detection. The CVPR page says code will be
+      released and links no repo; github.com/bandaidssssss/PPM_CLIP claims to be the official
+      implementation (unlicensed, checkpoint on ModelScope). AIGI-26 has no official-checkpoint
+      result (69.9 acc / 76.8 AP when retrained). No arXiv version found.
+
+  - id: clipping-the-deception-2024
+    title: "CLIPping the Deception: Adapting Vision-Language Models for Universal Deepfake Detection"
+    url: https://doi.org/10.1145/3652583.3658035
+    year: 2024
+    venue: "ICMR 2024"
+    topics: [vfm]
+    code: https://github.com/sohailahmedkhan/CLIPping-the-Deception
+    notes: >-
+      Compares linear probing, fine-tuning, prompt tuning (CoOp) and adapters on CLIP ViT-L/14 for
+      ProGAN-trained detection. Self: +5.01% mAP and +6.61% accuracy over prior work. No
+      independent numbers recorded; single-image inference not implemented in the repo. arXiv
+      2402.12927.
+
+  - id: mirror-2026
+    title: "MIRROR: Manifold Ideal Reference ReconstructOR for AI-Generated Image Detection"
+    url: https://neurips.cc/virtual/2026/poster/149292
+    year: 2026
+    venue: "NeurIPS 2026"
+    topics: [vfm]
+    notes: >-
+      Frozen DINOv3 ViT-H+ with LoRA and a learnable memory bank of real-image references; scores
+      how well an image's features are reconstructed from the real-image manifold (abstract).
+      Self: +2.1% on 6 standard and +8.1% on 7 in-the-wild benchmarks; 89.6% on the authors'
+      Human-AIGI benchmark. Both official code links returned 404 on 2026-12-03; weights only via a
+      third-party repo (unverified). arXiv 2602.02222 has the title "...ReconstructOR for
+      Generalizable AI-Generated Image Detection".
+
+  # ---- Analyses and preprocessing ----
+
+  - id: simplicity-prevails-2026
+    title: "Simplicity Prevails: The Emergence of Generalizable AIGI Detection in Visual Foundation Models"
+    url: https://arxiv.org/abs/2602.01738
+    year: 2026
+    venue: "arXiv"
+    topics: [vfm, benchmark]
+    notes: >-
+      Linear probes on frozen pooled VFM features trained on GenImage SDv1.4. GenImage accuracy:
+      DINOv3 0.964, SigLIP 2 0.945, Perception Encoder 0.938, MetaCLIP 2 0.892. In the wild
+      (Chameleon, WildRF, SocialRF, CommunityAI): DINOv3 mean 0.940, PE 0.899, MetaCLIP 2 0.842,
+      best specialized detector DDA 0.850. Limits: pure VAE reconstructions are almost never
+      flagged (DINOv3 0.4-7.9% on DDA-COCO); recaptured fakes 64.7%; local edits about 50-60%. No
+      code found. Key independent evidence for the vfm family.
+
+  - id: vfm-why-2026
+    title: "Understanding Why Foundation Models Work for Diffusion-Generated Image Detection"
+    url: https://arxiv.org/abs/2608.12155
+    year: 2026
+    venue: "arXiv"
+    topics: [vfm]
+    notes: >-
+      Cozzolino, Poggi and Verdoliva analyse why foundation-model features detect diffusion images;
+      the abstract attributes it to non-semantic, low-to-mid-frequency distribution differences.
+      No numbers in the abstract. Relevant to the correlation between vfm and frequency passes.
+
+  - id: dinov3-2025
+    title: "DINOv3"
+    url: https://arxiv.org/abs/2508.10104
+    year: 2025
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/facebookresearch/dinov3
+    weights: https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m
+    notes: >-
+      Self-supervised ViT family (ViT-S/B/L/H+ and ConvNeXt distilled from a 7B model; LVD-1689M
+      web and SAT-493M satellite variants). Sizes: L/16 303M (0.6 GB bf16), H+/16 841M (1.7 GB),
+      7B/16 6.7B (13.4 GB). HF weights gated with manual approval, safetensors. DINOv3 License
+      (custom): commercial use allowed, but derivatives must stay under it, trade-control and
+      military-use restrictions, no reverse engineering, terms changeable by Meta. Strongest frozen
+      backbone in Simplicity Prevails and the base of the top NTIRE 2026 entries.
+
+  - id: dinov2-2024
+    title: "DINOv2: Learning Robust Visual Features without Supervision"
+    url: https://arxiv.org/abs/2304.07193
+    year: 2024
+    venue: "TMLR 2024"
+    topics: [backbone]
+    code: https://github.com/facebookresearch/dinov2
+    weights: https://huggingface.co/facebook/dinov2-large
+    notes: >-
+      Self-supervised ViT family; Apache-2.0 code and weights, ungated safetensors on HF (large
+      304M, giant 1.136B, with-registers variants) and timm ports. Backbone of DDA and B-Free.
+      Weaker than DINOv3 as a frozen detector feature (SimLBR ablation). xformers optional.
+
+  - id: siglip2-2025
+    title: "SigLIP 2: Multilingual Vision-Language Encoders with Improved Semantic Understanding, Localization, and Dense Features"
+    url: https://arxiv.org/abs/2502.14786
+    year: 2025
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/google-research/big_vision
+    weights: https://huggingface.co/google/siglip2-so400m-patch16-384
+    notes: >-
+      Apache-2.0 code and weights; So400m (vision 428M) and giant-opt (vision 1.164B) at 384 px,
+      ungated safetensors with transformers and timm ports. Simplicity Prevails probe 0.945 on
+      GenImage; a linear head on SigLIP2-Giant placed 5th in NTIRE 2026 (0.8730 robust AUC).
+
+  - id: perception-encoder-2025
+    title: "Perception Encoder: The best visual embeddings are not at the output of the network"
+    url: https://arxiv.org/abs/2504.13181
+    year: 2025
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/facebookresearch/perception_models
+    weights: https://huggingface.co/facebook/PE-Core-L14-336
+    notes: >-
+      PE-Core models, Apache-2.0 code and weights (official .pt pickles; timm safetensors ports:
+      L14-336 317M, G14-448 1.882B). Simplicity Prevails probe: 0.938 on GenImage, 0.899 mean in
+      the wild. The official install uses xformers CUDA wheels; use timm on mps. Venue unverified.
+
+  - id: eva-clip-2023
+    title: "EVA-CLIP: Improved Training Techniques for CLIP at Scale"
+    url: https://arxiv.org/abs/2303.15389
+    year: 2023
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/baaivision/EVA
+    weights: https://huggingface.co/QuanSun/EVA-CLIP
+    notes: >-
+      EVA-CLIP / EVA-02 CLIP models; MIT code and weights (official .pt pickles; timm
+      eva02_large_patch14_clip_336.merged2b, 304M, safetensors). An EVA-CLIP LoRA fine-tune placed
+      3rd in NTIRE 2026 (0.9251 robust AUC; weights not released). Official code optionally uses
+      xformers, apex and deepspeed.
+
+  - id: eva-clip-18b-2024
+    title: "EVA-CLIP-18B: Scaling CLIP to 18 Billion Parameters"
+    url: https://arxiv.org/abs/2402.04252
+    year: 2024
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/baaivision/EVA
+    weights: https://huggingface.co/BAAI/EVA-CLIP-18B
+    notes: >-
+      EVA-CLIP-8B and -18B, Apache-2.0 on HF (pickle files). 18B does not fit the 24 GB budget; 8B
+      would need about 16 GB in bf16. Listed for completeness; not recommended.
+
+  - id: clip-2021
+    title: "Learning Transferable Visual Models From Natural Language Supervision"
+    url: https://arxiv.org/abs/2103.00020
+    year: 2021
+    venue: "ICML 2021"
+    topics: [backbone]
+    code: https://github.com/openai/CLIP
+    weights: https://huggingface.co/openai/clip-vit-large-patch14
+    notes: >-
+      OpenAI CLIP; MIT code and weights (safetensors on HF). The model card says any deployed use,
+      commercial or not, is currently out of scope (a usage statement, not a license term). Backbone
+      of UnivFD, RINE, DRCT, C2P-CLIP, Effort, FatFormer and OmniAID's CLIP variants.
+
+  - id: openclip-scaling-2023
+    title: "Reproducible scaling laws for contrastive language-image learning"
+    url: https://arxiv.org/abs/2212.07143
+    year: 2023
+    venue: "CVPR 2023"
+    topics: [backbone]
+    code: https://github.com/mlfoundations/open_clip
+    notes: >-
+      OpenCLIP reference paper. Code MIT; LAION weights on HF are MIT, including
+      laion/CLIP-ViT-L-14-CommonPool.XL-s13B-b90K (safetensors), the ClipDet backbone.
+
+  - id: metaclip2-2025
+    title: "Meta CLIP 2: A Worldwide Scaling Recipe"
+    url: https://arxiv.org/abs/2507.22062
+    year: 2025
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/facebookresearch/MetaCLIP
+    weights: https://huggingface.co/facebook/metaclip-2-worldwide-giant
+    notes: >-
+      Worldwide CLIP models (giant 3.63B total). Code and weights CC-BY-NC-4.0 (non-commercial).
+      Simplicity Prevails probe: 0.892 on GenImage, 0.842 mean in the wild. Repo README says NeurIPS
+      2025 spotlight; not confirmed on a proceedings page.
+
+  - id: am-radio-2024
+    title: "AM-RADIO: Agglomerative Vision Foundation Model -- Reduce All Domains Into One"
+    url: https://arxiv.org/abs/2312.06709
+    year: 2024
+    venue: "CVPR 2024"
+    topics: [backbone]
+    code: https://github.com/NVlabs/RADIO
+    notes: >-
+      Original RADIO paper: one student distilled from several foundation-model teachers. Repo code
+      under the NVIDIA Source Code License-NC. Background for C-RADIOv4.
+
+  - id: c-radiov4-2026
+    title: "C-RADIOv4 (Tech Report)"
+    url: https://arxiv.org/abs/2601.17237
+    year: 2026
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/NVlabs/RADIO
+    weights: https://huggingface.co/nvidia/C-RADIOv4-H
+    notes: >-
+      C-RADIOv4-H (652M) and -SO400M (431M), distilled from teachers including DINOv3-7B, SigLIP2-g
+      and SAM3. Weights under the NVIDIA Open Model License (commercial use allowed; custom); repo
+      code non-commercial; HF loading needs trust_remote_code. No detection results found.
