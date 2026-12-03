@@ -1074,3 +1074,561 @@ entries:
       Checked 2026-12-03; last commit 2026-10-06. Weights: HF nvidia/C-RADIOv4-H (652M) and
       -SO400M (431M) under the NVIDIA Open Model License (commercial use allowed; custom); loading
       needs trust_remote_code with several Python files in the HF repo (read and pin a revision).
+
+  # --- reconstruction and zero_shot: docs/survey/reconstruction.md, docs/survey/zero_shot.md ---
+
+  - id: gh-zhendongwang6-dire
+    name: DIRE
+    url: https://github.com/ZhendongWang6/DIRE
+    commit: 1f89fff15f0e478307cdea9abdfe06a52fe7838a
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: dire-2023
+    notes: >-
+      Checked 2026-12-04; last commit 2024-09-26; repository archived. Inference code: yes (DDIM
+      inversion and reconstruction launched with mpiexec; fp16 and CUDA defaults). Weights:
+      ResNet-50 .pth (pickle) on BaiduDrive, RecDrive and OneDrive, sizes unverified, no license
+      stated; needs ADM 256x256_diffusion_uncond.pt (2,211,383,297 B, pickle) from
+      openai/guided-diffusion. No top-level LICENSE; the bundled guided_diffusion folder is MIT.
+
+  - id: gh-miraflow-distildire
+    name: DistilDIRE
+    url: https://github.com/miraflow/DistilDIRE
+    commit: 5de48cf255411b3f47833822e0afec32b2d66e61
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: distildire-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-08-02. Inference code: yes. Weights: Hugging Face
+      yevvonlim/distildire (revision 1318c17f77ec70153365a3cd62d885a87c498e7d, no license on the
+      card): celebahq-distil-dire-34e.pth and imagenet-distil-dire-11e.pth, 282,704,893 B each,
+      pickle; plus the ADM 256x256 checkpoint (pickle).
+
+  - id: gh-yichics-diffusion-noise-feature
+    name: Diffusion Noise Feature (DNF)
+    url: https://github.com/YichiCS/Diffusion-Noise-Feature
+    commit: 1f36193ce88488e9025cf7885882250542ae64b2
+    license: MIT
+    usage: reference
+    paper: dnf-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-01-28; renamed from YichiCS/DNF. Inference code: yes.
+      README says new checkpoints will be released soon. Old checkpoints: Hugging Face
+      toru0035/DNF (revision 47e829921c3eb9a784d766bcca5f589bec7175a8, MIT, 2024-07-03), four
+      res256np_ddim20_{celeba,cnnspot,imagenet,lsun}.pth files of 282,582,155 B, pickle. The
+      diffusion model is hosted on heibox (license unverified). 20 DDIM steps at 256 px.
+
+  - id: gh-chuchad-fire
+    name: FIRE
+    url: https://github.com/Chuchad/FIRE
+    commit: ff1a316d668dc7fb7493ba70448769cf68d6029b
+    license: MIT
+    usage: reference
+    paper: fire-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-05-01. Inference code: yes; .cuda() hard-coded.
+      Weights: Google Drive imagenet_w_adm.pt (file id 1bTVrfyUNcjOKFiP1HlvyE9xNqWLhJrGq) and
+      lsunbedroom_w_adm.pt (file id 1cbaoRMJH9y-reOesTygSvuAU7uz6dNGm), pickle, sizes unverified,
+      no license stated; trained on DiffusionForensics ADM data. Uses the SD 1.5 autoencoder
+      (CreativeML OpenRAIL-M) in fp16.
+
+  - id: gh-luo3300612-lare
+    name: LaRE^2
+    url: https://github.com/luo3300612/LaRE
+    commit: f8b2966449682845cfbf1bb4ccbb0dd599a686ed
+    license: Apache-2.0
+    usage: reference
+    paper: lare2-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-12-03. Training and inference code: yes. Weights:
+      removed by the authors (issue #2), so blocked. Uses the SD 1.5 U-Net.
+
+  - id: gh-nuayhl-timestepgenerating
+    name: Time Step Generating (TSG)
+    url: https://github.com/NuayHL/TimeStepGenerating
+    commit: 8450521c60d44f37a3acffdd591c7c3d6bb2c3bb
+    license: MIT
+    usage: reference
+    paper: tsg-2025
+    notes: >-
+      Checked 2026-12-04 (Drive link on 2026-12-03); last commit 2024-11-21. Inference code: yes. Weights: Google Drive
+      folder 15pFlz_YQibWznzsmy1279mfev4wZ2FAs returns HTTP 404, so blocked. Uses an ADM U-Net.
+
+  - id: gh-anamvasilcoiu-latte-diffusion-detector
+    name: LATTE
+    url: https://github.com/AnaMVasilcoiu/LATTE-Diffusion-Detector
+    commit: 958d5e9b88da263a801dd615d3cdeca2859372b1
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: latte-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-10-20. Training code; no weights. Default backbone
+      SD 2.1, whose weights are no longer publicly downloadable from Stability's Hugging Face repos.
+
+  - id: gh-qixinyi1122-lucky-did
+    name: DID (difference-in-difference)
+    url: https://github.com/Qixinyi1122-lucky/DID
+    commit: 317b36fc99b5d6b2c22f1854a393b9a757c8bdc7
+    license: MIT
+    usage: reference
+    paper: did-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-07-05. Reconstruction, training and evaluation code;
+      no detector checkpoints ("Model weights are not tracked in this repository"). Uses ADM
+      checkpoints from guided-diffusion (MIT, listed in THIRD_PARTY_NOTICES.md); SLURM scripts.
+
+  - id: gh-qingyuliu-rrbd
+    name: R^2BD
+    url: https://github.com/QingyuLiu/RRBD
+    commit: fef8bdd073a0be0131b1f48505373dd30f0797f7
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: r2bd-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2025-05-27. Inference code: no. Holds only sample data of
+      the FaceFake-X evaluation set; README promises code and data after review and says the paper
+      was accepted by TDSC (unverified). No weights.
+
+  - id: gh-openai-guided-diffusion
+    name: guided-diffusion (ADM)
+    url: https://github.com/openai/guided-diffusion
+    commit: 22e0df8183507e13a7813f8d38d51b072ca1e67c
+    license: MIT
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2022-07-15. Dependency of DIRE, DistilDIRE, TSG and DID.
+      Checkpoints linked from the README, e.g. 256x256_diffusion_uncond.pt and lsun_bedroom.pt
+      (2,211,383,297 B each, pickle). Code fp16 and CUDA oriented.
+
+  # ---------------------------------------------------------------- zero_shot
+
+  - id: gh-jonasricker-aeroblade
+    name: AEROBLADE
+    url: https://github.com/jonasricker/aeroblade
+    commit: 50fc2b22c929fdc481757adc4bc81bf98d36f9fc
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: aeroblade-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-12-09. Inference code: yes (diffusers, fp16, device
+      options CUDA or CPU). Weights: autoencoders from CompVis/stable-diffusion-v1-1 (CreativeML
+      OpenRAIL-M), stabilityai/stable-diffusion-2-base (Hugging Face API returns 401: no longer
+      public), kandinsky-community/kandinsky-2-1 (Apache-2.0); LPIPS VGG from
+      richzhang/PerceptualSimilarity. No license: MPAID would re-implement.
+
+  - id: gh-richzhang-perceptualsimilarity
+    name: LPIPS (PerceptualSimilarity)
+    url: https://github.com/richzhang/PerceptualSimilarity
+    commit: 082bb24f84c091ea94de2867d34c4544f68e0963
+    license: BSD-2-Clause
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2023-12-19. LPIPS metric used by AEROBLADE (VGG, layer 2).
+      Small linear-layer weights ship in the repo (pickle); backbones come from torchvision.
+
+  - id: gh-eleven4ai-dtad
+    name: Denoising Trajectory Biases (DTAD)
+    url: https://github.com/Eleven4AI/DTAD
+    commit: da050e7fcc7ab063b9953ad345dee44e697c1b3b
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: dtb-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-02-03. Official code (README links OpenReview
+      2h8vXbEufN). Inference code: yes (ddim_inversion.py, evaluate.py, demo.py); .cuda()
+      hard-coded; fp32 SD 1.5 (runwayml/stable-diffusion-v1-5, which now redirects to the
+      stable-diffusion-v1-5 mirror, CreativeML OpenRAIL-M); BLIP model_base_capfilt_large.pth
+      (pickle) from Salesforce storage; OpenAI CLIP ViT-L/14. Vendors diffusers 0.11.1
+      (Apache-2.0) and BLIP code (BSD-3-Clause upstream). New-generator test set on Zenodo
+      (record 15468713).
+
+  - id: gh-jiangw-0-eries
+    name: EIRES
+    url: https://github.com/jiangw-0/ERIES
+    commit: e91a34c9d6b44b6de456b8c66e22ea30ce121e6c
+    license: MIT
+    usage: reference
+    paper: eires-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-08-23. Repository name misspelt (paper: EIRES).
+      Inference code: yes. MIT, but parts are adapted from AEROBLADE's unlicensed code, so the
+      provenance of those parts is unclear. Needs an image editor at test time (ERNIE-iRAG-Edit
+      or a FLUX.1 model) plus the SD 1.5 autoencoder.
+
+  - id: gh-iamsaugatpandey-deja-vae
+    name: Deja VAE
+    url: https://github.com/iamsaugatpandey/deja-vae
+    commit: 6cf130e93429c236644850f0f924c9b78440438f
+    license: MIT
+    usage: reference
+    paper: deja-vae-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-12-03. Experiment code run on an Apple M5 with MPS;
+      per-image scores for RIGID, AEROBLADE, SimLBR and Deja VAE variants on GenImage, Chameleon
+      and Synthbuster; size-matching lists. Weights: DINOv3 ViT-L/16 (DINOv3 License, gated) and
+      stabilityai/sd-vae-ft-mse (MIT); release of the trained heads not stated. Includes
+      robustness-evaluation scripts.
+
+  - id: gh-tmlr-group-wepe
+    name: WePe
+    url: https://github.com/tmlr-group/WePe
+    commit: 51fafc02739a71f26a65ed6190104ef1f6b3d297
+    license: MIT
+    usage: reference
+    paper: wepe-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-02-03. Inference code: yes (wepe.py; no README).
+      Weights: DINOv2 ViT-L/14 loaded twice through torch.hub (Apache-2.0). Picks the best
+      threshold on test labels (oracle); MPAID needs a calib threshold.
+
+  - id: gh-tmlr-group-conv
+    name: ConV
+    url: https://github.com/tmlr-group/ConV
+    commit: e86054a79bc3e58bdc4342d5ca1771bce18b515d
+    license: MIT
+    usage: reference
+    paper: conv-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-12-17; identical copy at junnie00/ConV (same HEAD).
+      Inference code: yes for training-free ConV; F-ConV training scripts, no F-ConV weights.
+      DINOv2 ViT-L/14 through torch.hub (Apache-2.0); .cuda() and fp16 hard-coded; oracle
+      threshold on test labels.
+
+  - id: gh-dav-joy-thon-dend-detection
+    name: DEnD
+    url: https://github.com/dav-joy-thon/DEnD-Detection
+    commit: 2bb0b2ecb19cad081a20852f73ac75906f269ff1
+    license: MIT
+    usage: reference
+    paper: dend-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-05-12. Inference code: yes (detect.py). DINOv2 through
+      torch.hub (Apache-2.0); .half().cuda() hard-coded. Scores are computed within batches drawn
+      separately from the real and fake folders, and the threshold is picked on test labels.
+
+  - id: gh-sungikchoi-warpad
+    name: WaRPAD
+    url: https://github.com/sungikchoi/WaRPAD
+    commit: 59f2b382171e579f2b7e180165b327f10332152b
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: warpad-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-01-14. Inference code: yes (GenImage replication
+      scripts). DINOv2 ViT-L/14 through torch.hub (Apache-2.0) and pytorch_wavelets; CUDA
+      hard-coded. No license: MPAID would re-implement from the paper.
+
+  - id: gh-fujitsuresearch-domain-adaptive-image-detection
+    name: CLIDE (domain-adaptive-image-detection)
+    url: https://github.com/FujitsuResearch/domain-adaptive-image-detection
+    commit: 9ce640e57233374aa4e3f82a23d5c7d31b9f278d
+    license: "CC-BY-NC-4.0 with an added patent-reservation notice"
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: clide-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-01-18. Inference code: yes, plus an unofficial ZED
+      implementation based on SReC's evaluation code. LICENSE: CC BY-NC 4.0, "Commercial use of
+      this software or any derivative works is strictly prohibited", patent rights reserved.
+      Weights: openai/clip-vit-large-patch14 (model card states no license; OpenAI CLIP code
+      repo MIT); 5,000 COCO reference images.
+
+  - id: gh-grip-unina-zed
+    name: ZED
+    url: https://github.com/grip-unina/ZED
+    commit: 936107b815f649e638e1b80b50f96e9679c0bbb6
+    license: "GRIP-UNINA software licence (custom; informational and nonprofit use only)"
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: zed-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-09-26. Inference code: no (placeholder, "Code: Coming
+      Soon"). No weights. A re-implementation would build on caoscott/SReC (MIT).
+
+  - id: gh-caoscott-srec
+    name: SReC
+    url: https://github.com/caoscott/SReC
+    commit: d18c442486aa4fd1e7ee860194de04a3b94fc732
+    license: MIT
+    usage: reference
+    paper: srec-2020
+    notes: >-
+      Checked 2026-12-04; last commit 2020-04-08. Lossless coder used by ZED. Weights in the repo:
+      models/openimages.pth (18,412,347 B) and models/imagenet64.pth (22,283,947 B), pickle, MIT.
+      The arithmetic coder (torchac) is only needed for actual compression, not for the
+      theoretical code length ZED uses.
+
+  - id: gh-jonathanbrok-manifold-induced-biases-for-zero-shot-and-few-shot-detection-of-generated-images
+    name: Manifold Induced Biases
+    url: https://github.com/JonathanBrok/Manifold-Induced-Biases-for-Zero-shot-and-Few-shot-Detection-of-Generated-Images
+    commit: 1e42a51a366fb61155c573778e830cee4349ad5e
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: manifold-induced-biases-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-03-01. Inference code: yes. Weights: SD v1.4
+      (CreativeML OpenRAIL-M), llava-hf/llava-1.5-7b-hf (Llama 2 license), CLIP ViT-L/14. 7B
+      captioner makes it a deep-profile, sequential-loading job on 24 GB.
+
+  - id: gh-ductai199x-forensic-self-descriptions-cvpr25
+    name: Forensic Self-Descriptions (FSD)
+    url: https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25
+    commit: 50f2eae06efdac2e5a33f407ca9a27a2295133ac
+    license: CC-BY-NC-SA-4.0
+    license_flags: [non-commercial, copyleft]
+    usage: reference
+    paper: forensic-self-descriptions-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-03-15. Inference code: yes (detector, CLI, demo).
+      Weights: GitHub release v1.2.0 (2026-03-15): fre.pt 9,861 B, fsd_transforms.pt 42,177,409 B,
+      gmm.pt 14,786,229 B, config.json 634 B (default z-score threshold -2.0, max size 1024);
+      attribution_transforms.pt 26,253,901 B and source_gmms.pt 206,992,755 B. All .pt are pickle,
+      loaded with weights_only=True. No separate weights license; repo license presumably applies.
+      Per-image constrained least squares in float64; device "auto" picks CUDA or CPU (no MPS).
+      Training data of the released transforms not stated.
+
+  # --- mllm: docs/survey/mllm.md ---
+
+  - id: gh-qwenlm-qwen3-vl
+    name: Qwen3-VL
+    url: https://github.com/QwenLM/Qwen3-VL
+    commit: "96588727e44c78b25ba03ea03b8e12f7e64fd0da"
+    license: Apache-2.0
+    usage: reference
+    paper: qwen3-vl-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-01-30. The QwenLM/Qwen2.5-VL URL redirects here.
+      Inference code: usage examples; the models load through Hugging Face transformers. Weights:
+      Qwen/Qwen3-VL-8B-Instruct on HF, safetensors, 17.5 GB bf16, Apache-2.0, no flags;
+      mlx-community 8-bit (9.9 GB) and official GGUF ports. No CUDA-only parts for plain
+      transformers inference. Candidate base for a zero-shot logit pass (deep profile, 8-bit).
+
+  - id: gh-intmegroup-dfbench
+    name: DFBench
+    url: https://github.com/IntMeGroup/DFBench
+    commit: "9350fba82b07f16182e38d679946f05b1c3642d4"
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: dfbench-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-08-06. No LICENSE file. Inference code: evaluation
+      scripts, including evaluate_logit.py, which scores LMMs by the log-probabilities of answer
+      options A/B (a reference for MPAID's logit scoring; not to be copied without a license).
+      Weights: none released for MoA-DF; users train their own LoRA. README claims ACM MM 2025
+      (unverified).
+
+  - id: gh-erictan7-veritaspp
+    name: Veritas++
+    url: https://github.com/EricTan7/VeritasPP
+    commit: "9a1f00ba0ecd89e51fc7de676928ccd294ae4f48"
+    license: Apache-2.0
+    usage: reference
+    paper: veritaspp-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-08-25. ms-swift fork for training. Inference code: yes,
+      a vLLM server plus a short OpenAI-client script (system prompt asks for the verdict in
+      <answer> tags; temperature 0.7; enable_thinking false). Weights: EricTan7/VeritasPP on HF
+      (rev 22ba6c6b9f623755c1a68a9816b83a0540039829), safetensors, 4 shards, 17.55 GB bf16,
+      Qwen3VLForConditionalGeneration, Apache-2.0 per the card (no other text), no flags; also on
+      ModelScope. vLLM is CUDA-oriented, but the checkpoint is a standard Qwen3-VL that loads with
+      transformers. Needs 8-bit to fit the 13.4 GB budget.
+
+  - id: gh-erictan7-veritas
+    name: Veritas
+    url: https://github.com/EricTan7/Veritas
+    commit: "d384e81dc73f838a3a0c8c1a44d9b8976bd5788b"
+    license: Apache-2.0
+    usage: reference
+    paper: veritas-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-07-30. Inference code: yes (ms-swift commands in the
+      README). Weights: on ModelScope (not inspected). Face deepfakes only (HydraFake), out of
+      MPAID v1 scope; listed for lineage with Veritas++.
+
+  - id: gh-l8cv-busterx
+    name: BusterX
+    url: https://github.com/l8cv/BusterX
+    commit: "0463afa2b12264783e7a8785633f0578440bc994"
+    license: BSD-3-Clause
+    usage: reference
+    paper: busterxpp-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-11-13. Hosts BusterX (video) and BusterX++ (image and
+      video); the 2026/06 revised edition moved both to Qwen3.5. Inference code: evaluation
+      through vLLM; uv project on ms-swift with DAPO and GSPO training scripts; default CUDA 12.
+      Weights: l8cv/BusterX-plusplus on HF (rev 4ec963385d7529015cb079afcf7ab2026cf60327),
+      safetensors, 10.37 GB, Qwen3_5ForConditionalGeneration on Qwen/Qwen3.5-4B (Apache-2.0),
+      MIT, gated with automatic approval (click-through); the 2025 version
+      l8cv/BusterX-plusplus-2025 (Qwen2.5-VL-7B, 16.6 GB) is manually gated. Repo description
+      claims NeurIPS 2026 and EACL 2027 Findings (unverified).
+
+  - id: gh-wyczzy-aigi-holmes
+    name: AIGI-Holmes
+    url: https://github.com/wyczzy/AIGI-Holmes
+    commit: "bae30b9e807230255a9f3fd18c9c64c08805b427"
+    license: Apache-2.0
+    usage: reference
+    paper: aigi-holmes-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-07-22. Inference code: partial (a vLLM server command
+      with logits_processor_zoo; visual-expert and SFT training code); the README TODO still lists
+      weights, collaborative decoding, DPO code and vLLM inference as not released. Weights:
+      zzy0123/AIGI-Holmes-Model on HF (rev 98e2fd6423797b05e18a19ea26c994351384fdb6, uploaded
+      2025-09-11 by the account that hosts the official dataset, not linked from the README),
+      safetensors, 4 shards, 15.14 GB fp16, LlavaNextForConditionalGeneration
+      (Mistral-7B-Instruct-v0.2 plus CLIP ViT-L/14-336), card license Apache-2.0 only; visual
+      experts not included. Training data Holmes-Set is CC-BY-NC-SA-4.0 (weights trained on NC
+      data).
+
+  - id: gh-opendatalab-fakevlm
+    name: FakeVLM
+    url: https://github.com/opendatalab/FakeVLM
+    commit: "fdcdcf111ecaff13ded65e32ce34d04cf876bc6f"
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: fakevlm-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-09-24. No LICENSE file. Inference code: yes (eval.sh and
+      eval_vllm.py); training on lmms-finetune; flash-attn in the install. Weights: lingcco/fakeVLM
+      on HF (rev dce9e88df7d1053e72af197c1bd3c61c94089e96), safetensors, 3 shards, 14.13 GB,
+      LlavaForConditionalGeneration from llava-1.5-7b-hf, no model card and no license; base under
+      the Llama 2 Community License (custom). Blocked for MPAID until licensed.
+
+  - id: gh-hzlsaber-so-fake
+    name: So-Fake
+    url: https://github.com/hzlsaber/So-Fake
+    commit: "f81d1b6a37799ec1a794203af9a94cbfa578010b"
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: so-fake-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-08-01. No LICENSE file. Inference code: yes, an
+      inference-only So-Fake-R1 release on ms-swift (swift 4.3.0.dev0) with CUDA environment
+      variables; observer up to 384 and decision maker up to 512 new tokens. Weights:
+      saberzl/So-Fake-R1 on HF (rev 405368dfe83ea0a9f19b9e15884246fbb49066c4): two LoRA adapters
+      (safetensors, 0.16 GB each, r16) and four provider heads (.pt pickle, 1-2.3 MB each, with
+      SHA256SUMS); base Qwen/Qwen2.5-VL-7B-Instruct (Apache-2.0) not included; no license on the
+      weights. So-Fake-OOD is CC-BY-NC-4.0. Blocked until licensed.
+
+  - id: gh-hzlsaber-sida
+    name: SIDA
+    url: https://github.com/hzlsaber/SIDA
+    commit: "6b1c3aa9097a79849ea7aae95601854763014a9d"
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: sida-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-08-06. No LICENSE file. Inference code: yes (chat and
+      test scripts); model/SIDA.py hard-codes .cuda(); DeepSpeed. Weights: saberzl/SIDA-7B (rev
+      5caf72a8a535473ab1c12e57115cdf86e198bd61, 16.16 GB) and saberzl/SIDA-13B (rev
+      d62e8c3698687389318330fb5b38dad5f32308e0, 28.77 GB), pickle .bin shards, license llama2
+      (custom), with "-description" variants; SAM ViT-H needed separately. SID-Set is CC-BY-4.0.
+
+  - id: gh-zhipeixu-fakeshield
+    name: FakeShield
+    url: https://github.com/zhipeixu/FakeShield
+    commit: "b22717d7d524cbf617b8841d488d1edf56ceb7f3"
+    license: Apache-2.0
+    usage: reference
+    paper: fakeshield-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-02-21. Inference code: yes (CLI demo, Docker). Python
+      3.9, PyTorch 1.13, CUDA 11.6, mmcv ops and flash-attn: CUDA-only. Weights:
+      zhipeixu/fakeshield-v1-22b on HF (rev db861d30d9dc842fde855d95170e24a7a86d5a8a), 44.16 GB:
+      DTE-FDM safetensors (about 27.3 GB), MFLM pickle .bin (16.75 GB) and DTG.pth (pickle,
+      94 MB); card Apache-2.0, but the LLaVA-1.5-13B base is under the Llama 2 license (custom).
+      Editing and localization track only.
+
+  - id: gh-opendatalab-legion
+    name: LEGION
+    url: https://github.com/opendatalab/LEGION
+    commit: "d21535dd45f6fea509337a83095966f0b86ac924"
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: legion-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2025-10-22. No LICENSE file. Inference code: yes for
+      localization and explanation; mmcv 1.4.7 ops (CUDA). The README says the final weights were
+      lost; only the intermediate localization/explanation weights khr0516/legion_LE remain (rev
+      f8c28b349ccbb0b5d4240c9eb82beaa9a2586ffa, pickle .bin, 16.75 GB, no card or license). The
+      detection head (MLP on CLIP features, ProGAN-trained) would have to be retrained: blocked.
+
+  - id: gh-nctu-eva-lab-antifakeprompt
+    name: AntifakePrompt
+    url: https://github.com/nctu-eva-lab/AntifakePrompt
+    commit: "e261aa6ee4c398f63a36c08b7ebad3455dc1428e"
+    license: BSD-3-Clause
+    usage: reference
+    paper: antifakeprompt-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2024-08-15. LAVIS fork (LICENSE.txt with the Salesforce
+      copyright). Inference code: yes, test.py for one image or folders, cuda with cpu fallback,
+      224 px input. Weights: two prompt checkpoints on Google Drive fetched with gdown
+      (COCO_150k_SD3_SD2IP.pth, 91.81% average accuracy; a LaMa variant, 94.50%), pickle .pth,
+      size and license unverified; plus the Salesforce InstructBLIP .pth (pickle) and Vicuna-7B
+      v1.3 (non-commercial license). Independent DFBench result of 9.2% on modern generators:
+      skip.
+
+  - id: gh-yixuanli423-fakescope
+    name: FakeScope
+    url: https://github.com/Yixuanli423/FakeScope
+    commit: "fe2d440e97d9c61dc2ab3c80de4e27dc4694cad2"
+    license: "FakeScope Academic Research License 1.0"
+    license_flags: [non-commercial, research-only, custom]
+    usage: reference
+    paper: fakescope-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-10-27 (the old Yixuan423/FakeScope URL redirects).
+      Inference code: yes, including logit export for FakeScope-L. License dated 2026-10-27:
+      non-commercial academic research only; forbids production or operational use, detection or
+      verification services, and use to inform real-world decisions (earlier repo versions were
+      MIT). Weights: FakeScope/llava_1.5_fakeinstruct_v3 (safetensors, rev
+      75bb2745e1cfce34cb8bfc1a9f60109db2fdcd3f) and FakeScope/mplug_owl_2_fakeinstruct_v3 (pickle
+      .bin, rev 4e7146f6bc4626da4cdcb9cf050c59ff8ae31aeb), gated with manual approval, no card or
+      license; Llama 2 lineage. Blocked for MPAID.
+
+  - id: gh-pris-cv-fakereasoning
+    name: FakeReasoning
+    url: https://github.com/PRIS-CV/FakeReasoning
+    commit: "95ffbad65eef50ecfcab0487a66913071511e3fd"
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: fakereasoning-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-04-20 (default branch master). No top-level LICENSE;
+      the vendored dinov2-main folder keeps its own license. Inference code: yes (single-image
+      inference and MMFR evaluation scripts); torch 2.1.2+cu121, flash-attn, a GPU with at least
+      30 GB. Weights: AnnaGao/FakeReasoning on HF (rev d9c2f44dfac6ec74660bc9b0fb35c2d49bad2702),
+      safetensors, 28.61 GB, llava_llama, card Apache-2.0; also needs the DINOv2 ViT-L/14 .pth
+      (pickle) and the MoF_Models base (no license on its card). MMFR-Dataset is
+      CC-BY-NC-SA-4.0. Too large for 24 GB unquantized; no MLX or GGUF path.
+
+  - id: gh-pi3ai-ivy-fake
+    name: Ivy-Fake
+    url: https://github.com/Pi3AI/Ivy-Fake
+    commit: "2226744e76fe1d95d8c9d15c757f611a9a983bb2"
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: ivy-fake-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2025-12-11. No LICENSE file. Inference code: partial
+      (explanation-evaluation scripts that call an OpenAI-compatible API, plus an ms-swift copy);
+      the model card shows a transformers snippet. Weights: AI-Safeguard/Ivy-Fake on HF (rev
+      aadb4ce6c7f5c085f9af57fbfd87625a8c9733c3), safetensors, 7.54 GB, qwen2_5_vl, no license
+      stated; base Qwen2.5-VL-3B-Instruct is under the Qwen Research License (non-commercial).
+      Blocked.

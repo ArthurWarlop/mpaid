@@ -1089,3 +1089,997 @@ entries:
       C-RADIOv4-H (652M) and -SO400M (431M), distilled from teachers including DINOv3-7B, SigLIP2-g
       and SAM3. Weights under the NVIDIA Open Model License (commercial use allowed; custom); repo
       code non-commercial; HF loading needs trust_remote_code. No detection results found.
+
+  # --- reconstruction and zero_shot: docs/survey/reconstruction.md, docs/survey/zero_shot.md ---
+
+  - id: dire-2023
+    title: "DIRE for Diffusion-Generated Image Detection"
+    url: https://openaccess.thecvf.com/content/ICCV2023/html/Wang_DIRE_for_Diffusion-Generated_Image_Detection_ICCV_2023_paper.html
+    year: 2023
+    venue: "ICCV 2023"
+    topics: [reconstruction]
+    code: https://github.com/ZhendongWang6/DIRE
+    weights: https://rec.ustc.edu.cn/share/ec980150-4615-11ee-be0a-eb822f25e070
+    notes: >-
+      DDIM inversion and reconstruction with a pixel-space ADM model (20+20 steps), ResNet-50
+      trained on the absolute reconstruction error. Near-perfect self-reported results on its
+      DiffusionForensics benchmark, which stores reals as JPEG q95 and fakes as PNG: with both
+      JPEG-compressed DIRE falls to 0.500-0.502 accuracy and format conversion alone gives
+      0.997-0.999 (AEROBLADE appendix, independent). Independent tables put it near chance:
+      AEROBLADE AP 0.457-0.513 and TPR 0 at 5% FPR; Chameleon (AIDE paper, retrained) 58-60%
+      accuracy with 2-12% of fakes detected; B-Free tables about 50% balanced accuracy; CO-SPY
+      (retrained) Co-Spy-Bench AP 81.8 / acc 63.4. 2.8 s per image on an RTX A6000 (TSG paper).
+      Verdict skip.
+
+  - id: fake-or-jpeg-2024
+    title: "Fake or JPEG? Revealing Common Biases in Generated Image Detection Datasets"
+    url: https://arxiv.org/abs/2403.17608
+    year: 2024
+    venue: "arXiv"
+    topics: [benchmark, dataset]
+    notes: >-
+      Shows that GenImage reals are mostly JPEG (quality about 96) while fakes are PNG, and that
+      image sizes differ by class; detectors learn these shortcuts. Training on JPEG- and
+      size-controlled data improves cross-generator accuracy (ResNet-50 71.68 to 82.74%, Swin-T
+      74.09 to 85.83% with size control) and robustness (+13.26 points at JPEG 95). It does not
+      evaluate DIRE; the DIRE format finding is in AEROBLADE's appendix. Relevant to MPAID's data
+      protocol: re-encode both classes identically.
+
+  - id: distildire-2024
+    title: "DistilDIRE: A Small, Fast, Cheap and Lightweight Diffusion Synthesized Deepfake Detection"
+    url: https://arxiv.org/abs/2406.00856
+    year: 2024
+    venue: "ICML 2024 Workshop on Foundation Models in the Wild"
+    topics: [reconstruction]
+    code: https://github.com/miraflow/DistilDIRE
+    weights: https://huggingface.co/yevvonlim/distildire
+    notes: >-
+      Distils DIRE into a ResNet-50 on the image plus a one-step ADM noise prediction; 3.2 times
+      faster than DIRE (self). Checkpoints trained on CelebA-HQ and ImageNet ADM-era data.
+      Independent: Deepfake-Eval-2024 off-the-shelf AUC 0.52, accuracy 0.61 (0.56 AUC after
+      fine-tuning). No license on code or weights. Verdict skip.
+
+  - id: dnf-2025
+    title: "Diffusion Noise Feature: Accurate and Fast Generated Image Detection"
+    url: https://doi.org/10.3233/FAIA250925
+    year: 2025
+    venue: "ECAI 2025"
+    topics: [reconstruction]
+    code: https://github.com/YichiCS/Diffusion-Noise-Feature
+    weights: https://huggingface.co/toru0035/DNF
+    notes: >-
+      Noise estimated along a 20-step DDIM inverse process of a pixel-space diffusion model,
+      classified by a ResNet-50. 99.8% accuracy on LSUN-Bedroom-based tests (self); the latest
+      arXiv version (2312.02625) acknowledges format bias. No independent evaluation found. Old
+      checkpoints MIT on Hugging Face (pickle); new ones announced. Verdict skip: narrow,
+      format-biased training data.
+
+  - id: fire-2025
+    title: "FIRE: Robust Detection of Diffusion-Generated Images via Frequency-Guided Reconstruction Error"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Chu_FIRE_Robust_Detection_of_Diffusion-Generated_Images_via_Frequency-Guided_Reconstruction_Error_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [reconstruction, frequency]
+    code: https://github.com/Chuchad/FIRE
+    weights: https://drive.google.com/file/d/1bTVrfyUNcjOKFiP1HlvyE9xNqWLhJrGq
+    notes: >-
+      SD 1.5 autoencoder reconstruction with a learned frequency mask (ESPCN-based) and a ResNet-50.
+      About 100% on DiffusionForensics; on the authors' LAION-real sets AUC 72.0 (DALL-E 3), 78.1
+      (Kandinsky 3), 66.2 (Midjourney) (self). No independent evaluation found. Released checkpoints
+      are trained on DiffusionForensics ADM data (format-biased). Verdict skip.
+
+  - id: lare2-2024
+    title: "LaRE^2: Latent Reconstruction Error Based Method for Diffusion-Generated Image Detection"
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Luo_LaRE2_Latent_Reconstruction_Error_Based_Method_for_Diffusion-Generated_Image_Detection_CVPR_2024_paper.html
+    year: 2024
+    venue: "CVPR 2024"
+    topics: [reconstruction]
+    code: https://github.com/luo3300612/LaRE
+    notes: >-
+      Single-step latent reconstruction error of the SD 1.5 U-Net (t = 200, ensemble of 4) with an
+      error-guided feature refinement module, trained on GenImage. +11.9 accuracy and +12.1 AP on
+      GenImage, 8 times faster than DIRE (self). Third-party re-runs: 77.91% average GenImage
+      accuracy (DEnD paper), 75.6% (TSG paper). Weights were removed from the repo: blocked.
+
+  - id: fakeinversion-2024
+    title: "FakeInversion: Learning to Detect Images from Unseen Text-to-Image Models by Inverting Stable Diffusion"
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Cazenavette_FakeInversion_Learning_to_Detect_Images_from_Unseen_Text-to-Image_Models_by_CVPR_2024_paper.html
+    year: 2024
+    venue: "CVPR 2024"
+    topics: [reconstruction]
+    notes: >-
+      Text-conditioned Stable Diffusion inversion features plus the image, classifier trained on SD
+      fakes and LAION reals; evaluation pairs each fake with reals found by reverse image search.
+      The project page (https://fake-inversion.github.io/) links a zip of code, URLs and prompts
+      (contents unverified); no weights. Blocked.
+
+  - id: tsg-2025
+    title: "Time Step Generating: A Universal Synthesized Deepfake Image Detector"
+    url: https://doi.org/10.1145/3743093.3770967
+    year: 2025
+    venue: "ACM MMAsia 2025"
+    topics: [reconstruction]
+    code: https://github.com/NuayHL/TimeStepGenerating
+    notes: >-
+      Features from a pretrained ADM U-Net at a small time step (t = 0 to 50), ResNet-50
+      classifier, no inversion. Average accuracy 94.9% versus LaRE^2 75.6% and DIRE 61.8% on its
+      benchmark; 0.26 s per image versus 2.8 s for DIRE on an RTX A6000 (self). arXiv 2411.11016.
+      The Google Drive weights folder returns 404: blocked.
+
+  - id: latte-2025
+    title: "LATTE: Latent Trajectory Embedding for Diffusion-Generated Image Detection"
+    url: https://arxiv.org/abs/2507.03054
+    year: 2025
+    venue: "arXiv"
+    topics: [reconstruction]
+    code: https://github.com/AnaMVasilcoiu/LATTE-Diffusion-Detector
+    notes: >-
+      Embeds the latent trajectory over several denoising steps (default SD 2.1, no longer public)
+      and trains a classifier. On Chameleon it reports 63.8 and 68.3 against AIDE's 62.6 and 65.8
+      (self). No license, no weights: blocked.
+
+  - id: sedid-2023
+    title: "Exposing the Fake: Effective Diffusion-Generated Images Detection"
+    url: https://arxiv.org/abs/2307.06272
+    year: 2023
+    venue: "arXiv"
+    topics: [reconstruction]
+    notes: >-
+      SeDID: stepwise error of diffusion inversion and denoising at selected time steps as
+      classifier features. arXiv comment: AdvML-Frontiers workshop at ICML 2023 (not checked on the
+      workshop site). No code or weights found: blocked.
+
+  - id: did-2026
+    title: "A Difference-in-Difference Approach to Detecting AI-Generated Images"
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Qi_A_Difference-in-Difference_Approach_to_Detecting_AI-Generated_Images_CVPR_2026_paper.html
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [reconstruction]
+    code: https://github.com/Qixinyi1122-lucky/DID
+    notes: >-
+      Second-order residual |x - x'| - |x' - x''| from two successive ADM reconstructions, with
+      ResNet-50 branches on first- and second-order maps fused by voting; claims better
+      generalisation with limited or mismatched training data (self). arXiv 2602.23732. Code is
+      MIT but no detector checkpoints are released: blocked. Twice DIRE's compute.
+
+  - id: deua-2025
+    title: "Diffusion Epistemic Uncertainty with Asymmetric Learning for Diffusion-Generated Image Detection"
+    url: https://openaccess.thecvf.com/content/ICCV2025/html/Huang_Diffusion_Epistemic_Uncertainty_with_Asymmetric_Learning_for_Diffusion-Generated_Image_Detection_ICCV_2025_paper.html
+    year: 2025
+    venue: "ICCV 2025"
+    topics: [reconstruction]
+    notes: >-
+      DEUA: diffusion epistemic uncertainty (Laplace approximation) as a feature, with an
+      asymmetric loss to train the classifier. arXiv 2601.14625. No code or weights found: blocked.
+
+  - id: r2bd-2026
+    title: "R$^2$BD: A Reconstruction-Based Method for Generalizable and Efficient Detection of Fake Images"
+    url: https://arxiv.org/abs/2601.08867
+    year: 2026
+    venue: "arXiv"
+    topics: [reconstruction]
+    code: https://github.com/QingyuLiu/RRBD
+    notes: >-
+      Trained unified reconstruction model (G-LDM) and a residual bias module for one-step
+      detection; claims 22 times faster than multi-step reconstruction methods (self). The repo
+      README says accepted by IEEE TDSC (unverified) and holds only sample data of a face dataset
+      (FaceFake-X); no code, no weights, no license: blocked.
+
+  - id: sare-2025
+    title: "Semantic-Aware Reconstruction Error for Detecting AI-Generated Images"
+    url: https://arxiv.org/abs/2508.09487
+    year: 2025
+    venue: "arXiv"
+    topics: [reconstruction]
+    notes: >-
+      Semantic difference between an image and its caption-guided reconstruction, fused into a
+      trained backbone detector by cross-attention; GenImage and ForenSynths results (self). No
+      code found: blocked.
+
+  - id: red-2026
+    title: "RED: Reconstruction Evolution Dynamics for Generalizable AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2609.36822
+    year: 2026
+    venue: "arXiv"
+    topics: [reconstruction]
+    notes: >-
+      Scale-wise token predictability across coarse-to-fine reconstruction states, aggregated by a
+      trained module. Code promised on acceptance; nothing released: blocked.
+
+  - id: grre-2026
+    title: "GRRE: Leveraging G-Channel Removed Reconstruction Error for Robust Detection of AI-Generated Images"
+    url: https://arxiv.org/abs/2601.02709
+    year: 2026
+    venue: "arXiv"
+    topics: [reconstruction]
+    notes: >-
+      Reconstruction error after removing and reconstructing the green channel, as a detection
+      signal. No code found: blocked.
+
+  - id: find-2026
+    title: "FIND: A Simple yet Effective Baseline for Diffusion-Generated Image Detection"
+    url: https://arxiv.org/abs/2603.14220
+    year: 2026
+    venue: "arXiv"
+    topics: [reconstruction]
+    notes: >-
+      Forgery identification via noise disturbance: a binary classifier on noise-disturbed images,
+      replacing reconstruction. arXiv comment says AAAI'26 (not checked on the AAAI site). No code
+      found: blocked.
+
+  - id: gfre-2026
+    title: "Fast and Generalizable AI-Generated Image Detection via Model-Agnostic Feature Reconstruction"
+    url: https://ijcai.org/proceedings/2026/131
+    year: 2026
+    venue: "IJCAI 2026"
+    topics: [reconstruction, vfm]
+    notes: >-
+      GFRE: a lightweight autoencoder trained to reconstruct general-purpose visual representations;
+      reconstruction stability differs between real and generated images. No code found: blocked.
+
+  - id: fragile-reconstruction-2026
+    title: "Fragile Reconstruction: Adversarial Vulnerability of Reconstruction-Based Detectors for Diffusion-Generated Images"
+    url: https://arxiv.org/abs/2604.12781
+    year: 2026
+    venue: "arXiv"
+    topics: [reconstruction, benchmark]
+    notes: >-
+      Adversarial-robustness study of reconstruction-based detectors; cited only as a caveat for
+      the family. Not a detector.
+
+  - id: recon-adversarial-2026
+    title: "Training-Free Reconstruction-Based AI-Generated Image Detectors Are Inherently Vulnerable to Adversarial Examples"
+    url: https://arxiv.org/abs/2608.16646
+    year: 2026
+    venue: "arXiv"
+    topics: [reconstruction, zero_shot, benchmark]
+    notes: >-
+      Demchenko, Ricker and Fischer (overlapping authors with AEROBLADE): adversarial-robustness
+      study of training-free autoencoder-reconstruction detectors. arXiv comment: AI4MFDD workshop
+      at ECCV 2026. Cited only as a caveat. Not a detector.
+
+  - id: recovery-blackbox-2025
+    title: "Where's the Liability in the Generative Era? Recovery-based Black-Box Detection of AI-Generated Content"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Bai_Wheres_the_Liability_in_the_Generative_Era_Recovery-based_Black-Box_Detection_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [reconstruction]
+    notes: >-
+      Corrupt-and-recover test of whether a specific model generated an image, using the model's
+      API (or a trained surrogate when masked inputs are unsupported). Not pursued: needs vendor
+      APIs or training, which MPAID's local-only rules exclude.
+
+  # ---------------------------------------------------------------- zero_shot
+
+  - id: aeroblade-2024
+    title: "AEROBLADE: Training-Free Detection of Latent Diffusion Images Using Autoencoder Reconstruction Error"
+    url: https://openaccess.thecvf.com/content/CVPR2024/html/Ricker_AEROBLADE_Training-Free_Detection_of_Latent_Diffusion_Images_Using_Autoencoder_Reconstruction_CVPR_2024_paper.html
+    year: 2024
+    venue: "CVPR 2024"
+    topics: [zero_shot, reconstruction]
+    code: https://github.com/jonasricker/aeroblade
+    notes: >-
+      Training-free: LPIPS (VGG layer 2) distance between an image and its autoencoder
+      reconstruction, minimised over SD1, SD2 and Kandinsky 2.1 autoencoders. AP 0.978-0.999 on
+      latent-diffusion generators (self). Independent (Deja VAE, real-only thresholds): TPR at 5%
+      FPR 56.8% GenImage, 5.2% Chameleon, 8.9% Synthbuster, with 22.9-48.0% of degraded reals
+      flagged; 699 ms per image on an Apple M5. Independent audit (arXiv 2606.20488): LPIPS
+      backbone and preprocessing choices swing AUROC by up to 0.38 per generator. Fails on GANs
+      and pixel-space models. Appendix documents DIRE's JPEG/PNG shortcut. Placed in zero_shot.
+      Verdict maybe (re-implement; code has no license).
+
+  - id: hfi-2024
+    title: "HFI: A unified framework for training-free detection and implicit watermarking of latent diffusion model generated images"
+    url: https://arxiv.org/abs/2412.20704
+    year: 2024
+    venue: "arXiv"
+    topics: [zero_shot, reconstruction, frequency]
+    notes: >-
+      Training-free: measures how the autoencoder distorts high-frequency content, reducing the
+      image-complexity bias of AEROBLADE-style distances; also usable as an implicit watermark for
+      a known model. GenImage AUPR 0.977, Synthbuster 0.825, 0.255 s per sample (self). No
+      independent evaluation, no code. Continued as rdd-2026 by the same group.
+
+  - id: rdd-2026
+    title: "A Debiased Reconstruction-based Framework for Training-Free Detection of AI-Generated Images"
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Choi_A_Debiased_Reconstruction-based_Framework_for_Training-Free_Detection_of_AI-Generated_Images_CVPR_2026_paper.html
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [zero_shot, reconstruction]
+    notes: >-
+      Debiased image-space autoencoder score plus a latent-space score from the diffusion U-Net
+      (t = 0.05). GenImage AUROC 0.981, Deepfake-LSUN-Bedroom 0.940, 0.292 s per sample for the
+      image score (self). Autoencoders SD1.4, SD2-base, Kandinsky 2.1, MiniSD (license unverified).
+      Same group as HFI and WaRPAD, so its comparisons with them are not independent. No code.
+
+  - id: dtb-2025
+    title: "Denoising Trajectory Biases for Zero-Shot AI-Generated Image Detection"
+    url: https://papers.nips.cc/paper_files/paper/2025/hash/dfd12fe50b18505e3c912c4426707cc7-Abstract-Conference.html
+    year: 2025
+    venue: "NeurIPS 2025"
+    topics: [zero_shot, reconstruction]
+    code: https://github.com/Eleven4AI/DTAD
+    notes: >-
+      Training-free: 50-step DDIM inversion with SD 1.5 (BLIP caption as prompt), CLIP ViT-L/14
+      similarity between the input and the predicted clean images along the trajectory; fixed
+      threshold 0.75. Self: accuracy/AP 90.6/97.5 over 21 generators, 92.9/97.8 on DALL-E 3,
+      Firefly, Midjourney v5, SDXL, FLUX and SD3; AP 80.7 under JPEG and 81.3 under blur. No
+      independent evaluation. No arXiv version found. Code has no license; tens of seconds per
+      image expected on the M5. Verdict maybe (deep, later).
+
+  - id: eires-2026
+    title: "EIRES:Training-free AI-Generated Image Detection via Edit-Induced Reconstruction Error Shift"
+    url: https://openaccess.thecvf.com/content/CVPR2026F/html/Jiang_EIRESTraining-free_AI-Generated_Image_Detection_via_Edit-Induced_Reconstruction_Error_Shift_CVPRF_2026_paper.html
+    year: 2026
+    venue: "CVPR 2026 Findings"
+    topics: [zero_shot, reconstruction]
+    code: https://github.com/jiangw-0/ERIES
+    notes: >-
+      Training-free: compares autoencoder reconstruction error before and after a text-guided edit
+      of the image. GenImage AUROC 0.941 (self); arXiv 2510.25141. Needs an image editor at test
+      time (ERNIE-iRAG-Edit or a FLUX.1 model). Verdict skip: too heavy, second license chain.
+
+  - id: deja-vae-2026
+    title: "Déjà VAE: When Do Autoencoder Traces Reveal Generated Images?"
+    url: https://arxiv.org/abs/2611.31036
+    year: 2026
+    venue: "arXiv"
+    topics: [zero_shot, reconstruction, vfm, benchmark]
+    code: https://github.com/iamsaugatpandey/deja-vae
+    notes: >-
+      Single-author study run on an Apple M5. Training-free score: DINOv3 mid-layer features of an
+      image versus its SD autoencoder copy; real-only trained heads (I, P) as well. TPR at 5% FPR
+      with real-only split-conformal thresholds: TF 43.6/27.7/23.5% on GenImage/Chameleon/
+      Synthbuster with 0.8-5.5% of degraded reals flagged (self). Independent evidence for other
+      methods: AEROBLADE 56.8/5.2/8.9%, RIGID (DINOv2) 32.1/4.6/5.4%. Findings: the trace needs
+      the exact decoder; resizing, JPEG re-save and blur remove much of it. Releases per-image
+      scores useful for harness checks.
+
+  - id: rigid-2026
+    title: "RIGID: A Training-Free and Generator-Agnostic Framework for Robust AI-Generated Image Detection"
+    url: https://openreview.net/forum?id=NBkBI2Zjlm
+    year: 2026
+    venue: "TMLR 2026"
+    topics: [zero_shot, vfm]
+    notes: >-
+      Training-free: cosine distance between DINOv2 embeddings of an image and of a slightly noised
+      copy. arXiv 2405.20112 (2024, titled "RIGID: A Training-free and Model-Agnostic Framework for
+      Robust AI-Generated Image Detection"); TMLR title from the TMLR listing, OpenReview page not
+      read. No official code. Independent: Deja VAE TPR at 5% FPR 32.1/4.6/5.4% on
+      GenImage/Chameleon/Synthbuster (DINOv2), 36.6/29.5/26.6% (DINOv3), 106 ms per image on an
+      Apple M5; audit arXiv 2606.20488 finds the score direction depends on the noise level.
+      Third-party: ImageNet AUROC 83.73, GenImage accuracy 78.96 (DEnD paper).
+
+  - id: wepe-2025
+    title: "Epistemic Uncertainty for Generated Image Detection"
+    url: https://papers.nips.cc/paper_files/paper/2025/hash/927dfe0d77fb20d9822bacd6737375a8-Abstract-Conference.html
+    year: 2025
+    venue: "NeurIPS 2025"
+    topics: [zero_shot, vfm]
+    code: https://github.com/tmlr-group/WePe
+    notes: >-
+      WePe: training-free; perturbs DINOv2 weights and measures how far an image's embedding moves.
+      ImageNet AUROC 87.99, GenImage accuracy 80.84, DRCT-2M 70.92; 4.5 s per 100 images (self);
+      failures on cartoons and unusual natural images. No independent evaluation. arXiv
+      2412.05897. The released script tunes the threshold on test labels.
+
+  - id: conv-2025
+    title: "Detecting Generated Images by Fitting Natural Image Distributions"
+    url: https://papers.nips.cc/paper_files/paper/2025/hash/2cfa9b0d9be8a5c01cf3eb7f21b4f2b8-Abstract-Conference.html
+    year: 2025
+    venue: "NeurIPS 2025"
+    topics: [zero_shot, vfm]
+    code: https://github.com/tmlr-group/ConV
+    notes: >-
+      ConV: training-free consistency of DINOv2 features under DINO-style augmentations (20
+      transforms). ImageNet AUROC 87.13, LSUN-Bedroom 87.25, GenImage accuracy 80.08, DRCT-2M
+      76.84 (self, oracle thresholds). F-ConV adds a normalizing flow trained with real and
+      generated features (not released). arXiv 2511.01293 (spotlight per arXiv comment). No
+      independent evaluation.
+
+  - id: dend-2025
+    title: "Towards Generalizable Detector for Generated Image"
+    url: https://papers.nips.cc/paper_files/paper/2025/hash/87f5d94a4234e93e7854b45ebd04d2ad-Abstract-Conference.html
+    year: 2025
+    venue: "NeurIPS 2025"
+    topics: [zero_shot, vfm]
+    code: https://github.com/dav-joy-thon/DEnD-Detection
+    notes: >-
+      DEnD: training-free differential energy of DINOv2 features of an image and its noisy copy,
+      relative to the other images of a batch (N = 128). ImageNet AUROC 94.81, LSUN-Bedroom 96.05,
+      GenImage accuracy 89.37, AIGCDetectBenchmark 89.82 (self). The released code scores
+      single-class batches and picks an oracle threshold; single-image use needs a fixed real
+      reference batch (effect unverified). No arXiv version found; no independent evaluation.
+
+  - id: warpad-2025
+    title: "Training-free Detection of AI-generated images via Cropping Robustness"
+    url: https://papers.nips.cc/paper_files/paper/2025/hash/1d8f05e4da49a4e1e1b052a3046bceac-Abstract-Conference.html
+    year: 2025
+    venue: "NeurIPS 2025"
+    topics: [zero_shot, vfm, frequency]
+    code: https://github.com/sungikchoi/WaRPAD
+    notes: >-
+      WaRPAD: training-free sensitivity of DINOv2 embeddings to Haar-wavelet high-frequency
+      perturbations over 16-36 rescaled patches. AUROC Synthbuster 0.834, GenImage 0.946,
+      Deepfake-LSUN-Bedroom 0.934 (self). arXiv 2511.14030. No independent evaluation (HFI and RDD
+      are by the same group). Code has no license.
+
+  - id: minder-2024
+    title: "Understanding and Improving Training-Free AI-Generated Image Detections with Vision Foundation Models"
+    url: https://arxiv.org/abs/2411.19117
+    year: 2024
+    venue: "arXiv"
+    topics: [zero_shot, vfm]
+    notes: >-
+      Analyses RIGID-style perturbation detectors and proposes a variant (MINDER); shares an author
+      with RIGID. No code found. Not pursued.
+
+  - id: clide-2026
+    title: "General and Domain-Specific Zero-shot Detection of Generated Images via Conditional Likelihood"
+    url: https://openaccess.thecvf.com/content/WACV2026/html/Betser_General_and_Domain-Specific_Zero-shot_Detection_of_Generated_Images_via_Conditional_WACV_2026_paper.html
+    year: 2026
+    venue: "WACV 2026"
+    topics: [zero_shot, vfm]
+    code: https://github.com/FujitsuResearch/domain-adaptive-image-detection
+    notes: >-
+      CLIDE: conditional likelihood of a CLIP ViT-L/14 embedding given nearest neighbours in a
+      real reference set (5,000 COCO images); threshold mean + 1 std of real scores. Average AUC
+      0.91 over 20 generators, above 0.8 under perturbations, 0.25 s per image (self). No
+      independent evaluation. arXiv 2512.05590. Code CC BY-NC 4.0 with a patent-reservation notice.
+
+  - id: zed-2024
+    title: "Zero-Shot Detection of AI-Generated Images"
+    url: https://arxiv.org/abs/2409.15875
+    year: 2024
+    venue: "ECCV 2024"
+    topics: [zero_shot, forensic]
+    code: https://github.com/grip-unina/ZED
+    notes: >-
+      Lossless-coding surprisal: compares the actual coding cost of an SReC-style coder trained on
+      real images with its expected cost across resolutions. Average AUC 90.0 (self); accuracy
+      depends critically on the threshold; weak on compressed or resized web images (stated).
+      Third-party re-runs: 0.723 (FSD paper), 0.69 (CLIDE paper), 0.707 (RAW-RGB paper). The
+      official repo is a placeholder (no code). Main coder "pre-trained on Open Images"; whether it
+      is the public SReC checkpoint is unverified.
+
+  - id: srec-2020
+    title: "Lossless Image Compression through Super-Resolution"
+    url: https://arxiv.org/abs/2004.02872
+    year: 2020
+    venue: "arXiv"
+    topics: [backbone]
+    code: https://github.com/caoscott/SReC
+    weights: https://github.com/caoscott/SReC/tree/master/models
+    notes: >-
+      SReC super-resolution-based lossless coder used by ZED. MIT code and weights in the repo
+      (openimages.pth 18,412,347 B; imagenet64.pth 22,283,947 B; pickle). Tech report.
+
+  - id: manifold-induced-biases-2025
+    title: "Manifold Induced Biases for Zero-shot and Few-shot Detection of Generated Images"
+    url: https://proceedings.iclr.cc/paper_files/paper/2025/hash/3307bfe26791c4c066cf758783a360cc-Abstract-Conference.html
+    year: 2025
+    venue: "ICLR 2025"
+    topics: [zero_shot]
+    code: https://github.com/JonathanBrok/Manifold-Induced-Biases-for-Zero-shot-and-Few-shot-Detection-of-Generated-Images
+    notes: >-
+      Zero-shot score from the curvature and gradient of SD 1.4's learned manifold around the
+      image, with LLaVA-1.5-7B captions and CLIP. Average AUC 0.835 (self); 2.1 s per sample on an
+      A100; threshold from 1,000 reals. Third-party (DTB paper): accuracy 65.0%, AP 73.9% over 21
+      generators. arXiv 2504.15470. Code has no license; LLaVA under the Llama 2 license. Skip.
+
+  - id: forensic-self-descriptions-2025
+    title: "Forensic Self-Descriptions Are All You Need for Zero-Shot Detection, Open-Set Source Attribution, and Clustering of AI-generated Images"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Nguyen_Forensic_Self-Descriptions_Are_All_You_Need_for_Zero-Shot_Detection_Open-Set_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [zero_shot, forensic]
+    code: https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25
+    weights: https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25/releases/tag/v1.2.0
+    notes: >-
+      Real-only model: constrained residual filters, a per-image least-squares self-description,
+      and a Gaussian mixture fitted on real images; low likelihood means synthetic. Average AUC
+      0.960 over 24 generators (self); also attribution and clustering. Independent evidence: none
+      found; the RAW-RGB paper re-runs it at 0.683 under a non-standard protocol. Counts as
+      zero-shot for MPAID when the released weights are used as-is. Code and release CC BY-NC-SA
+      4.0. Verdict try (local evaluation only).
+
+  - id: raw-rgb-alignment-2026
+    title: "Zero-shot Detection of AI-Generated Image via RAW-RGB Alignment"
+    url: https://openaccess.thecvf.com/content/CVPR2026/html/Wu_Zero-shot_Detection_of_AI-Generated_Image_via_RAW-RGB_Alignment_CVPR_2026_paper.html
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [zero_shot, forensic]
+    notes: >-
+      Learns a shared RAW-RGB feature space from real RAW-RGB pairs (MIT-Adobe FiveK) with RGB
+      vision, RAW graph and RAW pixel branches; generated RGB images lack a consistent RAW
+      counterpart. Average pairwise AUC 0.925 in its zero-shot protocol versus MIB 0.734, ZED 0.707,
+      FSD 0.683, AEROBLADE 0.641 (self). No code or weights: blocked.
+
+  - id: zerofake-2024
+    title: "ZeroFake: Zero-Shot Detection of Fake Images Generated and Edited by Text-to-Image Generation Models"
+    url: https://doi.org/10.1145/3658644.3690297
+    year: 2024
+    venue: "ACM CCS 2024"
+    topics: [zero_shot, reconstruction]
+    notes: >-
+      Zero-shot detection from the similarity between an image and its diffusion inversion-and-edit
+      result. No code found. Third-party re-runs are weak: average accuracy 62.3% (DTB paper),
+      0.640 AUC (RAW-RGB paper). Not pursued.
+
+  - id: efficient-zero-shot-2026
+    title: "Efficient Zero-Shot AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2603.21619
+    year: 2026
+    venue: "arXiv"
+    topics: [zero_shot, frequency]
+    notes: >-
+      Training-free sensitivity of representations to structured frequency perturbations;
+      self-reported faster than RIGID with higher AUC on OpenFake. No code. Not pursued for now;
+      re-implementable if the DINOv2 stability pass proves useful.
+
+  - id: trainingfree-audit-2026
+    title: "How Fragile Are Training-Free AI-Generated Image Detectors? A Controlled Audit of Score Direction, Preprocessing, and Compression"
+    url: https://arxiv.org/abs/2606.20488
+    year: 2026
+    venue: "arXiv"
+    topics: [zero_shot, benchmark]
+    notes: >-
+      Independent audit (Zhou, Wang) of an AEROBLADE-style score, a RIGID-style score and a
+      feature-kNN control on 1,500 GenImage images with JPEG 70 and 50. LPIPS AlexNet versus VGG-16
+      changes AUROC by 0.085; resize versus native changes per-generator AUROC by up to 0.38; the
+      RIGID-style score is inverted on SD1.5 and Wukong at sigma 0.05; pooled AUROC 0.692 hides
+      per-generator values 0.408-0.931; naive z-score fusion does not beat the best single score.
+
+  - id: beyond-generation-2025
+    title: "Beyond Generation: A Diffusion-based Low-level Feature Extractor for Detecting AI-generated Images"
+    url: https://openaccess.thecvf.com/content/CVPR2025/html/Zhong_Beyond_Generation_A_Diffusion-based_Low-level_Feature_Extractor_for_Detecting_AI-generated_CVPR_2025_paper.html
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [zero_shot, forensic]
+    notes: >-
+      One-class detector: a low-level feature extractor trained (pretext task on real images and
+      their diffusion-denoised versions) and a model of real-image feature distribution. No code or
+      weights found: blocked.
+
+  # --- mllm: docs/survey/mllm.md ---
+
+  - id: qwen3-vl-2025
+    title: "Qwen3-VL Technical Report"
+    url: https://arxiv.org/abs/2511.21631
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm, backbone]
+    code: https://github.com/QwenLM/Qwen3-VL
+    weights: https://huggingface.co/Qwen/Qwen3-VL-8B-Instruct
+    notes: >-
+      General open MLLM, not a detector. MPAID candidate for a training-free deep-profile pass
+      that reads P(AI) from answer-token logits. Qwen3-VL-8B-Instruct (HF rev
+      0c351dd01ed87e9c1b53cbc748cba10e6187ff3b) is Apache-2.0, 8.77B parameters, safetensors,
+      17.5 GB in bf16 (over the 13.4 GB budget); mlx-community 8-bit (9.9 GB) and 4-bit (5.8 GB)
+      ports and an official GGUF (Q8_0 8.7 GB plus a 0.75-1.2 GB projector) exist;
+      Qwen3-VL-4B-Instruct (4.44B, Apache-2.0) fits in bf16. Independent zero-shot evidence:
+      REALIS ROC-AUC 0.706 on REALIS-Expert and 0.555 on its distorted version (thinking mode
+      0.613/0.522); TriDF image accuracy 0.621 with a hallucinated artifact in 99.9% of
+      explanations; Chameleon accuracy 60.6% (real 98.7, fake 10.0) in the ForeAgent paper but
+      77.3% in the Veritas++ paper, a sign of strong prompt and protocol sensitivity. Pretraining
+      data undisclosed, so contamination is unknown.
+
+  - id: qwen2.5-vl-2025
+    title: "Qwen2.5-VL Technical Report"
+    url: https://arxiv.org/abs/2502.13923
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm, backbone]
+    code: https://github.com/QwenLM/Qwen3-VL
+    weights: https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct
+    notes: >-
+      Previous Qwen open MLLM generation; the QwenLM/Qwen2.5-VL repo now redirects to
+      QwenLM/Qwen3-VL. Qwen2.5-VL-7B-Instruct (HF rev cc594898137f460bfe9f0759e9844b3ce807cfb5) is
+      Apache-2.0, 8.29B parameters, 16.6 GB in bf16, with MLX and GGUF ports; 32B is Apache-2.0;
+      3B is under the Qwen Research License (non-commercial). Base of So-Fake-R1, Ivy-xDetector
+      (3B) and the 2025 BusterX++. Independent zero-shot evidence is weak: DFBench accuracy 43.9%
+      on AI-generated and 84.7% on real images (72B: 67.6/86.4); REALIS ROC-AUC 0.617 (Expert) and
+      0.508 (distorted); LITE accuracy 0.706 on original images with a structured prompt, 0.600 on
+      social-media copies, 0.560 on re-digitized ones; PGT macro-F1 46.7/42.3/44.5 on
+      D3/DF40/GenImage subsets, 53.2/61.2/64.8 with a response prefill. Superseded by Qwen3-VL
+      for MPAID.
+
+  - id: chatgpt-deepfakes-2024
+    title: "Can ChatGPT Detect DeepFakes? A Study of Using Multimodal Large Language Models for Media Forensics"
+    url: https://arxiv.org/abs/2403.14077
+    year: 2024
+    venue: "CVPR 2024 Workshops (WMF)"
+    topics: [mllm, benchmark]
+    notes: >-
+      Jia et al. Independent study of closed MLLMs (GPT-4V, Gemini 1.0) as zero-shot face-deepfake
+      detectors on 1,000 FFHQ real faces, 1,000 StyleGAN2 faces and 1,000 latent-diffusion faces.
+      AUC with raw prompts: GPT-4V 77.2 (StyleGAN2) and 79.5 (LDM), Gemini 76.6 and 75.1; GPT-4V
+      accuracy on real faces only 51.2%; refusal rates from 4.7% to 100% depending on the prompt.
+      Faces and closed models only. Shows that free-text answers are unstable scores and that
+      unusual real images are often called fake. Proceedings pages 4324-4333.
+
+  - id: fakebench-2025
+    title: "FakeBench: Probing Explainable Fake Image Detection via Large Multimodal Models"
+    url: https://arxiv.org/abs/2404.13306
+    year: 2025
+    venue: "IEEE TIFS 2025"
+    topics: [mllm, benchmark, dataset]
+    notes: >-
+      Independent benchmark of 14 LMMs on 6,000 images (3,000 real from ImageNet and DIV2K, 3,000
+      fakes from 10 generators, ProGAN to Midjourney and DALL-E 3). Overall accuracy (FakeClass):
+      GPT-4V 78.0, mPLUG-Owl2 71.8, InternLM-XComposer2-VL 62.3, LLaVA-1.5 57.7, Qwen-VL 56.4;
+      humans 74.5; random 50.2. Open models catch few fakes (fake accuracy mPLUG-Owl2 49.6, Qwen-VL
+      28.6, Otter 0.4; InstructBLIP 67.8 but 47.7 on real images); ProGAN-trained UnivFD 65.4
+      overall. Older models and generators. IEEE TIFS vol. 20, pp. 8730-8745, DOI
+      10.1109/TIFS.2025.3597211. Same group as FakeScope.
+
+  - id: loki-2025
+    title: "LOKI: A Comprehensive Synthetic Data Detection Benchmark using Large Multimodal Models"
+    url: https://arxiv.org/abs/2410.09732
+    year: 2025
+    venue: "ICLR 2025"
+    topics: [mllm, benchmark, dataset]
+    notes: >-
+      Synthetic-data detection benchmark across video, image, 3D, text and audio, testing 22 open
+      and 6 proprietary LMMs on judgment, multiple-choice and anomaly-explanation questions. Image
+      judgment accuracy: open 7-8B models 44.8-54.6 (Qwen2-VL-7B 47.8, LLaVA-OneVision-7B 49.8,
+      InternVL2-8B 49.7), Qwen2-VL-72B 53.2, GPT-4o 63.4, Gemini-1.5-Pro 43.5; AIDE 63.1; humans
+      80.1; random 50.5. Independent of the MLLMs it tests. FakeVLM later reports 84.3 on LOKI;
+      whether FakeClue overlaps LOKI is not stated (unverified). ICLR 2025 Spotlight.
+
+  - id: forensics-bench-2025
+    title: "Forensics-Bench: A Comprehensive Forgery Detection Benchmark Suite for Large Vision Language Models"
+    url: https://arxiv.org/abs/2503.15024
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [mllm, benchmark]
+    notes: >-
+      Independent benchmark of 63,292 multiple-choice visual questions over 112 forgery types,
+      evaluated on 22 open and 3 proprietary LVLMs. Best overall accuracy 66.7% (LLaVA-NeXT-34B);
+      GPT-4o 57.9%, Gemini-1.5-Pro 48.3%. Multiple-choice format rather than a calibrated binary
+      score, and a forgery scope much broader than MPAID v1 (fully generated images); confirms
+      that general LVLMs are weak forgery detectors.
+
+  - id: dfbench-2025
+    title: "DFBench: Benchmarking Deepfake Image Detection Capability of Large Multimodal Models"
+    url: https://arxiv.org/abs/2506.03007
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm, benchmark, dataset]
+    code: https://github.com/IntMeGroup/DFBench
+    notes: >-
+      Benchmark of about 540K real, AI-edited and AI-generated images; the generated ones come
+      from 12 open generators (including FLUX, SD3.5, PixArt-Sigma, Kolors, Infinity and Janus).
+      Scores LMMs by the softmax over the log-probabilities of answer options A/B, a useful
+      reference for a logit-based MLLM pass. Accuracy on AI-generated / real images: Qwen2.5-VL-7B
+      43.9/84.7, Qwen2.5-VL-72B 67.6/86.4, InternVL3-9B 35.0/79.7, LLaVA-OneVision-7B 7.7/86.5,
+      AntifakePrompt 9.2/82.5, UnivFD 10.3/94.2. The proposed MoA-DF (LoRA-tuned LMM mixture)
+      reaches 99.9 on AI-generated images but is fine-tuned on the benchmark's own training split
+      and ships no weights. The README says ACM MM 2025; not confirmed in the ACM Digital Library
+      (unverified).
+
+  - id: pgt-2025
+    title: "Prefill-Guided Thinking for zero-shot detection of AI-generated images"
+    url: https://arxiv.org/abs/2506.11031
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm, zero_shot]
+    notes: >-
+      Training-free: prefilling the assistant's response (instead of changing the user prompt)
+      improves zero-shot AI-image detection by open VLMs. Macro-F1 on 2k subsets of D3 / DF40 /
+      GenImage, baseline then prefill: Qwen2.5-VL-7B 46.7/42.3/44.5 to 53.2/61.2/64.8;
+      LLaVA-OneVision-7B 41.8/49.3/45.1 to 52.1/57.5/59.6; Llama-3.2-11B-Vision 47.7/40.1/60.4 to
+      58.4/62.1/71.8. Independent of the models tested; shows how much prompt format moves MLLM
+      detectors. Its keyword parser defaults to "real" when both labels appear. A workshop version
+      titled "Prefilled responses enhance zero-shot detection of AI-generated images" is listed on
+      the NeurIPS 2025 virtual site (event 128273). Latest arXiv version v4, 2026-01-25.
+
+  - id: realis-2026
+    title: "REALIS: A Curated Dataset for Studying the Challenges of AI Image Detection"
+    url: https://arxiv.org/abs/2609.32734
+    year: 2026
+    venue: "arXiv"
+    topics: [benchmark, dataset, mllm]
+    notes: >-
+      Independent 2026 dataset with a matched real/synthetic expert split (REALIS-Expert) and
+      distorted versions, used to test conventional detectors and open VLMs. ROC-AUC on Expert /
+      Expert-Distorted: Qwen3-VL-8B 0.706/0.555 (thinking mode 0.613/0.522), Qwen3-VL-4B
+      0.639/0.516, Qwen2.5-VL-7B 0.617/0.508, InternVL3.5-8B 0.536/0.490, Gemma-4-12B 0.633/0.584,
+      Gemma-4-31B 0.705/0.622; median over VLMs 0.625/0.538. VLM AUC averaged over generators
+      drops from 0.73 to 0.59 under distortion, with more false positives. The best pretrained
+      conventional detector reaches 0.550 on the hardest split. How VLM outputs were turned into
+      scores for AUC is unverified.
+
+  - id: lite-2026
+    title: "LITE: Look at the Image and Trust the Expert"
+    url: https://arxiv.org/abs/2611.41196
+    year: 2026
+    venue: "arXiv"
+    topics: [mllm, benchmark]
+    code: https://github.com/ALCOR-Lab-DIAG/LITE
+    notes: >-
+      Zero-shot study of six 7-12B VLMs on B-RRDataset under three conditions (original,
+      social-media transferred, re-digitized), then LITE: LoRA-tuned Qwen2.5-VL-7B and Pixtral-12B
+      experts routed by a DINOv3 image-condition classifier. Zero-shot accuracy 0.41-0.71: best
+      Qwen2.5-VL-7B 0.706 on originals (structured prompt), Pixtral-12B 0.652 on social-media
+      copies and 0.581 on re-digitized images; InternVL2.5-8B, LLaVA-OneVision-1.5-8B,
+      PaliGemma2-10B and DeepSeek-VL-7B stay between 0.41 and 0.60. LITE itself is fine-tuned;
+      the code repo has no license file (checked 2026-12-03) and no weights were found.
+
+  - id: tridf-2026
+    title: "TriDF: Evaluating Perception, Detection, and Hallucination for Interpretable DeepFake Detection"
+    url: https://arxiv.org/abs/2512.10652
+    year: 2026
+    venue: "CVPR 2026"
+    topics: [mllm, benchmark]
+    notes: >-
+      Independent benchmark of interpretable deepfake detection over 16 deepfake types (image,
+      video, audio) that scores perception, detection and hallucination. Image detection
+      accuracy: Gemini 2.5 Pro 0.731, Qwen3-VL-30B 0.689, GPT-5 0.657, Qwen3-VL-8B 0.621,
+      InternVL3.5-38B 0.498, FakeVLM 0.474, InternVL3.5-8B 0.418, FakeShield 0.405. Hal (share of
+      responses with at least one hallucinated artifact) is 0.93-1.00 for all eight models
+      (FakeVLM and InternVL3.5-8B 1.00, Qwen3-VL-8B 0.999). The image set is not limited to fully
+      generated images. Main evidence that MLLM explanations must not be shown as evidence.
+
+  - id: foreagent-2026
+    title: "Perception, Verdict, and Evolution: Hindsight-Driven Self-Refining Forensics Agent for AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2606.26552
+    year: 2026
+    venue: "arXiv"
+    topics: [mllm]
+    notes: >-
+      ForeAgent: agentic forensics framework on a fine-tuned Qwen3-VL-8B; no code or weights found.
+      Cited for its Chameleon baselines (overall accuracy): Qwen3-VL-8B 60.6 (real 98.7, fake
+      10.0), Qwen3-VL-32B 62.3, Llama-3.2-11B-Vision 55.6, GPT-5 81.9, GPT-5-mini 69.7, AIDE 65.8,
+      AIGI-Holmes 75.9 (how it was run is not stated), ForeAgent 82.2 (self-reported).
+
+  - id: veritaspp-2026
+    title: "Veritas++: Value-aware On-Policy Distillation for Perception-Enhanced AIGI Detection"
+    url: https://arxiv.org/abs/2607.27113
+    year: 2026
+    venue: "arXiv"
+    topics: [mllm]
+    code: https://github.com/EricTan7/VeritasPP
+    weights: https://huggingface.co/EricTan7/VeritasPP
+    notes: >-
+      Qwen3-VL-8B trained with a cold start (about 10K samples), perception-oriented RL (about
+      20K) and value-aware on-policy distillation (about 11K); it reasons, then answers real or
+      fake. Self-reported accuracy: Chameleon 88.9, GenBuster++ 92.8, EvalGen 99.5, HydraFake
+      88.1, mean 94.0 over 8 standard OOD sets; in the wild RealChain 82.3, CommunityAI 87.6,
+      SocialRF 93.7, WildRF 96.4 (mean 90.0); newest generators TFR 67.0 and GPT-Image-2 73.6.
+      Zero-shot Qwen3-VL-8B in the same tables: Chameleon 77.3, means 74.0, 82.0 and 62.9. No AUC,
+      no JPEG/resize tests, no independent evaluation yet; the paper acknowledges high latency.
+      Training data include SynthScars, AbHuman, SynthArtifact, X-AIGD, HydraFake, ZwZ, Vero,
+      MagicData and Next-IMDL (Chameleon and WildRF not listed). Weights: Apache-2.0 per the HF
+      card, safetensors, 17.55 GB bf16.
+
+  - id: busterxpp-2025
+    title: "BusterX++: Towards Unified Cross-Modal AI-Generated Content Detection and Explanation with MLLM"
+    url: https://arxiv.org/abs/2507.14632
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm]
+    code: https://github.com/l8cv/BusterX
+    weights: https://huggingface.co/l8cv/BusterX-plusplus
+    notes: >-
+      Image and video AIGC detector with explanations, trained by pure RL. The June 2026 revision
+      (current arXiv v5, 2026-11-13) uses Qwen3.5-4B, 64 visual tokens per image and the
+      10K-sample GenBuster-Unified set (from So-Fake-Set and GenBuster-200K). Self-reported on
+      GenBuster-Bench++ images: real 85.4%, fake 76.3% (zero-shot Qwen3.5-4B 25.6/11.5); overall
+      81.8 clean, 78.9 JPEG 70, 76.1 Gaussian noise, 80.4 blur, 75.3 cascade. No external image
+      benchmark and no independent evaluation. Weights MIT, gated with automatic approval,
+      10.4 GB safetensors; the 2025 Qwen2.5-VL-7B version is manually gated. The repo description
+      claims NeurIPS 2026 (BusterX) and EACL 2027 Findings (BusterX++), unverified.
+
+  - id: aigi-holmes-2025
+    title: "AIGI-Holmes: Towards Explainable and Generalizable AI-Generated Image Detection via Multimodal Large Language Models"
+    url: https://arxiv.org/abs/2507.02664
+    year: 2025
+    venue: "ICCV 2025"
+    topics: [mllm]
+    code: https://github.com/wyczzy/AIGI-Holmes
+    weights: https://huggingface.co/zzy0123/AIGI-Holmes-Model
+    notes: >-
+      LLaVA-1.6-Mistral-7B tuned with LoRA (SFT then DPO) on Holmes-Set explanations; at inference,
+      collaborative decoding adds the logits of two visual experts (LoRA CLIP-ViT-L/14 and an NPR
+      ResNet) to the MLLM's real/fake token logits. Self-reported Protocol III (Janus, Janus-Pro,
+      VAR, Infinity, Show-o, LlamaGen, PixArt-XL, FLUX, SD3.5): accuracy 99.2, AP 99.9; JPEG 70
+      98.7, blur 97.9, resize 0.5 95.9. Only independent number found: 75.9% on Chameleon in the
+      ForeAgent paper (setup not stated). Trained on CNNDetection, GenImage and DRCT images
+      (contamination). Weights: 15.1 GB fp16 safetensors at zzy0123/AIGI-Holmes-Model, card says
+      Apache-2.0, not linked from the README, visual experts not included. Holmes-Set is
+      CC-BY-NC-SA-4.0.
+
+  - id: fakevlm-2025
+    title: "Spot the Fake: Large Multimodal Model-Based Synthetic Image Detection with Artifact Explanation"
+    url: https://arxiv.org/abs/2503.14905
+    year: 2025
+    venue: "NeurIPS 2025"
+    topics: [mllm, dataset]
+    code: https://github.com/opendatalab/FakeVLM
+    weights: https://huggingface.co/lingcco/fakeVLM
+    notes: >-
+      FakeVLM: LLaVA-1.5-7B fine-tuned on FakeClue (over 100K images in 7 categories with artifact
+      explanations) to answer "This is a real/fake image" plus an explanation. Self-reported:
+      FakeClue accuracy 98.6, LOKI 84.3, DMimage 94.0, FF++ mean AUC 96.3; JPEG 70 91.2 on
+      FakeClue. Independent: TriDF image accuracy 0.474 with hallucinated artifacts in every
+      explanation; the Veritas++ paper measures 63.0% on Chameleon and 58.0% mean on the newest
+      generators. FakeClue draws on GenImage, FF++ and Chameleon, so its numbers there are
+      contaminated. Weights: no license stated, Llama 2 base; FakeClue card Apache-2.0.
+
+  - id: so-fake-2025
+    title: "So-Fake: Benchmarking and Explaining Social Media Image Forgery Detection"
+    url: https://arxiv.org/abs/2505.18660
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm, dataset, benchmark]
+    code: https://github.com/hzlsaber/So-Fake
+    weights: https://huggingface.co/saberzl/So-Fake-R1
+    notes: >-
+      So-Fake-Set (2M images, 35 generators), the 100K So-Fake-OOD benchmark (real posts from
+      Reddit, X, Instagram, Bluesky and Tumblr; disjoint commercial generators) and So-Fake-R1 on
+      Qwen2.5-VL-7B: an observer LoRA, a forensic evidence provider (heads on layer-19 features
+      with softmax over REAL / FULL_SYNTHETIC / TAMPERED) and a decision-maker LoRA called for 21%
+      of OOD cases. Self-reported: So-Fake-Set accuracy 91.2; So-Fake-OOD accuracy 72.0 (fully
+      synthetic class 71.2), 65.9-69.5 after re-encoding, web distortion, reposting and
+      cross-platform transfer; external sets average 82.2. No independent evaluation (the OOD set
+      is by the same authors). Code and weights carry no license (base Apache-2.0); provider heads
+      are pickle .pt files; So-Fake-OOD is CC-BY-NC-4.0.
+
+  - id: sida-2025
+    title: "SIDA: Social Media Image Deepfake Detection, Localization and Explanation with Large Multimodal Model"
+    url: https://arxiv.org/abs/2412.04292
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [mllm, dataset]
+    code: https://github.com/hzlsaber/SIDA
+    weights: https://huggingface.co/saberzl/SIDA-7B
+    notes: >-
+      LISA-based model (LLaVA plus SAM) that classifies real / fully synthetic / tampered with a
+      head on a [CLS] token, segments tampered regions and explains; trained on SID-Set (100K real,
+      100K FLUX-generated, 100K tampered). Self-reported: SID-Set accuracy 97.3 (7B) and 97.6
+      (13B), DMimage 91.8, JPEG 70 94.4, resize 0.5 94.3. The same authors' So-Fake-OOD puts it at
+      65.6%. Weights: pickle .bin, 16.2 GB (7B) and 28.8 GB (13B), Llama 2 license; code has no
+      license and hard-codes .cuda(). Proceedings pages 28831-28841.
+
+  - id: fakeshield-2025
+    title: "FakeShield: Explainable Image Forgery Detection and Localization via Multi-modal Large Language Models"
+    url: https://arxiv.org/abs/2410.02761
+    year: 2025
+    venue: "ICLR 2025"
+    topics: [mllm, forensic]
+    code: https://github.com/zhipeixu/FakeShield
+    weights: https://huggingface.co/zhipeixu/fakeshield-v1-22b
+    notes: >-
+      Explainable detection and localization of edited images (Photoshop-style edits, face
+      manipulation, AIGC editing): a domain-tagged LLaVA-1.5-13B-class model decides and explains,
+      a LISA-style model segments. Self-reported detection accuracy CASIA1+ 0.95, IMD2020 0.83,
+      Columbia 0.98, DeepFake 0.93, AIGC-Editing 0.98; localization IoU 0.54 (CASIA1+) and 0.18
+      (AIGC-Editing). Independent: TriDF image accuracy 0.405. 44.2 GB of weights (safetensors and
+      pickle), card Apache-2.0 on a Llama 2 base; CUDA-only mmcv ops. Relevant only to MPAID's
+      later editing and localization track.
+
+  - id: legion-2025
+    title: "LEGION: Learning to Ground and Explain for Synthetic Image Detection"
+    url: https://arxiv.org/abs/2503.15264
+    year: 2025
+    venue: "ICCV 2025"
+    topics: [mllm, dataset]
+    code: https://github.com/opendatalab/LEGION
+    weights: https://huggingface.co/khr0516/legion_LE
+    notes: >-
+      GLaMM-based artifact localization and explanation trained on SynthScars (12,236 fully
+      synthetic images with expert masks and explanations); real/fake detection is a separate MLP
+      on the CLIP global feature trained on ProGAN. Self-reported SynthScars localization 3.31 mIoU
+      above the next method. The README (2025-10-22) says the final weights were lost; only
+      intermediate localization/explanation weights remain (pickle, 16.75 GB, no card), so the
+      detector cannot be reproduced without training. SynthScars card: Apache-2.0. ICCV 2025
+      Highlight, pages 18937-18947.
+
+  - id: antifakeprompt-2025
+    title: "AntifakePrompt: Prompt-Tuned Vision-Language Models are Fake Image Detectors"
+    url: https://arxiv.org/abs/2310.17419
+    year: 2025
+    venue: "ICLR 2025 Workshop (Building Trust in LLMs and LLM Applications)"
+    topics: [mllm]
+    code: https://github.com/nctu-eva-lab/AntifakePrompt
+    notes: >-
+      Frozen InstructBLIP (Vicuna-7B v1.3) with a learned soft prompt; answers "Is this photo real
+      [*]?" by ranking "yes" against "no", which gives a likelihood score. Self-reported mean
+      accuracy on unseen domains raised from 71.06% to 92.11%. Independent: DFBench measures 9.2%
+      accuracy on images from 12 recent open generators and 82.5% on real images. First posted on
+      arXiv in 2023; presented as a workshop poster at ICLR 2025. Checkpoints on Google Drive
+      (pickle .pth, no license stated); Vicuna-7B v1.3 is under a non-commercial license.
+
+  - id: fakescope-2025
+    title: "FakeScope: Large Multimodal Expert Model for Transparent AI-Generated Image Forensics"
+    url: https://arxiv.org/abs/2503.24267
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm, dataset]
+    code: https://github.com/Yixuanli423/FakeScope
+    weights: https://huggingface.co/FakeScope/llava_1.5_fakeinstruct_v3
+    notes: >-
+      Two 7B experts (mPLUG-Owl2 and LLaVA-1.5) instruction-tuned on FakeInstruct (about 2M
+      instructions over FakeChain: 47,594 images, 17 generators, real images from DIV2K, RAISE and
+      ImageNet); token soft-scoring turns authenticity-token logits into a score. Self-reported:
+      FakeClass accuracy 99.68 / 98.30, unseen-generator mAP 95.67 / 94.68, WildRF plus SynthWildX
+      mAP 88.49 / 78.46. No independent evaluation. Blocked: the repo's FakeScope Academic
+      Research License 1.0 (2026-10-27) forbids operational use, detection or verification
+      services and informing real-world decisions; the weights are gated (manual approval) with no
+      license stated.
+
+  - id: fakereasoning-2026
+    title: "Toward Generalizable Forgery Detection and Reasoning"
+    url: https://arxiv.org/abs/2503.21210
+    year: 2026
+    venue: "IEEE TIP 2026"
+    topics: [mllm, dataset]
+    code: https://github.com/PRIS-CV/FakeReasoning
+    weights: https://huggingface.co/AnnaGao/FakeReasoning
+    notes: >-
+      FakeReasoning: LLaVA-style MLLM with a CLIP plus DINOv2 dual encoder, a forgery-aware fusion
+      module and a classification probability mapper; MMFR dataset of 120K images from 10
+      generators with 378K reasoning annotations (CC-BY-NC-SA-4.0). Self-reported state of the
+      art on MMFR (numbers not extracted); no independent evaluation found. Weights: 28.6 GB
+      safetensors, card Apache-2.0, trained on NC data; also needs CLIP, a DINOv2 ViT-L/14 .pth
+      (pickle) and the MoF_Models base. DOI 10.1109/TIP.2026.3673967.
+
+  - id: ivy-fake-2026
+    title: "Ivy-Fake: A Unified Explainable Framework and Benchmark for Image and Video AIGC Detection"
+    url: https://arxiv.org/abs/2506.00979
+    year: 2026
+    venue: "ICMR 2026"
+    topics: [mllm, dataset, benchmark]
+    code: https://github.com/Pi3AI/Ivy-Fake
+    weights: https://huggingface.co/AI-Safeguard/Ivy-Fake
+    notes: >-
+      Ivy-Fake dataset and Ivy-xDetector, a GRPO-trained Qwen2.5-VL-3B that writes a think trace
+      and a real/fake conclusion for images and videos. Self-reported GenImage accuracy raised
+      from 86.88% to 96.32%. No independent evaluation. Weights (7.5 GB safetensors) carry no
+      license and the base Qwen2.5-VL-3B is under the non-commercial Qwen Research License;
+      dataset card Apache-2.0. Venue taken from the arXiv comment and README news (proceedings not
+      checked).
+
+  - id: heie-2025
+    title: "HEIE: MLLM-Based Hierarchical Explainable AIGC Image Implausibility Evaluator"
+    url: https://arxiv.org/abs/2411.17261
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [mllm]
+    notes: >-
+      Implausibility evaluator for AIGC image quality (heatmaps, scores and explanations), not a
+      real/fake detector. The yfthu/HEIE repo (MIT) holds a project page and dataset only; no code
+      or weights found. Not pursued. Proceedings pages 3856-3866.
+
+  - id: thinkfake-2025
+    title: "ThinkFake: Reasoning in Multimodal Large Language Models for AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2509.19841
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm]
+    notes: >-
+      GRPO-trained MLLM detector with step-by-step reasoning. The arXiv listing says code will be
+      released upon acceptance; no code or weights found on 2026-12-03. Not pursued.
+
+  - id: raidx-2025
+    title: "RAIDX: A Retrieval-Augmented Generation and GRPO Reinforcement Learning Framework for Explainable Deepfake Detection"
+    url: https://arxiv.org/abs/2508.04524
+    year: 2025
+    venue: "arXiv"
+    topics: [mllm]
+    notes: >-
+      Retrieval-augmented MLLM detector trained with GRPO. Code and models are promised; none
+      found on 2026-12-03. Not pursued.
+
+  - id: veritas-2026
+    title: "Veritas: Generalizable Deepfake Detection via Pattern-Aware Reasoning"
+    url: https://arxiv.org/abs/2508.21048
+    year: 2026
+    venue: "ICLR 2026"
+    topics: [mllm, dataset]
+    code: https://github.com/EricTan7/Veritas
+    notes: >-
+      Reasoning MLLM for face deepfakes with the HydraFake dataset; face-only, so out of MPAID v1
+      scope. Superseded for whole images by Veritas++ from the same authors. Models on ModelScope
+      (not inspected). ICLR 2026 Oral.
