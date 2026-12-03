@@ -13,4 +13,359 @@
 #   paper    id in papers.yaml
 #   notes    free text, including which code paths we use (detection only, rule 6)
 schema_version: 1
-entries: []
+entries:
+
+  # --- provenance and watermark: docs/survey/provenance.md, docs/survey/watermark.md ---
+
+  - id: gh-contentauth-c2pa-python
+    name: c2pa-python
+    url: https://github.com/contentauth/c2pa-python
+    commit: 26ef6359b41e6201a1097f1a23ac829058261ae0
+    license: MIT OR Apache-2.0
+    usage: reference
+    paper: c2pa-spec-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03 (PyPI 0.39.1 released 2026-12-02; Python >= 3.10;
+      macOS arm64 wheels). Wraps c2pa-rs (native v0.92.4). Inference code: reader/validator, no
+      weights. Defaults include verify.remote_manifest_fetch = true (network): set it and ocsp_fetch
+      to false for offline use; trust via trust.trust_anchors / user_anchors / allowed_list /
+      trust_config. Detects format from the extension first: pass the sniffed MIME type. Runtime
+      deps: cryptography, requests, toml, certifi (MPL-2.0).
+
+  - id: gh-contentauth-c2pa-rs
+    name: c2pa-rs
+    url: https://github.com/contentauth/c2pa-rs
+    commit: 49337caea83063c71f6a94d12cd33795996181e8
+    license: MIT OR Apache-2.0
+    usage: reference
+    paper: c2pa-spec-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03; latest release c2pa-c-ffi-v0.92.5. Reference Rust
+      SDK behind c2pa-python and c2patool. GitHub shows NOASSERTION; the repository carries MIT and
+      Apache-2.0 license files. Reads JPEG, PNG, WebP, HEIC/HEIF, AVIF, TIFF, DNG, GIF, JXL, SVG,
+      ARW/NEF (read-only), PDF, MP4/MOV and more.
+
+  - id: gh-contentauth-c2patool
+    name: c2patool
+    url: https://github.com/contentauth/c2patool
+    commit: 059707349acad8d0497d98d919c9ddf99b097eea
+    license: MIT OR Apache-2.0
+    usage: reference
+    paper: c2pa-spec-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03; release v0.29.0 (2026-11-12). Separate repository
+      again. CLI on the same engine as c2pa-python; not needed if c2pa-python is used.
+
+  - id: gh-c2pa-org-conformance-public
+    name: C2PA conformance program (public)
+    url: https://github.com/c2pa-org/conformance-public
+    commit: dd91e6860a3328e400e9988bc6511915907ae43f
+    license: CC-BY-4.0
+    usage: reference
+    paper: c2pa-spec-2026
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03. Holds the official C2PA Trust List and TSA Trust
+      List (trust-list/*.json and *.pem), the Conforming Products List (385 records), Asset Rubrics
+      v1.0 with signal definitions and Python evaluators, and program documents. CC-BY-4.0 allows
+      redistribution of the trust lists with attribution. Pin a commit and download at install time
+      or bundle.
+
+  - id: gh-c2pa-org-softbinding-algorithm-list
+    name: C2PA soft-binding algorithm list
+    url: https://github.com/c2pa-org/softbinding-algorithm-list
+    commit: 2ed92bb0ca3caf7ca31ba0b6bb220ddf84974826
+    license: CC-BY-4.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03. 83 registered watermark and fingerprint algorithms
+      (Digimarc, ATSC, ISCC, TrustMark Q/C/P/F, Adobe ICN, Steg.AI, Trufo, Imatag, NexGuard,
+      Microsoft InvisMark and WavMark, VideoSeal/PixelSeal deployments, ...). Names decoded soft
+      bindings; no entry implies AI.
+
+  - id: gh-contentauth-verify-site
+    name: Content Credentials verify site
+    url: https://github.com/contentauth/verify-site
+    commit: a09c33de417c4ed8f6ab4c621f0f802168dc910f
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-06-23. static/trust/anchors.pem (27 anchors) and
+      allowed.pem (115 end-entity certificates) are the Interim Trust List, frozen 2026-01-01 and
+      superseded by the C2PA Trust List; validators must report ITL results separately. Anchors
+      include Adobe, Canon, FUJIFILM, Leica, Nikon, Sony, Microsoft, Samsung, Truepic; allowed list
+      includes Black Forest Labs, Stability AI, TikTok and AWS. License per GitHub (LICENSE-APACHE);
+      a second license file, if any, not checked.
+
+  - id: gh-shieldmnt-invisible-watermark
+    name: invisible-watermark
+    url: https://github.com/ShieldMnt/invisible-watermark
+    commit: 68d0376d94a4701ed240af0841ec12e00676e325
+    license: MIT
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2023-08-25 (unmaintained). DWT-DCT, DWT-DCT-SVD and RivaGAN
+      watermarks; the library used by SDXL and the FLUX.1 reference code. Importing the package pulls
+      in torch via rivaGan.py; the dwtDct decode path (maxDct.py, numpy + OpenCV + PyWavelets) is
+      small enough to vendor (decode only). README: robust to JPEG, noise and brightness; not to
+      resize or crop; weak on screenshots and flat backgrounds; decode 60 ms (600x600) to 200 ms
+      (1080p) on CPU.
+
+  - id: gh-stability-ai-generative-models
+    name: Stability AI generative-models
+    url: https://github.com/Stability-AI/generative-models
+    commit: e8cd657656fa5d61688191730d0e03242bf4ed44
+    license: MIT
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2025-12-16. Code MIT (model weights carry their own
+      licenses). sgm/inference/helpers.py embeds the SDXL message 0xB3EC907BB19E (48 bits);
+      scripts/demo/detect.py gives thresholds: 27 or fewer matched bits none, 28-33 partial, 34-35
+      likely (0.02% FP on 10,000 real images), 36+ very likely (no FP in their test).
+
+  - id: gh-compvis-stable-diffusion
+    name: CompVis stable-diffusion
+    url: https://github.com/CompVis/stable-diffusion
+    commit: 21f890f9da3cfbeaba8e2ac3c425ee9e998d5229
+    license: CreativeML Open RAIL-M
+    license_flags: [custom]
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2022-11-16. scripts/txt2img.py embeds the invisible watermark
+      "StableDiffusionV1". The SD 2.x repository (Stability-AI/stablediffusion, message "SDV2") now
+      returns 404; "SDV2" was verified in a vendored copy.
+
+  - id: gh-huggingface-diffusers
+    name: diffusers
+    url: https://github.com/huggingface/diffusers
+    commit: 12d5c7a53a7c7673c07f834d7f4149973fe94455
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03. StableDiffusionXLWatermarker embeds 0xB3EC907BB19E;
+      SDXL pipelines enable it by default when invisible-watermark is installed
+      (add_watermarker defaults to is_invisible_watermark_available()) and skip images under 256 px.
+      DeepFloyd IF uses a visible corner logo; the SD x4 upscaler has an optional watermarker.
+
+  - id: gh-black-forest-labs-flux
+    name: FLUX.1 reference inference
+    url: https://github.com/black-forest-labs/flux
+    commit: 802fb4713906133fcbd0d8dc5351620ca4773036
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2025-07-31. Code Apache-2.0 (model weights have their own
+      licenses, some non-commercial). save_image embeds invisible watermark 0x2AFE879CF52E (46 bits)
+      and writes EXIF Make "Black Forest Labs", Model, Software "AI generated;txt2img;flux" (or
+      img2img), optional ImageDescription = prompt; JPEG quality 95.
+
+  - id: gh-black-forest-labs-flux2
+    name: FLUX.2 reference inference
+    url: https://github.com/black-forest-labs/flux2
+    commit: 50fe5162777813d869182b139e83b10743caef15
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-03-12. Watermark embedding is commented out in
+      scripts/cli.py; EXIF Make "Black Forest Labs", Software "AI generated;flux2". The model card
+      says the FLUX.2 Pro API applies signed C2PA.
+
+  - id: gh-adobe-trustmark
+    name: TrustMark
+    url: https://github.com/adobe/trustmark
+    commit: 4c60b9fdb4125fca3001f0803e6890a6b55371ac
+    license: MIT
+    usage: reference
+    paper: trustmark-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-11-11. Inference code: yes (Python). Weights MIT,
+      downloaded on first use from cai-watermark.adobe.net (moved from Netlify in April 2026): .ckpt
+      (pickle, loaded with plain torch.load) and ONNX, MD5-checked; decoders about 35 MB (C about
+      20 MB). Prefer ONNX behind a SHA-256 check. The repository also includes watermark-removal
+      functions. A decode means a soft binding, not AI.
+
+  - id: gh-facebookresearch-watermark-anything
+    name: Watermark Anything
+    url: https://github.com/facebookresearch/watermark-anything
+    commit: 2c08af04d037d5667c02f6ddebbda9ff04581c3e
+    license: MIT
+    usage: reference
+    paper: wam-2025
+    notes: >-
+      Checked 2026-12-03; archived; last commit 2025-06-20. Inference code: yes. Weights: HF
+      facebook/watermark-anything checkpoint.pth (377,825,938 bytes, pickle), MIT model trained on
+      SA-1B; the paper's COCO model is CC-BY-NC. Extractor: SAM-style ViT at 256 px; runs on mps or
+      CPU. No in-the-wild generator found that embeds it.
+
+  - id: gh-facebookresearch-stable-signature
+    name: Stable Signature
+    url: https://github.com/facebookresearch/stable_signature
+    commit: c91217c06e953a4eaf270ef9de4a3939bcea3366
+    license: CC-BY-NC-4.0
+    license_flags: [non-commercial]
+    usage: reference
+    paper: stable-signature-2023
+    notes: >-
+      Checked 2026-12-03; last commit 2026-05-11. Code and models CC-BY-NC-4.0. Extractor
+      dec_48b_whit.torchscript.pt; only the demo SD2 key is public. IMATAG's BZH detector
+      (HF imatag/stable-signature-bzh-detector-resnet18, MIT, pytorch_model.bin 44.8 MB) targets its
+      own SDXL VAE; in-the-wild use unknown.
+
+  - id: gh-facebookresearch-videoseal
+    name: Video Seal / Pixel Seal
+    url: https://github.com/facebookresearch/videoseal
+    commit: f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a
+    license: MIT
+    usage: reference
+    paper: videoseal-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2026-11-10. Code and models MIT; HF facebook/video_seal
+      checkpoint.pth 164.9 MB (pickle); Pixel Seal checkpoint on dl.fbaipublicfiles.com; ChunkySeal
+      (arXiv 2510.12812) also lives here (weights location not checked). The repository also
+      contains wmforger/, a watermark-forging attack.
+      No major generator found that embeds these with a public message.
+
+  - id: gh-microsoft-invismark
+    name: InvisMark
+    url: https://github.com/microsoft/InvisMark
+    commit: 8d5ce55705ada1c2daf642c97f7ff3ae6dbd1825
+    license: MIT
+    usage: reference
+    paper: invismark-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2024-11-18. Research weights (100 bits, no ECC) on OneDrive,
+      no separate weight license found (unverified). Production use in Microsoft Paint reportedly
+      uses another format (secondary source).
+
+  - id: gh-aloshdenny-reverse-synthid
+    name: reverse-SynthID
+    url: https://github.com/aloshdenny/reverse-SynthID
+    commit: b11083676fd3ee3ff97ce9d03c0e409e46905902
+    license: reverse-SynthID Research License v1.0
+    license_flags: [non-commercial, research-only, custom, copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-07-17; about 5.1k stars. Custom license: non-commercial
+      only, attribution and citation, commercial use only under a license with at least 7.5% revenue
+      share, no sublicensing, copyleft on derivatives of the detection method. Detection part:
+      spectral carrier phase-coherence against codebooks built from Gemini outputs (v3: 512 px,
+      threshold 0.5; v4: per model and resolution profiles). Codebooks in the repo as .pkl pickles
+      (12.6 and 9.4 MB, loaded with pickle.load) and .npz (22.9, 47.4, 24.3 MB), same license.
+      Self-reported "90% detection" only. The repository is mainly a watermark-removal project.
+      Blocked for shipping.
+
+  - id: gh-wiltodelta-remove-ai-watermarks
+    name: remove-ai-watermarks
+    url: https://github.com/wiltodelta/remove-ai-watermarks
+    commit: 5a82d48ca00ad5f82e8395e6f8c4c04ac3b73a62
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03 (release 0.83.1); about 6.6k stars. identify.py
+      is a broad provenance reader (C2PA without trust anchors, IPTC 2025.1, PNG/EXIF parameters,
+      TC260 AIGC labels with SM2 checks, xAI, Samsung, Higgsfield, optional DWT-DCT and TrustMark
+      decoders, soft-binding snapshot); reports unknown, never clean. Use as a checklist only. The
+      repository also contains extensive watermark-removal code: never vendor or depend on it.
+
+  - id: gh-novelai-novelai-image-metadata
+    name: novelai-image-metadata
+    url: https://github.com/NovelAI/novelai-image-metadata
+    commit: 3428907ac7183d7e36d7cc39e8f46f6f35ce99c1
+    license: MIT
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-08-20. Reads NovelAI PNG text (Title, Description,
+      Software "NovelAI", Source, Comment JSON), alpha-channel LSB metadata ("stealth_pngcomp") and
+      WebP EXIF; Comment carries an Ed25519 signed_hash over RGB bytes plus comment, verifiable with
+      the public key in the repo. Any re-encode breaks the signature.
+
+  - id: gh-automatic1111-stable-diffusion-webui
+    name: Stable Diffusion WebUI (AUTOMATIC1111)
+    url: https://github.com/AUTOMATIC1111/stable-diffusion-webui
+    commit: 82a973c04367123ae98bd9abdf80d9eda9b910e2
+    license: AGPL-3.0
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2024-07-27. Writes generation parameters to PNG text key
+      "parameters" and to JPEG/WebP EXIF UserComment. Read for conventions only; copy no code.
+
+  - id: gh-lllyasviel-stable-diffusion-webui-forge
+    name: Stable Diffusion WebUI Forge
+    url: https://github.com/lllyasviel/stable-diffusion-webui-forge
+    commit: dfdcbab685e57677014f05a3309b48cc87383167
+    license: AGPL-3.0
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2025-06-26. Fork of the A1111 WebUI with the same "parameters"
+      convention (save path not re-read). License per GitHub metadata. Conventions only.
+
+  - id: gh-comfy-org-comfyui
+    name: ComfyUI
+    url: https://github.com/Comfy-Org/ComfyUI
+    commit: c3439e0ef5de74cdf632fd8df03c05a1526cc1c0
+    license: GPL-3.0
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03. SaveImage writes PNG text "prompt" (API graph
+      JSON) plus extra_pnginfo keys, normally "workflow"; disabled by --disable-metadata. No
+      invisible watermark. Conventions only.
+
+  - id: gh-invoke-ai-invokeai
+    name: InvokeAI
+    url: https://github.com/invoke-ai/InvokeAI
+    commit: 98a0b5f7324727970000cd85f5c28647022da80d
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-03. PNG text keys invokeai_metadata,
+      invokeai_workflow, invokeai_graph, invokeai_resolved_inputs. Optional invisible-watermark node
+      (DWT-DCT, default text "InvokeAI"), off unless used in a workflow.
+
+  - id: gh-lllyasviel-fooocus
+    name: Fooocus
+    url: https://github.com/lllyasviel/Fooocus
+    commit: ae05379cc97bc4361ec8b4ec90193dab21be763f
+    license: GPL-3.0
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2025-09-02. PNG text "parameters" and "fooocus_scheme";
+      JPEG/WebP EXIF UserComment (0x9286), Software "Fooocus v...", MakerNote = scheme. Conventions
+      only.
+
+  - id: gh-vladmandic-sdnext
+    name: SD.Next
+    url: https://github.com/vladmandic/sdnext
+    commit: 1dcf5759fc5b45b26933117b6971eae2c6a6b486
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-03; last commit 2026-12-02. PNG text "parameters" and EXIF UserComment;
+      optional user-defined invisible watermark.
+
+  - id: gh-umd-huang-lab-waves
+    name: WAVES
+    url: https://github.com/umd-huang-lab/WAVES
+    commit: 1477635d306d6f8c77a588e6441bd4ba301a1f7a
+    license: none (all rights reserved)
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: waves-2024
+    notes: >-
+      Checked 2026-12-03; last commit 2024-09-15. No LICENSE file. Watermark robustness benchmark
+      code; not needed by MPAID.
+
+  - id: gh-shilin-lu-vine
+    name: VINE and W-Bench
+    url: https://github.com/Shilin-LU/VINE
+    commit: d72f11a93f8de9bc45ef61202b9c8dda2a70cc77
+    license: NTUITIVE non-commercial license
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: wbench-vine-2025
+    notes: >-
+      Checked 2026-12-03; last commit 2026-03-27. GitHub reports NOASSERTION; the license text is a
+      custom non-commercial license, while the Hugging Face VINE-B-Dec and VINE-R-Dec cards state
+      MIT (conflict). Benchmark of watermark robustness to editing; not needed by MPAID.
