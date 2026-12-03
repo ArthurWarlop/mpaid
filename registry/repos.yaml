@@ -428,6 +428,7 @@ entries:
     url: https://github.com/Ekko-zn/AIGCDetectBenchmark
     commit: 795ba629d645679b15f3dd4e514695784b297cc1
     license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
     usage: reference
     notes: >-
       Checked 2026-12-04; last commit 2026-03-09. Inference code: yes (training and evaluation for
@@ -528,6 +529,7 @@ entries:
     url: https://github.com/mever-team/texture-crop
     commit: 9c6bc67c1b0c5b2c2e98c5f779f95edb478f66b0
     license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
     usage: reference
     paper: texturecrop-2025
     notes: >-
@@ -552,6 +554,7 @@ entries:
     url: https://github.com/Amamiya-C/PROBE-AIGI-Detection
     commit: b145f7130004c02725e9b3703954a3329ebf56de
     license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
     usage: reference
     paper: probe-2026
     notes: >-
@@ -592,6 +595,7 @@ entries:
     url: https://github.com/chuangchuangtan/LGrad
     commit: 7cb5973821f9ab56b0dbc3aca50b88c835ebc993
     license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
     usage: reference
     paper: lgrad-2023
     notes: >-
@@ -605,6 +609,7 @@ entries:
     url: https://github.com/chuangchuangtan/NPR-DeepfakeDetection
     commit: 781ced3f7ca2cdc69ec9dd4ef27e8d0b3c07752a
     license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
     usage: reference
     paper: npr-2024
     notes: >-
@@ -617,6 +622,7 @@ entries:
     url: https://github.com/BigAandSmallq/D3
     commit: 14f21ad3797ef1e42f2f6090aa8ad4fabf07896c
     license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
     usage: reference
     paper: d3-2025
     notes: >-
