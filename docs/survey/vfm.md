@@ -285,7 +285,7 @@ Backbones have their own table in the Backbones section.
 
 - **Idea.** "Rethinking Cross-Generator Image Forgery Detection through DINOv3": frozen DINOv3
   ViT-7B, Fisher-score-guided selection of the most discriminative patch tokens, then a linear
-  probe. The repo also has a training-free centroid mode (zero-shot family).
+  probe. The repo also has a training-free centroid mode, not surveyed separately.
 - **Reported results.** Self (ViT-7B, linear probe, acc/AUC): so-fake-ood 87.53/95.27, GenImage
   92.63/97.88, AIGCDetectionBenchmark 92.45/97.67. Smaller DINOv3 models do much worse (ViT-L/16 on
   so-fake-ood 76.55/84.37).
@@ -824,7 +824,7 @@ Backbones have their own table in the Backbones section.
 - Owned by other families (cross-reference only): FeatDistill and HEDGE (ensembles); AIDE,
   Community Forensics, CO-SPY, D3 (CLIP ViT-L/14; BigAandSmallq/D3, mirrored at
   kaiyin1205/D3-Scaling-Deepfake-Detection), PROBE and TextureCrop (artifact); MLLM detectors
-  (mllm); RIGID, the FGTS centroid mode and other training-free DINO methods (zero_shot); SPAI and
+  (mllm); RIGID and the other training-free DINOv2 perturbation methods (zero_shot); SPAI and
   FreqNet (frequency).
 
 ## Open questions
