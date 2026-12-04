@@ -1,57 +1,64 @@
-# Top 15 techniques to try
+# Techniques to try, in order
 
-_Phase 1 summary, 2026-12-04. Every fact here comes from the family page linked in each entry,
-where the links, commits and licenses were checked and the sources are cited. "Self" marks numbers
-reported by a method's own authors; T = table._
+_Phase 1 summary, 2026-12-04, reordered after my review the same day. Every fact here comes from
+the family page linked in each entry, where the links, commits and licenses were checked and the
+sources are cited. "Self" marks numbers reported by a method's own authors; T = table._
 
-**How the list is ranked.** Each candidate has three scores from 1 to 5, set on its family page:
+**How the list is ordered.** Each candidate has three scores from 1 to 5, set on its family page:
 
 - **G**: expected gain on unseen generators and degraded images, judged from the evidence
   (self-reported numbers count for less than independent ones);
 - **D**: how different it is from the other planned passes (signal, backbone, preprocessing);
-- **E**: the effort to wrap it as a pass on a 24 GB Apple-Silicon Mac (higher is more work).
+- **E**: the effort to wrap it as a pass on this Mac (Apple M5, 24 GB unified memory). 5 means it
+  cannot run here at all: it needs training or more memory, that is, cloud compute.
 
-Rank = G x D / E, the priority rule of the technique issue template. Ties go to the higher G, then
-to the candidate that can ship under the repo's Apache-2.0 license, then to a family not yet in the
-list. The score only orders the backlog. Whether a pass stays is decided by the merge gate on `val`
-(PLAN §5), and several of these will fail it.
+The order is **E first**, lowest first, so that everything this Mac can run is tried before
+anything that needs cloud compute (`docs/PLAN.md` §7). Within the same E: the score G x D / E, then
+the higher G, then the more permissive license (permissive, then custom or gated, then
+non-commercial or research-only, then none), then a family not yet higher in the list; remaining
+ties keep the survey's earlier order. The order only says what is tried first. Whether a pass stays
+is decided by the merge gate on `val` (PLAN §5), and several of these will fail it.
 
-**Licenses.** "Yes" in the "Ships" column means code and weights allow a default pass in an
-Apache-2.0 project. Five entries wait on a license question (#1, #5, #9, #13 and #14) and cannot
-ship until it is settled; they keep their rank so that the maintainer can decide whether measuring
-them is worth it.
+**Licenses.** No license rules a candidate out, since MPAID is non-commercial (`CLAUDE.md` rule 8).
+Weights are never committed; they are downloaded at install time. Code is copied into
+`third_party/` only under a permissive license; otherwise the pass fetches it from upstream at
+install time, pinned to a commit and a SHA-256. The "Flag" column is what the registry and every
+report flag: non-commercial, research-only, unlicensed or gated.
 
-## Ranking
+## The checklist: ranks 1 to 18
 
-| # | Issue | Technique | Family | Works on | G/D/E | Score | License: code / weights | Ships | Independent evidence |
+| # | Issue | Technique | Family | Works on | G/D/E | Score | License: code / weights | Flag | Independent evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | [7](https://github.com/ArthurWarlop/mpaid/issues/7) | Forensic Self-Descriptions (FSD) | zero_shot | all tracks | 3/5/1 | 15.0 | CC BY-NC-SA 4.0 / same (presumed) | local eval | none usable |
-| 2 | [8](https://github.com/ArthurWarlop/mpaid/issues/8) | DWT-DCT decoder for public SD, SDXL and FLUX.1 messages | watermark | pixels, until resized or cropped | 2/5/1 | 10.0 | MIT (vendored decode path) / none | yes | none (vendor thresholds) |
-| 3 | [9](https://github.com/ArthurWarlop/mpaid/issues/9) | Community Forensics ViT-S/384 | artifact | all tracks | 3/3/1 | 9.0 | MIT / MIT, safetensors | yes | one third-party model card |
-| 4 | [10](https://github.com/ArthurWarlop/mpaid/issues/10) | CuRe: PE-Core L/14 with a LoRA adapter | vfm | all tracks | 4/4/2 | 8.0 | Apache-2.0 / Apache-2.0 | yes | SynthScope (not peer reviewed) |
-| 5 | [11](https://github.com/ArthurWarlop/mpaid/issues/11) | SimLBR: MLP head on frozen DINOv3 ViT-L/16 | vfm | all tracks | 4/4/2 | 8.0 | none (re-implement the head) / MIT heads, DINOv3 License backbone | after the DINOv3 decision | none |
-| 6 | [12](https://github.com/ArthurWarlop/mpaid/issues/12) | C2PA manifest validation (c2pa-python, offline) | provenance | with-metadata | 3/5/2 | 7.5 | MIT OR Apache-2.0 / none | yes | n/a (signature check) |
-| 7 | [13](https://github.com/ArthurWarlop/mpaid/issues/13) | Unsigned-metadata parser: IPTC DigitalSourceType, AIGC label, UI tags, NovelAI | provenance | with-metadata | 3/5/2 | 7.5 | MPAID code / none | yes | n/a (metadata) |
-| 8 | [14](https://github.com/ArthurWarlop/mpaid/issues/14) | DDA: DINOv2-L with LoRA, trained on VAE reconstructions | vfm | all tracks | 4/3/2 | 6.0 | Apache-2.0 / Apache-2.0 | yes | several |
-| 9 | [15](https://github.com/ArthurWarlop/mpaid/issues/15) | B-Free: DINOv2-initialized ViT, five 504 px crops | vfm | all tracks | 4/3/2 | 6.0 | GRIP non-commercial / same | local eval | several |
-| 10 | [16](https://github.com/ArthurWarlop/mpaid/issues/16) | Smaug AI Image Detector | vfm | all tracks | 3/4/2 | 6.0 | Apache-2.0 / Apache-2.0, safetensors | yes | none |
-| 11 | [17](https://github.com/ArthurWarlop/mpaid/issues/17) | DINOv2 perturbation stability (RIGID; WePe, ConV, DEnD, WaRPAD as variants) | zero_shot | all tracks | 2/3/1 | 6.0 | MPAID code / DINOv2 Apache-2.0 | yes | two neutral studies (weak) |
-| 12 | [18](https://github.com/ArthurWarlop/mpaid/issues/18) | nonescape mini | artifact | all tracks | 2/3/1 | 6.0 | Apache-2.0 / project-level Apache-2.0, safetensors | yes (confirm) | QUORUM only (full model) |
-| 13 | [19](https://github.com/ArthurWarlop/mpaid/issues/19) | Aligned Datasets and Stay-Positive: ResNet-50 at native resolution | artifact | all tracks | 3/3/2 | 4.5 | Apache-2.0 / none stated | local eval (ask the authors) | competitor-run, conflicting |
-| 14 | [20](https://github.com/ArthurWarlop/mpaid/issues/20) | CLIDE: CLIP neighbours in a set of real images | zero_shot | all tracks | 3/3/2 | 4.5 | CC BY-NC 4.0, patent rights reserved / CLIP | local eval | none |
-| 15 | [21](https://github.com/ArthurWarlop/mpaid/issues/21) | MLLM pass on Qwen3-VL-8B: zero-shot logit score, Veritas++ as the tuned variant | mllm | all tracks | 3/4/3 | 4.0 | Apache-2.0 / Apache-2.0 | yes (needs an 8-bit runtime) | several for the zero-shot model |
+| 1 | [7](https://github.com/ArthurWarlop/mpaid/issues/7) | Forensic Self-Descriptions (FSD) | zero_shot | all tracks | 3/5/1 | 15.0 | CC BY-NC-SA 4.0 / same (presumed) | non-commercial | none usable |
+| 2 | [8](https://github.com/ArthurWarlop/mpaid/issues/8) | DWT-DCT decoder for public SD, SDXL and FLUX.1 messages | watermark | pixels, until resized or cropped | 2/5/1 | 10.0 | MIT (vendored decode path) / none | - | none (vendor thresholds) |
+| 3 | [9](https://github.com/ArthurWarlop/mpaid/issues/9) | Community Forensics ViT-S/384 | artifact | all tracks | 3/3/1 | 9.0 | MIT / MIT, safetensors | - | one third-party model card |
+| 4 | [17](https://github.com/ArthurWarlop/mpaid/issues/17) | DINOv2 perturbation stability (RIGID; WePe, ConV, DEnD, WaRPAD as variants) | zero_shot | all tracks | 2/3/1 | 6.0 | MPAID code / DINOv2 Apache-2.0 | - | two neutral studies (weak) |
+| 5 | [18](https://github.com/ArthurWarlop/mpaid/issues/18) | nonescape mini | artifact | all tracks | 2/3/1 | 6.0 | Apache-2.0 / project-level Apache-2.0, safetensors | - | QUORUM only (full model) |
+| 6 | [24](https://github.com/ArthurWarlop/mpaid/issues/24) | PROBE ResNet-50 | artifact | all tracks | 2/3/1 | 6.0 | none / none stated | unlicensed | none |
+| 7 | [25](https://github.com/ArthurWarlop/mpaid/issues/25) | RINE: CLIP ViT-L/14 intermediate blocks | vfm | all tracks | 2/2/1 | 4.0 | Apache-2.0 / Apache-2.0 | - | competitor-run |
+| 8 | [26](https://github.com/ArthurWarlop/mpaid/issues/26) | ClipDet: linear probe on OpenCLIP ViT-L/14 | vfm | all tracks | 2/2/1 | 4.0 | Apache-2.0 / Apache-2.0 | - | none |
+| 9 | [10](https://github.com/ArthurWarlop/mpaid/issues/10) | CuRe: PE-Core L/14 with a LoRA adapter | vfm | all tracks | 4/4/2 | 8.0 | Apache-2.0 / Apache-2.0 | - | SynthScope (not peer reviewed) |
+| 10 | [11](https://github.com/ArthurWarlop/mpaid/issues/11) | SimLBR: MLP head on frozen DINOv3 ViT-L/16 | vfm | all tracks | 4/4/2 | 8.0 | none (re-implement the head) / MIT heads, DINOv3 License backbone | gated (DINOv3) | none |
+| 11 | [12](https://github.com/ArthurWarlop/mpaid/issues/12) | C2PA manifest validation (c2pa-python, offline) | provenance | with-metadata | 3/5/2 | 7.5 | MIT OR Apache-2.0 / none | - | n/a (signature check) |
+| 12 | [13](https://github.com/ArthurWarlop/mpaid/issues/13) | Unsigned-metadata parser: IPTC DigitalSourceType, AIGC label, UI tags, NovelAI | provenance | with-metadata | 3/5/2 | 7.5 | MPAID code / none | - | n/a (metadata) |
+| 13 | [14](https://github.com/ArthurWarlop/mpaid/issues/14) | DDA: DINOv2-L with LoRA, trained on VAE reconstructions | vfm | all tracks | 4/3/2 | 6.0 | Apache-2.0 / Apache-2.0 | - | several |
+| 14 | [15](https://github.com/ArthurWarlop/mpaid/issues/15) | B-Free: DINOv2-initialized ViT, five 504 px crops | vfm | all tracks | 4/3/2 | 6.0 | GRIP non-commercial / same | non-commercial | several |
+| 15 | [16](https://github.com/ArthurWarlop/mpaid/issues/16) | Smaug AI Image Detector | vfm | all tracks | 3/4/2 | 6.0 | Apache-2.0 / Apache-2.0, safetensors | - | none |
+| 16 | [20](https://github.com/ArthurWarlop/mpaid/issues/20) | CLIDE: CLIP neighbours in a set of real images | zero_shot | all tracks | 3/3/2 | 4.5 | CC BY-NC 4.0, patent rights reserved / CLIP | non-commercial, patent | none |
+| 17 | [19](https://github.com/ArthurWarlop/mpaid/issues/19) | Aligned Datasets and Stay-Positive: ResNet-50 at native resolution | artifact | all tracks | 3/3/2 | 4.5 | Apache-2.0 / none stated | unlicensed weights | competitor-run, conflicting |
+| 18 | [21](https://github.com/ArthurWarlop/mpaid/issues/21) | MLLM pass on Qwen3-VL-8B: zero-shot logit score, Veritas++ as a variant | mllm | all tracks | 2/4/2 | 4.0 | Apache-2.0 / Apache-2.0 | - | several for the zero-shot model |
 
-Rank 15 is a tie at 4.0 with OmniAID and FiSeR (both 3/4/3). The MLLM pass takes it because no
-other entry comes from its family, and an independent study shows MLLMs adding to artifact
-detectors in a fusion (`ensembles.md`).
+Ordering by E first moves the cheap passes up: DINOv2 perturbation stability, nonescape mini,
+PROBE, RINE and ClipDet (E = 1) come before CuRe, SimLBR and DDA (E = 2), whatever their score.
+PROBE, RINE and ClipDet then rank above the MLLM pass, so the checklist runs to rank 18: the 15
+issues opened on 2026-12-04 plus those three. The MLLM entry was re-scored on 2026-12-04 as its
+zero-shot pass (2/4/2, was 3/4/3, Veritas++'s score); Veritas++ is a variant tried after it.
 
-Shippable today, in rank order: #2, #3, #4, #6, #7, #8, #10, #11, #12 and #15. #5 joins them if the
-DINOv3 License is accepted, and #13 if its authors license their weights.
-
-**Issues.** Each entry has a technique issue (column "Issue"), opened in rank order on 2026-12-04
-with the labels `technique` and `status:backlog`. The issues are on the public GitHub Project
+**Issues.** Each rank has a technique issue (column "Issue") with a Rank section that holds its
+place in this order. The issues are on the public GitHub Project
 [MPAID technique checklist](https://github.com/users/ArthurWarlop/projects/3), and
-`docs/CHECKLIST.md` is generated from them.
+`docs/CHECKLIST.md` is generated from them in rank order. Ranks 19 to 51 get an issue one at a
+time: when a checklist item is merged or rejected, the next rank is opened.
 
 ## Candidates
 
@@ -67,8 +74,8 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
 - **Code and weights.** [repo](https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25) at
   `50f2eae`; release v1.2.0 holds `fre.pt` (9.9 kB), `fsd_transforms.pt` (42.2 MB) and `gmm.pt`
   (14.8 MB). All are pickles; the repo loads them with `weights_only=True`.
-- **License.** CC BY-NC-SA 4.0 (non-commercial, share-alike); the weights presumably the same. Local
-  evaluation only unless the authors relicense.
+- **License.** CC BY-NC-SA 4.0 (non-commercial, share-alike); the weights presumably the same.
+  Flagged non-commercial: the pass fetches code and weights from upstream at install time.
 - **Compute.** Eight 15x15 filters, then a per-image least-squares solve in float64. mps has no
   float64, so it runs on CPU. Fast profile; time per image unmeasured.
 - **Risks.** A shift in the real-image distribution (phone pipelines, heavy editing) is untested,
@@ -114,7 +121,91 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
   it needs calibration; weak recall after heavy recompression. It is also a Phase 3 baseline, so
   this item is to wrap that baseline as a pass.
 
-### 4. CuRe (arXiv 2026): [`vfm.md`](vfm.md)
+### 4. DINOv2 perturbation stability: [`zero_shot.md`](zero_shot.md)
+
+- **Idea.** The DINOv2 embeddings of real images move less than those of generated images when tiny
+  noise is added to the pixels. Score: the cosine distance between the embeddings of the image and
+  of a noisy copy. One shared pass, RIGID first; WePe, ConV, DEnD and WaRPAD are variants to choose
+  on `val`.
+- **Results.** Independent (Deja VAE, thresholds at 5% FPR on real images): TPR 32.1% on GenImage,
+  4.6% on Chameleon and 5.4% on Synthbuster, while 16-20% of mildly degraded real photos are
+  flagged. An independent audit (arXiv 2606.20488) finds that the score's direction flips with the
+  noise level.
+- **Code and weights.** No official RIGID code. A re-implementation is a few lines, and Deja VAE's
+  MIT code has variants and per-image scores to check it against. Backbone: DINOv2 ViT-L/14.
+- **License.** MPAID code; DINOv2 is Apache-2.0. WaRPAD's repository has no license, so that
+  variant is flagged and fetched from upstream at install time.
+- **Compute.** Two DINOv2-L passes: 106 ms per image measured on an Apple M5 (Deja VAE).
+  Fast/standard profile.
+- **Risks.** Weak at strict FPR. It shares DINOv2 with #13 and #14 (one quorum group). Fix the noise
+  level and the score's sign on `calib`.
+
+### 5. nonescape mini (no paper): [`artifact.md`](artifact.md)
+
+- **Idea.** An open-weight detector from industry. "mini" is a distilled EfficientNetV2-S (about 22M
+  parameters) of a DINOv2-L plus EfficientNetV2-L model.
+- **Results.** No paper, and the mirror card's claims are unverified. The only independent numbers
+  are for the full v0 model, on narrow sets: AUC 0.9567 on StyleGAN faces and 0.4620 on 80
+  screenshots (QUORUM; see `ensembles.md`).
+- **Code and weights.** [repo](https://github.com/e3ntity/nonescape) at `52619d5`;
+  `nonescape-mini-v0.safetensors` (86,666,672 B) on an unversioned CDN URL. Pin it by the SHA-256
+  that a third-party mirror lists.
+- **License.** Apache-2.0 for the project; no separate license for the weights.
+- **Compute.** About 22M parameters; 224 px centre crop after a JPEG q100 re-encode. Fast profile.
+- **Risks.** Unknown training data ("1M+ images scraped from across the internet") and unversioned
+  weight URLs.
+
+### 6. PROBE (ICML 2026): [`artifact.md`](artifact.md)
+
+- **Idea.** The paper looks for regions of the generators' output space where detectors fail and
+  trains detectors on samples from them (method details not verified). It releases a ResNet-50 and
+  a DINOv2 detector; this entry is the ResNet-50.
+- **Results.** Self: average balanced accuracy 78.1 for the ResNet-50 checkpoint; the test sets were
+  not re-checked. No independent evaluation.
+- **Code and weights.** [repo](https://github.com/Amamiya-C/PROBE-AIGI-Detection) at `b145f71`;
+  `ResNet50_best_model_step_19343.pth` on ModelScope (`shuinishaojiu/PROBE-AIGI-Detection`),
+  94,362,899 B, pickle.
+- **License.** No license for the code (all rights reserved) and none stated for the weights.
+  Flagged unlicensed: the pass fetches both from upstream at install time and never copies them
+  into the repository.
+- **Compute.** ResNet-50 (94 MB checkpoint). Fast profile.
+- **Risks.** Only self-reported numbers; a pickle checkpoint, so it goes through the audited loader.
+
+### 7. RINE (ECCV 2024): [`vfm.md`](vfm.md)
+
+- **Idea.** CLS tokens from every intermediate block of OpenAI CLIP ViT-L/14, weighted by a trained
+  importance estimator and fed to a small head. A cheap reference for the CLIP line of detectors.
+- **Results.** Self: +10.6% mean accuracy over the previous best across 20 test sets. Run by
+  competitors (B-Free tables): 65.0/63.0 balanced accuracy, the best of the CLIP-on-ProGAN line
+  there but far below B-Free. Thresholds badly on older sets (`ensembles.md`).
+- **Code and weights.** [repo](https://github.com/mever-team/rine) at `9b7fd58`; four checkpoints in
+  `ckpt/` (pickles of the trainable parts, 1.1 to 42 MB), trained on ProGAN (1, 2 or 4 classes) or
+  on the LDM set of Corvi et al.
+- **License.** Apache-2.0 for the code and the in-repo weights; the OpenAI CLIP backbone is MIT. No
+  flags.
+- **Compute.** One CLIP ViT-L/14 pass at 224 px; the demo hard-codes `cuda:0`. Fast/standard
+  profile.
+- **Risks.** Trained on old generators, so expect it to be weak on 2025-26 ones. It shares its
+  backbone with CLIDE (#16): one quorum group.
+
+### 8. ClipDet (CVPR Workshops 2024): [`vfm.md`](vfm.md)
+
+- **Idea.** A linear classifier on the next-to-last features of OpenCLIP ViT-L/14 (CommonPool.XL),
+  trained on 10,000 real and 10,000 LDM images. The authors' script fuses it with the Corvi 2023
+  ResNet-50 by a soft OR; the pass uses the CLIP classifier alone (Corvi 2023 is a skip in
+  `frequency.md`).
+- **Results.** Self: +6% AUC on out-of-distribution generators and +13% under impairments over the
+  state of the art (abstract). No independent numbers for the released weights.
+- **Code and weights.** [repo](https://github.com/grip-unina/ClipBased-SyntheticImageDetection) at
+  `c76ef7f`; `weights/clipdet_latent10k/weights.pth` (5,227 B, pickle, Git LFS) and a `plus`
+  variant. Backbone: LAION OpenCLIP weights, safetensors on Hugging Face.
+- **License.** Apache-2.0 for the code and weights (LICENSE.md); the OpenCLIP weights are MIT. No
+  flags.
+- **Compute.** One ViT-L/14 pass at 224 px, about 0.6 GB in bf16. Fast/standard profile.
+- **Risks.** Trained on a single LDM, so expect it to be weak on recent generators; what the `plus`
+  weights add is unverified.
+
+### 9. CuRe (arXiv 2026): [`vfm.md`](vfm.md)
 
 - **Idea.** A frozen Perception Encoder PE-Core L/14 (336 px) with a rank-64 LoRA trained to regress
   the mixing ratio of pixel-blended real and generated images, then a linear classifier restricted
@@ -135,7 +226,7 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
 - **Risks.** Two pickles need the audited loader; the generalization claim rests on one third-party
   source.
 
-### 5. SimLBR (CVPR 2026): [`vfm.md`](vfm.md)
+### 10. SimLBR (CVPR 2026): [`vfm.md`](vfm.md)
 
 - **Idea.** A 3-layer MLP head on the frozen DINOv3 ViT-L/16 CLS embedding, trained with latent
   blending so that it models real images tightly instead of memorizing generator traces.
@@ -148,12 +239,13 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
   2.6 MB. The code fetches DINOv3 with `torch.hub.load` (banned by lint): use the transformers port
   and check that it reproduces the CLS output.
 - **License.** Code: no LICENSE file, so re-implement the head from the paper. Heads: MIT. Backbone:
-  DINOv3 License (custom and gated; its terms flow down to fine-tunes).
+  DINOv3 License (custom and gated; its terms flow down to fine-tunes). Access was granted on
+  2026-12-04; each user downloads DINOv3 with their own Hugging Face access. Flagged gated.
 - **Compute.** DINOv3 ViT-L/16 (303M parameters), about 0.6 GB in bf16, one pass at 256 px. Standard
   profile.
-- **Risks.** Blocked on the DINOv3 License decision; only self-reported numbers.
+- **Risks.** Without DINOv3 access the pass abstains; only self-reported numbers.
 
-### 6. C2PA manifest validation: [`provenance.md`](provenance.md)
+### 11. C2PA manifest validation: [`provenance.md`](provenance.md)
 
 - **Idea.** Read the embedded C2PA manifest and validate its claim signature, content hash,
   timestamp and signing certificate against a pinned trust list. Then read what the signer
@@ -170,9 +262,10 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
 - **Compute.** Native Rust on CPU, milliseconds per image. Fast profile. Run it offline: turn off
   remote manifest fetch (on by default) and OCSP.
 - **Risks.** Zero recall on stripped files. A missing manifest must never mean "real", and a valid
-  signature proves only who signed.
+  signature proves only who signed. Camera signatures (Leica, Sony, Pixel Camera, ...) are reported
+  in the evidence but never lower P(AI) (decided on 2026-12-04).
 
-### 7. Unsigned-metadata parser: [`provenance.md`](provenance.md)
+### 12. Unsigned-metadata parser: [`provenance.md`](provenance.md)
 
 - **Idea.** One parser for unsigned AI labels:
   - IPTC `DigitalSourceType` and the 2025.1 AI fields in XMP;
@@ -187,13 +280,15 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
   [novelai-image-metadata](https://github.com/NovelAI/novelai-image-metadata) at `3428907` holds the
   public verification key. No weights.
 - **License.** MPAID code; the IPTC vocabulary is CC-BY-4.0 (attribution). Avoid GPL metadata
-  tooling (pyexiv2, exiv2 bindings, bundled ExifTool).
+  tooling (pyexiv2, exiv2 bindings, bundled ExifTool). The `identify` module of
+  remove-ai-watermarks (Apache-2.0, rank 44) lists further signals; its identification code paths
+  may be copied with attribution, never its removal code.
 - **Compute.** Milliseconds on CPU. Fast profile.
 - **Risks.** Weight these labels below C2PA and below pixel evidence; their absence never implies
   "real". The combined 3/5/2 merges the AIGC label (3/5/2), IPTC and UI tags (2/5/1) and NovelAI
   (1/5/1).
 
-### 8. DDA (NeurIPS 2025): [`vfm.md`](vfm.md)
+### 13. DDA (NeurIPS 2025): [`vfm.md`](vfm.md)
 
 - **Idea.** The training fakes are VAE reconstructions of real COCO images, aligned with their reals
   in pixels, frequency content and JPEG quality, so the detector cannot learn format or content
@@ -209,9 +304,9 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
 - **Compute.** About 0.6 GB in bf16, one 336 px centre crop. The code uses `torch.hub.load` and
   hard-codes CUDA: port it to timm or transformers and check equivalence. Standard profile.
 - **Risks.** Pickle checkpoint; scores depend on the JPEG decoder build (README); it shares DINOv2
-  with #9 and #11, so the three form one quorum group.
+  with #14 and #4, so the three form one quorum group.
 
-### 9. B-Free (CVPR 2025): [`vfm.md`](vfm.md)
+### 14. B-Free (CVPR 2025): [`vfm.md`](vfm.md)
 
 - **Idea.** Bias-free training data: fakes made from real COCO images by Stable Diffusion 2.1
   reconstruction and inpainting, with heavy augmentation. A DINOv2-initialized ViT with registers,
@@ -222,14 +317,13 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
 - **Code and weights.** [repo](https://github.com/grip-unina/B-Free) at `c6a9f89`;
   `BFREE_dino2reg4.zip` from the GRIP server (321,653,488 B, MD5 `f3f53fa647848b16cf81c913f148a198`,
   a pickle inside).
-- **License.** GRIP-UNINA custom license: non-profit use only, industrial use prohibited. Local
-  evaluation only.
+- **License.** GRIP-UNINA custom license: non-profit use only, industrial use prohibited. Flagged
+  non-commercial: the pass fetches the code and weights from upstream at install time.
 - **Compute.** ViT-B/14 (about 86M parameters, inferred), five 504 px crops: heavier than a 224 px
   detector. Standard profile.
-- **Risks.** The license blocks shipping; its COCO-derived training data overlaps DDA's, so measure
-  their correlation.
+- **Risks.** Its COCO-derived training data overlaps DDA's (#13), so measure their correlation.
 
-### 10. Smaug AI Image Detector (no paper): [`vfm.md`](vfm.md)
+### 15. Smaug AI Image Detector (no paper): [`vfm.md`](vfm.md)
 
 - **Idea.** Abacus.AI's detector: the image encoder of `google/embeddinggemma-2`, trimmed to a
   vision-only model and fully fine-tuned with a linear head (439M parameters).
@@ -246,41 +340,24 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
 - **Risks.** Its claims cannot be audited and no contamination ledger is possible. Its value is a
   backbone family that no other pass uses.
 
-### 11. DINOv2 perturbation stability: [`zero_shot.md`](zero_shot.md)
+### 16. CLIDE (WACV 2026): [`zero_shot.md`](zero_shot.md)
 
-- **Idea.** The DINOv2 embeddings of real images move less than those of generated images when tiny
-  noise is added to the pixels. Score: the cosine distance between the embeddings of the image and
-  of a noisy copy. One shared pass, RIGID first; WePe, ConV, DEnD and WaRPAD are variants to choose
-  on `val`.
-- **Results.** Independent (Deja VAE, thresholds at 5% FPR on real images): TPR 32.1% on GenImage,
-  4.6% on Chameleon and 5.4% on Synthbuster, while 16-20% of mildly degraded real photos are
-  flagged. An independent audit (arXiv 2606.20488) finds that the score's direction flips with the
-  noise level.
-- **Code and weights.** No official RIGID code. A re-implementation is a few lines, and Deja VAE's
-  MIT code has variants and per-image scores to check it against. Backbone: DINOv2 ViT-L/14.
-- **License.** MPAID code; DINOv2 is Apache-2.0. WaRPAD's repository has no license: re-implement
-  it.
-- **Compute.** Two DINOv2-L passes: 106 ms per image measured on an Apple M5 (Deja VAE).
+- **Idea.** The conditional likelihood of an image's CLIP ViT-L/14 embedding given its nearest
+  neighbours in a reference set of real images. No training; the threshold comes from real scores.
+- **Results.** Self: average AUC 0.91 over 20 generators and above 0.8 under the perturbations
+  tested; 0.25 s per image. No independent evaluation.
+- **Code and weights.**
+  [repo](https://github.com/FujitsuResearch/domain-adaptive-image-detection) at `9ce640e`; weights
+  `openai/clip-vit-large-patch14`. The reference set could be MPAID's own `calib` reals.
+- **License.** CC BY-NC 4.0, with commercial use prohibited and patent rights reserved. Flagged
+  non-commercial; a re-implementation would not escape the patent, so the pass fetches the authors'
+  code at install time.
+- **Compute.** One CLIP-L pass plus a nearest-neighbour search over 5,000 cached embeddings.
   Fast/standard profile.
-- **Risks.** Weak at strict FPR. It shares DINOv2 with #8 and #9 (one quorum group). Fix the noise
-  level and the score's sign on `calib`.
+- **Risks.** No independent evaluation. Whether the reference set may come from `calib` reals is
+  open; it is settled before the pass is built.
 
-### 12. nonescape mini (no paper): [`artifact.md`](artifact.md)
-
-- **Idea.** An open-weight detector from industry. "mini" is a distilled EfficientNetV2-S (about 22M
-  parameters) of a DINOv2-L plus EfficientNetV2-L model.
-- **Results.** No paper, and the mirror card's claims are unverified. The only independent numbers
-  are for the full v0 model, on narrow sets: AUC 0.9567 on StyleGAN faces and 0.4620 on 80
-  screenshots (QUORUM; see `ensembles.md`).
-- **Code and weights.** [repo](https://github.com/e3ntity/nonescape) at `52619d5`;
-  `nonescape-mini-v0.safetensors` (86,666,672 B) on an unversioned CDN URL. Pin it by the SHA-256
-  that a third-party mirror lists.
-- **License.** Apache-2.0 for the project; no separate license for the weights.
-- **Compute.** About 22M parameters; 224 px centre crop after a JPEG q100 re-encode. Fast profile.
-- **Risks.** Unknown training data ("1M+ images scraped from across the internet") and unversioned
-  weight URLs.
-
-### 13. Aligned Datasets (ICLR 2025) and Stay-Positive (ICML 2025): [`artifact.md`](artifact.md)
+### 17. Aligned Datasets (ICLR 2025) and Stay-Positive (ICML 2025): [`artifact.md`](artifact.md)
 
 - **Idea.** A Corvi-style ResNet-50 (no first-layer downsampling) trained on real images against
   the same images passed through the Stable Diffusion autoencoder, so the two classes differ only by
@@ -290,33 +367,19 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
   (So-Fake T9). The two disagree.
 - **Code and weights.** [repo](https://github.com/AniSundar18/AlignedForensics) at `e4cc011`;
   ResNet-50 pickles on Google Drive (sizes unverified).
-- **License.** Code: Apache-2.0 (in `test_code/` and `training_code/`). Weights: no license stated.
+- **License.** Code: Apache-2.0 (in `test_code/` and `training_code/`). Weights: no license stated,
+  so they are flagged unlicensed and fetched from upstream at install time.
 - **Compute.** About 24M parameters at native resolution, but the stride-1 stem makes activations
   about 4x larger: bound large images with crops. Fast/standard profile.
-- **Risks.** Ask the authors for a weights license; conflicting evidence.
+- **Risks.** Conflicting evidence; pickle weights on Google Drive, which a script must be able to
+  download and pin.
 
-### 14. CLIDE (WACV 2026): [`zero_shot.md`](zero_shot.md)
-
-- **Idea.** The conditional likelihood of an image's CLIP ViT-L/14 embedding given its nearest
-  neighbours in a reference set of real images. No training; the threshold comes from real scores.
-- **Results.** Self: average AUC 0.91 over 20 generators and above 0.8 under the perturbations
-  tested; 0.25 s per image. No independent evaluation.
-- **Code and weights.**
-  [repo](https://github.com/FujitsuResearch/domain-adaptive-image-detection) at `9ce640e`; weights
-  `openai/clip-vit-large-patch14`. The reference set could be MPAID's own `calib` reals.
-- **License.** CC BY-NC 4.0, with commercial use prohibited and patent rights reserved. Local
-  evaluation only; a re-implementation may still need a patent license.
-- **Compute.** One CLIP-L pass plus a nearest-neighbour search over 5,000 cached embeddings.
-  Fast/standard profile.
-- **Risks.** License and patent. Whether fitting the reference set counts as calibration is a
-  maintainer question.
-
-### 15. MLLM pass on Qwen3-VL-8B: [`mllm.md`](mllm.md)
+### 18. MLLM pass on Qwen3-VL-8B: [`mllm.md`](mllm.md)
 
 - **Idea.** Ask Qwen3-VL-8B-Instruct a fixed yes/no question and read P(yes) from the first answer
-  token's logits; the stacker calibrates it. Veritas++ (Qwen3-VL-8B tuned for detection with RL; it
-  reasons before its verdict) is the tuned variant. Keep whichever does better on `val`, and count
-  them as one vote.
+  token's logits; the stacker calibrates it. Scored as this zero-shot pass, 2/4/2. Veritas++
+  (Qwen3-VL-8B tuned for detection with RL; it reasons before its verdict; 3/4/3) is a variant
+  tried after it. Keep whichever does better on `val`, and count them as one vote.
 - **Results.** Zero-shot Qwen3-VL-8B, independent: 81.00 mean accuracy over six benchmarks and 95.81
   on WildRF (fuzzy-tree paper T-II); ROC-AUC 0.706 on the hard matched set of REALIS and 0.555 after
   distortions. Veritas++, self: accuracy 88.9 on Chameleon, 96.4 on WildRF and 73.6 on GPT-Image-2;
@@ -327,43 +390,65 @@ with the labels `technique` and `status:backlog`. The issues are on the public G
   [EricTan7/VeritasPP](https://huggingface.co/EricTan7/VeritasPP) rev `22ba6c6` (safetensors, 17.55
   GB); its code is at `9a1f00b`.
 - **License.** Apache-2.0 for both models and for the Veritas++ code. No flags.
-- **Compute.** An 8B model in bf16 exceeds the per-backbone memory budget; 8-bit (9-10 GB) through
-  MLX or llama.cpp fits, which needs a runtime decision. Estimated 2-5 s per image for a logit-only
-  answer and 20-90 s with Veritas++'s reasoning trace. Deep profile.
+- **Compute.** An 8B model in bf16 exceeds the per-backbone memory budget, so it runs in 8-bit
+  (9.9 GB) on MLX (`mlx-vlm`), an optional dependency decided on 2026-12-04; the pass abstains where
+  MLX is unavailable. Estimated 2-5 s per image for a logit-only answer and 20-90 s with Veritas++'s
+  reasoning trace. Deep profile.
 - **Risks.** Weak and biased alone. Its explanations are hallucinated in 93-100% of cases (TriDF),
   so a report may quote them only as unverified narrative. It does not count toward the quorum until
   `val` shows that it helps.
 
-## Next in line
+## Ranks 19 to 51
 
-The score is in brackets; the family page owns the details.
+Same order and scores; each family page owns the details.
 
-- **4.0:** OmniAID (vfm; MIT, CLIP variant first, its DINOv3 variants need the DINOv3 decision),
-  FiSeR (vfm), an autoencoder-distance pass in the style of AEROBLADE over permissively licensed
-  VAEs (zero_shot; HFI/RDD as a variant), SPAI (frequency; local evaluation only, non-commercial
-  terms inherited from MFM), PatchCraft and LOTA (artifact), Gemma-4-12B (mllm; a second MLLM family
-  if
-  #15 helps), BusterX++ (mllm), RINE and ClipDet (vfm; cheap reference baselines), AIDE (artifact;
-  a Phase 3 baseline in any case).
-- **3.0-3.3:** ZED (zero_shot; a re-implementation on the MIT SReC coder), CO-SPY (artifact), FGTS
-  probes on DINOv3-7B, GAPL, RA-Det and ReMoT (vfm), LaDeDa (artifact), Deja VAE-TF (zero_shot;
-  DINOv3 License).
-- **Below 3:** JPEG file structure (forensic; with-metadata only and real-side evidence),
-  projective geometry (forensic), Denoising Trajectory Biases (zero_shot; tens of seconds per
-  image, no license), TrustMark (watermark; a pointer only), DRCT (vfm; no LICENSE file),
-  TextureCrop (artifact; a preprocessing option for other passes).
+| # | Technique | Family | G/D/E | Score | License: code / weights | Flag | Note |
+|---|---|---|---|---|---|---|---|
+| 19 | Autoencoder distance in the style of AEROBLADE (HFI and RDD as variants) | zero_shot | 2/4/2 | 4.0 | MPAID code / VAEs under OpenRAIL-M, Apache-2.0, MIT | - | AEROBLADE's own repository has no license |
+| 20 | Gemma-4-12B-it, zero-shot | mllm | 2/4/2 | 4.0 | - / Apache-2.0 | - | a second MLLM family if #18 helps; 12.7 GB in 8-bit on MLX |
+| 21 | BusterX++ | mllm | 2/4/2 | 4.0 | BSD-3-Clause / MIT | gated (click-through) | 10.4 GB |
+| 22 | SPAI | frequency | 2/4/2 | 4.0 | Apache-2.0 / Apache-2.0; MFM backbone non-commercial | non-commercial | any resolution |
+| 23 | PatchCraft | artifact | 2/4/2 | 4.0 | unclear (none on GitHub, Apache-2.0 on ModelScope) / same | unlicensed | |
+| 24 | LOTA | artifact | 2/4/2 | 4.0 | MIT / none stated | unlicensed weights | |
+| 25 | AIDE | artifact | 2/4/2 | 4.0 | MIT / none stated | unlicensed weights | a Phase 3 baseline in any case |
+| 26 | GAPL | vfm | 3/2/2 | 3.0 | none (MIT badge only) / MIT | unlicensed code | |
+| 27 | ReMoT | vfm | 2/3/2 | 3.0 | Apache-2.0 / DINOv3 License | gated (DINOv3) | |
+| 28 | Deja VAE, training-free | zero_shot | 2/3/2 | 3.0 | MIT / DINOv3 License, MIT | gated (DINOv3) | |
+| 29 | LaDeDa, Tiny-LaDeDa | artifact | 2/3/2 | 3.0 | Yissum research-only / same (presumed) | research-only | |
+| 30 | JPEG file structure | forensic | 1/5/2 | 2.5 | MPAID code / n.a. | - | with-metadata track only; evidence for real |
+| 31 | DRCT (CLIP variant) | vfm | 2/2/2 | 2.0 | none / none stated | unlicensed | |
+| 32 | TextureCrop | artifact | 2/2/2 | 2.0 | none / n.a. | unlicensed | a preprocessing option for other passes |
+| 33 | TrustMark decoder | watermark | 1/4/2 | 2.0 | MIT / MIT | - | a pointer only |
+| 34 | Ivy-xDetector | mllm | 1/4/2 | 2.0 | none / none stated (Qwen Research base) | unlicensed | |
+| 35 | Noise residual and noise-level statistics | forensic | 1/3/2 | 1.5 | MPAID code / n.a. | - | |
+| 36 | FakeVLM | mllm | 1/3/2 | 1.5 | none / none stated (Llama 2 base) | unlicensed | 14.1 GB, tight |
+| 37 | OmniAID | vfm | 3/4/3 | 4.0 | MIT / MIT; the DINO variants embed DINOv3 | gated (DINO variants) | CLIP variant first |
+| 38 | FiSeR | vfm | 3/4/3 | 4.0 | MIT / DINOv3 License | gated (DINOv3) | |
+| 39 | ZED | zero_shot | 2/5/3 | 3.3 | MPAID code / MIT (SReC coder) | - | the authors' repository is a placeholder: re-implement on SReC |
+| 40 | reverse-SynthID, detection path only | watermark | 2/5/3 | 3.3 | custom non-commercial / same | non-commercial | PLAN Phase 5 item 3; `.npz` codebooks only, never its pickles |
+| 41 | CO-SPY | artifact | 3/3/3 | 3.0 | MIT / MIT (+ SD VAE, OpenRAIL-M) | - | |
+| 42 | FGTS probes on DINOv3-7B | vfm | 3/3/3 | 3.0 | MIT / MIT probes, DINOv3 License backbone | gated (DINOv3) | 13.4 GB in bf16, deep profile |
+| 43 | SDAIE | forensic | 2/4/3 | 2.7 | none / none stated | unlicensed | the only learned camera-trace detector |
+| 44 | remove-ai-watermarks `identify`, identification path only | provenance | 3/2/3 | 2.0 | Apache-2.0 / n.a. | - | overlaps #11 and #12; adds xAI, Samsung and Higgsfield markers |
+| 45 | AIGI-Holmes | mllm | 2/3/3 | 2.0 | Apache-2.0 / Apache-2.0 | - | its expert models are not released |
+| 46 | EXIF as Language | forensic | 1/4/3 | 1.3 | MIT / none stated | unlicensed weights | |
+| 47 | RA-Det | vfm | 3/4/4 | 3.0 | none / "other" (research use) | unlicensed code, research-only weights | 4.37 GB with optimizer state |
+| 48 | Projective geometry ("Shadows don't lie") | forensic | 2/5/4 | 2.5 | MIT / none stated | unlicensed weights | three extra models |
+| 49 | Denoising Trajectory Biases (DTB) | zero_shot | 3/3/4 | 2.3 | none / OpenRAIL-M, BSD-3-Clause, MIT | unlicensed code | tens of seconds per image |
+| 50 | So-Fake-R1 | mllm | 2/4/4 | 2.0 | none / none stated | unlicensed | LoRAs on Qwen2.5-VL-7B |
+| 51 | FakeScope | mllm | 2/3/4 | 1.5 | academic-research-only / none stated | research-only, gated | its license also bars detection services and real-world decisions |
 
-## Blocked
+## Not runnable on this Mac today
 
-- **reverse-SynthID** (watermark): a custom non-commercial license with a revenue share, pickled
-  codebooks, self-reported results only, and a repository mainly about removal. PLAN Phase 5 item 3
-  depends on it.
-- **SDAIE** (forensic): the only learned camera-trace detector, but its repository has no license.
-  Ask the authors.
-- **No usable weights or license:** MIRROR (vfm); MAFDNet and PROBE (artifact); So-Fake-R1, FakeVLM,
-  Ivy-xDetector, FakeScope and LEGION (mllm); LaRE^2, FakeInversion, TSG, LATTE, DID and SeDID
-  (reconstruction); RAW-RGB alignment (zero_shot); FreqNet, DFFreq and the Synthbuster detector
-  (frequency), which are also near chance on modern generators.
+- **Needs training or more than 24 GB, that is, cloud compute (E = 5).** LaRE^2, FakeInversion,
+  TSG, LATTE, DID and SeDID (reconstruction) and LEGION's detection part (mllm) have no released
+  weights, and RAW-RGB alignment (zero_shot) has neither code nor weights, so each would have to be
+  trained. FakeReasoning (28.6 GB, no 8-bit port) and FakeShield (44.2 GB, CUDA-only ops) do not fit
+  in 24 GB; both are skips on `mllm.md` anyway. Training and cloud compute are out of scope until I
+  decide otherwise (`CLAUDE.md` rules 11 and 12).
+- **No weights a script can download.** MAFDNet (artifact; a Quark netdisk link only) and MIRROR
+  (vfm; the official links return 404, and a third-party mirror has unverified provenance). Each
+  joins the ranking when official weights are downloadable.
 
 ## Not passes, but needed
 
@@ -378,22 +463,20 @@ The score is in brackets; the family page owns the details.
 - **A CPU-vs-mps parity test for every pass** (`ensembles.md`): one study saw AIDE return all-NaN
   logits on MPS.
 
-## Questions for the maintainer
+## Decisions (2026-12-04)
 
-1. **DINOv3 License.** May MPAID use DINOv3 weights (gated with manual approval, custom terms that
-   flow down to fine-tunes, trade-control clauses, and Meta may change them with immediate effect)?
-   For local evaluation only, or in shipped passes too? This decides #5 and OmniAID's DINO
-   variants, FGTS and Deja VAE-TF.
-2. **Local-evaluation-only passes.** May #1 FSD, #9 B-Free, #13 Aligned Datasets (until its authors
-   answer) and #14 CLIDE run as non-default passes that never ship? Should the authors of FSD and
-   Aligned Datasets be asked to relicense?
-3. **MLLM runtime for #15.** MLX or llama.cpp (GGUF) for 8-bit inference, as a new optional
-   dependency?
-4. **Camera signatures in C2PA (#6).** May signed capture (Leica, Sony, Nikon, Pixel Camera, ...)
-   count as positive evidence of capture, given that its absence must never mean "real"?
-5. **reverse-SynthID.** It is blocked by its license, so PLAN Phase 5 item 3 cannot go ahead as
-   written: drop it, or ask its author?
-6. **Issues.** Entries 1-15 are now issues 7 to 21, on the Project board. Should the "next in line"
-   entries get issues now too?
+1. **Order:** E first, as above. Every technique this Mac can run comes before any that needs cloud
+   compute.
+2. **Licenses:** none rules a candidate out. Weights, and code without a permissive license, are
+   fetched at install time; non-commercial, research-only, unlicensed and gated assets are
+   flagged. No author is asked to relicense.
+3. **DINOv3:** access was granted. Passes that need it (#10 SimLBR; ranks 27, 28, 37, 38 and 42,
+   and MIRROR) download it with each user's own Hugging Face access and abstain without it.
+4. **MLLM runtime:** MLX (`mlx-vlm`), 8-bit, as an optional dependency (#18).
+5. **Camera signatures in C2PA (#11):** reported, never lowering P(AI).
+6. **reverse-SynthID:** only its detection files and `.npz` codebooks, fetched from upstream at a
+   pinned commit; never its removal code or its pickles. PLAN Phase 5 item 3 stays (rank 40).
+7. **Issues:** none yet for ranks 19 to 51; the next one opens when a checklist item is merged or
+   rejected.
 
 Other open questions are on each family page and in `STATUS.md`.

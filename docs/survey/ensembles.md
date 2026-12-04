@@ -767,28 +767,28 @@ What this page's evidence adds:
 
 1. CuRe, DDA and B-Free (`vfm.md`) have the best third-party in-the-wild numbers (SS, FDT2, SF9),
    and all three drop on RealChain's 2025 generators. B-Free's code and weights are under the GRIP
-   non-profit licence: local evaluation only.
+   non-profit licence: flagged non-commercial and fetched at install time.
 2. Community Forensics (`artifact.md`): already planned, MIT, safetensors; thinly evidenced.
 3. RINE and DMID rank well but threshold badly on older sets (BF9, SP1). DMID reaches only AUC
    0.487 on OpenFake (`frequency.md`: skip), so recalibration does not rescue it on 2025-26
    generators; RINE stays a cheap reference baseline (`vfm.md`).
 4. A zero-shot MLLM pass for the `deep` profile: the most uncorrelated family with independent
-   support (FDT2). Qwen3-VL-8B needs roughly 16-17 GB in bf16, tight on 24 GB: measure before
-   committing (`mllm.md`).
+   support (FDT2). Qwen3-VL-8B needs roughly 16-17 GB in bf16, too much for one backbone on 24 GB,
+   so it runs 8-bit on MLX (`mllm.md`).
 5. DINOv3-based released detectors (SimLBR, FiSeR, RA-Det; `vfm.md`): the NTIRE recipe, but no
    independent numbers yet, and a frozen-DINOv3 probe averaged only 64.4 in SS: measure on `val`.
-6. DRCT: middling but consistent (`vfm.md`: maybe, local evaluation; no LICENSE file).
+6. DRCT: middling but consistent (`vfm.md`: maybe; no LICENSE file, so flagged and fetched).
 7. AIDE: keep as a cheap reference baseline; do not expect it to pass the gate as a fusion member.
 
 ## Open questions
 
 - Can MPAID fit its stacker on data whose terms say "evaluation only" (Deepfake-Eval-2024) or
   "research and educational use only, no redistribution" (NTIRE 2026)? Fitting a calibrator may
-  count as training: maintainer decision.
+  count as training: my decision, before Phase 3.
 - Downloads above 20 GB need approval: AIGI-26 (over 200 GB, gated, no license yet), RRDataset test
   (20.1 GB), OpenFake, So-Fake-OOD, NTIRE splits.
-- Nearly every benchmark is NC or research-only: fine for local evaluation, but none can go into the
-  bundled smoke subset. Confirm this reading.
+- Nearly every benchmark is NC or research-only: usable for evaluation, but none can go into the
+  bundled smoke subset, which is redistributed.
 - External evidence is mostly accuracy or balanced accuracy at 0.5, so MPAID's TPR@1%FPR will not be
   comparable with published numbers. Accept and say so in the README?
 - Quality-aware calibration needs an IQA model (license to check) or a JPEG-quality estimator
