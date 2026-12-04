@@ -561,7 +561,7 @@ entries:
       Checked 2026-12-04; last commit 2026-06-15. Inference code: yes. Weights: ModelScope
       shuinishaojiu/PROBE-AIGI-Detection (no license stated): ResNet50_best_model_step_19343.pth
       94,362,899 B pickle (SHA-256 71ef257eb288ae17c6ad3348085f2ca1ce1a2cfa4273d69ef47b5d3420f0507c)
-      and a 1.22 GB DINOv2 checkpoint. Blocked for shipping (no license).
+      and a 1.22 GB DINOv2 checkpoint. Unlicensed: flagged, fetched at install time, never copied.
 
   - id: gh-peterwang512-cnndetection
     name: CNNDetection
@@ -1060,7 +1060,7 @@ entries:
     paper: metaclip2-2025
     notes: >-
       Checked 2026-12-03; last commit 2025-11-27. Weights: HF facebook/metaclip-2-* (CC-BY-NC-4.0).
-      Local evaluation only.
+      Flagged non-commercial.
 
   - id: gh-nvlabs-radio
     name: RADIO (C-RADIOv4)
