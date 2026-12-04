@@ -259,7 +259,7 @@ entries:
     url: https://openaccess.thecvf.com/content/CVPR2025/html/Park_Community_Forensics_Using_Thousands_of_Generators_to_Train_Fake_Image_CVPR_2025_paper.html
     year: 2025
     venue: "CVPR 2025"
-    topics: [artifact, dataset]
+    topics: [artifact, dataset, benchmark]
     code: https://github.com/JeongsooP/Community-Forensics
     weights: https://huggingface.co/OwensLab/commfor-model-384
     notes: >-
@@ -270,13 +270,13 @@ entries:
       LandscapesHQ, FFHQ, IMD2020, AFHQv2, VISION, Forchheim, MetFaces). The release does not name
       its split; the repo recipe uses Systematic+Manual. Self-reported (Table 2): mean mAP 0.986, mean
       accuracy 0.923 over ForenSynths, Ojha, Synthbuster, GenImage and the held-out commercial-model
-      sets (384 model; 224 model 0.966/0.889). Third-party, not peer reviewed (Thermostatic model
-      card, OpenFake sources): balanced accuracy 0.79 clean, 0.645 after resize and JPEG q40. arXiv
-      2602.07814 ranks it first of 16 detectors, but that paper is unreliable (duplicated table
-      columns, fabricated references).
-      Third-party Thermostatic card (not peer reviewed, 3,912 OpenFake-based images): balanced
-      accuracy 0.79 clean, 0.645 after long-edge 512 + JPEG q40; fitted logit boundary -9.4375, so
-      calibration is required. Test preprocessing: resize short side 440, center crop 384, ImageNet
+      sets (384 model; 224 model 0.966/0.889). Its evaluation set holds out 21 generators, 11 of
+      them commercial (51,836 images, HF OwensLab/CommunityForensics-Eval); released CNNDetection
+      and UnivFD reach mAP 0.537 and 0.592 on it (Table 2). Third-party Thermostatic card (not peer
+      reviewed, 3,912 OpenFake-based images): balanced accuracy 0.79 clean, 0.645 after long-edge
+      512 + JPEG q40; fitted logit boundary -9.4375, so calibration is required. arXiv 2602.07814
+      ranks it first of 16 detectors, but that paper is unreliable (duplicated table columns,
+      fabricated references). Test preprocessing: resize short side 440, center crop 384, ImageNet
       normalization. Weights MIT, safetensors (384: 87,262,324 B, SHA-256
       b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387, revision 6076002; 224:
       SHA-256 a6cc439d5a6d2dfadd60c77d27a2838ad55b34e601ecd30f46ad97266d6ac4e0, revision 26afc31).
@@ -785,7 +785,7 @@ entries:
     url: https://openaccess.thecvf.com/content/CVPR2024W/WMF/html/Cozzolino_Raising_the_Bar_of_AI-generated_Image_Detection_with_CLIP_CVPRW_2024_paper.html
     year: 2024
     venue: "CVPR Workshops 2024"
-    topics: [vfm]
+    topics: [vfm, fusion, dataset]
     code: https://github.com/grip-unina/ClipBased-SyntheticImageDetection
     weights: https://github.com/grip-unina/ClipBased-SyntheticImageDetection/tree/main/weights
     notes: >-
@@ -793,7 +793,10 @@ entries:
       about 10k real and 10k LDM images. Self: +6% AUC on out-of-distribution generators and +13%
       under impairments (abstract). No independent numbers for the released weights recorded.
       Apache-2.0 code and in-repo weights (pickle, 5 KB); resize 224 and centre crop, CLIP mean/std.
-      arXiv 2312.00195.
+      arXiv 2312.00195. Also a late-fusion study: an OR rule with Corvi 2023 (fake if either fires)
+      adds 3.6 AUC on clean images (93.0 vs 89.4) but 1.2 after compression and resizing, where
+      plain fusion (78.7) falls below its best member (T7). Its images from X became SynthWildX
+      (500 real, 1,500 fake; T10 AUC: Corvi 88.9, fusion 88.4).
 
   # ---- Detectors: skip or blocked ----
 
