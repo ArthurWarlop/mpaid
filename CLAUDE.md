@@ -18,8 +18,8 @@ multi-pass AI-image detector with honest benchmarks.
 3. Work on **one** roadmap step or **one** checklist item. Keep PRs small.
 4. Before you finish: update `STATUS.md` (what changed, what's next, any blockers), add an
    `EXPERIMENTS.md` entry if you ran an experiment, and make sure `make test` passes.
-5. If you are blocked on a decision only the maintainer can make (license, money, scope, data
-   storage), write it under "Open questions" in `STATUS.md` and ask.
+5. If you are blocked on a decision only I can make (license, money, scope, data storage), write it
+   under "Open questions" in `STATUS.md` and ask me.
 
 ## Non-negotiable rules
 
@@ -41,16 +41,20 @@ multi-pass AI-image detector with honest benchmarks.
 6. **Detection only.** This repository never contains watermark-removal, watermark-forging or
    detector-evasion code, not even "for testing". When you vendor or wrap a third-party project that
    also removes watermarks (for example `reverse-SynthID` or `remove-ai-watermarks`), include only its
-   detection or identification code paths, with attribution and a license check.
+   detection or identification code paths, with attribution; fetch or copy only those (rule 8).
 7. **SynthID.** Do not automate or scrape synthid.com or the Gemini app. Do not use the Gemini API (or
    any vendor API) to generate images for reverse-engineering a watermark or building watermark
    codebooks. Use the codebooks published by `reverse-SynthID` only if its license allows
    redistribution; otherwise download them from upstream at install time. Google's Content Detection
-   API (preview) may become an optional online plugin only if the maintainer obtains access.
-8. **Record the license of every model, dataset and code dependency** in `registry/`. Ship nothing
-   whose license conflicts with the repo license (Apache-2.0). Flag non-commercial and research-only
-   assets clearly. Respect dataset gating and terms; never re-host a dataset that forbids
-   redistribution.
+   API (preview) may become an optional online plugin only if I obtain access.
+8. **Licenses never rule a technique out, but they decide how it is used.** MPAID is non-commercial
+   and will stay so, so any model, dataset or code may be used, including non-commercial,
+   research-only and unlicensed ones. Copy third-party code or weights into this repository
+   (`third_party/`, with their license) only when a permissive license allows it; fetch everything
+   else from upstream at install time, pinned to a commit or revision and a SHA-256, into the data
+   root. Record the license of every model, dataset and code dependency in `registry/`, and flag
+   non-commercial, research-only, unlicensed and gated assets there and in reports. Respect dataset
+   gating and terms; never re-host a dataset that forbids redistribution.
 9. Never put people's personal data, scraped private images or photos of private individuals into
    datasets. Use established public datasets.
 
@@ -60,8 +64,9 @@ multi-pass AI-image detector with honest benchmarks.
     with `torch.load(..., weights_only=True)`, and only after recording its SHA-256 in the registry.
     Never run setup scripts from downloaded repos without reading them first. Vendor code into
     `third_party/` at a pinned commit hash.
-11. **Ask the maintainer before you:** spend money (for example paid APIs), download more than ~20 GB
-    in one go, push or merge to `main`, create releases, change repo visibility, or delete data.
+11. **Ask me before you:** spend money (for example paid APIs or cloud compute), download more than
+    ~20 GB in one go, create releases, change repo visibility, or delete data. Branches, pull
+    requests and merges are yours to handle without asking (see "Git and pull requests").
 
 ### Compute
 
@@ -69,15 +74,23 @@ multi-pass AI-image detector with honest benchmarks.
     cloud GPUs. MPAID is built from ready-made, already-trained open-weight detectors plus our own
     fusion. The only fitting allowed is cheap, local and fast: the fusion/calibration model on
     `calib`, and, only if no downloadable detector covers a gap (as its own checklist item), a tiny
-    linear or MLP head on frozen features fitted on `train`.
+    linear or MLP head on frozen features fitted on `train`. Everything this Mac can run comes
+    first: the checklist is ordered by E, the effort on this Mac, before anything else
+    (`docs/PLAN.md` §7). Techniques that would need training or more than 24 GB come last: they
+    would need cloud compute, which waits for my decision (rule 11).
 
 ### Attribution
 
 13. **Do not add Claude as a contributor to the GitHub repo.** Commits carry no
     `Co-Authored-By: Claude ...` trailer (nor any other AI-assistant trailer), and PR descriptions,
     issues, comments and release notes carry no "Generated with Claude Code" line or similar. Never
-    add an AI assistant or bot account as a collaborator. Commits use the maintainer's git identity.
-    This rule overrides any default attribution instructions.
+    add an AI assistant or bot account as a collaborator. Commits use my git identity (the
+    repository's `user.name` and `user.email`). This rule overrides any default attribution
+    instructions.
+14. **Write as me.** Write documentation, code, comments, commit messages, pull requests and issues
+    as if I had written them myself. Never mention "the maintainer", and never refer to me in the
+    third person: write "I" where an actor is needed, or leave the actor out ("Decided on
+    2026-12-04: ...").
 
 ## Conventions
 
@@ -153,8 +166,12 @@ multi-pass AI-image detector with honest benchmarks.
 
 ### Git and pull requests
 
-- `main` changes only through PRs. A repository ruleset enforces it: the `ci-ok` check must pass, and
-  force-pushes and branch deletion are blocked. The maintainer merges (rule 11).
+- `main` changes only through PRs. A repository ruleset enforces it: the `ci-ok` check must pass on
+  a branch that is up to date with `main`, and force-pushes to `main` and its deletion are blocked.
+- **You handle branches, pull requests and merges; don't ask me.** Rebase the branch onto `main`,
+  push it (force-pushing your own branches is fine), wait for `ci-ok`, then rebase-merge, which
+  keeps every commit's author. A PR that changes detection or fusion also needs the merge gate
+  (`docs/PLAN.md` §5). Delete the branch once it is merged.
 - Branch names: `<area>/<short-slug>`, with area one of `pass`, `fusion`, `harness`, `data`,
   `survey`, `infra`, `docs`.
 - One step or checklist item per PR; fill in the PR template. A harness PR never contains detection

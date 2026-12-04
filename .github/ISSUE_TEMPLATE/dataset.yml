@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Record only what you verified yourself. Nothing is downloaded before a download plan with sizes is agreed; anything over ~20 GB needs the maintainer.
+        Record only what you verified yourself. Nothing is downloaded before a download plan with sizes is agreed; anything over ~20 GB needs my go-ahead.
         Never propose datasets with personal data, scraped private images or photos of private individuals.
   - type: input
     id: name
