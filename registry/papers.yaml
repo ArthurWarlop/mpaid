@@ -2085,3 +2085,520 @@ entries:
       Reasoning MLLM for face deepfakes with the HydraFake dataset; face-only, so out of MPAID v1
       scope. Superseded for whole images by Veritas++ from the same authors. Models on ModelScope
       (not inspected). ICLR 2026 Oral.
+
+  # --- forensic and frequency: docs/survey/forensic.md, docs/survey/frequency.md ---
+
+  - id: kee-jpeg-headers-2011
+    title: "Digital Image Authentication From JPEG Headers"
+    url: https://doi.org/10.1109/TIFS.2011.2128309
+    year: 2011
+    venue: "IEEE TIFS 2011"
+    topics: [forensic]
+    notes: >-
+      Kee, Johnson and Farid. A camera signature built from JPEG header information (quantization
+      tables, Huffman codes, thumbnail, EXIF format) points to the camera model or the software that
+      last saved the file. Camera and software identification only; no AI-image numbers. Full text
+      not read, so database size and match rates are unverified. For MPAID: a with-metadata-only,
+      real-side cue; headers can be transplanted and a standard libjpeg table proves nothing.
+
+  - id: kornblum-quantization-tables-2008
+    title: "Using JPEG quantization tables to identify imagery processed by software"
+    url: https://doi.org/10.1016/j.diin.2008.05.004
+    year: 2008
+    venue: "Digital Investigation 2008"
+    topics: [forensic]
+    notes: >-
+      Kornblum. Quantization tables separate camera-written JPEGs from images re-saved by software,
+      which mostly uses standard IJG tables scaled by a quality factor. No AI-image numbers. For
+      MPAID: basis of the with-metadata JPEG-structure pass; a camera encoder is real-side evidence
+      only, never evidence of AI.
+
+  - id: mullan-jpeg-headers-smartphones-2019
+    title: "Forensic source identification using JPEG image headers: The case of smartphones"
+    url: https://doi.org/10.1016/j.diin.2019.01.016
+    year: 2019
+    venue: "Digital Investigation 2019"
+    topics: [forensic]
+    notes: >-
+      Mullan, Riess and Freiling. Studies how far JPEG header information identifies the source of
+      smartphone photos, MPAID's main class of real images. Findings not re-checked here; relevant
+      to how discriminative a camera-signature table can be for phones.
+
+  - id: jpeg-dimples-2017
+    title: "Photo forensics from JPEG dimples"
+    url: https://doi.org/10.1109/WIFS.2017.8267641
+    year: 2017
+    venue: "WIFS 2017"
+    topics: [forensic]
+    notes: >-
+      Agarwal and Farid. Some camera JPEG encoders leave a faint periodic 8x8 pattern ("dimples")
+      through their DCT rounding, usable to link a JPEG to a camera encoder and to expose
+      manipulation. Prevalence across cameras unverified (full text not read). For MPAID: one
+      feature of the with-metadata JPEG-structure pass.
+
+  - id: fan-jpeg-history-2003
+    title: "Identification of bitmap compression history: JPEG detection and quantizer estimation"
+    url: https://doi.org/10.1109/TIP.2002.807361
+    year: 2003
+    venue: "IEEE TIP 2003"
+    topics: [forensic]
+    notes: >-
+      Fan and de Queiroz. Decides from decoded pixels whether an image was previously
+      JPEG-compressed and estimates the quantizer. For MPAID: a leakage-auditor feature on the
+      pixels-only tracks (re-encoding makes camera JPEGs double-compressed and PNG-born fakes
+      single-compressed), not a detection pass.
+
+  - id: bianchi-block-grained-2012
+    title: "Image Forgery Localization via Block-Grained Analysis of JPEG Artifacts"
+    url: https://doi.org/10.1109/TIFS.2012.2187516
+    year: 2012
+    venue: "IEEE TIFS 2012"
+    topics: [forensic]
+    notes: >-
+      Bianchi and Piva. Block-level likelihood maps of aligned and non-aligned double JPEG
+      compression for forgery localization. Implemented as "NADQ" in the MKLab image-forensics
+      toolbox, where it is GPL-3.0 and depends on the Matlab JPEG Toolbox (educational, research
+      and non-profit use); pyIFD ports it under Apache-2.0, which looks inconsistent. For MPAID:
+      reimplement from the paper as a leakage-auditor feature only.
+
+  - id: bianchi-nonaligned-djpeg-2012
+    title: "Detection of Nonaligned Double JPEG Compression Based on Integer Periodicity Maps"
+    url: https://doi.org/10.1109/TIFS.2011.2170836
+    year: 2012
+    venue: "IEEE TIFS 2012"
+    topics: [forensic]
+    notes: >-
+      Bianchi and Piva. Detects double JPEG compression whose 8x8 grid shifted between the two
+      compressions, using integer periodicity maps of DCT coefficients. No AI-image numbers. For
+      MPAID: a candidate leakage-auditor feature (cropping before re-encoding produces
+      non-aligned double compression).
+
+  - id: zero-jpeg-grid-2021
+    title: "ZERO: a Local JPEG Grid Origin Detector Based on the Number of DCT Zeros and its Applications in Image Forensics"
+    url: https://doi.org/10.5201/ipol.2021.390
+    year: 2021
+    venue: "IPOL 2021"
+    topics: [forensic]
+    code: https://github.com/tinankh/ZERO
+    notes: >-
+      Votes, per block, for the JPEG grid origin that maximizes the number of zero DCT
+      coefficients, and flags regions whose grid disagrees with the global one. Reference C code is
+      AGPL-3.0; also wrapped by photoholmes. For MPAID: grid strength and grid origin as
+      leakage-auditor features on the pixels-only tracks; reimplement from the IPOL article.
+
+  - id: jpeg-ghosts-2009
+    title: "Exposing Digital Forgeries From JPEG Ghosts"
+    url: https://doi.org/10.1109/TIFS.2008.2012215
+    year: 2009
+    venue: "IEEE TIFS 2009"
+    topics: [forensic]
+    notes: >-
+      Farid. Recompressing at a range of qualities and looking for local minima of the difference
+      ("ghosts") reveals regions that were previously compressed at a different quality. A visual
+      tool for edited images; implemented in pyIFD (GHOST, Apache-2.0 upstream) and Sherloq. Not a
+      detector of fully generated images.
+
+  - id: sdaie-2026
+    title: "Self-Supervised AI-Generated Image Detection: A Camera Metadata Perspective"
+    url: https://arxiv.org/abs/2512.05651
+    year: 2026
+    venue: "IEEE TPAMI 2026"
+    topics: [forensic, artifact]
+    code: https://github.com/Ekko-zn/SDAIE
+    weights: https://drive.google.com/drive/folders/10cMAWnlo6SFLdp5gR3ykiQHwRRbOJlT-
+    notes: >-
+      DOI 10.1109/TPAMI.2026.3654274. A small SRM-filtered residual network is pretrained on 0.93M
+      YFCC100M photos to classify categorical EXIF tags and rank ordinal ones from scrambled 64x64
+      patches. One-class SDAIE fits a Gaussian mixture on features of real photos; the binary
+      variant is trained on the CNNDetection ProGAN set with the pretext network as a regularizer.
+      Self-reported Acc/mAP: one-class 89.3/96.2 over 9 diffusion sets and 71.7/83.8 over 8 GAN
+      sets; binary 94.8/99.2 and 93.7/98.1; robustness with augmentation 94.3 clean, 78.5 JPEG,
+      76.7 blur, 79.5 downsampling (Table IX). No independent evaluation found. Code has no LICENSE
+      file and the weights no license statement; the one-class GMM is not shipped. Ask the authors.
+
+  - id: exif-as-language-2023
+    title: "EXIF as Language: Learning Cross-Modal Associations Between Images and Camera Metadata"
+    url: https://arxiv.org/abs/2301.04647
+    year: 2023
+    venue: "CVPR 2023"
+    topics: [forensic]
+    code: https://github.com/hellomuffin/exif-as-language
+    weights: https://drive.google.com/drive/folders/1V9g3I2SoQtjAUz71hZeMutqoGpUiPl3u
+    notes: >-
+      DOI 10.1109/CVPR52729.2023.00671. Contrastive model aligning image patches (ResNet-50,
+      124-pixel crops) with their EXIF written as text (DistilBERT), trained on 1.5M YFCC100M
+      images. Self-reported zero-shot splice detection and localization (CASIA, Columbia, DSO,
+      In-the-Wild, Realistic Tampering, Scene Completion); nothing on fully generated images and no
+      independent AI-image evaluation found. Code MIT; weights (wrapper_75_new.pth, pickle) carry
+      no separate license; YFCC100M terms apply.
+
+  - id: selfconsistency-2018
+    title: "Fighting Fake News: Image Splice Detection via Learned Self-Consistency"
+    url: https://doi.org/10.1007/978-3-030-01252-6_7
+    year: 2018
+    venue: "ECCV 2018"
+    topics: [forensic]
+    code: https://github.com/minyoungg/selfconsistency
+    notes: >-
+      Learns whether two patches share EXIF attributes and detects splices as inconsistent regions.
+      Edited images only; TensorFlow 1 code; superseded by EXIF as Language.
+
+  - id: srm-rich-models-2012
+    title: "Rich Models for Steganalysis of Digital Images"
+    url: https://doi.org/10.1109/TIFS.2012.2190402
+    year: 2012
+    venue: "IEEE TIFS 2012"
+    topics: [forensic]
+    notes: >-
+      Fridrich and Kodovsky. Spatial rich model: many high-pass residual filters and co-occurrence
+      features, designed for steganalysis; its filters are reused by many AI-image detectors
+      (SDAIE, AIDE's SRM branch). For MPAID: cheap handcrafted residual statistics as a weak fusion
+      feature, fragile under JPEG and resizing.
+
+  - id: noisesniffer-2021
+    title: "Forgery Detection in Digital Images by Multi-Scale Noise Estimation"
+    url: https://doi.org/10.3390/jimaging7070119
+    year: 2021
+    venue: "Journal of Imaging 2021"
+    topics: [forensic]
+    notes: >-
+      Noisesniffer: multi-scale noise-level estimation that flags regions whose noise is
+      inconsistent with the rest of the image. Splice localization only; no AI-image numbers. The
+      implementation bundled in photoholmes is GPL-3.0.
+
+  - id: noiseprint-2020
+    title: "Noiseprint: A CNN-Based Camera Model Fingerprint"
+    url: https://doi.org/10.1109/TIFS.2019.2916364
+    year: 2020
+    venue: "IEEE TIFS 2020"
+    topics: [forensic]
+    code: https://github.com/grip-unina/noiseprint
+    notes: >-
+      A CNN trained on real images only to extract a camera-model fingerprint (noise residual with
+      scene content suppressed); inconsistencies localize manipulations. Not designed for fully
+      generated images. TensorFlow 1.x code with per-JPEG-quality checkpoints in the repo; GRIP-UNINA
+      non-profit license (non-commercial, custom).
+
+  - id: trufor-2023
+    title: "TruFor: Leveraging All-Round Clues for Trustworthy Image Forgery Detection and Localization"
+    url: https://arxiv.org/abs/2212.10957
+    year: 2023
+    venue: "CVPR 2023"
+    topics: [forensic]
+    code: https://github.com/grip-unina/TruFor
+    weights: https://www.grip.unina.it/download/prog/TruFor/TruFor_weights.zip
+    notes: >-
+      Fuses RGB with the Noiseprint++ residual (SegFormer-B2 dual stream) to output a localization
+      map, a reliability map and an image-level integrity score. The paper states as a limitation
+      that "it cannot detect fully generated images". Independent: OpenSDI (arXiv 2503.19653)
+      retrained it on SD1.5 global and local edits, image-level F1 0.586 on average and 0.491 on
+      Flux.1. Code and weights under the GRIP-UNINA non-profit license (non-commercial, custom);
+      training data include RAISE images (also Synthbuster's real set).
+
+  - id: projective-geometry-2024
+    title: "Shadows Don't Lie and Lines Can't Bend! Generative Models don't know Projective Geometry...for now"
+    url: https://arxiv.org/abs/2311.17138
+    year: 2024
+    venue: "CVPR 2024"
+    topics: [forensic]
+    code: https://github.com/hanlinm2/projective-geometry
+    notes: >-
+      DOI 10.1109/CVPR52733.2024.02658. Three classifiers see only derived geometry (perspective
+      fields, line segments, object-shadow relations) and detect generated images that violate
+      projective constraints. Self-reported on 256x256 Kandinsky images prequalified to fool
+      signal-based detectors; no independent evaluation found. Code MIT; weights on Google Drive
+      (pickle, no license stated); upstream geometry models carry their own, unchecked, licenses.
+      Expensive (several upstream networks per image).
+
+  - id: prnu-lukas-2006
+    title: "Digital Camera Identification From Sensor Pattern Noise"
+    url: https://doi.org/10.1109/TIFS.2006.873602
+    year: 2006
+    venue: "IEEE TIFS 2006"
+    topics: [forensic]
+    notes: >-
+      Lukas, Fridrich and Goljan. Photo-response non-uniformity (PRNU) as a per-sensor fingerprint,
+      matched against a reference estimated from many images of the same camera. Not a
+      reference-free AI-image detector; a Python implementation is polimi-ispl/prnu-python (MIT).
+
+  - id: prnu-chen-2008
+    title: "Determining Image Origin and Integrity Using Sensor Noise"
+    url: https://doi.org/10.1109/TIFS.2007.916285
+    year: 2008
+    venue: "IEEE TIFS 2008"
+    topics: [forensic]
+    notes: >-
+      Chen, Fridrich, Goljan and Lukas. Maximum-likelihood PRNU estimation and correlation tests for
+      camera identification and tamper localization. Needs reference images; for MPAID only a
+      possible future "claimed camera" check.
+
+  - id: cfa-popescu-farid-2005
+    title: "Exposing digital forgeries in color filter array interpolated images"
+    url: https://doi.org/10.1109/TSP.2005.855406
+    year: 2005
+    venue: "IEEE Transactions on Signal Processing 2005"
+    topics: [forensic]
+    notes: >-
+      Popescu and Farid. Demosaicing leaves periodic correlations between neighbouring pixels; their
+      local absence reveals tampering. CFA traces vanish under resizing and moderate JPEG, so their
+      absence is no evidence of synthesis on web images.
+
+  - id: adaptive-cfa-net-2020
+    title: "An Adaptive Neural Network for Unsupervised Mosaic Consistency Analysis in Image Forensics"
+    url: https://doi.org/10.1109/CVPR42600.2020.01420
+    year: 2020
+    venue: "CVPR 2020"
+    topics: [forensic]
+    code: https://github.com/qbammey/adaptive_cfa_forensics
+    notes: >-
+      Bammey, Grompone von Gioi and Morel. A small self-supervised network learns the CFA mosaic of
+      an image and flags regions where the mosaic is inconsistent. Forgery localization on
+      uncompressed or lightly compressed images; the code repo has no LICENSE file.
+
+  - id: dcct-2026
+    title: "Color Matters: Demosaicing-Guided Color Correlation Training for Generalizable AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2601.22778
+    year: 2026
+    venue: "arXiv"
+    topics: [forensic, artifact]
+    notes: >-
+      Zhong, Xu and Zou. Trains a detector on colour correlations guided by camera demosaicing (CFA)
+      and self-reports state-of-the-art generalization over 20+ unseen generators. No code or
+      weights found (paper and authors' GitHub accounts checked); no independent evaluation.
+
+  - id: chromatic-aberration-2006
+    title: "Exposing digital forgeries through chromatic aberration"
+    url: https://doi.org/10.1145/1161366.1161376
+    year: 2006
+    venue: "ACM MM&Sec 2006"
+    topics: [forensic]
+    notes: >-
+      Johnson and Farid. Lateral chromatic aberration from the lens follows a global model;
+      inconsistencies reveal tampering. No AI-image detector based on it was found; resizing and
+      cropping weaken the cue.
+
+  - id: photoholmes-2025
+    title: "PhotoHolmes: a Python library for forgery detection in digital images"
+    url: https://doi.org/10.1007/s11042-025-20626-3
+    year: 2025
+    venue: "Multimedia Tools and Applications 2025"
+    topics: [forensic, benchmark]
+    code: https://github.com/photoholmes/photoholmes
+    notes: >-
+      Library and benchmark harness for forgery detection (Adaptive CFA Net, CAT-Net, DQ, EXIF as
+      Language, FOCAL, Noisesniffer, PSCC-Net, Splicebuster, TruFor, ZERO) with a weight-download
+      CLI. Apache-2.0 base, but per-method licenses include research-only, GRIP non-profit, GPL-3.0
+      and AGPL-3.0. Its README warns that mps produces different outputs for some methods.
+
+  - id: visual-encoder-traces-2025
+    title: "Processing and acquisition traces in visual encoders: What does CLIP know about your camera?"
+    url: https://arxiv.org/abs/2508.10637
+    year: 2025
+    venue: "ICCV 2025"
+    topics: [forensic, vfm]
+    code: https://github.com/ryan-caesar-ramos/visual-encoder-traces
+    notes: >-
+      DOI 10.1109/ICCV51701.2025.01584. Shows that CLIP-like visual encoders encode processing and
+      acquisition parameters such as JPEG quality and camera model. For MPAID: VFM-based passes may
+      pick up compression and camera shortcuts, so classes need matched compression histories and
+      per-real-source error rates. Code repo (shared with invisible-shortcuts-2026) MIT per GitHub
+      metadata.
+
+  - id: invisible-shortcuts-2026
+    title: "Invisible Shortcuts: Why Vision Encoders Know Your Camera"
+    url: https://arxiv.org/abs/2608.05424
+    year: 2026
+    venue: "ECCV 2026 (per arXiv comment)"
+    topics: [forensic, vfm]
+    code: https://github.com/ryan-caesar-ramos/visual-encoder-traces
+    notes: >-
+      Follow-up to visual-encoder-traces-2025: argues that encoder sensitivity to acquisition and
+      processing metadata partly explains why some encoders separate generated from real images.
+      Venue taken from the arXiv comment; proceedings not checked.
+
+  - id: jpeg-ai-forensics-2025
+    title: "Is JPEG AI going to change image forensics?"
+    url: https://arxiv.org/abs/2412.03261
+    year: 2025
+    venue: "ICCV 2025 Workshops"
+    topics: [forensic, benchmark]
+    notes: >-
+      DOI 10.1109/ICCVW69036.2025.00167. Studies the counter-forensic effect of the JPEG AI neural
+      codec on deepfake detection and splice localization; the authors find that deepfake image
+      detectors tend to classify JPEG-AI-compressed real images as synthetic. For MPAID:
+      neural-codec photos are a coming hard negative.
+  # ---------------------------------------------------------------- frequency
+
+  - id: spai-2025
+    title: "Any-Resolution AI-Generated Image Detection by Spectral Learning"
+    url: https://arxiv.org/abs/2411.19417
+    year: 2025
+    venue: "CVPR 2025"
+    topics: [frequency]
+    code: https://github.com/mever-team/spai
+    weights: https://drive.google.com/file/d/1vvXmZqs6TVJdj8iF1oJ4L_fcgdQrp_YI/view
+    notes: >-
+      DOI 10.1109/CVPR52734.2025.01743. A frozen MFM-pretrained ViT-B/16 models the spectrum of real
+      images; per 224x224 patch, FFT low/high splits (radius 16) give a spectral reconstruction
+      similarity, and spectral context attention pools any number of patches (native resolution).
+      Detection head trained on the Corvi et al. LDM set (LDM fakes, COCO and LSUN reals).
+      Self-reported mean AUC 91.0 over 13 generators x 5 real sources, +5.5 over the next best;
+      GPU memory 0.68 GB at 1 MP and 0.97 GB at 10 MP (L40S). Independent: arXiv 2602.07814 (low
+      reliability) accuracy GenImage 0.903, OpenFake 0.832, Synthbuster 0.739, Chameleon 0.703,
+      AI-GenBench 0.606, Community Forensics test 0.104; TextFake (2606.01050) accuracy 66.3, 52.8
+      under JPEG; Inpainting Exchange (2602.00192) flags 61% of VAE-only real photos. Same-institute
+      (CERTH) Synthetic Media Shift: accuracy 58.3, FPR 24.7. License caveat: README states
+      Apache-2.0 for code and weights, but the frozen backbone and parts of the code come from MFM
+      (S-Lab License 1.0, non-commercial).
+
+  - id: mfm-2023
+    title: "Masked Frequency Modeling for Self-Supervised Visual Pre-Training"
+    url: https://arxiv.org/abs/2206.07706
+    year: 2023
+    venue: "ICLR 2023"
+    topics: [backbone, frequency]
+    code: https://github.com/Jiahao000/MFM
+    weights: https://drive.google.com/file/d/1qgMuODAxAapwXZXbH2Bgo5s5O_zc1bdl/view
+    notes: >-
+      Xie et al. Self-supervised pretraining that masks parts of the frequency spectrum and predicts
+      them; ViT-B/16 pretrained on ImageNet-1k. SPAI starts from this pretrained ViT-B/16
+      (mfm_pretrain_vit_base.pth) and keeps it frozen. Repo under S-Lab License 1.0
+      (non-commercial). Venue from the arXiv comment and the repo; OpenReview page not opened.
+
+  - id: freqnet-2024
+    title: "Frequency-Aware Deepfake Detection: Improving Generalizability through Frequency Space Domain Learning"
+    url: https://doi.org/10.1609/aaai.v38i5.28310
+    year: 2024
+    venue: "AAAI 2024"
+    topics: [frequency]
+    code: https://github.com/chuangchuangtan/FreqNet-DeepfakeDetection
+    weights: https://github.com/chuangchuangtan/FreqNet-DeepfakeDetection/blob/main/4-classes-freqnet-v2.pth
+    notes: >-
+      arXiv 2403.07240. Small CNN (1.85M parameters) forced onto high-frequency representations,
+      with convolutions on amplitude and phase spectra; ProGAN 4-class training. Self-reported state
+      of the art (+9.8%) over 17 GANs. Independent: AIGI-26 ("official pretrained model", JPEG Q100)
+      accuracy 55.4, accuracy on fakes 32.6; AIGIBench (retrained) accuracy 66.2, AP 70.1, accuracy
+      on fakes 1.4 at JPEG quality 50; RRDataset (fine-tuned by the benchmark) accuracy on fakes
+      76.1, then 4.5 after social-platform transmission; Co-Spy-Bench (retrained) TPR 8.2% at 1%
+      FPR. No LICENSE file.
+
+  - id: freqmask-2024
+    title: "Frequency Masking for Universal Deepfake Detection"
+    url: https://doi.org/10.1109/ICASSP48485.2024.10446290
+    year: 2024
+    venue: "ICASSP 2024"
+    topics: [frequency]
+    code: https://github.com/chandlerbing65nm/FakeImageDetection
+    weights: https://drive.google.com/drive/folders/1ePTY4x2qvD7AVlNJXFLozFbUF6Y0_hET
+    notes: >-
+      arXiv 2401.06506. Masks Fourier, DCT or wavelet bands as training augmentation (ResNet-50 and
+      other backbones, ProGAN training data). Extended as "Towards Sustainable Universal Deepfake
+      Detection with Frequency-Domain Masking", ACM TOMM 2026, DOI 10.1145/3797266. Independent:
+      VCT2 (arXiv 2411.16754, default checkpoint) accuracy 48-50% and recall on fakes at most 1.5%
+      on SD2.1, SDXL, SD3, SD3.5, DALL-E 3 and Midjourney 6. Code Apache-2.0; weights unlicensed.
+
+  - id: dffreq-2026
+    title: "Dual Frequency Branch Framework With Reconstructed Sliding Windows Attention for AI-Generated Image Detection"
+    url: https://doi.org/10.1109/TIFS.2026.3664000
+    year: 2026
+    venue: "IEEE TIFS 2026"
+    topics: [frequency]
+    code: https://github.com/HorizonTEL/DFFreq-main
+    weights: https://github.com/HorizonTEL/DFFreq-main/blob/main/checkpoints/model_epoch_last.pth
+    notes: >-
+      arXiv 2501.15253. Two frequency branches (four DWT sub-bands, FFT phase) feed a reconstructed
+      sliding-window attention; ProGAN 4-class training. Self-reported Acc/AP GenImage 90.6/93.6,
+      AIGIBench 77.9/82.0 (the authors also wrote AIGIBench). Independent: AIGI-26 ("official
+      checkpoints", JPEG Q100) accuracy 50.1, accuracy on fakes 0.5. No LICENSE file.
+
+  - id: corvi-intriguing-2023
+    title: "Intriguing Properties of Synthetic Images: From Generative Adversarial Networks to Diffusion Models"
+    url: https://doi.org/10.1109/CVPRW59228.2023.00104
+    year: 2023
+    venue: "CVPR 2023 Workshops"
+    topics: [frequency]
+    notes: >-
+      arXiv 2304.06408. Corvi et al. find Fourier-domain artifacts and regular autocorrelation
+      patterns in GAN, diffusion and VQ-GAN images, and real/fake differences in mid-to-high
+      frequency power (radial and angular spectra). Analysis paper, no detector to run. The plan's
+      seed "Corvi WIFS 2023" appears to mean this paper; no WIFS 2023 version was found.
+
+  - id: synthbuster-2024
+    title: "Synthbuster: Towards Detection of Diffusion Model Generated Images"
+    url: https://doi.org/10.1109/OJSP.2023.3337714
+    year: 2024
+    venue: "IEEE Open Journal of Signal Processing, vol. 5"
+    topics: [frequency, dataset, benchmark]
+    code: https://github.com/qbammey/synthbuster
+    weights: https://github.com/qbammey/synthbuster/tree/main/models
+    notes: >-
+      Bammey. Dataset of 9 generators x 1,000 images with RAISE-1k as the real set, plus a
+      detector: cross-difference high-pass filter, FFT magnitude at harmonics of periods up to 16,
+      scikit-learn gradient boosting; models with and without JPEG (quality 60-100) augmentation shipped as
+      .joblib pickles. Independent: Beyond Spectral Peaks excluded the detector for "excessively
+      high false alarms on original content"; Inpainting Exchange accuracy 0.615, AUC 0.681. Repo
+      has no LICENSE file; training data of the released models not stated. Also registered by the
+      ensembles survey.
+
+  - id: durall-upconv-2020
+    title: "Watch Your Up-Convolution: CNN Based Generative Deep Neural Networks Are Failing to Reproduce Spectral Distributions"
+    url: https://doi.org/10.1109/CVPR42600.2020.00791
+    year: 2020
+    venue: "CVPR 2020"
+    topics: [frequency]
+    code: https://github.com/cc-hpc-itwm/UpConv
+    notes: >-
+      arXiv 2003.01826. Azimuthally averaged power spectrum plus a simple classifier detects GAN
+      up-convolution artifacts. Independent empirical study (arXiv 2511.02791, checkpoint not
+      stated): Acc/AP 63.8/76.4 on ForenSynths, 52.2/56.1 on Diffusion1kStep. Code GPL-3.0, no
+      weights. Useful for evidence-report spectrum plots (own code).
+
+  - id: frank-dct-2020
+    title: "Leveraging Frequency Analysis for Deep Fake Image Recognition"
+    url: https://proceedings.mlr.press/v119/frank20a.html
+    year: 2020
+    venue: "ICML 2020"
+    topics: [frequency]
+    code: https://github.com/RUB-SysSec/GANDCTAnalysis
+    notes: >-
+      arXiv 2003.08685. GAN images show clear artifacts in the DCT domain; simple classifiers and a
+      small CNN on DCT inputs separate them. Independent: SIDBench Acc/AP 71.5/79.6 over 20 sets but
+      46.0/49.5 on Synthbuster; Chameleon accuracy 55.6-57.2 (AIDE paper, retrained); Co-Spy-Bench
+      (retrained) TPR 9.7% at 1% FPR. Code MIT; TensorFlow models on Google Drive.
+
+  - id: dzanic-fourier-2020
+    title: "Fourier Spectrum Discrepancies in Deep Network Generated Images"
+    url: https://arxiv.org/abs/1911.06465
+    year: 2020
+    venue: "NeurIPS 2020"
+    topics: [frequency]
+    code: https://github.com/tarikdzanic/FourierSpectrumDiscrepancies
+    notes: >-
+      Dzanic, Shah and Witherden. GAN images decay differently at high frequencies; features of the
+      fitted high-frequency decay separate them. MATLAB code without a LICENSE file. No independent
+      evaluation found.
+
+  - id: chandrasegaran-fourier-2021
+    title: "A Closer Look at Fourier Spectrum Discrepancies for CNN-generated Images Detection"
+    url: https://doi.org/10.1109/CVPR46437.2021.00712
+    year: 2021
+    venue: "CVPR 2021"
+    topics: [frequency]
+    code: https://github.com/sutd-visual-computing-group/Fourier-Discrepancies-CNN-Detection
+    notes: >-
+      Chandrasegaran et al. Show that the high-frequency spectral decay discrepancy is not an
+      intrinsic property of CNN-generated images, which questions detectors built on it. Negative
+      result; code MIT.
+
+  - id: beyond-spectral-peaks-2025
+    title: "Beyond Spectral Peaks: Interpreting the Cues Behind Synthetic Image Detection"
+    url: https://arxiv.org/abs/2510.05633
+    year: 2025
+    venue: "arXiv"
+    topics: [frequency, benchmark]
+    notes: >-
+      Mandelli et al. Analysis of whether learned detectors rely on spectral peaks: of the learned
+      detectors tested, only Corvi et al.'s is strongly affected; proposes an interpretable linear
+      peak detector. Reports Corvi's TPR on uncompressed WILD images (0.846 average) and excludes
+      the Synthbuster detector for false alarms. The repository (polimi-ispl/beyond-spectral-peaks,
+      MIT) also contains a spectral-peak removal tool: never vendor it.

@@ -1632,3 +1632,335 @@ entries:
       aadb4ce6c7f5c085f9af57fbfd87625a8c9733c3), safetensors, 7.54 GB, qwen2_5_vl, no license
       stated; base Qwen2.5-VL-3B-Instruct is under the Qwen Research License (non-commercial).
       Flagged unlicensed and non-commercial; fetched at install time.
+
+  # --- forensic and frequency: docs/survey/forensic.md, docs/survey/frequency.md ---
+
+  - id: gh-dwgoon-jpegio
+    name: jpegio
+    url: https://github.com/dwgoon/jpegio
+    commit: 3c01f1591481399be6d7395f342ae2f2649a2fb8
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2026-07-04. Library that reads JPEG quantization tables and
+      DCT coefficients from a file. Candidate building block for the with-metadata JPEG-structure
+      pass and for leakage-test features.
+
+  - id: gh-martinbenes1996-jpeglib
+    name: jpeglib
+    url: https://github.com/martinbenes1996/jpeglib
+    commit: 039804ffb96d30cae7c00d76c4c029f4caa73af1
+    license: MPL-2.0
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2025-09-18. Python wrapper over several libjpeg versions with
+      access to DCT coefficients and quantization tables. MPL-2.0 is weak, file-level copyleft:
+      using it as a dependency is fine, modified files must stay MPL.
+
+  - id: gh-impulseadventure-jpegsnoop
+    name: JPEGsnoop
+    url: https://github.com/ImpulseAdventure/JPEGsnoop
+    commit: 9732ee0961f100eb69bbff4a0c47438d5997abee
+    license: GPL-2.0
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2018-07-19. Windows JPEG decoder/inspector with a database
+      of camera and software quantization-table signatures. GPL-2.0: inspiration only, never
+      vendored; the signature database would need its own license check.
+
+  - id: gh-eldritchjs-pyifd
+    name: pyIFD
+    url: https://github.com/EldritchJS/pyIFD
+    commit: 02ec0d5ba9ab38a30f314eb3c1d01ce36b01281a
+    license: Apache-2.0
+    usage: reference
+    paper: bianchi-block-grained-2012
+    notes: >-
+      Checked 2026-12-04; last commit 2022-01-21. Python ports of the MKLab toolbox algorithms
+      (ADQ1-3, NADQ, BLK, CAGI, CFA1, DCT, ELA, GHOST, NOI1/2/4/5). Upstream, ADQ2, CFA1, NADQ and
+      NOI4 are GPL-3.0, so pyIFD's Apache-2.0 ports of those four are doubtful: do not vendor them.
+      No weights.
+
+  - id: gh-mklab-iti-image-forensics
+    name: MKLab image-forensics toolbox
+    url: https://github.com/MKLab-ITI/image-forensics
+    commit: 90db8b9a1a5714a75a5c1fe1c297cffa1b103129
+    license: "per-algorithm: Apache-2.0 or GPL-3.0 (no top-level LICENSE)"
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2019-06-26. MATLAB toolbox of splicing-localization
+      algorithms plus a Java service. Apache-2.0 LICENSE files in ADQ1, ADQ3, BLK, CAGI, CFA2, CFA3,
+      DCT, ELA, GHO, NOI1, NOI2, NOI5 and java_service; GPL-3.0 text (gpl.txt) in ADQ2, CFA1, NADQ
+      and NOI4, two of which also need the Matlab JPEG Toolbox (educational, research and
+      non-profit use).
+
+  - id: gh-tinankh-zero
+    name: ZERO
+    url: https://github.com/tinankh/ZERO
+    commit: f0fd24d58e51f69297f9981b6aa7d584e0d8ddcf
+    license: AGPL-3.0
+    license_flags: [copyleft]
+    usage: reference
+    paper: zero-jpeg-grid-2021
+    notes: >-
+      Checked 2026-12-04; last commit 2022-10-25. Reference C implementation of the ZERO JPEG grid
+      detector. AGPL-3.0: reimplement from the IPOL article rather than vendor.
+
+  - id: gh-ekko-zn-sdaie
+    name: SDAIE
+    url: https://github.com/Ekko-zn/SDAIE
+    commit: 532f0fe3773e591b73d5c28924a579707f789cc4
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: sdaie-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-03-15. Training and evaluation scripts; MZMMSEC/SDAIE is
+      a fork. Weights on Google Drive (backbone/pretrained.pth, bc/pretrained.pth; pickle, sizes
+      not shown, no license stated); the one-class GMM is fitted by oc_main.py (scikit-learn,
+      pickled) and not shipped. Scripts hard-code device = 'cuda' and .cuda(). Binary model trained
+      on CNNDetection ProGAN data (CC BY-NC-SA 4.0 repo); pretext model on YFCC100M.
+
+  - id: gh-hellomuffin-exif-as-language
+    name: EXIF as Language
+    url: https://github.com/hellomuffin/exif-as-language
+    commit: 6706f0d486afc56f5d7ecf9015a645debe559bc0
+    license: MIT
+    usage: reference
+    paper: exif-as-language-2023
+    notes: >-
+      Checked 2026-12-04; last commit 2023-11-03. Inference and training code. Weights
+      wrapper_75_new.pth on Google Drive (pickle; size not shown; no separate license; trained on
+      1.5M YFCC100M images). Device falls back to CPU automatically.
+
+  - id: gh-minyoungg-selfconsistency
+    name: selfconsistency
+    url: https://github.com/minyoungg/selfconsistency
+    commit: c173e6a24e2aa375317310718bd0ff1d8b4079ee
+    license: Apache-2.0
+    usage: reference
+    paper: selfconsistency-2018
+    notes: >-
+      Checked 2026-12-04; last commit 2021-05-06. TensorFlow 1 splice-detection code; edited
+      images only; superseded by EXIF as Language.
+
+  - id: gh-grip-unina-trufor
+    name: TruFor
+    url: https://github.com/grip-unina/TruFor
+    commit: ae54475df6f41a491d7615100feb19263dec13f7
+    license: "GRIP-UNINA license (informational and nonprofit purposes)"
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: trufor-2023
+    notes: >-
+      Checked 2026-12-04; last commit 2025-05-29. No root LICENSE; TruFor_train_test/LICENSE.txt and
+      test_docker/LICENSE.txt carry the GRIP-UNINA license. Test and training code. Noiseprint++
+      weights in the repo (noiseprint++.th, 2.3 MB, pickle); TruFor weights in TruFor_weights.zip
+      on grip.unina.it (same license); SegFormer mit_b2.pth (99 MB). CPU mode exists (-gpu -1).
+      Not a detector of fully generated images (authors' statement).
+
+  - id: gh-grip-unina-noiseprint
+    name: Noiseprint
+    url: https://github.com/grip-unina/noiseprint
+    commit: c06034eedc9235b642a4da9ea8ef25901d6add93
+    license: "GRIP-UNINA license (custom, non-profit)"
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: noiseprint-2020
+    notes: >-
+      Checked 2026-12-04; last commit 2026-03-27. TensorFlow 1.x code (obsolete) with
+      per-JPEG-quality checkpoints in the repo; license in LICENSE.txt. Superseded by Noiseprint++
+      inside TruFor.
+
+  - id: gh-hanlinm2-projective-geometry
+    name: projective-geometry
+    url: https://github.com/hanlinm2/projective-geometry
+    commit: 19ec65258a3198d324de5dc4bf58b37faba3dad9
+    license: MIT
+    usage: reference
+    paper: projective-geometry-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-06-19. Train and test code; weights on Google Drive
+      (Lines_*.pt, ShadowObject_*.pth, Fields_*.pt; pickle; no license stated); dataset on Hugging
+      Face (amitabh3/Projective-Geometry). The repo also holds .pkl file lists: never unpickle them.
+
+  - id: gh-polimi-ispl-prnu-python
+    name: prnu-python
+    url: https://github.com/polimi-ispl/prnu-python
+    commit: 91e1585a39287e26f9e770b71cf9124c35d9248d
+    license: MIT
+    usage: reference
+    paper: prnu-chen-2008
+    notes: >-
+      Checked 2026-12-04; last commit 2023-02-02. Python PRNU extraction and matching (not the
+      original authors' code). Needs reference images per camera; no weights.
+
+  - id: gh-qbammey-adaptive-cfa-forensics
+    name: adaptive_cfa_forensics
+    url: https://github.com/qbammey/adaptive_cfa_forensics
+    commit: 310ceeb142b95e8c399d1c3e1593c56a18ec5193
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: adaptive-cfa-net-2020
+    notes: >-
+      Checked 2026-12-04; last commit 2020-06-14. Official code of the Adaptive CFA Net; no LICENSE
+      file. photoholmes also wraps the method without a method-level license file.
+
+  - id: gh-photoholmes-photoholmes
+    name: photoholmes
+    url: https://github.com/photoholmes/photoholmes
+    commit: 223762ccd6ca23d75a32b96bbf1e26c2c39b3880
+    license: "Apache-2.0 (base); per-method licenses differ"
+    license_flags: [non-commercial, copyleft, custom]
+    usage: reference
+    paper: photoholmes-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-02-03. Per-method LICENSE files: CAT-Net research-only
+      (non-commercial), TruFor and Splicebuster GRIP non-profit, Noisesniffer GPL-3.0, ZERO
+      AGPL-3.0, EXIF as Language, FOCAL and PSCC-Net MIT, Adaptive CFA Net and DQ without a
+      method-level license file. Flags describe the bundled methods, not the Apache-2.0 base.
+      Weights downloaded per method by a CLI. README warns that mps produces different outputs for
+      some methods.
+
+  - id: gh-guidobartoli-sherloq
+    name: Sherloq
+    url: https://github.com/GuidoBartoli/sherloq
+    commit: 3fe95fcb56037e47e2eefbc2d3785804a31a74f5
+    license: GPL-3.0
+    license_flags: [copyleft]
+    usage: reference
+    notes: >-
+      Checked 2026-12-04; last commit 2026-07-16. PySide GUI toolkit (EXIF dump, thumbnail
+      analysis, quality estimation, ELA, JPEG ghosts, noise separation, PRNU, frequency split).
+      GPL-3.0: inspiration only.
+  # ---------------------------------------------------------------- frequency
+
+  - id: gh-mever-team-spai
+    name: SPAI
+    url: https://github.com/mever-team/spai
+    commit: 8ff7b3b6779b4fcb43cf313471d9cb1c62d129a4
+    license: Apache-2.0
+    license_flags: [non-commercial]
+    usage: reference
+    paper: spai-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-08-01. Inference (python -m spai infer), training,
+      testing and ONNX export. Weights: spai.pth on Google Drive (pickle checkpoint {'model': ...};
+      size not shown); README says code and weights are Apache-2.0. Flag: the frozen backbone
+      starts from MFM's mfm_pretrain_vit_base.pth and parts of the code are based on MFM, whose repo
+      is S-Lab License 1.0 (non-commercial); SPAI's own files carry Apache-2.0 SPDX headers.
+      CUDA-only parts: model.cuda() in infer/test, Apex for training. Loader uses
+      torch.load(weights_only=False); MPAID must use weights_only=True. timm 0.4.12;
+      FEATURE_EXTRACTION_BATCH 400.
+
+  - id: gh-jiahao000-mfm
+    name: MFM
+    url: https://github.com/Jiahao000/MFM
+    commit: c9194b1087cc7dfe3499d22dce8824a939a0d3ab
+    license: "S-Lab License 1.0"
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: mfm-2023
+    notes: >-
+      Checked 2026-12-04; last commit 2023-04-28. Pretraining and fine-tuning code; pretrained
+      ViT-B/16 checkpoints on Google Drive (pickle). S-Lab License 1.0 permits redistribution and
+      use for non-commercial purposes only; commercial use requires contacting the authors.
+      Upstream of SPAI's backbone.
+
+  - id: gh-chuangchuangtan-freqnet-deepfakedetection
+    name: FreqNet-DeepfakeDetection
+    url: https://github.com/chuangchuangtan/FreqNet-DeepfakeDetection
+    commit: 2c6bd020cda1c0001e7a7d30ebd2dd5c55b5a8b6
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: freqnet-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-03-15. 4-classes-freqnet-v2.pth in the repo (7.5 MB,
+      pickle), ProGAN 4-class training. .cuda() hard-coded in the model constructor.
+
+  - id: gh-chandlerbing65nm-fakeimagedetection
+    name: FakeImageDetection (Frequency Masking)
+    url: https://github.com/chandlerbing65nm/FakeImageDetection
+    commit: 55b7142375ae874ee4940031660183763919cfd8
+    license: Apache-2.0
+    usage: reference
+    paper: freqmask-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2026-02-03 (default branch master). "Sample weights" on Google
+      Drive (mask_0/, mask_15/; .pth pickle; no license stated), trained on ProGAN data from the
+      CNNDetection repo (CC BY-NC-SA 4.0).
+
+  - id: gh-horizontel-dffreq-main
+    name: DFFreq
+    url: https://github.com/HorizonTEL/DFFreq-main
+    commit: 058f1caa8d10a2dc783dce326fbba8fd1d974b24
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: dffreq-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-07-31. checkpoints/model_epoch_last.pth in the repo (5.9
+      MB, pickle), ProGAN 4-class training. .cuda() hard-coded.
+
+  - id: gh-qbammey-synthbuster
+    name: Synthbuster
+    url: https://github.com/qbammey/synthbuster
+    commit: b87388d50dbbdc99a26a39c885ad257ce6d76774
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: synthbuster-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2025-09-14. Detector code (numba, scikit-learn) with
+      models/model_jpeg.joblib (1.3 MB) and models/model_uncompressed.joblib (1.4 MB); joblib files
+      are pickles, banned by MPAID's lint. Also registered by the ensembles survey.
+
+  - id: gh-cc-hpc-itwm-upconv
+    name: UpConv
+    url: https://github.com/cc-hpc-itwm/UpConv
+    commit: 999b8569d830fce9b46d6f6e5e075e196e017d9c
+    license: GPL-3.0
+    license_flags: [copyleft]
+    usage: reference
+    paper: durall-upconv-2020
+    notes: >-
+      Checked 2026-12-04; last commit 2020-03-26. Spectrum analysis and classifier code; no
+      weights. GPL-3.0: do not vendor.
+
+  - id: gh-rub-syssec-gandctanalysis
+    name: GANDCTAnalysis
+    url: https://github.com/RUB-SysSec/GANDCTAnalysis
+    commit: 988c4c3dc46ada117f2bb49a03ebf57c292dc505
+    license: MIT
+    usage: reference
+    paper: frank-dct-2020
+    notes: >-
+      Checked 2026-12-04; last commit 2021-06-14. TensorFlow 2 code; trained models on Google Drive
+      per dataset (FFHQ, LSUN, CelebA GAN data; no license stated for the models).
+
+  - id: gh-tarikdzanic-fourierspectrumdiscrepancies
+    name: FourierSpectrumDiscrepancies
+    url: https://github.com/tarikdzanic/FourierSpectrumDiscrepancies
+    commit: 7bfdda1793e8d61a355f4d3b0899fd1153cc50c7
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: dzanic-fourier-2020
+    notes: >-
+      Checked 2026-12-04; last commit 2020-10-21. MATLAB code; no weights.
+
+  - id: gh-sutd-visual-computing-group-fourier-discrepancies-cnn-detection
+    name: Fourier-Discrepancies-CNN-Detection
+    url: https://github.com/sutd-visual-computing-group/Fourier-Discrepancies-CNN-Detection
+    commit: ff313150035935c2c81167291ed82b7f13064f05
+    license: MIT
+    usage: reference
+    paper: chandrasegaran-fourier-2021
+    notes: >-
+      Checked 2026-12-04; last commit 2021-06-12. Code for the CVPR 2021 analysis; negative result,
+      reference only.
