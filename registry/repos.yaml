@@ -1502,7 +1502,7 @@ entries:
       eval_vllm.py); training on lmms-finetune; flash-attn in the install. Weights: lingcco/fakeVLM
       on HF (rev dce9e88df7d1053e72af197c1bd3c61c94089e96), safetensors, 3 shards, 14.13 GB,
       LlavaForConditionalGeneration from llava-1.5-7b-hf, no model card and no license; base under
-      the Llama 2 Community License (custom). Blocked for MPAID until licensed.
+      the Llama 2 Community License (custom). Unlicensed: flagged, fetched at install time.
 
   - id: gh-hzlsaber-so-fake
     name: So-Fake
@@ -1519,7 +1519,7 @@ entries:
       saberzl/So-Fake-R1 on HF (rev 405368dfe83ea0a9f19b9e15884246fbb49066c4): two LoRA adapters
       (safetensors, 0.16 GB each, r16) and four provider heads (.pt pickle, 1-2.3 MB each, with
       SHA256SUMS); base Qwen/Qwen2.5-VL-7B-Instruct (Apache-2.0) not included; no license on the
-      weights. So-Fake-OOD is CC-BY-NC-4.0. Blocked until licensed.
+      weights. So-Fake-OOD is CC-BY-NC-4.0. Unlicensed: flagged, fetched at install time.
 
   - id: gh-hzlsaber-sida
     name: SIDA
@@ -1598,7 +1598,7 @@ entries:
       MIT). Weights: FakeScope/llava_1.5_fakeinstruct_v3 (safetensors, rev
       75bb2745e1cfce34cb8bfc1a9f60109db2fdcd3f) and FakeScope/mplug_owl_2_fakeinstruct_v3 (pickle
       .bin, rev 4e7146f6bc4626da4cdcb9cf050c59ff8ae31aeb), gated with manual approval, no card or
-      license; Llama 2 lineage. Blocked for MPAID.
+      license; Llama 2 lineage. Flagged research-only and gated.
 
   - id: gh-pris-cv-fakereasoning
     name: FakeReasoning
@@ -1631,4 +1631,4 @@ entries:
       the model card shows a transformers snippet. Weights: AI-Safeguard/Ivy-Fake on HF (rev
       aadb4ce6c7f5c085f9af57fbfd87625a8c9733c3), safetensors, 7.54 GB, qwen2_5_vl, no license
       stated; base Qwen2.5-VL-3B-Instruct is under the Qwen Research License (non-commercial).
-      Blocked.
+      Flagged unlicensed and non-commercial; fetched at install time.
