@@ -28,8 +28,9 @@ is near-proof; unsigned tags are spoofable medium evidence; a negative proves no
 - **Avoid GPL metadata tooling** (pyexiv2, exiv2 bindings) and do not bundle ExifTool. Everything
   needed is available under MIT/BSD/Apache/PSF terms.
 - `wiltodelta/remove-ai-watermarks` (Apache-2.0) has the most complete open "identify" module and is
-  a useful checklist of signals, but the repository also contains watermark-removal code: reference
-  only, never a dependency or vendored code.
+  a useful checklist of signals, but the repository also contains watermark-removal code. Decided on
+  2026-12-04: its identification code paths may be copied with attribution, never its removal code
+  (`CLAUDE.md` rule 6).
 - Known limits: most platforms and every screenshot strip metadata; unsigned fields are trivially
   forged; even a valid signature proves only who signed, and revocation (Nikon 2025) is visible only
   online.
@@ -43,7 +44,7 @@ is near-proof; unsigned tags are spoofable medium evidence; a negative proves no
 | Generator/UI parameter tags (A1111, Forge, SD.Next, Fooocus, ComfyUI, InvokeAI, FLUX ref.) | none (conventions) | own parser | none | conventions only (source repos AGPL/GPL/Apache, read only) | CPU, ms | try (2/5/1) |
 | NovelAI signed metadata | none (vendor repo) | yes | none | MIT / n.a. | CPU, ms | try (1/5/1) |
 | China AIGC implicit label (GB 45438-2025) | national standard | own parser | none | n.a. | CPU, ms | try (3/5/2) |
-| remove-ai-watermarks `identify` | none | yes | none | Apache-2.0 (repo also contains removal code) | CPU | maybe, reference only (3/2/3) |
+| remove-ai-watermarks `identify` | none | yes | none | Apache-2.0 (repo also contains removal code) | CPU | maybe, identification path only (3/2/3) |
 
 ## Candidates
 
@@ -257,7 +258,7 @@ is near-proof; unsigned tags are spoofable medium evidence; a negative proves no
   known locations, weight as unsigned unless a signature verifies.
 - **Registry.** papers `cac-aigc-labeling-measures-2025`, `gb-45438-2025`.
 
-### remove-ai-watermarks `identify` (reference only)
+### remove-ai-watermarks `identify` (identification path only)
 
 - **Idea.** `identify.py` builds a provenance report from C2PA (issuer, claim generator,
   digitalSourceType; it ships no trust anchors), IPTC plus the 2025.1 AI fields, PNG/EXIF
@@ -274,9 +275,10 @@ is near-proof; unsigned tags are spoofable medium evidence; a negative proves no
   watermark-removal code.
 - **License.** Apache-2.0.
 - **Compute.** CPU.
-- **Verdict.** maybe, as a reference only. G/D/E = 3/2/3. Use it as a checklist of signals and
-  field names, verify each against primary sources, re-implement in MPAID with attribution where
-  facts come from it; do not depend on or vendor the package.
+- **Verdict.** maybe. G/D/E = 3/2/3. Copy only its identification code paths into `third_party/`
+  (Apache-2.0, with attribution), never its removal code, and verify each signal against primary
+  sources. Until then it is a checklist of signals and field names for the C2PA and metadata
+  passes.
 - **Registry.** repos `gh-wiltodelta-remove-ai-watermarks`.
 
 ## Metadata tooling and licenses
