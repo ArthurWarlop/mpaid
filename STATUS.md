@@ -5,8 +5,8 @@ _Last updated: 2026-12-04_
 ## Current phase
 
 **Phase 1 (literature and repository survey) is in review.** The survey is written and split into
-five pull requests. The phase exit (`docs/PLAN.md` §8) is the maintainer's review of
-`docs/survey/top15.md`.
+five pull requests, and the top 15 are technique issues on a GitHub Project board. The phase exit
+(`docs/PLAN.md` §8) is the maintainer's review of `docs/survey/top15.md` and its questions.
 
 Phase 1 deliverables:
 
@@ -15,11 +15,16 @@ Phase 1 deliverables:
 - [x] Registry entries for everything surveyed: 202 papers and 158 repositories, all
       `usage: reference`, validated by `make test`. No id is duplicated across the five PRs.
 - [x] `docs/survey/top15.md`: 15 techniques ranked by G x D / E, with license flags and questions.
-- [ ] The maintainer reviews `top15.md` (phase exit).
-- [ ] After the review: one technique issue per entry (labels `technique`, `status:backlog`) and a
-      GitHub Project board.
-- [ ] `docs/CHECKLIST.md` generated from those issues. The generator and its tests are committed on
-      the local branch `infra/checklist-generator`, not pushed yet.
+- [ ] The maintainer reviews `top15.md` and answers its questions (phase exit). The maintainer
+      approved the issues and the board on 2026-12-04.
+- [x] One technique issue per top-15 entry: #7 to #21, opened in rank order (rank r is issue r + 6)
+      with the labels `technique` and `status:backlog`.
+- [x] The GitHub Project "MPAID technique checklist"
+      (<https://github.com/users/ArthurWarlop/projects/3>), linked to the repository and private
+      for now. Its Status field mirrors the `status:*` labels; it also has Rank, Score, Family and
+      Ships fields, a table view and a board view.
+- [x] `docs/CHECKLIST.md`, generated from the issues by `scripts/gen_checklist.py` (with tests):
+      PR #22.
 
 ## Last session (2026-12-04)
 
@@ -38,13 +43,16 @@ Phase 1 deliverables:
   - #6 ensembles, the top-15 and this status update.
 - The `project` scope is now on the `gh` token (checked 2026-12-04), which closes the former open
   question 2.
+- With the maintainer's approval, opened the 15 technique issues (#7 to #21) and created the Project
+  board. Every link in the issues was checked again on 2026-12-04 (53 URLs, all HTTP 200). Opened
+  #22: the checklist generator, its tests and the generated `docs/CHECKLIST.md`.
 
 ## Next steps
 
 1. Maintainer: review `docs/survey/top15.md` and answer the open questions below; merge the survey
-   PRs (see the merge notes).
-2. After the review: create the technique issues in rank order and the Project board; open the
-   `infra/checklist-generator` PR and generate `docs/CHECKLIST.md`.
+   PRs and #22 (see the merge notes).
+2. When an issue's `status:*` label changes, set the project's Status field to match and rerun
+   `uv run python scripts/gen_checklist.py`, until a CI job does both (Phase 4).
 3. Phase 2: datasets. The survey's benchmark notes (`docs/survey/ensembles.md`) list candidates with
    2025-26 generators, their licenses and their sizes.
 
@@ -64,6 +72,8 @@ Phase 1 deliverables:
 - Pages cite registry ids that another survey PR adds (for example `safe-2025` from #3, cited in
   `frequency.md`). The validator does not check references, so the merge order does not matter, but
   every reference resolves only once all five are merged.
+- #22 touches only `scripts/`, `tests/` and `docs/CHECKLIST.md`, so it merges independently of the
+  survey PRs. Its link to `docs/survey/top15.md` resolves once #6 is merged.
 
 ## Blockers
 
@@ -104,6 +114,10 @@ None. The phase exit waits on the maintainer's review.
 10. **Evaluation-only data for calibration.** Can the stacker or a calibrator be fitted on data
     whose terms say "evaluation only" (Deepfake-Eval-2024) or "research and educational use, no
     redistribution" (NTIRE 2026)?
+11. **Issues for the "next in line" entries.** Open technique issues for the next-in-line candidates
+    of `top15.md` now, or only once the top 15 have been tried?
+12. **Project visibility.** The Project board is private, while the repository is public. Make the
+    board public, so that the README and `docs/CHECKLIST.md` can link to it?
 
 The family pages list further, narrower questions under "Open questions".
 
