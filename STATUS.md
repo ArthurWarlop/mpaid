@@ -20,9 +20,9 @@ Phase 1 deliverables:
 - [x] One technique issue per top-15 entry: #7 to #21, opened in rank order (rank r is issue r + 6)
       with the labels `technique` and `status:backlog`.
 - [x] The GitHub Project "MPAID technique checklist"
-      (<https://github.com/users/ArthurWarlop/projects/3>), linked to the repository and private
-      for now. Its Status field mirrors the `status:*` labels; it also has Rank, Score, Family and
-      Ships fields, a table view and a board view.
+      (<https://github.com/users/ArthurWarlop/projects/3>), public and linked to the repository.
+      Its Status field mirrors the `status:*` labels; it also has Rank, Score, Family and Ships
+      fields, a table view and a board view.
 - [x] `docs/CHECKLIST.md`, generated from the issues by `scripts/gen_checklist.py` (with tests):
       PR #22.
 
@@ -46,6 +46,8 @@ Phase 1 deliverables:
 - With the maintainer's approval, opened the 15 technique issues (#7 to #21) and created the Project
   board. Every link in the issues was checked again on 2026-12-04 (53 URLs, all HTTP 200). Opened
   #22: the checklist generator, its tests and the generated `docs/CHECKLIST.md`.
+- Made the Project board public, as the maintainer decided on 2026-12-04 (closes the former open
+  question 12). `docs/CHECKLIST.md` and the README link to it (#22).
 
 ## Next steps
 
@@ -116,8 +118,6 @@ None. The phase exit waits on the maintainer's review.
     redistribution" (NTIRE 2026)?
 11. **Issues for the "next in line" entries.** Open technique issues for the next-in-line candidates
     of `top15.md` now, or only once the top 15 have been tried?
-12. **Project visibility.** The Project board is private, while the repository is public. Make the
-    board public, so that the README and `docs/CHECKLIST.md` can link to it?
 
 The family pages list further, narrower questions under "Open questions".
 

@@ -49,8 +49,9 @@ Shippable today, in rank order: #2, #3, #4, #6, #7, #8, #10, #11, #12 and #15. #
 DINOv3 License is accepted, and #13 if its authors license their weights.
 
 **Issues.** Each entry has a technique issue (column "Issue"), opened in rank order on 2026-12-04
-with the labels `technique` and `status:backlog`. The issues are on the GitHub Project "MPAID
-technique checklist", and `docs/CHECKLIST.md` is generated from them.
+with the labels `technique` and `status:backlog`. The issues are on the public GitHub Project
+[MPAID technique checklist](https://github.com/users/ArthurWarlop/projects/3), and
+`docs/CHECKLIST.md` is generated from them.
 
 ## Candidates
 
