@@ -33,7 +33,7 @@ calibrate them on `calib` and let them abstain.
     second only to DDA in the DDA authors' 11-benchmark comparison.
   - PatchCraft: a 0.1M-parameter texture-contrast CNN with very different preprocessing. It has no
     reliable independent evidence, and its license is unclear.
-  - SAFE is Apache-2.0 and tiny, but it collapses on JPEG-compressed and social-media images.
+
 - Several strong 2025 "artifact" detectors (B-Free, DDA, CO-SPY, D3, the full nonescape model) run
   on DINOv2, CLIP or SigLIP backbones. For the quorum they count as vfm-family votes. DDA and
   B-Free have their full entries and verdicts in [`vfm.md`](vfm.md); CO-SPY, D3 and nonescape
@@ -45,7 +45,9 @@ calibrate them on `calib` and let them abstain.
   - DDA is the most attractive: Apache-2.0, and a third party reproduced its results. B-Free is
     non-commercial (GRIP-UNINA license).
 - Skip the ProGAN-era CNNs (CNNDetection, Gragnaniello 2021, LGrad, NPR). Independent tests put
-  them near chance on modern generators, and their licenses are non-commercial or missing.
+  them near chance on modern generators, and their licenses are non-commercial or missing. Also
+  skip SAFE and Corvi's DMID as votes: SAFE is Apache-2.0 and tiny but collapses on JPEG and
+  social-media images. Both are scored in [`frequency.md`](frequency.md).
 - Use toolkits as references, not dependencies.
   - SIDBench and SynthScope (both Apache-2.0) have the cleanest loaders to read.
   - DetectZoo loads pickles with `weights_only=False`.
@@ -62,9 +64,9 @@ calibrate them on `calib` and let them abstain.
 | PatchCraft | arXiv 2023 | yes | ModelScope, pickle, 0.5 MB | unclear (none on GitHub; Apache-2.0 on ModelScope) / same | fast, ~0.1M | maybe (2/4/2) |
 | B-Free | CVPR 2025 | yes | grip.unina.it, zip with pickle, 322 MB | GRIP custom non-commercial / same (presumed) | standard, ViT-B, 5 crops | see `vfm.md`: try, local eval only (4/3/2) |
 | CO-SPY | CVPR 2025 | yes | HF, zip with pickle, 316 MB | MIT / MIT (+ SD VAE OpenRAIL-M) | standard | maybe (3/3/3) |
-| SAFE | KDD 2025 | yes | in repo, pickle, 5.8 MB | Apache-2.0 / Apache-2.0 | fast, ~1.4M | maybe (2/3/1) |
+| SAFE | KDD 2025 | yes | in repo, pickle, 5.8 MB | Apache-2.0 / Apache-2.0 | fast, ~1.4M | see `frequency.md`: skip (1/2/1) |
 | nonescape mini (full) | none | yes | CDN, safetensors, 87 MB (2.39 GB) | Apache-2.0 / Apache-2.0 (README) | fast (standard) | maybe (2/3/1) |
-| Corvi DMID | ICASSP 2023 | yes | Google Drive, pickle, 283 MB | Apache-2.0 / none stated | standard, full res | maybe (2/2/1) |
+| Corvi DMID | ICASSP 2023 | yes | Google Drive, pickle, 283 MB | Apache-2.0 / none stated | standard, full res | see `frequency.md`: skip (1/2/2) |
 | LaDeDa, Tiny-LaDeDa | arXiv 2024 | yes | Google Drive; tiny one in repo | Yissum research-only / same (presumed) | fast | maybe (2/3/2) |
 | LOTA | ICCV 2025 | yes | Baidu, Google Drive, pickle | MIT / none stated | fast | maybe (2/4/2) |
 | TextureCrop (preprocessing) | WACV 2025 Workshops | yes | none needed | none / n/a | fast | maybe (2/2/2) |
@@ -337,38 +339,13 @@ calibrate them on `calib` and let them abstain.
   and the license needs clarification.
 - **Registry.** papers `patchcraft-2023`; repos `gh-ekko-zn-aigcdetectbenchmark`.
 
-### SAFE (KDD 2025)
+### SAFE (KDD 2025): see `frequency.md`
 
-- **Idea.** A training recipe that preserves artifacts: crop instead of resize, invariant
-  augmentations, and patch-wise random masking. The classifier is a truncated ResNet-50 (stem and
-  layers 1-2) applied to the diagonal high-frequency DWT sub-band (bior1.3, HH).
-- **Reported results.** Self-reported: the README gives 98.92% accuracy on GPT-ImgEval (GPT-4o
-  images). Paper tables were not re-extracted.
-- **Unseen generators and degradations.**
-  - Independent, official weights:
-    - arXiv 2602.07814 (unreliable): second-best median accuracy (0.812), but mean 0.688 and
-      range 0.03-1.00.
-    - AIGI-26: near chance.
-  - Independent, retrained:
-    - RRDataset: fake accuracy 98.29 on originals, 0.88 after internet transmission, 2.29 after
-      re-digitization.
-    - AIGIBench: the highest mean accuracy (79.2 / 79.9), but fake accuracy 20.1 under
-      perturbations.
-  - Competitor-run (DDA README): average 47.6, EvalGEN 1.1.
-  - Third-party (SynthScope wild table, published weights): mean balanced accuracy 53.7; RealChain
-    49.8, AUROC 53.7.
-- **Code and weights.**
-  - Code: [repo](https://github.com/Ouxiang-Li/SAFE) at `4e99872` (last commit 2026-06-30).
-    Inference: `scripts/eval.sh` with `--input_size 256 --transform_mode crop`.
-  - Weights in the repo: `checkpoint/checkpoint-best.pth`, 5,840,638 B, pickle, trained on 4-class
-    ProGAN (ForenSynths).
-- **License.** Code and weights: Apache-2.0 (repo license). The license of the `pytorch_wavelets`
-  dependency was not checked.
-- **Compute.** About 1.4M parameters (estimated from the layers used). Center crop 256, no resize.
-  CPU-friendly (fast).
-- **Verdict.** maybe. G/D/E = 2/3/1. It is license-clean, tiny and excellent on pristine images,
-  but it collapses after JPEG or social-media processing, so it is only useful with a JPEG-aware
-  abstain rule. It may also appear in the frequency survey, because its input is a DWT band.
+- A truncated ResNet-50 on the diagonal (HH) wavelet sub-band of a 256 px crop, trained on ProGAN.
+  Its full entry is in [`frequency.md`](frequency.md), which owns it because its input is a
+  frequency band: skip as a vote (1/2/1). It is license-clean and tiny, but near chance on
+  2025-2026 generators (AIGI-26) and after JPEG or social-media processing (RRDataset, SynthScope
+  53.7 mean balanced accuracy).
 - **Registry.** papers `safe-2025`; repos `gh-ouxiang-li-safe`.
 
 ### DDA (NeurIPS 2025) and B-Free (CVPR 2025): see `vfm.md`
@@ -419,29 +396,11 @@ calibrate them on `calib` and let them abstain.
   full model overlaps with vfm.
 - **Registry.** repos `gh-e3ntity-nonescape` (no paper).
 
-### Corvi et al., DMID (ICASSP 2023)
+### Corvi et al., DMID (ICASSP 2023): see `frequency.md`
 
-- **Idea.** Gragnaniello's ResNet-50 without first-layer downsampling, trained on latent-diffusion
-  images and run at full resolution. Training uses 200K LDM fakes vs 200K COCO/LSUN reals, with
-  blur, JPEG and resize augmentation. A ProGAN-trained variant also exists.
-- **Reported results.**
-  - Self-reported in the paper; not re-extracted.
-  - Competitor-run: the B-Free paper reports 75.6 balanced accuracy for DMID on its benchmark.
-- **Unseen generators and degradations.** SIDBench includes it (numbers not extracted). No large
-  independent out-of-the-box result found.
-- **Code and weights.**
-  - Code: [repo](https://github.com/grip-unina/DMimageDetection) at `745ad9e` (last commit
-    2024-05-30). `test_code` has the models `Grag2021_progan` and `Grag2021_latent`; a logit above
-    0 means fake.
-  - Weights: a Google Drive zip linked in `test_code/README.md`. SIDBench's mirror lists them as
-    `corvi22_latent_model.pth` and `corvi22_progan_model.pth`, 282.5 MB each, pickle.
-- **License.**
-  - Code: Apache-2.0 ("Copyright 2024 GRIP-UNINA"), at the root and in `test_code/LICENSE.md`.
-  - Weights: no separate license stated.
-- **Compute.** ResNet-50 at full resolution with a stride-1 stem, so activations are about 4x those
-  of a standard ResNet-50. Standard profile for large images.
-- **Verdict.** maybe. G/D/E = 2/2/1. Aligned Datasets supersedes it (same architecture, better
-  data); keep it as a reference baseline. The forensic survey may also cover it.
+- Gragnaniello's stride-1 ResNet-50 trained on latent-diffusion images and run at full
+  resolution. Its full entry is in [`frequency.md`](frequency.md): skip as a vote (1/2/2).
+  Aligned Datasets (below) uses the same architecture with better-aligned data.
 - **Registry.** papers `corvi-2023`; repos `gh-grip-unina-dmimagedetection`.
 
 ### CO-SPY (CVPR 2025)
@@ -551,8 +510,8 @@ calibrate them on `calib` and let them abstain.
   than copy it.
 - **Compute.** Negligible by itself; it multiplies the wrapped detector's cost by the number of
   crops.
-- **Verdict.** maybe, as a preprocessing option for full-resolution CNN passes (Aligned Datasets,
-  SAFE). G/D/E = 2/2/2.
+- **Verdict.** maybe, as a preprocessing option for full-resolution CNN passes such as Aligned
+  Datasets. G/D/E = 2/2/2.
 - **Registry.** papers `texturecrop-2025`; repos `gh-mever-team-texture-crop`.
 
 ### MAFDNet and the AIGI-26 benchmark (arXiv 2026)

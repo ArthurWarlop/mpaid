@@ -365,8 +365,8 @@ entries:
     notes: >-
       SAFE: crop instead of resize, invariant augmentations and patch masking; truncated ResNet-50
       (layers 1-2) on the DWT HH sub-band; 4-class ProGAN training; center crop 256 at test.
-      README reports 98.92% on GPT-ImgEval. Independent: RRDataset (retrained) fake accuracy 98.29 on originals vs 0.88 after
-      internet transmission; AIGIBench (retrained) best mean accuracy 79.2/79.9 but fake accuracy
+      README reports 98.92% on GPT-ImgEval. Independent: RRDataset (retrained) fake accuracy 98.29
+      on originals vs 0.88 after internet transmission; AIGIBench (retrained) best mean accuracy 79.2/79.9 but fake accuracy
       20.1 under JPEG/noise/resampling; AIGI-26 official checkpoint near chance; SynthScope wild
       table (third-party, published weights) mean balanced accuracy 53.7. Weights in repo
       (5,840,638 B pickle, Apache-2.0). JPEG-fragile.
@@ -395,13 +395,15 @@ entries:
     url: https://doi.org/10.1109/ICASSP49357.2023.10095167
     year: 2023
     venue: "ICASSP 2023"
-    topics: [artifact]
+    topics: [artifact, frequency]
     code: https://github.com/grip-unina/DMimageDetection
     weights: https://drive.google.com/file/d/1sAoAuOGCWS4dAMBhDkRHgBf4SgBgvkVf/view
     notes: >-
       ResNet-50 without first-layer downsampling (Gragnaniello 2021) trained on 200K latent
       diffusion fakes vs 200K COCO/LSUN reals, full-resolution inference (models Grag2021_latent and
-      Grag2021_progan). arXiv 2211.00680. Competitor-run: 75.6 balanced accuracy in the B-Free paper.
+      Grag2021_progan). arXiv 2211.00680. Competitor-run: 75.6 balanced accuracy in the B-Free
+      paper. Independent: SIDBench (LDM checkpoint, Synthbuster) accuracy/AP 77.9/80.3 but about 49
+      on DALL-E 2 and 3; OpenFake TPR 0.003, AUC 0.487.
       Weights: Google Drive zip (SIDBench mirror lists 282.5 MB pickles); no separate weight
       license; code Apache-2.0.
 
