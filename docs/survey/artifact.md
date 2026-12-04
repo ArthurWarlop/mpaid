@@ -63,7 +63,7 @@ calibrate them on `calib` and let them abstain.
 | Aligned Datasets + Stay-Positive | ICLR 2025, ICML 2025 | yes | Google Drive, pickle | Apache-2.0 / none stated | fast-standard, ~24M, full res | try (3/3/2) |
 | AIDE | ICLR 2025 | yes | Google Drive, pickle, 3 x 3.35 GB | MIT / none stated | standard, ~0.84B | try (2/4/2) |
 | PatchCraft | arXiv 2023 | yes | ModelScope, pickle, 0.5 MB | unclear (none on GitHub; Apache-2.0 on ModelScope) / same | fast, ~0.1M | maybe (2/4/2) |
-| B-Free | CVPR 2025 | yes | grip.unina.it, zip with pickle, 322 MB | GRIP custom non-commercial / same (presumed) | standard, ViT-B, 5 crops | see `vfm.md`: try, local eval only (4/3/2) |
+| B-Free | CVPR 2025 | yes | grip.unina.it, zip with pickle, 322 MB | GRIP custom non-commercial / same (presumed) | standard, ViT-B, 5 crops | see `vfm.md`: try, non-commercial (4/3/2) |
 | CO-SPY | CVPR 2025 | yes | HF, zip with pickle, 316 MB | MIT / MIT (+ SD VAE OpenRAIL-M) | standard | maybe (3/3/3) |
 | SAFE | KDD 2025 | yes | in repo, pickle, 5.8 MB | Apache-2.0 / Apache-2.0 | fast, ~1.4M | see `frequency.md`: skip (1/2/1) |
 | nonescape mini (full) | none | yes | CDN, safetensors, 87 MB (2.39 GB) | Apache-2.0 / Apache-2.0 (README) | fast (standard) | maybe (2/3/1) |
@@ -71,8 +71,8 @@ calibrate them on `calib` and let them abstain.
 | LaDeDa, Tiny-LaDeDa | arXiv 2024 | yes | Google Drive; tiny one in repo | Yissum research-only / same (presumed) | fast | maybe (2/3/2) |
 | LOTA | ICCV 2025 | yes | Baidu, Google Drive, pickle | MIT / none stated | fast | maybe (2/4/2) |
 | TextureCrop (preprocessing) | WACV 2025 Workshops | yes | none needed | none / n/a | fast | maybe (2/2/2) |
-| MAFDNet (AIGI-26) | arXiv 2026 | yes | Quark netdisk only | Apache-2.0 / unverified | fast, ~1M | maybe, blocked (2/4/3) |
-| PROBE ResNet-50 | ICML 2026 | yes | ModelScope, pickle, 94 MB | none / none | fast | maybe, blocked (2/3/1) |
+| MAFDNet (AIGI-26) | arXiv 2026 | yes | Quark netdisk only | Apache-2.0 / unverified | fast, ~1M | maybe, once its weights are downloadable (2/4/3) |
+| PROBE ResNet-50 | ICML 2026 | yes | ModelScope, pickle, 94 MB | none / none | fast | maybe (2/3/1) |
 | D3 | CVPR 2025 | yes | in repo, pickle, 12.6 MB head | none / none | standard (CLIP ViT-L) | skip (2/1/2) |
 | NPR | CVPR 2024 | yes | in repo, pickle, 17 MB | none / none | fast | skip (1/3/1) |
 | CNNDetection | CVPR 2020 | yes | Dropbox, pickle, 282 MB | CC BY-NC-SA 4.0 / same | fast | skip (1/2/1) |
@@ -356,8 +356,7 @@ calibrate them on `calib` and let them abstain.
 - Both fine-tune a DINOv2 backbone on fakes derived from real COCO images (VAE reconstructions
   for DDA, SD 2.1 inpainting for B-Free), so for the quorum they count as `vfm` votes. Their full
   entries, with SynthScope's third-party numbers and the verdicts, are in [`vfm.md`](vfm.md): DDA
-  try (4/3/2); B-Free try, local evaluation only (4/3/2), because of its non-commercial GRIP-UNINA
-  license.
+  try (4/3/2); B-Free try (4/3/2), flagged for its non-commercial GRIP-UNINA license.
 - What matters for this family: in SynthScope's wild table they lead every non-VFM detector here
   (DDA 86.2, B-Free 85.9 mean balanced accuracy, against CO-SPY 69.4, AIDE 58.4, SAFE 53.7). On
   JPEG-q60 RealChain they fall to 67.2 and 67.6, below CO-SPY (71.0).
@@ -476,7 +475,7 @@ calibrate them on `calib` and let them abstain.
   weights are presumably under the same terms; it is not stated separately. Flags: custom,
   research-only, non-commercial.
 - **Compute.** Tiny-LaDeDa has a few thousand parameters. LaDeDa's size is unverified. Fast.
-- **Verdict.** maybe, for local evaluation only. G/D/E = 2/3/2. Training on real social-media data
+- **Verdict.** maybe, flagged research-only. G/D/E = 2/3/2. Training on real social-media data
   is rare, but the license is research-only and the released weights do poorly in independent
   tests.
 - **Registry.** papers `ladeda-2024`; repos
@@ -543,7 +542,7 @@ calibrate them on `calib` and let them abstain.
   - Weights: unverified.
   - Dataset: research only (flag).
 - **Compute.** About 1M parameters; fast.
-- **Verdict.** maybe, but blocked until the weights are on a stable host with a license. G/D/E =
+- **Verdict.** maybe, once the weights are on a host that a script can download from. G/D/E =
   2/4/3. The benchmark is more useful to MPAID than the model, as a val source if its terms allow.
 - **Registry.** papers `aigi-26-2026`; repos `gh-dingding250-aigi-26`.
 
@@ -564,9 +563,9 @@ calibrate them on `calib` and let them abstain.
 - **License.**
   - Code: no license file, so all rights reserved.
   - Weights: no license stated.
-  - Flag: blocked for shipping.
+  - Flag: no license, so a pass fetches code and weights from upstream at install time.
 - **Compute.** ResNet-50; fast.
-- **Verdict.** maybe, but blocked by the missing license. G/D/E = 2/3/1.
+- **Verdict.** maybe. G/D/E = 2/3/1. Unlicensed: flagged, and never copied into the repository.
 - **Registry.** papers `probe-2026`; repos `gh-amamiya-c-probe-aigi-detection`.
 
 ### CNNDetection (CVPR 2020)
@@ -775,11 +774,10 @@ calibrate them on `calib` and let them abstain.
 
 ## Open questions
 
-- **Weights with no stated license** (AIDE, Aligned Datasets, Corvi DMID, LOTA). Is a pass that
-  downloads such weights at install time acceptable as a default? Or should the maintainer ask the
-  authors first? This affects one of the two planned baselines.
+- **Weights with no stated license** (AIDE, Aligned Datasets, Corvi DMID, LOTA). Decided on
+  2026-12-04: a pass may download them at install time, flagged; no requests to the authors.
 - **Non-commercial or research-only passes** (B-Free, LaDeDa, CNNDetection, Gragnaniello 2021).
-  Allow them as opt-in local-evaluation passes, or exclude them entirely?
+  Decided on 2026-12-04: allowed and flagged; the merge gate decides, not the license.
 - **Contamination ledger for the baselines.**
   - Community Forensics saw LAION, ImageNet, COCO, FFHQ and CelebA reals, and thousands of
     SD-family checkpoints.
