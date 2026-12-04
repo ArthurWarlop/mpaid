@@ -4,11 +4,23 @@ _Last updated: 2026-12-04_
 
 ## Current phase
 
-**Phase 1 (literature and repository survey) is done.** I reviewed `docs/survey/top15.md` on
-2026-12-04, and the decisions are in the decision log of `docs/PLAN.md`. **Next: Phase 2,
-datasets.**
+**Phase 2 (datasets) is in progress.** Step 1, the inventory and download plan, is done:
+19 datasets are in `registry/datasets.yaml` and the plan with sizes is
+`docs/datasets/download-plan.md`. Nothing is downloaded yet. **Next: the downloaders and batch A.**
 
-Phase 1 deliverables:
+Phase 2 steps:
+
+- [x] Inventory and download plan (`docs/datasets/download-plan.md`, `registry/datasets.yaml`).
+- [ ] Resumable, checksum-verified downloaders; batch A (91.8 GB, open, each under 20 GB).
+- [ ] Batches B and C, after my go-ahead and logins (see "Open questions").
+- [ ] Manifests (Parquet) and deduplication across all sets.
+- [ ] Splits by generator family and source (PLAN §4.3).
+- [ ] Clean-normalized and robust tracks (needs open question 4).
+- [ ] Hard-negative slices, with the face filter.
+- [ ] Datasheets, the leakage test, split statistics; freeze benchmark v1.0.0.
+
+Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top15.md` on
+2026-12-04, and the decisions are in the decision log of `docs/PLAN.md`. Phase 1 deliverables:
 
 - [x] One page per family in `docs/survey/`, plus `ensembles.md` (fusion and evaluation lessons,
       negative results included) and an index (`README.md`).
@@ -25,6 +37,19 @@ Phase 1 deliverables:
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-04)
+
+- Phase 2, step 1: checked about 40 candidate datasets on their own pages and APIs (Hugging Face
+  file lists and Parquet footers, Zenodo records, landing pages). Kept 19: 6 pools of 2025-26
+  generators, 4 of 2023-24 generators, 2 robustness references, 7 sources of hard negatives and
+  recent phone photos. Plan: batch A 91.8 GB open, batch B about 134 GB over the 20 GB limit,
+  batch C about 61 GB behind logins or forms.
+- Found that Community Forensics' evaluation set is stored by generator, so its 11 commercial
+  generators can be fetched alone (27 GB of 206 GB); that NTIRE 2026 has no per-image generator
+  labels (an external robust reference only); and that Qwen-Image and HunyuanImage are only in
+  gated sets (Treasure, AIGI-26).
+
+Earlier the same day (Phase 1):
+
 
 - Surveyed the nine families and the fusion and evaluation literature. Every link was opened and
   every license read on 2026-12-03/04; recorded commits were checked against the GitHub API and
@@ -52,9 +77,9 @@ Phase 1 deliverables:
 
 ## Next steps
 
-1. Phase 2: datasets. The survey's benchmark notes (`docs/survey/ensembles.md`) list candidates with
-   2025-26 generators, their licenses and their sizes. Write a download plan with sizes first;
-   anything over ~20 GB needs my go-ahead.
+1. Phase 2, step 2: write resumable, checksum-verified downloaders (`scripts/download_*.py`) and
+   fetch batch A of `docs/datasets/download-plan.md` into `~/mpaid-data/raw/`, recording each
+   file's SHA-256 in the registry.
 2. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
@@ -65,6 +90,12 @@ Phase 1 deliverables:
 None.
 
 ## Open questions
+
+0. **Dataset downloads** (`docs/datasets/download-plan.md`, "Decisions for me" and batch C):
+   approve batch B (about 134 GB: the rest of OpenFake's test split, the Community Forensics
+   commercial subset, RRDataset's test archive, FiveK); decide on Wikimedia Commons phone photos;
+   and, for batch C, `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
+   the RAISE form and a Kaggle token.
 
 1. **Which track is primary?** `docs/PLAN.md` §4.5 calls pixels-only/clean "the primary track",
    but the primary metric and merge gate (§5) and the definition of "best" (§11) use
