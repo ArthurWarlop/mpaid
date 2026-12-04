@@ -1115,9 +1115,11 @@ entries:
     title: "Fake or JPEG? Revealing Common Biases in Generated Image Detection Datasets"
     url: https://arxiv.org/abs/2403.17608
     year: 2024
-    venue: "arXiv"
+    venue: "ECCV 2024 Workshops"
     topics: [benchmark, dataset]
+    code: https://github.com/gendetection/UnbiasedGenImage
     notes: >-
+      Proceedings: LNCS 2025, DOI 10.1007/978-3-031-92089-9_6.
       Shows that GenImage reals are mostly JPEG (quality about 96) while fakes are PNG, and that
       image sizes differ by class; detectors learn these shortcuts. Training on JPEG- and
       size-controlled data improves cross-generator accuracy (ResNet-50 71.68 to 82.74%, Swin-T
