@@ -23,23 +23,23 @@ them is worth it.
 
 ## Ranking
 
-| # | Technique | Family | Works on | G/D/E | Score | License: code / weights | Ships | Independent evidence |
-|---|---|---|---|---|---|---|---|---|
-| 1 | Forensic Self-Descriptions (FSD) | zero_shot | all tracks | 3/5/1 | 15.0 | CC BY-NC-SA 4.0 / same (presumed) | local eval | none usable |
-| 2 | DWT-DCT decoder for public SD, SDXL and FLUX.1 messages | watermark | pixels, until resized or cropped | 2/5/1 | 10.0 | MIT (vendored decode path) / none | yes | none (vendor thresholds) |
-| 3 | Community Forensics ViT-S/384 | artifact | all tracks | 3/3/1 | 9.0 | MIT / MIT, safetensors | yes | one third-party model card |
-| 4 | CuRe: PE-Core L/14 with a LoRA adapter | vfm | all tracks | 4/4/2 | 8.0 | Apache-2.0 / Apache-2.0 | yes | SynthScope (not peer reviewed) |
-| 5 | SimLBR: MLP head on frozen DINOv3 ViT-L/16 | vfm | all tracks | 4/4/2 | 8.0 | none (re-implement the head) / MIT heads, DINOv3 License backbone | after the DINOv3 decision | none |
-| 6 | C2PA manifest validation (c2pa-python, offline) | provenance | with-metadata | 3/5/2 | 7.5 | MIT OR Apache-2.0 / none | yes | n/a (signature check) |
-| 7 | Unsigned-metadata parser: IPTC DigitalSourceType, AIGC label, UI tags, NovelAI | provenance | with-metadata | 3/5/2 | 7.5 | MPAID code / none | yes | n/a (metadata) |
-| 8 | DDA: DINOv2-L with LoRA, trained on VAE reconstructions | vfm | all tracks | 4/3/2 | 6.0 | Apache-2.0 / Apache-2.0 | yes | several |
-| 9 | B-Free: DINOv2-initialized ViT, five 504 px crops | vfm | all tracks | 4/3/2 | 6.0 | GRIP non-commercial / same | local eval | several |
-| 10 | Smaug AI Image Detector | vfm | all tracks | 3/4/2 | 6.0 | Apache-2.0 / Apache-2.0, safetensors | yes | none |
-| 11 | DINOv2 perturbation stability (RIGID; WePe, ConV, DEnD, WaRPAD as variants) | zero_shot | all tracks | 2/3/1 | 6.0 | MPAID code / DINOv2 Apache-2.0 | yes | two neutral studies (weak) |
-| 12 | nonescape mini | artifact | all tracks | 2/3/1 | 6.0 | Apache-2.0 / project-level Apache-2.0, safetensors | yes (confirm) | QUORUM only (full model) |
-| 13 | Aligned Datasets and Stay-Positive: ResNet-50 at native resolution | artifact | all tracks | 3/3/2 | 4.5 | Apache-2.0 / none stated | local eval (ask the authors) | competitor-run, conflicting |
-| 14 | CLIDE: CLIP neighbours in a set of real images | zero_shot | all tracks | 3/3/2 | 4.5 | CC BY-NC 4.0, patent rights reserved / CLIP | local eval | none |
-| 15 | MLLM pass on Qwen3-VL-8B: zero-shot logit score, Veritas++ as the tuned variant | mllm | all tracks | 3/4/3 | 4.0 | Apache-2.0 / Apache-2.0 | yes (needs an 8-bit runtime) | several for the zero-shot model |
+| # | Issue | Technique | Family | Works on | G/D/E | Score | License: code / weights | Ships | Independent evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | [7](https://github.com/ArthurWarlop/mpaid/issues/7) | Forensic Self-Descriptions (FSD) | zero_shot | all tracks | 3/5/1 | 15.0 | CC BY-NC-SA 4.0 / same (presumed) | local eval | none usable |
+| 2 | [8](https://github.com/ArthurWarlop/mpaid/issues/8) | DWT-DCT decoder for public SD, SDXL and FLUX.1 messages | watermark | pixels, until resized or cropped | 2/5/1 | 10.0 | MIT (vendored decode path) / none | yes | none (vendor thresholds) |
+| 3 | [9](https://github.com/ArthurWarlop/mpaid/issues/9) | Community Forensics ViT-S/384 | artifact | all tracks | 3/3/1 | 9.0 | MIT / MIT, safetensors | yes | one third-party model card |
+| 4 | [10](https://github.com/ArthurWarlop/mpaid/issues/10) | CuRe: PE-Core L/14 with a LoRA adapter | vfm | all tracks | 4/4/2 | 8.0 | Apache-2.0 / Apache-2.0 | yes | SynthScope (not peer reviewed) |
+| 5 | [11](https://github.com/ArthurWarlop/mpaid/issues/11) | SimLBR: MLP head on frozen DINOv3 ViT-L/16 | vfm | all tracks | 4/4/2 | 8.0 | none (re-implement the head) / MIT heads, DINOv3 License backbone | after the DINOv3 decision | none |
+| 6 | [12](https://github.com/ArthurWarlop/mpaid/issues/12) | C2PA manifest validation (c2pa-python, offline) | provenance | with-metadata | 3/5/2 | 7.5 | MIT OR Apache-2.0 / none | yes | n/a (signature check) |
+| 7 | [13](https://github.com/ArthurWarlop/mpaid/issues/13) | Unsigned-metadata parser: IPTC DigitalSourceType, AIGC label, UI tags, NovelAI | provenance | with-metadata | 3/5/2 | 7.5 | MPAID code / none | yes | n/a (metadata) |
+| 8 | [14](https://github.com/ArthurWarlop/mpaid/issues/14) | DDA: DINOv2-L with LoRA, trained on VAE reconstructions | vfm | all tracks | 4/3/2 | 6.0 | Apache-2.0 / Apache-2.0 | yes | several |
+| 9 | [15](https://github.com/ArthurWarlop/mpaid/issues/15) | B-Free: DINOv2-initialized ViT, five 504 px crops | vfm | all tracks | 4/3/2 | 6.0 | GRIP non-commercial / same | local eval | several |
+| 10 | [16](https://github.com/ArthurWarlop/mpaid/issues/16) | Smaug AI Image Detector | vfm | all tracks | 3/4/2 | 6.0 | Apache-2.0 / Apache-2.0, safetensors | yes | none |
+| 11 | [17](https://github.com/ArthurWarlop/mpaid/issues/17) | DINOv2 perturbation stability (RIGID; WePe, ConV, DEnD, WaRPAD as variants) | zero_shot | all tracks | 2/3/1 | 6.0 | MPAID code / DINOv2 Apache-2.0 | yes | two neutral studies (weak) |
+| 12 | [18](https://github.com/ArthurWarlop/mpaid/issues/18) | nonescape mini | artifact | all tracks | 2/3/1 | 6.0 | Apache-2.0 / project-level Apache-2.0, safetensors | yes (confirm) | QUORUM only (full model) |
+| 13 | [19](https://github.com/ArthurWarlop/mpaid/issues/19) | Aligned Datasets and Stay-Positive: ResNet-50 at native resolution | artifact | all tracks | 3/3/2 | 4.5 | Apache-2.0 / none stated | local eval (ask the authors) | competitor-run, conflicting |
+| 14 | [20](https://github.com/ArthurWarlop/mpaid/issues/20) | CLIDE: CLIP neighbours in a set of real images | zero_shot | all tracks | 3/3/2 | 4.5 | CC BY-NC 4.0, patent rights reserved / CLIP | local eval | none |
+| 15 | [21](https://github.com/ArthurWarlop/mpaid/issues/21) | MLLM pass on Qwen3-VL-8B: zero-shot logit score, Veritas++ as the tuned variant | mllm | all tracks | 3/4/3 | 4.0 | Apache-2.0 / Apache-2.0 | yes (needs an 8-bit runtime) | several for the zero-shot model |
 
 Rank 15 is a tie at 4.0 with OmniAID and FiSeR (both 3/4/3). The MLLM pass takes it because no
 other entry comes from its family, and an independent study shows MLLMs adding to artifact
@@ -47,6 +47,10 @@ detectors in a fusion (`ensembles.md`).
 
 Shippable today, in rank order: #2, #3, #4, #6, #7, #8, #10, #11, #12 and #15. #5 joins them if the
 DINOv3 License is accepted, and #13 if its authors license their weights.
+
+**Issues.** Each entry has a technique issue (column "Issue"), opened in rank order on 2026-12-04
+with the labels `technique` and `status:backlog`. The issues are on the GitHub Project "MPAID
+technique checklist", and `docs/CHECKLIST.md` is generated from them.
 
 ## Candidates
 
@@ -388,8 +392,7 @@ The score is in brackets; the family page owns the details.
    count as positive evidence of capture, given that its absence must never mean "real"?
 5. **reverse-SynthID.** It is blocked by its license, so PLAN Phase 5 item 3 cannot go ahead as
    written: drop it, or ask its author?
-6. **Issues.** After this review: one technique issue per entry 1-15, labelled `technique` and
-   `status:backlog` and created in rank order, plus a Project board. Should the "next in line"
+6. **Issues.** Entries 1-15 are now issues 7 to 21, on the Project board. Should the "next in line"
    entries get issues now too?
 
 Other open questions are on each family page and in `STATUS.md`.

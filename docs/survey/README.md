@@ -16,7 +16,7 @@ entries and verdicts of its candidates; other pages link to it instead of repeat
 | [`zero_shot.md`](zero_shot.md) | Training-free detectors | Try FSD (local evaluation only); one DINOv2 perturbation pass and one autoencoder-distance pass. |
 | [`mllm.md`](mllm.md) | Multimodal LLMs, zero-shot and detection-tuned | Qwen3-VL-8B scored by answer-token logits, Veritas++ as the tuned variant (deep profile). |
 | [`ensembles.md`](ensembles.md) | Fusion, evaluation lessons and benchmarks, negative results included | Keep the logistic-regression stacker, handle failures outside it, and expect released detectors to drop on 2025-26 generators. |
-| [`top15.md`](top15.md) | The ranked summary | The 15 techniques to turn into checklist issues, with questions for the maintainer. |
+| [`top15.md`](top15.md) | The ranked summary | The 15 techniques, each now a checklist issue, with questions for the maintainer. |
 
 ## Conventions
 
