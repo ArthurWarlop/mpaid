@@ -8,7 +8,7 @@ body:
       value: |
         One issue per technique. Verify every link and license yourself instead of copying claims.
         Status is tracked with the `status:` labels: backlog, in-progress, merged, rejected.
-        Priority is roughly (likely gain on unseen generators × difference from what we already have) ÷ effort.
+        The checklist is ordered by effort first (what runs on a 24 GB Mac with the least work comes first), then by (likely gain on unseen generators × difference from what we already have) ÷ effort.
         **Detection only:** never propose watermark removal, watermark forging or detector evasion.
   - type: input
     id: paper
@@ -32,7 +32,7 @@ body:
     id: license
     attributes:
       label: License
-      description: License of the code AND of the weights. Flag non-commercial or research-only terms.
+      description: License of the code AND of the weights. Flag non-commercial, research-only and missing licenses; none of them rules a technique out.
     validations:
       required: true
   - type: dropdown
@@ -74,3 +74,8 @@ body:
     attributes:
       label: Result link
       description: The EXPERIMENTS.md entry or the PR with the gate table. Fill in once evaluated.
+  - type: input
+    id: rank
+    attributes:
+      label: Rank
+      description: Place in the checklist order (docs/PLAN.md section 7). Leave it empty when proposing; it is set when the technique joins the checklist.
