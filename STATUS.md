@@ -6,13 +6,16 @@ _Last updated: 2026-12-04_
 
 **Phase 2 (datasets) is in progress.** Step 1, the inventory and download plan, is done:
 19 datasets are in `registry/datasets.yaml` and the plan with sizes is
-`docs/datasets/download-plan.md`. Nothing is downloaded yet. **Next: the downloaders and batch A.**
+`docs/datasets/download-plan.md`. Step 2 is under way: `scripts/download.py` is fetching batches A
+and B (about 215 GB; the line gives about 8-10 MB/s). **Next: record their checksums.**
 
 Phase 2 steps:
 
 - [x] Inventory and download plan (`docs/datasets/download-plan.md`, `registry/datasets.yaml`).
-- [ ] Resumable, checksum-verified downloaders; batch A (91.8 GB, open, each under 20 GB).
-- [ ] Batches B and C, after my go-ahead and logins (see "Open questions").
+- [x] Resumable, checksum-verified downloader (`mpaid.data.download`, `scripts/download.py`).
+- [ ] Batches A and B on disk, their SHA256SUMS pinned in `registry/checksums/` (approved
+      2026-12-04; downloading).
+- [ ] Batch C, after my logins and access requests (see "Open questions").
 - [ ] Manifests (Parquet) and deduplication across all sets.
 - [ ] Splits by generator family and source (PLAN §4.3).
 - [ ] Clean-normalized and robust tracks (needs open question 4).
@@ -77,9 +80,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2, step 2: write resumable, checksum-verified downloaders (`scripts/download_*.py`) and
-   fetch batch A of `docs/datasets/download-plan.md` into `~/mpaid-data/raw/`, recording each
-   file's SHA-256 in the registry.
+1. Phase 2, step 2: when batches A and B have finished downloading, run
+   `uv run python scripts/download.py fetch <id> --record` for each dataset (it re-verifies from
+   its cache) and commit `registry/checksums/` with the pinned digests.
 2. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
@@ -92,9 +95,8 @@ None.
 ## Open questions
 
 0. **Dataset downloads** (`docs/datasets/download-plan.md`, "Decisions for me" and batch C):
-   approve batch B (about 134 GB: the rest of OpenFake's test split, the Community Forensics
-   commercial subset, RRDataset's test archive, FiveK); decide on Wikimedia Commons phone photos;
-   and, for batch C, `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
+   batches A and B are approved (2026-12-04). Still open: Wikimedia Commons phone photos; and,
+   for batch C, `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
    the RAISE form and a Kaggle token.
 
 1. **Which track is primary?** `docs/PLAN.md` §4.5 calls pixels-only/clean "the primary track",

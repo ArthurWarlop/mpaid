@@ -1,0 +1,215 @@
+"""Tests for mpaid.data.download, against an in-memory fake server (no network)."""
+
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import urllib.error
+import urllib.request
+import zipfile
+from email.message import Message
+from pathlib import Path
+
+import pytest
+
+from mpaid.data import download as dl
+
+
+class _Response(io.BytesIO):
+    def __init__(self, body: bytes, status: int, headers: dict[str, str]) -> None:
+        super().__init__(body)
+        self.status = status
+        self.headers = headers
+
+
+class FakeServer:
+    """Serves byte strings by URL and honours ``Range: bytes=a-b``."""
+
+    def __init__(self, files: dict[str, bytes], *, ranges: bool = True) -> None:
+        self.files = files
+        self.ranges = ranges
+        self.requests: list[tuple[str, str | None]] = []
+        self.fail_after: dict[str, int] = {}  # url -> bytes served before the connection "drops"
+
+    def __call__(self, request: urllib.request.Request, timeout: float) -> io.BufferedIOBase:
+        url = request.full_url
+        rng = request.get_header("Range")
+        self.requests.append((url, rng))
+        if url not in self.files:
+            raise urllib.error.HTTPError(url, 404, "not found", Message(), None)
+        body = self.files[url]
+        if rng and self.ranges:
+            start_s, end_s = rng.removeprefix("bytes=").split("-")
+            start = int(start_s)
+            end = int(end_s) if end_s else len(body) - 1
+            if start >= len(body):
+                raise urllib.error.HTTPError(url, 416, "range", Message(), None)
+            chunk = body[start : end + 1]
+            headers = {"Content-Range": f"bytes {start}-{start + len(chunk) - 1}/{len(body)}"}
+            return _Response(chunk, 206, headers)
+        if url in self.fail_after:
+            cut = self.fail_after.pop(url)
+            return _Truncated(body[:cut])
+        return _Response(body, 200, {})
+
+
+class _Truncated(_Response):
+    def __init__(self, body: bytes) -> None:
+        super().__init__(body, 200, {})
+        self._sent = False
+
+    def read(self, size: int | None = -1) -> bytes:
+        if self._sent:
+            raise ConnectionResetError("dropped")
+        self._sent = True
+        return super().read()
+
+
+URL = "https://example.org/data/file.bin"
+BODY = bytes(range(256)) * 1000
+
+
+def _item(**kw: object) -> dl.RemoteFile:
+    args: dict[str, object] = {"url": URL, "path": "sub/file.bin", "size": len(BODY)}
+    args.update(kw)
+    return dl.RemoteFile(**args)  # type: ignore[arg-type]
+
+
+@pytest.fixture(autouse=True)
+def _no_sleep(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(dl.time, "sleep", lambda _s: None)
+
+
+def test_fetch_writes_the_file_and_returns_its_sha256(tmp_path: Path) -> None:
+    server = FakeServer({URL: BODY})
+    sha = dl.fetch(_item(sha256=hashlib.sha256(BODY).hexdigest()), tmp_path, opener=server)
+    assert (tmp_path / "sub/file.bin").read_bytes() == BODY
+    assert sha == hashlib.sha256(BODY).hexdigest()
+    assert not (tmp_path / "sub/file.bin.part").exists()
+
+
+def test_fetch_resumes_a_partial_file_with_a_range_request(tmp_path: Path) -> None:
+    part = tmp_path / "sub/file.bin.part"
+    part.parent.mkdir(parents=True)
+    part.write_bytes(BODY[:1000])
+    server = FakeServer({URL: BODY})
+    dl.fetch(_item(), tmp_path, opener=server)
+    assert server.requests == [(URL, "bytes=1000-")]
+    assert (tmp_path / "sub/file.bin").read_bytes() == BODY
+
+
+def test_fetch_restarts_when_the_server_ignores_ranges(tmp_path: Path) -> None:
+    part = tmp_path / "sub/file.bin.part"
+    part.parent.mkdir(parents=True)
+    part.write_bytes(b"x" * 1000)
+    dl.fetch(_item(), tmp_path, opener=FakeServer({URL: BODY}, ranges=False))
+    assert (tmp_path / "sub/file.bin").read_bytes() == BODY
+
+
+def test_fetch_retries_after_a_dropped_connection(tmp_path: Path) -> None:
+    server = FakeServer({URL: BODY})
+    server.fail_after[URL] = 5000
+    dl.fetch(_item(), tmp_path, opener=server)
+    assert (tmp_path / "sub/file.bin").read_bytes() == BODY
+
+
+def test_fetch_rejects_a_checksum_mismatch_and_deletes_the_partial_data(tmp_path: Path) -> None:
+    with pytest.raises(dl.DownloadError, match="SHA-256"):
+        dl.fetch(_item(sha256="0" * 64), tmp_path, opener=FakeServer({URL: BODY}))
+    assert not (tmp_path / "sub/file.bin").exists()
+    assert not (tmp_path / "sub/file.bin.part").exists()
+
+
+def test_fetch_checks_the_published_md5(tmp_path: Path) -> None:
+    good = hashlib.md5(BODY, usedforsecurity=False).hexdigest()
+    dl.fetch(_item(md5=good), tmp_path, opener=FakeServer({URL: BODY}))
+    with pytest.raises(dl.DownloadError, match="MD5"):
+        dl.fetch(_item(path="other.bin", md5="0" * 32), tmp_path, opener=FakeServer({URL: BODY}))
+
+
+def test_fetch_rejects_a_wrong_size(tmp_path: Path) -> None:
+    with pytest.raises(dl.DownloadError, match="bytes"):
+        dl.fetch(_item(size=len(BODY) + 1), tmp_path, opener=FakeServer({URL: BODY}))
+
+
+def test_a_missing_file_fails_without_retrying(tmp_path: Path) -> None:
+    server = FakeServer({})
+    with pytest.raises(dl.DownloadError, match="404"):
+        dl.fetch(_item(), tmp_path, opener=server)
+    assert len(server.requests) == 1
+
+
+def test_remote_files_must_be_https_and_stay_inside_the_dataset() -> None:
+    with pytest.raises(ValueError, match="https"):
+        dl.RemoteFile(url="http://example.org/x", path="x")
+    with pytest.raises(ValueError, match="relative"):
+        dl.RemoteFile(url=URL, path="../escape")
+    with pytest.raises(ValueError, match="relative"):
+        dl.RemoteFile(url=URL, path="/etc/passwd")
+
+
+def test_fetch_all_records_checksums_and_skips_verified_files(tmp_path: Path) -> None:
+    files = {f"https://example.org/{i}.bin": bytes([i]) * 100 for i in range(5)}
+    items = [dl.RemoteFile(url=u, path=f"{i}.bin", size=100) for i, u in enumerate(files)]
+    server = FakeServer(files)
+    sums = dl.fetch_all(items, tmp_path, workers=3, opener=server, log=lambda _m: None)
+    assert sums == {f"{i}.bin": hashlib.sha256(bytes([i]) * 100).hexdigest() for i in range(5)}
+    server.requests.clear()
+    dl.fetch_all(items, tmp_path, workers=3, opener=server, log=lambda _m: None)
+    assert server.requests == []
+    out = dl.Checksums(tmp_path).write_sums(sums)
+    assert out.read_text().splitlines()[0] == f"{sums['0.bin']}  0.bin"
+
+
+def test_hf_files_lists_lfs_checksums_and_follows_pages() -> None:
+    base = "https://huggingface.co/api/datasets/org/set/tree/abc123/data?recursive=true"
+    page2 = "https://huggingface.co/api/datasets/org/set/tree/abc123/data?recursive=true&cursor=x"
+    first = [
+        {"type": "directory", "path": "data/sub"},
+        {"type": "file", "path": "data/a.zip", "size": 10, "lfs": {"oid": "f" * 64}},
+    ]
+    second = [{"type": "file", "path": "data/sub/b c.csv", "size": 3}]
+
+    def opener(request: urllib.request.Request, timeout: float) -> io.BufferedIOBase:
+        if request.full_url == base:
+            return _Response(json.dumps(first).encode(), 200, {"Link": f'<{page2}>; rel="next"'})
+        assert request.full_url == page2
+        return _Response(json.dumps(second).encode(), 200, {})
+
+    files = list(dl.hf_files("org/set", "abc123", "data", opener=opener))
+    assert [f.path for f in files] == ["data/a.zip", "data/sub/b c.csv"]
+    assert files[0].sha256 == "f" * 64
+    assert (
+        files[1].url == "https://huggingface.co/datasets/org/set/resolve/abc123/data/sub/b%20c.csv"
+    )
+
+
+def test_members_of_a_remote_zip_are_read_by_range(tmp_path: Path) -> None:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        archive.writestr("scene/a.jpg", b"A" * 5000)
+        archive.writestr("scene/b.jpg", b"B" * 7000)
+    url = "https://example.org/scene.zip"
+    server = FakeServer({url: buffer.getvalue()})
+    with dl.open_remote_zip(url, opener=server) as archive:
+        assert archive.namelist() == ["scene/a.jpg", "scene/b.jpg"]
+        sha = dl.extract_member(archive, "scene/b.jpg", tmp_path / "b.jpg")
+    assert (tmp_path / "b.jpg").read_bytes() == b"B" * 7000
+    assert sha == hashlib.sha256(b"B" * 7000).hexdigest()
+    assert all(rng is not None for _url, rng in server.requests)
+
+
+def test_raw_dir_is_under_the_data_root(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("MPAID_DATA_ROOT", str(tmp_path))
+    assert dl.raw_dir("synthbuster") == tmp_path / "raw" / "synthbuster"
+
+
+def test_the_curl_command_resumes_keeps_https_and_reads_headers_from_stdin(tmp_path: Path) -> None:
+    cmd = dl.curl_command("/usr/bin/curl", _item(), tmp_path / "f.part", 5)
+    assert cmd[0] == "/usr/bin/curl"
+    assert cmd[-1] == URL
+    assert cmd[cmd.index("--continue-at") + 1] == "-"
+    assert cmd[cmd.index("--proto-redir") + 1] == "=https"
+    assert cmd[cmd.index("--header") + 1] == "@-"
+    assert "Authorization" not in " ".join(cmd)
