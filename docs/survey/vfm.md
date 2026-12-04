@@ -29,9 +29,11 @@ frequency or reconstruction partners next to them.
   non-commercial custom license: local evaluation only). Deep-profile option: FGTS linear probes on
   DINOv3 ViT-7B.
 - Skip as votes: the 2023-2025 CLIP-on-ProGAN line (UnivFD, FatFormer, C2P-CLIP, Effort, LTD,
-  IAPL, CLIPping the Deception). Independent tests (AIGI-26, arXiv 2602.07814, Chameleon, the DDA
-  and B-Free tables) put their released weights near chance on modern generators. RINE or ClipDet
-  can stay as cheap reference baselines.
+  IAPL, CLIPping the Deception). Independent tests (AIGI-26, Chameleon, SynthScope, the DDA and
+  B-Free tables) put their released weights near chance on modern generators. RINE or ClipDet can
+  stay as cheap reference baselines. arXiv 2602.07814, an out-of-the-box benchmark of 16
+  detectors, is not used as evidence: its tables duplicate columns and its reference list is
+  fabricated (see `artifact.md`).
 - DINOv3 leads every independent backbone comparison found, but its custom license (gated with
   manual approval, flows down to fine-tunes, trade-control clauses, Meta may change it with
   immediate effect) needs a maintainer decision. Permissive fallbacks: DINOv2, SigLIP 2, Perception
@@ -458,10 +460,9 @@ Backbones have their own table in the Backbones section.
   (DRCT-2M dataset). Two detectors: ConvNeXt-Base trained end to end, and a frozen OpenAI CLIP
   ViT-L/14 with a trained head.
 - **Reported results.** Self: DRCT-2M and GenImage (the README corrects one BigGAN number).
-- **Unseen generators and degradations.** Independent: arXiv 2602.07814 (12 datasets, threshold
-  0.5) gives DRCT CLIP mean accuracy 0.718 (SDv2-trained) and 0.721 (SDv1.4-trained), in the top
-  five of 23 variants, but about 52% on WildFake; DRCT ConvNeXt 0.514. DDA's table: 70.1 mean, 56.6
-  on Chameleon. 2602.07814 labels the CLIP variant ViT-B/16; the code uses ViT-L/14.
+- **Unseen generators and degradations.** DDA's table (competitor-run): 70.1 mean, 56.6 on
+  Chameleon; CuRe's table: 69.0 mean. arXiv 2602.07814 (unreliable, see `artifact.md`) reports
+  DRCT CLIP at 0.718-0.721 mean accuracy over 12 datasets and DRCT ConvNeXt at 0.514.
 - **Code and weights.** [repo](https://github.com/beibuwandeluori/DRCT) at `01aa7d0` (last commit
   2025-04-05); weights in `pretrained.zip` on
   [ModelScope](https://modelscope.cn/datasets/BokingChen/DRCT-2M/files) (pickle inside; size
@@ -529,9 +530,9 @@ Backbones have their own table in the Backbones section.
   trained on ProGAN.
 - **Reported results.** Self: +15.07 mAP and +25.90% accuracy over the previous state of the art.
 - **Unseen generators and degradations.** Independent, released weights: AIGI-26 (26 modern
-  generators) 52.9 acc / 53.7 AP; arXiv 2602.07814 mean accuracy 0.407 (bottom five); Chameleon
-  (AIDE paper) 57.22 overall with 3.18% accuracy on fakes; Deepfake-Eval-2024 AUC 0.56; DDA table
-  56.3 mean.
+  generators) 52.9 acc / 53.7 AP; Chameleon (AIDE paper) 57.22 overall with 3.18% accuracy on
+  fakes; Deepfake-Eval-2024 AUC 0.56; SynthScope 51.1 mean balanced accuracy; DDA table 56.3
+  mean.
 - **Code and weights.** [repo](https://github.com/WisconsinAIVision/UniversalFakeDetect) at
   `030495a` (last commit 2026-08-19); `pretrained_weights/fc_weights.pth` in the repo (4,083 bytes,
   pickle).

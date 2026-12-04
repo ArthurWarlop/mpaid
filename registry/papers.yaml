@@ -270,9 +270,10 @@ entries:
       LandscapesHQ, FFHQ, IMD2020, AFHQv2, VISION, Forchheim, MetFaces). The release does not name
       its split; the repo recipe uses Systematic+Manual. Self-reported (Table 2): mean mAP 0.986, mean
       accuracy 0.923 over ForenSynths, Ojha, Synthbuster, GenImage and the held-out commercial-model
-      sets (384 model; 224 model 0.966/0.889). Independent (arXiv 2602.07814, out of the box, 12
-      datasets): first by median accuracy, median 0.821, mean 0.780, range 0.50-0.97 (its own test
-      set is one of the 12; GenImage and AIGCDetectionBench overlap its training generators).
+      sets (384 model; 224 model 0.966/0.889). Third-party, not peer reviewed (Thermostatic model
+      card, OpenFake sources): balanced accuracy 0.79 clean, 0.645 after resize and JPEG q40. arXiv
+      2602.07814 ranks it first of 16 detectors, but that paper is unreliable (duplicated table
+      columns, fabricated references).
       Third-party Thermostatic card (not peer reviewed, 3,912 OpenFake-based images): balanced
       accuracy 0.79 clean, 0.645 after long-edge 512 + JPEG q40; fitted logit boundary -9.4375, so
       calibration is required. Test preprocessing: resize short side 440, center crop 384, ImageNet
@@ -297,8 +298,8 @@ entries:
       (about 26k images; academic research only, by email request). Self-reported:
       AIGCDetectBenchmark (ProGAN-trained) accuracy 92.77 / AP 98.18; GenImage (SD1.4-trained) 86.88;
       Chameleon 58.37-65.77 overall with fake accuracy 5.04-26.80; JPEG q50 69.60. Independent,
-      official checkpoints: near chance on AIGI-26 (2025-2026 generators); mid-table in arXiv
-      2602.07814; third-party SynthScope wild table (published weights, not peer reviewed) mean
+      official checkpoints: near chance on AIGI-26 (2025-2026 generators); third-party SynthScope
+      wild table (published weights, not peer reviewed) mean
       balanced accuracy 58.4 over six recent/in-the-wild sets (AUROC up to 92.7: needs
       calibration). Retrained by benchmark authors (method evidence only): AIGIBench 74.9/77.6 mean
       accuracy, RRDataset most stable (fake accuracy 74.72 after transmission), AIGI-26 87.1/94.5.
@@ -347,8 +348,8 @@ entries:
       Formerly titled "Rich and Poor Texture Contrast". Rebuilds rich- and poor-texture images from
       small patches (destroying semantics) and classifies the inter-pixel correlation contrast after
       30 SRM filters with a tiny CNN (about 0.1M parameters). Reported in the AIDE paper:
-      AIGCDetectBenchmark accuracy 89.31 / AP 95.84. Independent (arXiv 2602.07814, official
-      ProGAN-trained weights): third by median accuracy (0.742), mean 0.675. Official code and
+      AIGCDetectBenchmark accuracy 89.31 / AP 95.84. No reliable independent test (arXiv
+      2602.07814, which ranks it third, is unreliable). Official code and
       RPTC.pth (512,674 B, pickle) live in the ModelScope dataset aemilia/AIGCDetectionBenchmark,
       whose metadata says Apache License 2.0; the GitHub repo has no license. Random patch sampling
       makes scores non-deterministic.
@@ -364,8 +365,7 @@ entries:
     notes: >-
       SAFE: crop instead of resize, invariant augmentations and patch masking; truncated ResNet-50
       (layers 1-2) on the DWT HH sub-band; 4-class ProGAN training; center crop 256 at test.
-      README reports 98.92% on GPT-ImgEval. Independent: arXiv 2602.07814 median 0.812 but mean 0.688
-      and range 0.03-1.00; RRDataset (retrained) fake accuracy 98.29 on originals vs 0.88 after
+      README reports 98.92% on GPT-ImgEval. Independent: RRDataset (retrained) fake accuracy 98.29 on originals vs 0.88 after
       internet transmission; AIGIBench (retrained) best mean accuracy 79.2/79.9 but fake accuracy
       20.1 under JPEG/noise/resampling; AIGI-26 official checkpoint near chance; SynthScope wild
       table (third-party, published weights) mean balanced accuracy 53.7. Weights in repo
@@ -428,8 +428,7 @@ entries:
     weights: https://www.dropbox.com/s/2g2jagq2jn1fd0i/blur_jpg_prob0.5.pth?dl=0
     notes: >-
       ResNet-50 trained on ProGAN (20 LSUN classes) with blur/JPEG augmentation; introduced the
-      ForenSynths data. Independent: worst of 16 detectors in arXiv 2602.07814 (mean 0.375); near
-      chance on AIGI-26 with official weights; last of 20 (mean balanced accuracy 50.2) in the
+      ForenSynths data. Independent: near chance on AIGI-26 with official weights; last of 20 (mean balanced accuracy 50.2) in the
       third-party SynthScope wild table. Code and weights CC BY-NC-SA 4.0 (non-commercial,
       share-alike). Historical baseline only.
 
@@ -511,9 +510,8 @@ entries:
     code: https://github.com/hongsong-wang/LOTA
     notes: >-
       Low-order bit-plane noise, maximum-gradient 32x32 patch selection, small CNN classifier.
-      Self-reported 98.9% average accuracy on GenImage (SD v1.4 training). Evaluated in arXiv
-      2602.07814 (numbers not extracted; backbone reported there as DenseNet-121 vs ResNet in the
-      code, unverified). Weights on Baidu and Google Drive with no license; code MIT.
+      Self-reported 98.9% average accuracy on GenImage (SD v1.4 training). No reliable
+      independent result. Weights on Baidu and Google Drive with no license; code MIT.
 
   - id: aigi-26-2026
     title: "AIGI-26: A Benchmark for AI-Generated Image Detection Across Diverse Modern Generators"
@@ -762,11 +760,9 @@ entries:
     weights: https://modelscope.cn/datasets/BokingChen/DRCT-2M/files
     notes: >-
       Contrastive training with diffusion reconstructions of real images as hard negatives
-      (DRCT-2M); detectors ConvNeXt-Base or frozen CLIP ViT-L/14 with a head. Independent: arXiv
-      2602.07814 gives the CLIP variant 0.718 (SDv2-trained) and 0.721 (SDv1.4-trained) mean
-      accuracy over 12 datasets, but about 52% on WildFake, and ConvNeXt 0.514; the DDA table gives
-      70.1 mean, 56.6 on Chameleon. 2602.07814 calls the backbone ViT-B/16; the code uses ViT-L/14.
-      Code and weights unlicensed.
+      (DRCT-2M); detectors ConvNeXt-Base or frozen CLIP ViT-L/14 with a head. Competitor-run: the
+      DDA table gives 70.1 mean, 56.6 on Chameleon; the CuRe table 69.0 mean. Code and weights
+      unlicensed.
 
   - id: rine-2024
     title: "Leveraging Representations from Intermediate Encoder-blocks for Synthetic Image Detection"
@@ -810,8 +806,9 @@ entries:
     notes: >-
       Linear probe on frozen OpenAI CLIP ViT-L/14 embeddings trained on ProGAN. Self: +15.07 mAP
       and +25.90% accuracy over prior work. Independent, released weights: AIGI-26 52.9 acc / 53.7
-      AP; arXiv 2602.07814 mean accuracy 0.407; Chameleon 57.22 with 3.18% accuracy on fakes (AIDE
-      paper); Deepfake-Eval-2024 AUC 0.56. Useful only as a sanity baseline. arXiv 2302.10174.
+      AP; Chameleon 57.22 with 3.18% accuracy on fakes (AIDE paper); Deepfake-Eval-2024 AUC 0.56;
+      SynthScope wild table 51.1 mean balanced accuracy. Useful only as a sanity baseline. arXiv
+      2302.10174.
 
   - id: fatformer-2024
     title: "Forgery-aware Adaptive Transformer for Generalizable Synthetic Image Detection"

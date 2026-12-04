@@ -14,10 +14,16 @@ calibrate them on `calib` and let them abstain.
 **Bottom line.**
 
 - Community Forensics (ViT-S/16 at 384 px) is the best drop-in. Its code and weights are MIT, the
-  weights are safetensors, and it has about 22M parameters. It has the best median out-of-the-box
-  accuracy among 16 open detectors in the one large independent comparison (arXiv 2602.07814). It
-  needs calibration, and third-party tests show it loses much of its accuracy after heavy
-  recompression.
+  weights are safetensors, and it has about 22M parameters. It was trained on about 4,800
+  generators, but its independent evidence is thin: one third-party model card (balanced accuracy
+  0.79 on OpenFake sources, 0.645 after resizing and JPEG q40). It needs calibration and loses
+  most of its recall after heavy recompression.
+- arXiv 2602.07814 ("How well are open sourced AI-generated image detection models
+  out-of-the-box", 16 detectors on 12 datasets) is unreliable. Its tables duplicate whole columns,
+  and its reference list is fabricated: Community Forensics, SAFE, AIDE and DRCT are credited to
+  the wrong authors, and the cited arXiv ids point to unrelated papers or do not exist (checked
+  2026-12-04). Nothing on this page is ranked on it; its numbers appear below only with this
+  warning.
 - AIDE, the other planned baseline, is built very differently: SRM/DCT patch branches plus a
   frozen OpenCLIP ConvNeXt-XXL. That suits the quorum rule. But its released checkpoints (trained
   on ProGAN, SD v1.4 or GenImage) score near chance on 2025-2026 generators in AIGI-26. The
@@ -25,8 +31,8 @@ calibrate them on `calib` and let them abstain.
 - Best candidates for a second or third pixel vote:
   - Aligned Datasets: a Corvi-style ResNet-50 run at full resolution, Apache-2.0 code. It is
     second only to DDA in the DDA authors' 11-benchmark comparison.
-  - PatchCraft: a 0.1M-parameter texture-contrast CNN, third by median in 2602.07814. Its license
-    is unclear.
+  - PatchCraft: a 0.1M-parameter texture-contrast CNN with very different preprocessing. It has no
+    reliable independent evidence, and its license is unclear.
   - SAFE is Apache-2.0 and tiny, but it collapses on JPEG-compressed and social-media images.
 - Several strong 2025 "artifact" detectors (B-Free, DDA, CO-SPY, D3, the full nonescape model) run
   on DINOv2, CLIP or SigLIP backbones. For the quorum they count as vfm-family votes. DDA and
@@ -49,11 +55,11 @@ calibrate them on `calib` and let them abstain.
 
 | Candidate | Venue | Code | Weights | License (code / weights) | 24 GB mps | Verdict (G/D/E) |
 |---|---|---|---|---|---|---|
-| Community Forensics ViT-S/384 | CVPR 2025 | yes | HF, safetensors, 87 MB | MIT / MIT | fast, ~22M | try (4/3/1) |
+| Community Forensics ViT-S/384 | CVPR 2025 | yes | HF, safetensors, 87 MB | MIT / MIT | fast, ~22M | try (3/3/1) |
 | DDA | NeurIPS 2025 | yes | HF, pickle, 1.26 GB | Apache-2.0 / Apache-2.0 | standard, DINOv2 ViT-L | see `vfm.md`: try (4/3/2) |
 | Aligned Datasets + Stay-Positive | ICLR 2025, ICML 2025 | yes | Google Drive, pickle | Apache-2.0 / none stated | fast-standard, ~24M, full res | try (3/3/2) |
 | AIDE | ICLR 2025 | yes | Google Drive, pickle, 3 x 3.35 GB | MIT / none stated | standard, ~0.84B | try (2/4/2) |
-| PatchCraft | arXiv 2023 | yes | ModelScope, pickle, 0.5 MB | unclear (none on GitHub; Apache-2.0 on ModelScope) / same | fast, ~0.1M | maybe (3/4/2) |
+| PatchCraft | arXiv 2023 | yes | ModelScope, pickle, 0.5 MB | unclear (none on GitHub; Apache-2.0 on ModelScope) / same | fast, ~0.1M | maybe (2/4/2) |
 | B-Free | CVPR 2025 | yes | grip.unina.it, zip with pickle, 322 MB | GRIP custom non-commercial / same (presumed) | standard, ViT-B, 5 crops | see `vfm.md`: try, local eval only (4/3/2) |
 | CO-SPY | CVPR 2025 | yes | HF, zip with pickle, 316 MB | MIT / MIT (+ SD VAE OpenRAIL-M) | standard | maybe (3/3/3) |
 | SAFE | KDD 2025 | yes | in repo, pickle, 5.8 MB | Apache-2.0 / Apache-2.0 | fast, ~1.4M | maybe (2/3/1) |
@@ -92,13 +98,10 @@ calibrate them on `calib` and let them abstain.
     0.934.
   - Robustness to JPEG, blur, resize, rotation, padding and shear is shown only in a figure.
 - **Unseen generators and degradations.**
-  - Independent, arXiv 2602.07814. Official checkpoints run out of the box on 12 datasets,
-    including GPT-4o, Nano-banana, MNW, Chameleon, AI-GenBench, OpenFake and WildFake. Community
-    Forensics ranks first by median accuracy: median 0.821, mean 0.780, std 0.155, range
-    0.50-0.97. Caveats: its own test set is one of the 12 datasets, and GenImage and
-    AIGCDetectionBench share generators (SD 1.x, ADM, GLIDE, ProGAN, BigGAN) and ImageNet or LAION
-    reals with its training data. The abstract quotes 75.0% for the best average, which does not
-    match the table mean.
+  - arXiv 2602.07814 (unreliable, see the bottom line) puts it first of 16 detectors by median
+    accuracy on 12 datasets (median 0.821, mean 0.780). Even taken at face value, its own test set
+    is one of the 12, and GenImage and AIGCDetectionBench share generators and reals with its
+    training data.
   - Third-party, not peer reviewed: the Thermostatic Hugging Face card. Setup: 3,912 images (1,983
     LAION/Pexels reals, 1,929 fakes from 59 OpenFake sources), bias-only calibration, bf16.
     Balanced accuracy is 0.79 clean, 0.79 "web" (long edge 768, JPEG q60) and 0.645 "hard" (long
@@ -157,11 +160,12 @@ calibrate them on `calib` and let them abstain.
   - The constructor calls `timm.create_model(..., pretrained=True)`, which downloads ImageNet
     weights. Build it with `pretrained=False`, then load the safetensors.
   - `config.json` sets `"device": "cuda"`; override it with `mpaid.device.get_device()`.
-- **Verdict.** try. G/D/E = 4/3/1. It has the best independent out-of-the-box evidence in this
-  family, clean licenses and safetensors. Calibrate it on `calib` and expect weak recall on
-  heavily recompressed images. The 224 model and the Thermostatic fine-tune are alternative weight
-  sets for the same pass. They are highly correlated with it, so they never count as a second
-  quorum vote.
+- **Verdict.** try. G/D/E = 3/3/1. Training on about 4,800 generators is the best reason in this
+  family to expect generalization, and its licenses, safetensors and size make it the cheapest pass
+  to try; but its independent evidence is one third-party model card. Calibrate it on `calib` and
+  expect weak recall on heavily recompressed images. The 224 model and the Thermostatic fine-tune
+  are alternative weight sets for the same pass. They are highly correlated with it, so they never
+  count as a second quorum vote.
 - **Registry.** papers `community-forensics-2025`; repos `gh-jeongsoop-community-forensics`.
 
 ### AIDE (ICLR 2025)
@@ -192,8 +196,8 @@ calibrate them on `calib` and let them abstain.
   - Independent, official checkpoints:
     - AIGI-26 (26 generators from 2025-2026): the official checkpoints of all 15 baselines it
       tested, AIDE included, are near chance (accuracy about 50%, AP <= 59.2%).
-    - 2602.07814: AIDE is mid-table, neither in the top five nor the bottom five. Per-dataset
-      numbers were not extracted.
+    - arXiv 2602.07814 (unreliable): AIDE is mid-table. Per-dataset numbers were not
+      extracted.
   - Independent, retrained by the benchmark authors. This is evidence about the method only, since
     MPAID cannot retrain:
     - AIGIBench: mean accuracy 74.9 (Setting-I) and 77.6 (Setting-II), and the highest mean AP in
@@ -214,9 +218,10 @@ calibrate them on `calib` and let them abstain.
   - Code: [repo](https://github.com/shilinyan99/AIDE) at `6725b71` (last commit 2025-06-04).
     Inference runs through `scripts/eval.sh --eval True --resume <checkpoint>`, the training
     script's evaluation mode.
-  - Weights: a [Google Drive folder](https://drive.google.com/drive/folders/1qx76UFvDpgCxaPLBCmsA2WY-SSzeJrd4)
-    with `progan_train.pth`, `sd14_train.pth` and `GenImage_train.pth`, 3.35 GB each, pickle. The
-    size suggests the frozen ConvNeXt-XXL is included (unverified).
+  - Weights: a [Google Drive
+    folder](https://drive.google.com/drive/folders/1qx76UFvDpgCxaPLBCmsA2WY-SSzeJrd4) with
+    `progan_train.pth`, `sd14_train.pth` and `GenImage_train.pth`, 3.35 GB each, pickle. The size
+    suggests the frozen ConvNeXt-XXL is included (unverified).
 - **Training data (contamination ledger).**
   - `progan_train`: ForenSynths ProGAN, with LSUN reals (20 classes).
   - `sd14_train`: the GenImage SD v1.4 subset, with ImageNet reals.
@@ -304,8 +309,8 @@ calibrate them on `calib` and let them abstain.
 - **Reported results.** As reported in the AIDE paper: on AIGCDetectBenchmark (ProGAN training),
   mean accuracy 89.31 and AP 95.84; on GenImage (SD v1.4 training), 82.30.
 - **Unseen generators and degradations.**
-  - Independent: 2602.07814, using the official ProGAN-trained weights out of the box, ranks it
-    third by median accuracy (median 0.742, mean 0.675).
+  - arXiv 2602.07814 (unreliable, see the bottom line) ranks the official ProGAN-trained weights
+    third by median accuracy (median 0.742, mean 0.675). No reliable independent test found.
   - Competitor-run (AIDE paper, AIGCDetectBenchmark): JPEG q95/90/75/50 gives
     72.48/71.41/69.43/67.78; blur sigma 1-4 gives 75.99/74.90/73.53/72.28.
 - **Code and weights.**
@@ -327,9 +332,9 @@ calibrate them on `calib` and let them abstain.
     mosaics, with no normalization.
   - Random patch sampling makes scores non-deterministic, so seed it or average several draws.
   - `.cuda()` is hard-coded.
-- **Verdict.** maybe. G/D/E = 3/4/2. It does well in independent tests for a tiny ProGAN-trained
-  model, and its preprocessing is very different, which makes it a good quorum partner. The
-  license needs clarification.
+- **Verdict.** maybe. G/D/E = 2/4/2. Its preprocessing is very different, which would make it a
+  good quorum partner, but it is a tiny ProGAN-trained model with no reliable independent test,
+  and the license needs clarification.
 - **Registry.** papers `patchcraft-2023`; repos `gh-ekko-zn-aigcdetectbenchmark`.
 
 ### SAFE (KDD 2025)
@@ -341,8 +346,8 @@ calibrate them on `calib` and let them abstain.
   images). Paper tables were not re-extracted.
 - **Unseen generators and degradations.**
   - Independent, official weights:
-    - 2602.07814: second-best median accuracy (0.812), but mean 0.688, std 0.298, range
-      0.03-1.00. It is near-perfect on some sets and near zero on others.
+    - arXiv 2602.07814 (unreliable): second-best median accuracy (0.812), but mean 0.688 and
+      range 0.03-1.00.
     - AIGI-26: near chance.
   - Independent, retrained:
     - RRDataset: fake accuracy 98.29 on originals, 0.88 after internet transmission, 2.29 after
@@ -398,9 +403,9 @@ calibrate them on `calib` and let them abstain.
     - `nonescape-v0.safetensors`: 2,385,505,448 B.
     - `nonescape-mini-v0.safetensors`: 86,666,672 B.
     - The ONNX link returns 403.
-  - The third-party mirror [alderstonelabs/nonescape-v0](https://huggingface.co/alderstonelabs/nonescape-v0)
-    lists SHA-256 values: v0 `4e40808d...`, mini `7a0d0740...`. Check them against the CDN
-    files.
+  - The third-party mirror
+    [alderstonelabs/nonescape-v0](https://huggingface.co/alderstonelabs/nonescape-v0) lists SHA-256
+    values: v0 `4e40808d...`, mini `7a0d0740...`. Check them against the CDN files.
 - **License.** Code: Apache-2.0. The README lists the weights and states "Apache 2.0" for the
   project. There is no separate license for the weights.
 - **Compute.**
@@ -461,7 +466,8 @@ calibrate them on `calib` and let them abstain.
 - **Code and weights.**
   - Code: [repo](https://github.com/Megum1/CO-SPY) at `4be0ba5` (last commit 2026-10-25), with
     `evaluate.py`.
-  - Weights: [ruojiruoli/Co-Spy-Pretrained-Weights](https://huggingface.co/ruojiruoli/Co-Spy-Pretrained-Weights),
+  - Weights:
+    [ruojiruoli/Co-Spy-Pretrained-Weights](https://huggingface.co/ruojiruoli/Co-Spy-Pretrained-Weights),
     revision `890ab2e`. `sd-v1_4.zip` (316,332,881 B) and `progan.zip` (5,397,681 B), zips of
     `torch.save` pickles.
   - Training data: DRCT-2M SD v1.4 fakes with MSCOCO reals (sd-v1_4), or CNNDetection ProGAN
@@ -517,9 +523,8 @@ calibrate them on `calib` and let them abstain.
 - **Idea.** Bit-plane guided detection: isolate the noise in the low-order bit planes, pick the
   32x32 patches with the largest gradients, and classify them with a small CNN.
 - **Reported results.** Self-reported: 98.9% average accuracy on GenImage, trained on SD v1.4.
-- **Unseen generators and degradations.** 2602.07814 evaluates it, but the numbers were not
-  extracted. That paper describes a DenseNet-121 backbone while the code uses a ResNet; which is
-  right is unverified. No other independent result found.
+- **Unseen generators and degradations.** No reliable independent result found. arXiv 2602.07814
+  (unreliable) lists it, with a DenseNet-121 backbone, while the code uses a ResNet.
 - **Code and weights.**
   - Code: [repo](https://github.com/hongsong-wang/LOTA) at `7e2a508` (last commit 2026-08-28),
     with test code. `.cuda()` is hard-coded.
@@ -605,7 +610,7 @@ calibrate them on `calib` and let them abstain.
 - **Idea.** A ResNet-50 trained on ProGAN images (20 LSUN classes) with blur and JPEG augmentation.
 - **Reported results.** Self-reported: high AP across 11 CNN generators (ForenSynths).
 - **Unseen generators and degradations.** Independent:
-  - 2602.07814: the worst of 16 detectors (mean 0.375, median 0.403).
+  - arXiv 2602.07814 (unreliable): the worst of 16 detectors (mean 0.375).
   - AIGIBench, retrained: 53.6 / 54.9.
   - AIGI-26, official weights: near chance.
   - SynthScope wild table (third-party, published weights): mean balanced accuracy 50.2, last of 20.
