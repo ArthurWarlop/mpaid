@@ -102,6 +102,10 @@ def test_render_without_issues_says_so() -> None:
     assert text.endswith("No technique issues yet.\n")
 
 
+def test_render_links_the_project_board() -> None:
+    assert f"[Project board]({gen.PROJECT_URL})" in gen.render([])
+
+
 def test_render_sorts_by_status_then_number_and_escapes_cells() -> None:
     issues = [
         issue(7, "[technique] Merged one", ["technique", "status:merged"]),

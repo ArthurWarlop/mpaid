@@ -65,7 +65,8 @@ mpaid scan path/or/folder --profile standard --report out.html --json out.json
 - [`STATUS.md`](STATUS.md): where the project is right now.
 - [`EXPERIMENTS.md`](EXPERIMENTS.md): every experiment, including the ones that failed.
 - [`CLAUDE.md`](CLAUDE.md): the permanent working rules for this repository.
-- `docs/CHECKLIST.md`: the technique checklist, generated from GitHub Issues (from Phase 1).
+- [`docs/CHECKLIST.md`](docs/CHECKLIST.md): the technique checklist, generated from the technique
+  issues, which are also on the [Project board](https://github.com/users/ArthurWarlop/projects/3).
 
 ## Contributing
 

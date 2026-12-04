@@ -30,13 +30,16 @@ TITLE_PREFIX = "[technique]"
 NO_RESPONSE = "_No response_"
 # Display order of the statuses; anything else sorts last.
 STATUSES = ("in-progress", "backlog", "merged", "rejected")
+# The public GitHub Project board that holds the same issues.
+PROJECT_URL = "https://github.com/users/ArthurWarlop/projects/3"
 
-HEADER = """# Technique checklist
+HEADER = f"""# Technique checklist
 
 _Generated from the GitHub Issues labelled `technique` by `scripts/gen_checklist.py`; do not edit
 by hand. Status is the issue's `status:*` label. Priority follows the issue number within each
 status. See [`docs/survey/top15.md`](survey/top15.md) for the ranking and
-[`docs/PLAN.md`](PLAN.md) section 7 for the process._
+[`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on the
+[Project board]({PROJECT_URL})._
 """
 
 
