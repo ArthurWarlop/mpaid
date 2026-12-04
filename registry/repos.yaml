@@ -251,7 +251,8 @@ entries:
       threshold 0.5; v4: per model and resolution profiles). Codebooks in the repo as .pkl pickles
       (12.6 and 9.4 MB, loaded with pickle.load) and .npz (22.9, 47.4, 24.3 MB), same license.
       Self-reported "90% detection" only. The repository is mainly a watermark-removal project.
-      Blocked for shipping.
+      Decided 2026-12-04: only its detection files and .npz codebooks, fetched from upstream at
+      install time; never its pickles or removal code.
 
   - id: gh-wiltodelta-remove-ai-watermarks
     name: remove-ai-watermarks
@@ -263,8 +264,9 @@ entries:
       Checked 2026-12-03; last commit 2026-12-03 (release 0.83.1); about 6.6k stars. identify.py
       is a broad provenance reader (C2PA without trust anchors, IPTC 2025.1, PNG/EXIF parameters,
       TC260 AIGC labels with SM2 checks, xAI, Samsung, Higgsfield, optional DWT-DCT and TrustMark
-      decoders, soft-binding snapshot); reports unknown, never clean. Use as a checklist only. The
-      repository also contains extensive watermark-removal code: never vendor or depend on it.
+      decoders, soft-binding snapshot); reports unknown, never clean. Its identification code
+      paths may be copied with attribution (decided 2026-12-04). The repository also contains
+      extensive watermark-removal code: never copy or depend on that (CLAUDE.md rule 6).
 
   - id: gh-novelai-novelai-image-metadata
     name: novelai-image-metadata
