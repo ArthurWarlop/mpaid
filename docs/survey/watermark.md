@@ -24,11 +24,12 @@ match proves nothing.
 - **Skip for detection: WAM, Video Seal, Pixel Seal** (MIT): public decoders, but no in-the-wild
   generator found that embeds them with a public message. Also skip **Stable Signature** (CC-BY-NC,
   only a demo key) and **InvisMark** research weights (Microsoft's production format differs).
-- **Blocked: reverse-SynthID** (custom non-commercial license with revenue share, pickled codebooks,
-  self-reported results only; the repository is mainly about removal).
+- **reverse-SynthID, detection path only** (custom non-commercial license with revenue share,
+  pickled codebooks, self-reported results only; the repository is mainly about removal). Decided
+  on 2026-12-04: use only its detection code and its `.npz` codebooks (PLAN Phase 5 item 3).
 - **Online only, no public decoder:** SynthID (Google; also on OpenAI images since May 2026), Meta
   Content Seal, Amazon Titan/Nova, TikTok. Google's AI Content Detection API is a Private Preview
-  classifier, an optional online plugin only if the maintainer obtains access.
+  classifier, an optional online plugin only if access is granted.
 
 ## Summary
 
@@ -40,7 +41,7 @@ match proves nothing.
 | Video Seal / Pixel Seal | arXiv | yes | yes (.pth, 165 MB) | MIT / MIT | mps or CPU | skip (1/3/3) |
 | Stable Signature | ICCV 2023 | yes | yes (TorchScript extractor) | CC-BY-NC-4.0 / CC-BY-NC-4.0 | CPU | skip (1/3/2), non-commercial |
 | InvisMark | WACV 2025 | yes | research weights (OneDrive) | MIT / unverified | mps or CPU | skip (1/3/3) |
-| reverse-SynthID (spectral SynthID detection) | none | yes | codebooks in repo (.pkl, .npz) | custom non-commercial / same | CPU | blocked (2/5/3) |
+| reverse-SynthID (spectral SynthID detection) | none | yes | codebooks in repo (.pkl, .npz) | custom non-commercial / same | CPU | maybe, detection path only (2/5/3) |
 | SynthID, Content Seal, Amazon, TikTok watermarks | SynthID-Image: arXiv | no public decoder | no | proprietary | online only | skip offline |
 
 ## Candidates
@@ -205,8 +206,9 @@ match proves nothing.
   cannot be redistributed with Apache-2.0 MPAID. Flags: non-commercial, research-only, custom,
   copyleft.
 - **Compute.** CPU FFTs. Profile: fast.
-- **Verdict.** blocked (license). G/D/E = 2/5/3. Keep out of default and of shipped code; at most a
-  local opt-in experiment, if the maintainer agrees, using `.npz` with `allow_pickle=False`.
+- **Verdict.** maybe, detection path only. G/D/E = 2/5/3. Decided on 2026-12-04: a pass may use its
+  detection files only (rule 6), fetched from upstream at a pinned commit, and its `.npz` codebooks
+  with `allow_pickle=False`, never the pickles. Its license is flagged non-commercial.
 - **Registry.** repos `gh-aloshdenny-reverse-synthid`.
 
 ### SynthID and other proprietary watermarks (online only)
@@ -219,7 +221,7 @@ match proves nothing.
   images.
 - **Google AI Content Detection API** ([docs](https://docs.cloud.google.com/gemini-enterprise-agent-platform/models/ai-content-detection)):
   Private Preview, a classifier for Google and third-party AI images (not SynthID-only), no C2PA
-  support. Optional online plugin (`needs_network=True`) only if the maintainer obtains access.
+  support. Optional online plugin (`needs_network=True`) only if access is granted.
 - **Amazon** Titan Image Generator and Nova Canvas embed an invisible watermark with online
   detection in Bedrock ([docs](https://docs.aws.amazon.com/bedrock/latest/userguide/watermarking.html)).
 - **Meta** Muse Image uses "Content Seal", checked at meta.ai/identification. **TikTok** is testing
@@ -275,8 +277,8 @@ conflicting, treat as non-commercial.
   same way.
 - **TrustMark.** Is "durable credential present" worth an evidence line, and may an optional online
   plugin resolve the manifest (`needs_network=True`)?
-- **reverse-SynthID.** The license blocks shipping. Drop it from the Phase 5 plan, or allow a local,
-  opt-in evaluation only? Maintainer decision.
-- **Google AI Content Detection API.** Optional online plugin only if the maintainer obtains access.
+- **reverse-SynthID.** Decided on 2026-12-04: it stays in the Phase 5 plan, as its detection files
+  and `.npz` codebooks only (see its entry).
+- **Google AI Content Detection API.** Optional online plugin only if access is granted.
 - **Fixtures.** Watermarked test images need a lawful source: locally generated SDXL images (model
   weights under their own licenses) or permissively licensed samples.
