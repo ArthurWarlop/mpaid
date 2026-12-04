@@ -51,7 +51,7 @@ frequency or reconstruction partners next to them.
 | DDA | NeurIPS 2025 | yes | HF, pickle, 1.26 GB | Apache-2.0 / Apache-2.0 | yes; DINOv2-L, ~0.6 GB bf16 | try (4/3/2) |
 | SimLBR | CVPR 2026 | yes (no license) | HF, safetensors, 2.6 MB heads; DINOv3-L separate, gated | none / MIT heads + DINOv3 License backbone | yes; ViT-L | try (4/4/2) |
 | OmniAID | ICML 2026 | yes | HF, pickle, ~3.2 GB each (5 files) | MIT / MIT label; DINO variants embed DINOv3 | yes; ViT-L at 336 or 448 px | try (3/4/3) |
-| B-Free | CVPR 2025 | yes | GRIP server zip, pickle | GRIP custom non-commercial / same | yes; ViT (size unverified), 5 crops of 504 px | try, local eval only (4/4/2) |
+| B-Free | CVPR 2025 | yes | GRIP server zip, pickle, 322 MB | GRIP custom non-commercial / same | yes; ViT-B/14 (~86M, inferred), 5 crops of 504 px | try, local eval only (4/3/2) |
 | FGTS (DINOv3-7B probes) | arXiv 2025 | yes | in repo, pickle, ~37 KB; DINOv3-7B gated | MIT / MIT probes + DINOv3 License backbone | deep; ~13.4 GB bf16 | maybe (3/3/3) |
 | FiSeR | ICML 2026 | yes | HF, safetensors, 606 MB (encoder only) | MIT / DINOv3 License | yes; ViT-L | maybe (3/4/3) |
 | Smaug AI Image Detector | none (HF model) | HF script | HF, safetensors, 878 MB | Apache-2.0 / Apache-2.0 | yes; 439M, 3 crops of 528 px | maybe (3/4/2) |
