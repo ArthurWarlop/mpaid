@@ -1583,7 +1583,7 @@ entries:
       0.960 over 24 generators (self); also attribution and clustering. Independent evidence: none
       found; the RAW-RGB paper re-runs it at 0.683 under a non-standard protocol. Counts as
       zero-shot for MPAID when the released weights are used as-is. Code and release CC BY-NC-SA
-      4.0. Verdict try (local evaluation only).
+      4.0. Verdict try, flagged non-commercial.
 
   - id: raw-rgb-alignment-2026
     title: "Zero-shot Detection of AI-Generated Image via RAW-RGB Alignment"
@@ -2006,7 +2006,7 @@ entries:
       instructions over FakeChain: 47,594 images, 17 generators, real images from DIV2K, RAISE and
       ImageNet); token soft-scoring turns authenticity-token logits into a score. Self-reported:
       FakeClass accuracy 99.68 / 98.30, unseen-generator mAP 95.67 / 94.68, WildRF plus SynthWildX
-      mAP 88.49 / 78.46. No independent evaluation. Blocked: the repo's FakeScope Academic
+      mAP 88.49 / 78.46. No independent evaluation. Flag: the repo's FakeScope Academic
       Research License 1.0 (2026-10-27) forbids operational use, detection or verification
       services and informing real-world decisions; the weights are gated (manual approval) with no
       license stated.
