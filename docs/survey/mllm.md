@@ -28,9 +28,9 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
   (self-reported: Chameleon 88.9% accuracy, WildRF 96.4%, GPT-Image-2 73.6%). Nobody has evaluated
   it independently yet, and it writes a reasoning trace before answering (slow). AIGI-Holmes
   (ICCV 2025) and BusterX++ (2026) are second-tier maybes.
-- Most well-known 2025 MLLM detectors are blocked or weak for MPAID: FakeVLM, So-Fake-R1, LEGION
-  and Ivy-xDetector publish weights with no license; LEGION's detection weights are lost;
-  FakeScope's license forbids operational use; SIDA, FakeShield and FakeReasoning are pickle and/or
+- Most well-known 2025 MLLM detectors are weak or hard to use for MPAID: FakeVLM, So-Fake-R1,
+  LEGION and Ivy-xDetector publish weights with no license (usable since 2026-12-04, flagged);
+  LEGION's detection weights are lost; FakeScope's license allows academic research only; SIDA, FakeShield and FakeReasoning are pickle and/or
   13-22B and partly about editing; AntifakePrompt catches 9.2% of modern fakes in DFBench.
 - MLLM explanations are not evidence. TriDF (CVPR 2026, independent) finds at least one
   hallucinated artifact in 93-100% of the image explanations of each of the 8 models in its image
@@ -38,7 +38,7 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
   only as an unverified narrative.
 - Memory: the 8-9B candidates need 15-18 GB in bf16, above the 13.4 GB per-backbone budget. An
   8-bit copy (about 9-10 GB; MLX and GGUF ports exist for the base models, fine-tunes would need a
-  local conversion) is the realistic route. Choosing that runtime is a maintainer decision.
+  local conversion) is the realistic route. Decided on 2026-12-04: MLX (`mlx-vlm`).
 
 ## Summary
 
@@ -50,10 +50,10 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
 | BusterX++ (2026 revision) | arXiv | l8cv/BusterX | HF safetensors, 10.4 GB, click-through gate | BSD-3-Clause / MIT | fits | maybe, 2/4/2 |
 | Gemma-4-12B-it, zero-shot | model card | not needed | HF, 23.9 GB bf16; MLX 8-bit 12.7 GB | - / Apache-2.0 | 8-bit only | maybe, 2/4/2 |
 | Qwen2.5-VL-7B and other open MLLMs, zero-shot | various | various | HF | mostly Apache-2.0 or MIT; Gemma 3, Llama, Qwen2.5-VL-3B custom | 8-bit | skip, 1/4/2 |
-| So-Fake-R1 | arXiv | hzlsaber/So-Fake | HF: 2 LoRA (safetensors) + 4 heads (.pt pickle) on Qwen2.5-VL-7B | none / none stated | 8-bit only | blocked (license), 2/4/4 |
-| FakeVLM | NeurIPS 2025 | opendatalab/FakeVLM | HF safetensors, 14.1 GB | none / none stated (Llama 2 base) | tight | blocked (license), 1/3/2 |
-| Ivy-xDetector | ICMR 2026 | Pi3AI/Ivy-Fake | HF safetensors, 7.5 GB | none / none stated (Qwen Research base) | fits | blocked (license), 1/4/2 |
-| FakeScope | arXiv | Yixuanli423/FakeScope | HF, gated (manual approval) | academic-research-only / none stated | tight | blocked (license), 2/3/4 |
+| So-Fake-R1 | arXiv | hzlsaber/So-Fake | HF: 2 LoRA (safetensors) + 4 heads (.pt pickle) on Qwen2.5-VL-7B | none / none stated | 8-bit only | maybe, no license, 2/4/4 |
+| FakeVLM | NeurIPS 2025 | opendatalab/FakeVLM | HF safetensors, 14.1 GB | none / none stated (Llama 2 base) | tight | maybe, no license, 1/3/2 |
+| Ivy-xDetector | ICMR 2026 | Pi3AI/Ivy-Fake | HF safetensors, 7.5 GB | none / none stated (Qwen Research base) | fits | maybe, no license, 1/4/2 |
+| FakeScope | arXiv | Yixuanli423/FakeScope | HF, gated (manual approval) | academic-research-only / none stated | tight | maybe, research-only, 2/3/4 |
 | SIDA | CVPR 2025 | hzlsaber/SIDA | HF pickle .bin, 16.2 GB (7B), 28.8 GB (13B) | none / Llama 2 license | 7B tight, 13B no | skip, 1/3/4 |
 | AntifakePrompt | ICLR 2025 workshop | nctu-eva-lab/AntifakePrompt | Google Drive .pth (pickle) + Vicuna-7B v1.3 | BSD-3-Clause / none stated; base non-commercial | fits | skip, 1/3/4 |
 | FakeReasoning | IEEE TIP 2026 | PRIS-CV/FakeReasoning | HF safetensors, 28.6 GB + DINOv2 .pth | none / Apache-2.0 (card); NC training data | no | skip, 2/3/5 |
@@ -199,7 +199,7 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
   experts are not included, so the paper's numbers cannot be reproduced with this checkpoint.
 - **License.** Code: Apache-2.0. Weights: Apache-2.0 per the card (no other text); bases
   llava-v1.6-mistral-7b-hf and Mistral-7B-Instruct-v0.2 are Apache-2.0. The training data
-  (Holmes-Set) are CC-BY-NC-SA-4.0. Flag for the maintainer: weights trained on NC data.
+  (Holmes-Set) are CC-BY-NC-SA-4.0. Flag: weights trained on NC data.
 - **Compute.** 7.57B parameters, 15.1 GB fp16 (tight; 8-bit via MLX `llava_next` conversion,
   unverified). AnyRes input: 336 px tiles, up to 5 x 576 visual tokens. The detection prompt is not
   documented (it would have to be taken from the SFT JSONL). Estimate 3-8 s per image for a short
@@ -259,8 +259,8 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
 - **Compute.** 16.6 GB base (8-bit needed), adapters swapped on one base; up to three model calls
   (384 + 512 new tokens). The provider alone is one forward pass plus tiny heads with probability
   outputs, the most MPAID-friendly part. Profile: deep.
-- **Verdict.** blocked (no license). G/D/E = 2/4/4. If a license appears, the provider (a probe on
-  frozen MLLM features) is worth a look.
+- **Verdict.** maybe, flagged (no license). G/D/E = 2/4/4. The provider (a probe on frozen MLLM
+  features) is the part worth a look.
 - **Registry.** papers `so-fake-2025`; repos `gh-hzlsaber-so-fake`.
 
 ### FakeVLM (NeurIPS 2025)
@@ -283,7 +283,7 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
   llava-1.5-7b-hf is under the Llama 2 Community License (custom). FakeClue card: Apache-2.0.
 - **Compute.** 7.06B parameters, 14.1 GB fp16 (tight); one 336x336 view (576 tokens); estimate
   2-5 s per image for a short answer.
-- **Verdict.** blocked (no license). G/D/E = 1/3/2. Weak independent numbers anyway.
+- **Verdict.** maybe, flagged (no license). G/D/E = 1/3/2. Weak independent numbers.
 - **Registry.** papers `fakevlm-2025`; repos `gh-opendatalab-fakevlm`.
 
 ### Ivy-xDetector (Ivy-Fake, ICMR 2026)
@@ -300,7 +300,7 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
 - **License.** Code: none (all rights reserved). Weights: none stated; base Qwen2.5-VL-3B-Instruct
   is under the Qwen Research License (non-commercial). Dataset card: Apache-2.0.
 - **Compute.** 3.75B parameters, 7.5 GB bf16: fits.
-- **Verdict.** blocked (license). G/D/E = 1/4/2.
+- **Verdict.** maybe, flagged (no license; non-commercial base). G/D/E = 1/4/2.
 - **Registry.** papers `ivy-fake-2026`; repos `gh-pi3ai-ivy-fake`.
 
 ### FakeScope (arXiv)
@@ -320,7 +320,7 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
   use to inform real-world decisions (earlier repo versions were MIT). Weights: none stated; Llama 2
   bases. Flags: non-commercial, research-only, custom.
 - **Compute.** 7B, about 14 GB fp16.
-- **Verdict.** blocked (license forbids MPAID's use). G/D/E = 2/3/4.
+- **Verdict.** maybe, flagged: its license allows academic research only. G/D/E = 2/3/4.
 - **Registry.** papers `fakescope-2025`; repos `gh-yixuanli423-fakescope`.
 
 ### SIDA (CVPR 2025)
@@ -443,7 +443,7 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
   prompting toolkit for API-served MLLMs (MIT or Apache-2.0); no tuned weights; network-oriented.
 - BusterX (NeurIPS 2026 per its README, unverified): video only.
 - Closed MLLM APIs (GPT-4o, GPT-5, Gemini, Claude): networked and paid, against MPAID's local-first
-  default (an online pass would be opt-in and paid use needs the maintainer). For scale only: GPT-5
+  default (an online pass would be opt-in, and paid use needs a go-ahead). For scale only: GPT-5
   81.9% on Chameleon (ForeAgent table), Gemini 2.5 Pro 0.731 on TriDF images.
 - Llama 4 (Scout alone has 109B total parameters) and Llama 3.2-Vision 11B: too large (Llama 4),
   custom licenses with an EU exclusion for Llama 4 multimodal models, and no sign they beat
@@ -460,12 +460,12 @@ belong to the `deep` profile only, one model loaded at a time, off by default.
   shows it raises recall at the 1% real-image FPR over the pixel passes.
 - Evidence report: show MLLM rationales at all? If yes, labelled as model narrative, not evidence
   (TriDF hallucination rates).
-- Ask the authors of FakeVLM, So-Fake-R1, Ivy-Fake and LEGION to add licenses? Contacting authors is
-  the maintainer's call.
+- Ask the authors of FakeVLM, So-Fake-R1, Ivy-Fake and LEGION to add licenses? Decided on
+  2026-12-04: no; their weights are used as they are, flagged.
 - Weights trained on NC data (AIGI-Holmes on Holmes-Set and FakeReasoning on MMFR, both
   CC-BY-NC-SA-4.0): treat them as research-only even when the card says Apache-2.0?
-- Gated weights need the maintainer to accept terms: BusterX++ (automatic approval after a
-  click-through), Gemma 3 (HF gate "manual", Gemma Terms of Use).
+- Gated weights need their terms accepted on Hugging Face first: BusterX++ (automatic approval
+  after a click-through), Gemma 3 (HF gate "manual", Gemma Terms of Use).
 - Zero-shot results move with prompt wording: freeze prompt, answer tokens and image size on
   `train`/`calib` before any `val` run, and record them in the pass version.
 - Phase 2: measure seconds per image and peak memory of Qwen3-VL-8B (8-bit) and Veritas++ on the M5.

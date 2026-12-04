@@ -23,7 +23,7 @@ but every independent test found shows them fragile at a strict false-positive r
   even flips direction with its noise level.
 - First try: Forensic Self-Descriptions (CVPR 2025). Its released weights are tiny, it was fitted on
   real images only, and its forensic-residual signal is unlike any other planned pass. Its
-  CC BY-NC-SA 4.0 license limits it to local evaluation unless the authors relicense.
+  CC BY-NC-SA 4.0 license is flagged non-commercial.
 - Worth one shared pass each, with the variant chosen on `val`: (a) DINOv2 perturbation stability
   (RIGID first; WePe, ConV, DEnD, WaRPAD as variants): cheap, Apache-2.0 backbone, weak alone, and
   it shares DINOv2 with likely `vfm` passes; (b) autoencoder reconstruction distance
@@ -94,8 +94,8 @@ but every independent test found shows them fragile at a strict false-positive r
   CUDA or CPU, so on the Mac it runs on CPU. Fast profile; time per image unmeasured.
 - **Zero-shot for MPAID?** Yes, if used as released: the authors fitted it on real images only, it
   never saw a generated image, and MPAID trains nothing. MPAID only sets the threshold on `calib`.
-- **Verdict.** try. G/D/E = 3/5/1. Drop-in weights and a signal no other planned pass gives; local
-  evaluation only under its license.
+- **Verdict.** try. G/D/E = 3/5/1. Drop-in weights and a signal no other planned pass gives; its
+  license is flagged non-commercial.
 - **Registry.** papers `forensic-self-descriptions-2025`; repos
   `gh-ductai199x-forensic-self-descriptions-cvpr25`.
 
@@ -316,8 +316,8 @@ but every independent test found shows them fragile at a strict false-positive r
   MIT. Flags: non-commercial, custom (patent reservation).
 - **Compute.** One CLIP-L pass plus a nearest-neighbour search over 5,000 cached embeddings;
   fast/standard.
-- **Verdict.** maybe. G/D/E = 3/3/2. Simple and claimed robust, but local evaluation only; whether
-  a reference-set fit counts as calibration is a maintainer question.
+- **Verdict.** maybe. G/D/E = 3/3/2. Simple and claimed robust; flagged non-commercial, with patent
+  rights reserved. Whether a reference-set fit counts as calibration is an open question.
 - **Registry.** papers `clide-2026`; repos `gh-fujitsuresearch-domain-adaptive-image-detection`.
 
 ### Denoising Trajectory Biases (NeurIPS 2025)
@@ -452,13 +452,14 @@ but every independent test found shows them fragile at a strict false-positive r
   set, a refit of FSD's Gaussian mixture on MPAID reals, DEnD's reference batch, conformal
   thresholds)? Proposal: yes, when fitted on `calib` real images only and versioned with the pass.
 - Licenses: FSD (CC BY-NC-SA 4.0), CLIDE (CC BY-NC 4.0 plus patent reservation) and the ZED repo
-  (GRIP non-commercial) can only be evaluated locally. May MPAID re-implement methods whose code has
-  no license (AEROBLADE, WaRPAD, DTB) from their papers? Clean-room re-implementation seems fine but
-  is the maintainer's call.
+  (GRIP non-commercial) are usable since 2026-12-04, flagged. Methods whose code has no license
+  (AEROBLADE, WaRPAD, DTB) may be re-implemented from their papers or run from their upstream code,
+  fetched at install time and never copied into the repository.
 - Autoencoder bank: which VAEs to include (SD 1.x under OpenRAIL-M; MIT `sd-vae-ft-mse` and
   `sdxl-vae`; Apache-2.0 FLUX.1-schnell, FLUX.2-klein and Qwen-Image; gated SD3.5 community
-  license?). Accepting gated click-through terms needs the maintainer. SD 2.x autoencoders are no
-  longer downloadable from Stability's Hugging Face repos; mirrors have unverified provenance.
+  license?). Gated click-through terms must be accepted on Hugging Face first. SD 2.x autoencoders
+  are no longer downloadable from Stability's Hugging Face repos; mirrors have unverified
+  provenance.
 - Score direction and hyperparameters (RIGID noise level, WePe noise scale, ConV transforms, DEnD
   reference batch) must be frozen on `calib`/`val`. Phase 3 should log per-generator AUROC and
   TPR at fixed FPR, not only pooled numbers: the audit shows pooled AUROC hiding inversions.

@@ -271,7 +271,7 @@ makes the family slow on a Mac, so any pass would sit in the `deep` profile.
   the quorum.
 - If a trained reconstruction detector is wanted later, the compliant routes are released weights
   appearing (watch DNF's announced checkpoints, LaRE^2, TSG, DID) or the last-resort tiny head on
-  frozen reconstruction features fitted on `train`. Maintainer decision.
+  frozen reconstruction features fitted on `train` (`CLAUDE.md` rule 12): a decision for later.
 - Data protocol: re-encode real and generated images identically (format, quality, size) before
   any evaluation; DiffusionForensics and GenImage both carry format and size shortcuts.
 - Any evaluation of the pickle checkpoints here (DIRE, DistilDIRE, DNF, FIRE, ADM) needs SHA-256
