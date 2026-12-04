@@ -522,7 +522,7 @@ entries:
     notes: >-
       Checked 2026-12-04; last commit 2026-08-28. Inference code: yes; .cuda() hard-coded. Weights:
       Baidu and Google Drive (GenImage SD v1.4- and SD v1.5-trained), pickle, sizes unverified, no
-      stated license. Backbone in code is a ResNet (2602.07814 says DenseNet-121; unverified).
+      stated license. The backbone in the code is a ResNet.
 
   - id: gh-mever-team-texture-crop
     name: TextureCrop
