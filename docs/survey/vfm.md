@@ -26,7 +26,7 @@ frequency or reconstruction partners next to them.
   calibration, not on the backbone alone.
 - Next: OmniAID (ICML 2026; MIT; modern Mirage training set; start with the CLIP variant, whose
   license is clean) and B-Free (CVPR 2025; strong self-reported in-the-wild results, but a
-  non-commercial custom license: local evaluation only). Deep-profile option: FGTS linear probes on
+  non-commercial custom license, flagged). Deep-profile option: FGTS linear probes on
   DINOv3 ViT-7B.
 - Skip as votes: the 2023-2025 CLIP-on-ProGAN line (UnivFD, FatFormer, C2P-CLIP, Effort, LTD,
   IAPL, CLIPping the Deception). Independent tests (AIGI-26, Chameleon, SynthScope, the DDA and
@@ -34,11 +34,12 @@ frequency or reconstruction partners next to them.
   stay as cheap reference baselines. arXiv 2602.07814, an out-of-the-box benchmark of 16
   detectors, is not used as evidence: its tables duplicate columns and its reference list is
   fabricated (see `artifact.md`).
-- DINOv3 leads every independent backbone comparison found, but its custom license (gated with
-  manual approval, flows down to fine-tunes, trade-control clauses, Meta may change it with
-  immediate effect) needs a maintainer decision. Permissive fallbacks: DINOv2, SigLIP 2, Perception
-  Encoder and EVA-02 (timm safetensors), OpenCLIP. MetaCLIP 2 is CC-BY-NC-4.0; C-RADIOv4 needs
-  `trust_remote_code` and its repo code is non-commercial.
+- DINOv3 leads every independent backbone comparison found. Its custom license (gated with manual
+  approval, flows down to fine-tunes, trade-control clauses, Meta may change it with immediate
+  effect) was accepted on 2026-12-04: DINOv3 passes download the weights with each user's own
+  approved access. Permissive fallbacks: DINOv2, SigLIP 2, Perception Encoder and EVA-02 (timm
+  safetensors), OpenCLIP. MetaCLIP 2 is CC-BY-NC-4.0; C-RADIOv4 needs `trust_remote_code` and its
+  repo code is non-commercial.
 - Preprocessing differs widely (centre crop 224 or 336, squash resize to 224/256/336/448, five
   native 504 px crops, three 528 px crops). That helps the quorum's "different preprocessing" rule,
   but each pass must reproduce its own pipeline exactly, normalization constants included.
@@ -51,14 +52,14 @@ frequency or reconstruction partners next to them.
 | DDA | NeurIPS 2025 | yes | HF, pickle, 1.26 GB | Apache-2.0 / Apache-2.0 | yes; DINOv2-L, ~0.6 GB bf16 | try (4/3/2) |
 | SimLBR | CVPR 2026 | yes (no license) | HF, safetensors, 2.6 MB heads; DINOv3-L separate, gated | none / MIT heads + DINOv3 License backbone | yes; ViT-L | try (4/4/2) |
 | OmniAID | ICML 2026 | yes | HF, pickle, ~3.2 GB each (5 files) | MIT / MIT label; DINO variants embed DINOv3 | yes; ViT-L at 336 or 448 px | try (3/4/3) |
-| B-Free | CVPR 2025 | yes | GRIP server zip, pickle, 322 MB | GRIP custom non-commercial / same | yes; ViT-B/14 (~86M, inferred), 5 crops of 504 px | try, local eval only (4/3/2) |
+| B-Free | CVPR 2025 | yes | GRIP server zip, pickle, 322 MB | GRIP custom non-commercial / same | yes; ViT-B/14 (~86M, inferred), 5 crops of 504 px | try, non-commercial (4/3/2) |
 | FGTS (DINOv3-7B probes) | arXiv 2025 | yes | in repo, pickle, ~37 KB; DINOv3-7B gated | MIT / MIT probes + DINOv3 License backbone | deep; ~13.4 GB bf16 | maybe (3/3/3) |
 | FiSeR | ICML 2026 | yes | HF, safetensors, 606 MB (encoder only) | MIT / DINOv3 License | yes; ViT-L | maybe (3/4/3) |
 | Smaug AI Image Detector | none (HF model) | HF script | HF, safetensors, 878 MB | Apache-2.0 / Apache-2.0 | yes; 439M, 3 crops of 528 px | maybe (3/4/2) |
 | RA-Det | ICML 2026 | yes (no license) | HF, pickle, 4.37 GB incl. optimizer | none / "other" (research use) | yes; 2 ViT-L passes + U-Net | maybe (3/4/4) |
 | GAPL | CVPR 2026 | yes (no LICENSE file; MIT badge) | HF, pickle, 1.22 GB | none / MIT | yes; CLIP ViT-L/14 at 224 px | maybe (3/2/2) |
 | ReMoT ("Reading, Not Adapting") | arXiv 2026 | yes | HF, pickle, 1.2 GB (bundles DINOv3) | Apache-2.0 / DINOv3 License | yes; 2 ViT-L passes at 336 px | maybe (2/3/2) |
-| DRCT (CLIP variant) | ICML 2024 | yes (no license) | ModelScope zip | none / none stated | yes; CLIP ViT-L/14 | maybe, local eval (2/2/2) |
+| DRCT (CLIP variant) | ICML 2024 | yes (no license) | ModelScope zip | none / none stated | yes; CLIP ViT-L/14 | maybe (2/2/2) |
 | CO-SPY | CVPR 2025 | yes | HF, zips of pickles, 316 MB | MIT / MIT (+ SD VAE OpenRAIL-M) | yes; SigLIP + SD VAE, ~1 GB bf16 | see `artifact.md`: maybe (3/3/3) |
 | RINE | ECCV 2024 | yes | in repo, pickle, 1-42 MB | Apache-2.0 / Apache-2.0 | yes; CLIP ViT-L/14 | maybe, baseline (2/2/1) |
 | ClipDet (Cozzolino et al.) | CVPRW 2024 | yes | in repo (LFS), pickle, 5 KB | Apache-2.0 / Apache-2.0 | yes; OpenCLIP ViT-L/14 | maybe, baseline (2/2/1) |
@@ -274,13 +275,13 @@ Backbones have their own table in the Backbones section.
   them. Flag COCO and SD 2.1 content in evaluation sets.
 - **License.** Code and weights: custom GRIP-UNINA license (LICENSE.txt read): use, reproduction and
   modification only for informational and non-profit purposes; industrial or profit-oriented use
-  prohibited. Flags: non-commercial, custom. Local evaluation only, never a default pass.
+  prohibited. Flags: non-commercial, custom.
 - **Compute.** timm ViT-B/14 with registers, about 86M parameters (inferred from the zip size and
   SynthScope; the zip's `config.yaml` was not read); five passes at 504 px (~1,300 tokens each),
   heavier than 224 px detectors. Profile: standard.
-- **Verdict.** try, local evaluation only. G/D/E = 4/3/2. Third-party in-the-wild results back G;
-  native-resolution crops differ from every other pass, but the backbone (DINOv2) and the
-  COCO-derived training data overlap DDA, so D is 3. The license blocks shipping.
+- **Verdict.** try. G/D/E = 4/3/2. Third-party in-the-wild results back G; native-resolution crops
+  differ from every other pass, but the backbone (DINOv2) and the COCO-derived training data overlap
+  DDA, so D is 3. The license is flagged non-commercial.
 - **Registry.** papers `b-free-2025`; repos `gh-grip-unina-b-free`.
 
 ### FGTS, DINOv3-7B linear probes (arXiv 2025)
@@ -472,7 +473,7 @@ Backbones have their own table in the Backbones section.
   reconstructions) or GenImage SDv1.4.
 - **License.** Code: no LICENSE file (all rights reserved). Weights: no license stated.
 - **Compute.** CLIP ViT-L/14 vision tower (~0.6 GB bf16), OpenAI `clip` package. Profile: standard.
-- **Verdict.** maybe, local evaluation only. G/D/E = 2/2/2. Decent independent mean, weak in the
+- **Verdict.** maybe. G/D/E = 2/2/2. Decent independent mean, weak in the
   wild, unlicensed.
 - **Registry.** papers `drct-2024`; repos `gh-beibuwandeluori-drct`.
 
@@ -674,7 +675,7 @@ Backbones have their own table in the Backbones section.
 | EVA-CLIP / EVA-02 | MIT | HF QuanSun/EVA-CLIP (.pt); timm eva02 (safetensors); BAAI 8B/18B (pickle) | MIT; 8B/18B Apache-2.0 | EVA02-L 304M 0.6 GB; 8B ~16 GB; 18B too big | use timm/open_clip, not the xformers/apex code | standard (EVA02-L) |
 | OpenAI CLIP | MIT | HF openai/clip-vit-large-patch14 (safetensors) | MIT; card says deployment out of scope | L/14 428M total (vision ~304M) | fine | legacy detectors only |
 | OpenCLIP (LAION) | MIT | HF laion/* (safetensors) | MIT | L/14 ~428M total | fine | ClipDet backbone |
-| MetaCLIP 2 | CC-BY-NC-4.0 | HF facebook/metaclip-2-* | CC-BY-NC-4.0 | worldwide-giant 3.63B total; huge 1.86B | open_clip-based | local eval only |
+| MetaCLIP 2 | CC-BY-NC-4.0 | HF facebook/metaclip-2-* | CC-BY-NC-4.0 | worldwide-giant 3.63B total; huge 1.86B | open_clip-based | non-commercial |
 | C-RADIOv4 | NVIDIA Source Code License-NC | HF nvidia/C-RADIOv4-H, -SO400M (remote code) | NVIDIA Open Model License | H 652M 1.3 GB; SO400M 431M 0.9 GB | `trust_remote_code`; ops unchecked | maybe later |
 
 ### DINOv3 (arXiv 2025)
@@ -761,8 +762,7 @@ Backbones have their own table in the Backbones section.
 - **Code and weights.** [openai/CLIP](https://github.com/openai/CLIP) at `d05afc4` (last commit
   2026-03-25); HF `openai/clip-vit-large-patch14` (safetensors, 428M total).
 - **License.** Code and weights MIT. The model card states that any deployed use, commercial or
-  not, is currently out of scope: a usage statement, not a license term, but worth a maintainer
-  note.
+  not, is currently out of scope: a usage statement, not a license term, but worth noting.
 - **Verdict.** only as the backbone of the legacy detectors above.
 - **Registry.** papers `clip-2021`; repos `gh-openai-clip`.
 
@@ -784,7 +784,7 @@ Backbones have their own table in the Backbones section.
 - **License.** Code and weights CC-BY-NC-4.0. Flag non-commercial.
 - **Evidence.** Simplicity Prevails probe: 0.892 on GenImage, 0.842 mean in the wild (below DINOv3
   and PE); NTIRE 2026 4th place (HEDGE, ensembles family) used a MetaCLIP 2 Giant.
-- **Verdict.** skip for shipping; local evaluation only.
+- **Verdict.** usable as a backbone, flagged non-commercial.
 - **Registry.** papers `metaclip2-2025`; repos `gh-facebookresearch-metaclip`.
 
 ### C-RADIOv4 (arXiv 2026)
@@ -830,15 +830,14 @@ Backbones have their own table in the Backbones section.
 
 ## Open questions
 
-- DINOv3 License (maintainer decision). MPAID would not redistribute DINOv3 weights, but every user
-  would need gated access (manual approval by Meta) and accept custom terms (trade controls, no
-  reverse engineering, terms changeable at any time). Default pass, opt-in pass, or local
-  evaluation only? Do heads trained on DINOv3 outputs (SimLBR, FGTS, both MIT) count as derivative
-  works?
+- DINOv3 License: accepted on 2026-12-04. MPAID never redistributes DINOv3 weights; every user
+  needs their own gated access (manual approval by Meta) and accepts its terms (trade controls, no
+  reverse engineering, terms changeable at any time), and a DINOv3 pass abstains without it. Still
+  open: do heads trained on DINOv3 outputs (SimLBR, FGTS, both MIT) count as derivative works?
 - OmniAID DINO checkpoints: MIT label vs embedded DINOv3 weights. Treat them as DINOv3 License
   unless the authors clarify.
-- Non-commercial assets (B-Free, Effort, MetaCLIP 2, RADIO repo code): confirm they may be used for
-  local evaluation and reported, never shipped.
+- Non-commercial assets (B-Free, Effort, MetaCLIP 2, RADIO repo code): decided on 2026-12-04, they
+  may be used like any other asset, flagged in the registry and in reports.
 - The OpenAI CLIP model card discourages any deployment. It affects only legacy detectors (UnivFD,
   RINE, DRCT, C2P-CLIP, Effort) and OmniAID's CLIP variants. Does it matter for MPAID?
 - Pickle checkpoints (CuRe adapter and PE-Core backbone, DDA, GAPL, OmniAID, RA-Det, ReMoT, RINE,
