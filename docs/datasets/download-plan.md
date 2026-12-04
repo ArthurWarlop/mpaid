@@ -1,10 +1,11 @@
 # Dataset download plan for benchmark v1.0.0
 
-_Phase 2, step 1. Checked on 2026-12-04 against each dataset's own page, its Hugging Face or
-Zenodo API, and for Parquet sets the file footers. Nothing has been downloaded yet. Every dataset
-below has an entry in [`registry/datasets.yaml`](../../registry/datasets.yaml) with its version,
-license, gating, size, generators, real sources and contamination notes. Datasheets follow after
-the download (`docs/datasets/<id>.md`)._
+_Phase 2, steps 1 and 2. Checked on 2026-12-04 against each dataset's own page, its Hugging Face
+or Zenodo API, and for Parquet sets the file footers. I approved batches A and B on 2026-12-04;
+`scripts/download.py` fetches them (see "How the data is fetched"). Every dataset below has an
+entry in [`registry/datasets.yaml`](../../registry/datasets.yaml) with its version, license,
+gating, size, generators, real sources and contamination notes. Datasheets follow after the
+download (`docs/datasets/<id>.md`)._
 
 ## What the benchmark needs
 
@@ -56,15 +57,15 @@ No login needed. These can start as soon as the downloaders exist (next step).
 | `rvl-cdip-redact` | one test shard | 0.5 GB | 0.2 GB | 2,000 |
 | **Total** | | **91.8 GB** | **75.3 GB** | **about 131,700** |
 
-## Batch B: over 20 GB in one go (needs my go-ahead, `CLAUDE.md` rule 11)
+## Batch B: over 20 GB in one go (I approved it on 2026-12-04, `CLAUDE.md` rule 11)
 
 | Dataset | What to fetch | Transfer | Kept | Images kept | Why |
 |---|---|---|---|---|---|
 | `openfake-core-v2` | the other 10 test shards | 52.1 GB | 52.1 GB | about 70,300 | Rows are mixed across shards, so the rare frontier generators (about 19 Nano Banana Pro and 41 GPT-Image-2 images per shard) need all 13 |
-| `community-forensics-eval` | the 11 commercial generators and their LAION reals | 27.0 GB | 27.0 GB | 29,117 | 2023-24 commercial generators with per-image labels: the natural `calib` pool |
+| `community-forensics-eval` | the 222 files of the 11 commercial generators, with their LAION reals | 16.5 GB | 16.5 GB | 27,860 | 2023-24 commercial generators with per-image labels: the natural `calib` pool |
 | `rrdataset` | the test archive | 20.1 GB | 20.1 GB | about 59,000 (estimate) | The only re-digitization (print-scan, photographed screens) in the plan |
-| `mit-adobe-fivek` | expert C TIFFs of 800 images without people | about 35 GB | about 4 GB | 800 | Professionally retouched photos; converted to 8-bit sRGB as they arrive |
-| **Total** | | **about 134 GB** | **about 103 GB** | **about 159,000** | |
+| `mit-adobe-fivek` | expert C TIFFs of 800 images without people | about 35 GB | about 35 GB | 800 | Professionally retouched photos, kept as published (16-bit) |
+| **Total** | | **about 124 GB** | **about 124 GB** | **about 158,000** | |
 
 ## Batch C: needs my login, an access request or a form
 
@@ -82,7 +83,7 @@ Google Drive copy posted in an issue is not endorsed by the authors and is not u
 
 ## Totals and disk
 
-- All three batches: about 287 GB transferred and about 240 GB kept under `~/mpaid-data/raw/`.
+- All three batches: about 277 GB transferred and about 260 GB kept under `~/mpaid-data/raw/`.
 - The clean-normalized and robust copies of `val` and `test_sealed` add an estimated 60-80 GB
   under `derived/`.
 - This Mac has about 568 GiB free, so the plan fits with room for model weights.
@@ -128,8 +129,18 @@ Google Drive copy posted in an issue is not endorsed by the authors and is not u
 - Hugging Face repositories are fetched with `huggingface_hub` and `allow_patterns` per folder or
   shard. Zip archives that support HTTP ranges (Zenodo, Hypersim, DomainNet) are read member by
   member, so only the needed folders are transferred.
-- 16-bit TIFF input (FiveK, RAISE) is converted to 8-bit sRGB on arrival. That is how this plan
-  answers the roadmap's question on high-bit-depth images; `LoadedImage` keeps refusing them.
+- `raw/` keeps files exactly as published. 16-bit TIFF input (FiveK, RAISE) is converted to
+  8-bit sRGB when the derived tracks are built; that is how this plan answers the roadmap's
+  question on high-bit-depth images, and `LoadedImage` keeps refusing them.
+- `uv run python scripts/download.py list` shows the recipes; `fetch <id> --record` downloads one
+  dataset, writes `SHA256SUMS` next to it, copies that to `registry/checksums/<id>.sha256` and pins
+  its digest in the registry. Fixed selections (Community Forensics files, HDR+ bursts, FiveK
+  images, Hypersim frames) are in `scripts/sources/`; the samples use seed 0.
+- Transfers use `curl` (resuming with `--continue-at -`), which ran several times faster here than
+  Python's `urllib`; listings and zip range reads use `urllib`. Files are checked against the
+  publisher's checksum where there is one: the SHA-256 of Hugging Face LFS files, the MD5 of Zenodo
+  and Google Cloud Storage objects. DomainNet, FiveK and Hypersim publish none, so their SHA-256 is
+  recorded on first download (Hypersim members are also CRC-checked by `zipfile`).
 
 ## Splits (sketch for the split step)
 

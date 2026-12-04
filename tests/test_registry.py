@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import yaml
@@ -131,3 +131,21 @@ def test_a_missing_file_and_a_wrong_schema_version_are_reported(registry_dir: Pa
     errors = errors_for(registry_dir)
     assert "papers.yaml: file is missing" in errors
     assert "repos.yaml: schema_version must be 1" in errors
+
+
+def test_pinned_checksum_files_match_their_registry_digests() -> None:
+    """A dataset's SHA256SUMS copied to registry/checksums/ must hash to the digest it pins."""
+    import hashlib
+
+    repo = REPO_REGISTRY.parent
+    loaded = registry.load_registry(REPO_REGISTRY)
+    pinned = {
+        str(name): str(digest)
+        for entry in loaded["datasets"]
+        for name, digest in cast(dict[object, object], entry["sha256"]).items()
+        if str(name).startswith("registry/checksums/")
+    }
+    for name, digest in pinned.items():
+        assert hashlib.sha256((repo / name).read_bytes()).hexdigest() == digest, name
+    on_disk = {f"registry/checksums/{p.name}" for p in (REPO_REGISTRY / "checksums").glob("*")}
+    assert on_disk <= set(pinned), f"unpinned checksum files: {sorted(on_disk - set(pinned))}"

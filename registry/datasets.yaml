@@ -25,7 +25,7 @@ entries:
   - id: openfake-core-v2
     name: OpenFake core (test split)
     url: https://huggingface.co/datasets/ComplexDataLab/OpenFake
-    version: v2.0 git tag (core unchanged in v2.1, repo sha d55c35d)
+    version: v2.0 git tag, commit 07c0736 (core files identical at main d55c35d)
     license: CC-BY-NC-4.0
     license_flags: [non-commercial]
     gating: none
@@ -157,7 +157,7 @@ entries:
     license: CC-BY-NC-SA-4.0
     license_flags: [non-commercial, copyleft]
     gating: none
-    size: 206.2 GB, 51,836 images in 413 Parquet files; planned subset 27.0 GB, 29,117 images
+    size: 206.2 GB, 51,836 images in 413 Parquet files; subset 16.5 GB, 27,860 images (222 files)
     sha256: {}
     generators: [DALL-E 2, DALL-E 3, Firefly Image 2, Firefly Image 3, Ideogram v1, Ideogram v2,
       Imagen 3, Midjourney v5.2, Midjourney v6.1, FLUX.1-dev, FLUX.1-schnell,
@@ -166,10 +166,11 @@ entries:
     contamination: ["Community Forensics (#9): its own held-out generators",
       "COCO reals: DDA (#14) and B-Free (#15) trained on COCO"]
     notes: >-
-      Files are sorted by generator and label (row-group statistics read 2026-12-04), so the subset
-      is the files of the 11 commercial generators with their LAION reals. The RAISE-paired open
-      generators are skipped: about 18-22 GB each because the reals are full-size camera images.
-      FFHQ (private individuals) is not used.
+      Files are sorted by generator and label, so the subset is the 222 files whose row-group
+      statistics name only the 11 commercial generators (with their LAION reals); the list is
+      scripts/sources/community-forensics-eval.txt. Four files that mix a commercial and an open
+      generator are left out. The RAISE-paired open generators are skipped: about 18-22 GB each
+      because the reals are full-size camera images. FFHQ (private individuals) is not used.
 
   - id: synthbuster
     name: Synthbuster
@@ -289,17 +290,16 @@ entries:
     license: "Adobe and Adobe+MIT research licenses (per image, legal/*.txt): research only"
     license_flags: [research-only, non-commercial, custom]
     gating: none
-    size: >-
-      planned 800 expert-C TIFFs: about 35 GB transferred (31-61 MB each), about 4 GB kept after
-      conversion to 8-bit sRGB
+    size: 800 expert-C TIFFs (31-61 MB each), about 35 GB
     sha256: {}
     generators: []
     real_sources: [DSLR photos retouched by a professional (expert C)]
     contamination: []
     notes: >-
-      Edited and retouched photos (category b). The 1,341 images tagged 'person(s)' are skipped.
-      16-bit ProPhoto TIFF: converting to 8-bit sRGB is the decision on high-bit-depth input the
-      roadmap asks for.
+      Edited and retouched photos (category b). The 1,341 images tagged 'person(s)' and the 366
+      tagged 'unknown' are skipped; the 800 are a seed-0 sample of the rest
+      (scripts/sources/mit-adobe-fivek.txt). 16-bit ProPhoto TIFFs are kept as published in raw/;
+      the 8-bit sRGB conversion belongs to the derived tracks.
 
   - id: domainnet-art
     name: DomainNet clipart and painting
