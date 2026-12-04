@@ -370,9 +370,11 @@ calibrate them on `calib` and let them abstain.
 - **Reported results.** There is no paper. A third-party Hugging Face mirror card claims the best
   overall result on the Adversarial AI-Art dataset (arXiv 2404.14581). The numbers were not
   verified.
-- **Unseen generators and degradations.** No independent evaluation found. The mirror card says
-  the training data was "1M+ images scraped from across the internet". With an unknown
-  composition, no contamination ledger is possible.
+- **Unseen generators and degradations.** The only independent numbers are for the full v0 model,
+  on narrow sets: QUORUM (arXiv 2609.31749) reports AUC 0.9567 on StyleGAN faces and 0.4620 on 80
+  screenshots (see `ensembles.md`). Nothing independent covers mini. The mirror card says the
+  training data was "1M+ images scraped from across the internet". With an unknown composition, no
+  contamination ledger is possible.
 - **Code and weights.**
   - Code: [repo](https://github.com/e3ntity/nonescape), renamed from aediliclabs/nonescape, at
     `52619d5` (last commit 2025-08-20). Python and JavaScript inference.
