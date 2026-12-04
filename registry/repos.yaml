@@ -1964,3 +1964,166 @@ entries:
     notes: >-
       Checked 2026-12-04; last commit 2021-06-12. Code for the CVPR 2021 analysis; negative result,
       reference only.
+
+  # --- ensembles: docs/survey/ensembles.md ---
+
+  - id: gh-tzlkkk-featdistill
+    name: FeatDistill
+    url: https://github.com/tzlkkk/FeatDistill
+    commit: 6feb63ef12a3bd38c8d7ade98183c5f727a0c62d
+    license: Apache-2.0
+    usage: reference
+    paper: featdistill-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-08-27. Inference code yes (infer/model.py, cli.py);
+      torch.load with weights_only=True; auto device = CUDA else CPU (mps not handled explicitly);
+      resize plus center crop. Weights: four .pth (pickle) on Baidu Netdisk, size unknown, no
+      weights license; trained on NTIRE data (research and educational use only). distortion/ holds
+      degradation utilities for training.
+
+  - id: gh-grip-unina-quad
+    name: QuAD
+    url: https://github.com/grip-unina/QuAD
+    commit: c9d1a561fef9c772399a15822224cbcf99806500
+    license: "GRIP-UNINA licence (non-profit use only)"
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: quad-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-04-17. LICENSE.txt read: use only for informational and
+      nonprofit purposes, industrial use prohibited. Calibration and evaluation scripts on provided
+      score CSVs; AncesTree and ReWIND described under datasets/.
+
+  - id: gh-mever-team-itw-sm
+    name: ITW-SM
+    url: https://github.com/mever-team/itw-sm
+    commit: 653bebfff962aa684016407de8f4de0dfa076cba
+    license: Apache-2.0
+    usage: reference
+    paper: itw-sm-2026
+    notes: >-
+      Checked 2026-12-04; last commit 2026-06-08. README and LICENSE only on the default branch.
+      Dataset on HF dkarageo/itw-sm: manual gating, license "other".
+
+  - id: gh-horizontel-aigibench
+    name: AIGIBench
+    url: https://github.com/HorizonTEL/AIGIBench
+    commit: 70d5b75e2936a574dbf988bfcb558aeabaa024ea
+    license: CC-BY-NC-SA-4.0
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: aigibench-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-10-28. The LICENSE file holds the dataset terms (CC
+      BY-NC-SA 4.0 plus no-commercial-use terms). detector_codes/ holds third-party detector code
+      under its own licenses (unverified). Retrained Setting-II checkpoints on HF HorizonTEL/AIGIBench:
+      .pth (pickle), CC BY-NC-SA 4.0.
+
+  - id: gh-nuriachandra-deepfake-eval-2024
+    name: Deepfake-Eval-2024
+    url: https://github.com/nuriachandra/Deepfake-Eval-2024
+    commit: 95cf60e5d60d49d32071422fcc97fc2a216e6c38
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: deepfake-eval-2024-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-03-05. README and examples only. Data on HF
+      nuriachandra/Deepfake-Eval-2024: CC-BY-SA-4.0, manual gating, evaluation-only terms.
+
+  - id: gh-genimage-dataset-genimage
+    name: GenImage
+    url: https://github.com/GenImage-Dataset/GenImage
+    commit: 746781bfa446619e1a4629726eb98d5e69c18240
+    license: CC-BY-NC-SA-4.0
+    license_flags: [non-commercial, custom]
+    usage: reference
+    paper: genimage-2023
+    notes: >-
+      Checked 2026-12-04; last commit 2024-04-02. The License file holds the dataset terms (CC
+      BY-NC-SA 4.0 plus non-commercial terms). Contains copies of detector and generator code under
+      third-party licenses. Data on Baidu, Google Drive and Harvard Dataverse (about 500 GB).
+
+  - id: gh-hy-zpg-aigc-image-detection-dataset
+    name: WildFake
+    url: https://github.com/hy-zpg/AIGC-Image-Detection-Dataset
+    commit: 27c7314bfb8016ab233472bb691029aa51e046ec
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: wildfake-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-07-08. README only, pointing to ModelScope
+      hy2628982280/WildFake (metadata says Apache License 2.0, about 1.29 TB; unverified).
+
+  - id: gh-gendetection-unbiasedgenimage
+    name: UnbiasedGenImage
+    url: https://github.com/gendetection/UnbiasedGenImage
+    commit: 74197ede86ff0855a3e82ee6092ce50a623e376d
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: fake-or-jpeg-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2024-09-11 (default branch master). No top-level LICENSE.
+      Forks of timm 0.6.12 and Swin, plus scripts that estimate JPEG quality and apply JPEG
+      augmentation.
+
+  - id: gh-vicliv-openfake
+    name: OpenFake
+    url: https://github.com/vicliv/OpenFake
+    commit: af44d6d37f5081b32610baeda9dbc49787edd594
+    license: CC-BY-NC-4.0
+    license_flags: [non-commercial]
+    usage: reference
+    paper: openfake-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-06-28. LICENSE is CC BY-NC 4.0 (read). Dataset-building and
+      experiment code; weights on Google Drive under the same license.
+
+  - id: gh-chunxiaostudy-rrdataset
+    name: RRDataset (RRBench)
+    url: https://github.com/ChunXiaostudy/RRDataset
+    commit: a6d1f33b5d9a45628d088f9aee5c809d1d529b92
+    license: MIT
+    usage: reference
+    paper: rrdataset-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2025-03-08. Generation, re-digitization and detector/VLM test
+      code; no weights. Data on Zenodo 14963880 (CC-BY-4.0 per the record; test archive 20.1 GB,
+      above the 20 GB ask-first limit).
+
+  - id: gh-mmlab-unitn-truefake-ijcnn25
+    name: TrueFake-IJCNN25
+    url: https://github.com/MMLab-unitn/TrueFake-IJCNN25
+    commit: 806f848ad04883916a4e229c853e0e9ae482465b
+    license: CC-BY-4.0
+    usage: reference
+    paper: truefake-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-01-23. LICENSE is CC BY 4.0 legal code. Dataset and a
+      retrained ResNet-50 checkpoint (best.pt, pickle) on Google Drive; the FFHQ images in the data
+      are CC BY-NC-SA 4.0.
+
+  - id: gh-mi-biolab-ai-genbench
+    name: AI-GenBench
+    url: https://github.com/MI-BioLab/AI-GenBench
+    commit: e0f673b6d70d989310b82a8f6a891df2cd085925
+    license: BSD-3-Clause
+    usage: reference
+    paper: ai-genbench-2025
+    notes: >-
+      Checked 2026-12-04; last commit 2026-02-02. The dataset is rebuilt by script from 12 sources,
+      each under its own license.
+
+  - id: gh-yzy-stack-df40
+    name: DF40
+    url: https://github.com/YZY-stack/DF40
+    commit: ce808160e0df31544b41c7b60b942849ba88bca8
+    license: "none (all rights reserved)"
+    license_flags: [no-redistribution]
+    usage: reference
+    paper: df40-2024
+    notes: >-
+      Checked 2026-12-04; last commit 2025-04-28. No LICENSE file; the README badge claims CC BY-NC
+      4.0. Face-only; out of v1 scope.
