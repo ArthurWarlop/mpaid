@@ -23,8 +23,8 @@ is near-proof; unsigned tags are spoofable medium evidence; a negative proves no
   InvokeAI keys, FLUX reference EXIF, the NovelAI metadata (with an Ed25519 signature that can be
   checked offline) and the GB 45438-2025 `AIGC` label.
 - **Camera and phone signatures** (Leica, Sony, Nikon, Fujifilm/Canon roots, Pixel Camera, Samsung
-  AI edits) are positive evidence of capture, not of "real". How to use them is an open question
-  for the maintainer; their absence must never decide "real".
+  AI edits) are positive evidence of capture, not of "real". Decided on 2026-12-04: report them,
+  but never let them lower P(AI). Their absence must never decide "real".
 - **Avoid GPL metadata tooling** (pyexiv2, exiv2 bindings) and do not bundle ExifTool. Everything
   needed is available under MIT/BSD/Apache/PSF terms.
 - `wiltodelta/remove-ai-watermarks` (Apache-2.0) has the most complete open "identify" module and is
@@ -339,7 +339,8 @@ watermark pass should be easy to extend.
 
 - **Positive camera provenance.** How should a trusted camera signature with `digitalCapture` and an
   intact hard binding count: report only, or allowed to lower P(AI)? Risks: signing flaws (Nikon),
-  re-photographing an AI image with a signing camera, AI edits after capture. Maintainer decision.
+  re-photographing an AI image with a signing camera, AI edits after capture. Decided on
+  2026-12-04: report only.
 - **Interim Trust List.** Accept the frozen ITL as a separately labelled, lower-weight tier (most
   camera roots and the Microsoft, BFL and TikTok certificates are only there), or the official list
   only?
