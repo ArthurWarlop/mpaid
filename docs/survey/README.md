@@ -16,13 +16,13 @@ entries and verdicts of its candidates; other pages link to it instead of repeat
 | [`zero_shot.md`](zero_shot.md) | Training-free detectors | Try FSD (non-commercial); one DINOv2 perturbation pass and one autoencoder-distance pass. |
 | [`mllm.md`](mllm.md) | Multimodal LLMs, zero-shot and detection-tuned | Qwen3-VL-8B scored by answer-token logits, Veritas++ as the tuned variant (deep profile). |
 | [`ensembles.md`](ensembles.md) | Fusion, evaluation lessons and benchmarks, negative results included | Keep the logistic-regression stacker, handle failures outside it, and expect released detectors to drop on 2025-26 generators. |
-| [`top15.md`](top15.md) | The order | All 51 candidates in order, cheapest on this Mac first; ranks 1 to 18 are checklist issues. |
+| [`top15.md`](top15.md) | The order | All 51 candidates this Mac can run, by expected value; ranks 1 to 22 are checklist issues. |
 
 ## Conventions
 
 - **Scores.** G is the expected gain on unseen generators and degraded images, D the difference from
   the other planned passes, E the effort on this Mac; 1 to 5 each, and E = 5 means it needs
-  training or more than 24 GB. The order is E first, then G x D / E (`docs/PLAN.md` §7).
+  training or more than 24 GB. What this Mac can run comes first, by G x D / E (`docs/PLAN.md` §7).
 - **Licenses.** None rules a candidate out; non-commercial, research-only, unlicensed and gated
   assets are fetched at install time and flagged (`CLAUDE.md` rule 8).
 - **Verdicts.** try, maybe, skip, blocked (no downloadable weights), reference (toolkits and

@@ -48,8 +48,8 @@ storage are my decisions and go in the [decision log](#decision-log).
   fusion/calibration model on `calib`, and, as an optional checklist item, a tiny linear or MLP head
   on frozen features *only if* no ready-made detector covers a gap (for example a new generator
   family). Prefer a downloaded detector whenever one exists.
-- **This Mac first.** Every technique this Mac can run is tried before any that would need cloud
-  compute (training, or more than 24 GB): the checklist is ordered by effort first (§7).
+- **This Mac first.** Every technique this Mac can run is tried, in order of expected value, before
+  any that would need cloud compute (training, or more than 24 GB) (§7).
 - Disk is finite. Never download more than ~20 GB in one go without asking. Datasets live outside the
   Git repo (§4.2).
 - Python >= 3.11 (development pin: 3.12), managed with `uv`; dependencies pinned in `uv.lock`. Code
@@ -284,9 +284,11 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
 - **Order.** Each technique gets three scores from 1 to 5 (defined in `docs/survey/top15.md`): G,
   the likely gain on unseen generators and degraded images; D, the difference from what we already
   have; E, the effort to run it as a pass on the reference Mac, where 5 means it needs training or
-  more than 24 GB. The checklist is ordered by **E first** (cheapest first), then by G x D / E,
-  then by the higher G, then by the more permissive license, then by a family not yet in the list.
-  So every technique this Mac can run is tried before any that would need cloud compute.
+  more than 24 GB. **Every technique this Mac can run (E <= 4) comes first**, ordered by expected
+  value G x D / E, then by the higher G, then by the more permissive license, then by a family not
+  yet in the list. Techniques with E = 5 come after them, since they would need cloud compute.
+- **Results.** Every technique tried is tracked through its issue, `EXPERIMENTS.md` and
+  `docs/CHECKLIST.md`, whatever the outcome (`CLAUDE.md`, "Tracking techniques").
 - **Licenses never rule a technique out** (`CLAUDE.md` rule 8). They decide whether its code and
   weights are copied into the repository or fetched from upstream at install time, and what the
   reports flag.
@@ -385,7 +387,9 @@ For each checklist issue, in rank order (§7):
    on `val` through the cache.
 4. Open a PR. CI runs the gate. Merge only if it passes; otherwise close the PR, label the issue
    `status:rejected` with the reason, and keep the code on a branch.
-5. Every few merged improvements, cut a release.
+5. Record the result on the issue and in `docs/CHECKLIST.md`, then open the issue for the next rank
+   (`CLAUDE.md`, "Tracking techniques").
+6. Every few merged improvements, cut a release.
 
 Expected early wins to test, all using ready-made weights: the DINOv3-based detectors with released
 weights (SimLBR, RA-Det, FiSeR), multi-scale crops, adding a detector from a family not yet in the
@@ -499,7 +503,7 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-03 | Branch protection as a repository ruleset on `main`: PR required (0 approvals: one author), required check `ci-ok` (aggregates the CI matrix, branch must be up to date), no force-push, no deletion, no bypass actors | Phase 0 |
 | 2026-12-04 | The technique checklist's Project board is public: [MPAID technique checklist](https://github.com/users/ArthurWarlop/projects/3) | me |
 | 2026-12-04 | Licenses never rule a technique out: MPAID is non-commercial. Permissively licensed code and weights may be copied into the repo; everything else is fetched from upstream at install time and flagged (`CLAUDE.md` rule 8). No relicensing requests to authors | me |
-| 2026-12-04 | Checklist order: E first (cheapest on the reference Mac), then G x D / E (§7); techniques that need training or more than 24 GB come last | me |
+| 2026-12-04 | Checklist order: E first (cheapest on the reference Mac), then G x D / E (§7); techniques that need training or more than 24 GB come last. *Superseded the same day, below* | me |
 | 2026-12-04 | DINOv3 weights may be used: access was granted, and each user downloads them with their own Hugging Face access | me |
 | 2026-12-04 | MLLM passes run 8-bit on MLX (`mlx-vlm`), an optional dependency; they abstain where MLX is unavailable | me |
 | 2026-12-04 | C2PA camera signatures are reported as evidence but never lower P(AI) | me |
@@ -507,3 +511,6 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-04 | A candidate below the checklist gets an issue only when a checklist item is merged or rejected | me |
 | 2026-12-04 | Pull requests merge without a manual review once `ci-ok` passes (and the merge gate, for detection changes), as rebase merges (`CLAUDE.md` rule 11) | me |
 | 2026-12-04 | Everything in the repository is written in my own voice, with no mention of a maintainer (`CLAUDE.md` rule 14) | me |
+| 2026-12-04 | Checklist order: every technique this Mac can run (E <= 4) first, by expected value G x D / E; E = 5 after them (§7). Replaces the E-first order | me |
+| 2026-12-04 | Every technique tried is tracked through its issue, `EXPERIMENTS.md` and `docs/CHECKLIST.md` (`CLAUDE.md`, "Tracking techniques") | me |
+| 2026-12-04 | All repository work (git, `gh`, issues, the Project board) is done for me; I am asked only for API keys, tokens and logins, and for the items of `CLAUDE.md` rule 11 | me |

@@ -14,10 +14,10 @@ Phase 1 deliverables:
       negative results included) and an index (`README.md`).
 - [x] Registry entries for everything surveyed: 202 papers and 158 repositories, all
       `usage: reference`, validated by `make test`.
-- [x] `docs/survey/top15.md`: all 51 runnable candidates in order, cheapest on this Mac first,
-      with license flags; plus the candidates that would need cloud compute or have no
-      downloadable weights.
-- [x] One technique issue per checklist rank, 1 to 18: #7 to #21 and #24 to #26, each with a Rank
+- [x] `docs/survey/top15.md`: all 51 candidates this Mac can run, in order of expected value
+      (G x D / E), with license flags; plus the candidates that would need cloud compute or have
+      no downloadable weights.
+- [x] One technique issue per checklist rank, 1 to 22: #7 to #21 and #24 to #30, each with a Rank
       section, labelled `technique` and `status:backlog`.
 - [x] The public GitHub Project "MPAID technique checklist"
       (<https://github.com/users/ArthurWarlop/projects/3>). Its Status field mirrors the
@@ -36,20 +36,29 @@ Phase 1 deliverables:
     time and flagged (`CLAUDE.md` rule 8);
   - the checklist is ordered by effort on this Mac first (`docs/PLAN.md` §7), which adds PROBE,
     RINE and ClipDet (#24 to #26) and re-scores the MLLM pass as its zero-shot model (2/4/2);
+  - later the same day, replaced that order: every technique this Mac can run comes first, by
+    expected value G x D / E. RINE and ClipDet move to ranks 21 and 22, and the four ranks above
+    them without issues (OmniAID, FiSeR, an autoencoder-distance pass, Gemma 4) get #27 to #30;
   - DINOv3 may be used with each user's own access; the MLLM pass runs 8-bit on MLX; C2PA camera
     signatures are reported only; reverse-SynthID is used through its detection path only;
-  - ranks 19 to 51 get an issue one at a time, as checklist items are merged or rejected.
+  - ranks 23 to 51 get an issue one at a time, as checklist items are merged or rejected;
+  - every technique tried is tracked, whatever the result: its issue, an `EXPERIMENTS.md` entry
+    and the Result column of `docs/CHECKLIST.md` (`CLAUDE.md`, "Tracking techniques");
+  - the agent runs every repository command itself and asks me only for keys and logins
+    (`CLAUDE.md` rule 11).
 - Wrote the working rules into `CLAUDE.md` (rules 8, 11, 12 and 14, and the Git section).
-- Merged #23 (working rules), #22 (checklist generator), the survey PRs #2 to #5 and this one (#6).
+- Merged #23 (working rules), #22 (checklist generator), the survey PRs #2 to #5, #6 (ranking and
+  index) and the value-order PR.
 
 ## Next steps
 
 1. Phase 2: datasets. The survey's benchmark notes (`docs/survey/ensembles.md`) list candidates with
    2025-26 generators, their licenses and their sizes. Write a download plan with sizes first;
    anything over ~20 GB needs my go-ahead.
-2. When an issue's `status:*` label changes, set the project's Status field to match and rerun
-   `uv run python scripts/gen_checklist.py`, until a CI job does both (Phase 4). When a checklist
-   item is merged or rejected, open the issue for the next rank of `top15.md`.
+2. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
+   Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
+   merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
+   (`uv run python scripts/gen_checklist.py`) and the issue for the next rank of `top15.md`.
 
 ## Blockers
 

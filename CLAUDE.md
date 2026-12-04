@@ -65,8 +65,12 @@ multi-pass AI-image detector with honest benchmarks.
     Never run setup scripts from downloaded repos without reading them first. Vendor code into
     `third_party/` at a pinned commit hash.
 11. **Ask me before you:** spend money (for example paid APIs or cloud compute), download more than
-    ~20 GB in one go, create releases, change repo visibility, or delete data. Branches, pull
-    requests and merges are yours to handle without asking (see "Git and pull requests").
+    ~20 GB in one go, create releases, change repo visibility, or delete data. Otherwise run every
+    command yourself (git, `gh`, `uv`, downloads within these limits, issues and the Project
+    board): I don't manage the repository. Ask me only for what you cannot do yourself: API keys,
+    tokens and logins (for example `hf auth login`, or `gh auth refresh`, which is interactive).
+    Branches, pull requests and merges are yours to handle without asking (see "Git and pull
+    requests").
 
 ### Compute
 
@@ -74,10 +78,10 @@ multi-pass AI-image detector with honest benchmarks.
     cloud GPUs. MPAID is built from ready-made, already-trained open-weight detectors plus our own
     fusion. The only fitting allowed is cheap, local and fast: the fusion/calibration model on
     `calib`, and, only if no downloadable detector covers a gap (as its own checklist item), a tiny
-    linear or MLP head on frozen features fitted on `train`. Everything this Mac can run comes
-    first: the checklist is ordered by E, the effort on this Mac, before anything else
-    (`docs/PLAN.md` §7). Techniques that would need training or more than 24 GB come last: they
-    would need cloud compute, which waits for my decision (rule 11).
+    linear or MLP head on frozen features fitted on `train`. Every technique this Mac can run
+    (E <= 4) is tried first, in order of expected value, G x D / E (`docs/PLAN.md` §7). Techniques
+    that would need training or more than 24 GB (E = 5) come after them: they would need cloud
+    compute, which waits for my decision (rule 11).
 
 ### Attribution
 
@@ -152,6 +156,22 @@ multi-pass AI-image detector with honest benchmarks.
   `@pytest.mark.mps` (runs only where MPS is available).
 - Never commit dataset images, model weights or files from the data root. Only the permissively
   licensed smoke subset (Phase 3) is bundled.
+
+### Tracking techniques
+
+Every technique tried leaves a record, whatever the outcome. Its technique issue is the index:
+
+1. **Start:** set the issue's label to `status:in-progress` and its Project board Status to match.
+2. **Every run:** an `EXPERIMENTS.md` entry (hypothesis, config, results with benchmark version,
+   split, track, n and 95% CI, gate outcome, lesson), negative and inconclusive runs included.
+3. **End:** fill the issue's "Result link" section with the `EXPERIMENTS.md` entry and the PR; set
+   the label to `status:merged` or `status:rejected` (with the reason in a comment) and the board
+   Status to match; close the issue; rerun `uv run python scripts/gen_checklist.py` so that
+   `docs/CHECKLIST.md` shows the result; and open the issue for the next rank of
+   `docs/survey/top15.md`.
+
+`docs/CHECKLIST.md` is the overview of every technique tried and its result; `EXPERIMENTS.md` holds
+the numbers.
 
 ### Registry, data and numbers
 
