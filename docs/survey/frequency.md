@@ -15,10 +15,9 @@ went through a neural codec or a VAE.
 - Try SPAI (CVPR 2025): any-resolution spectral learning on a frozen MFM ViT-B/16, under 1 GB of
   GPU memory at 10 MP (self-reported, CUDA). Its README releases code and weights under Apache-2.0,
   but the frozen backbone is the MFM checkpoint and parts of the code derive from MFM, whose repo is
-  under the non-commercial S-Lab License 1.0. Treat it as non-commercial (inherited) and use it for
-  local evaluation only until that is settled. Independent evidence is mixed: 0.70 accuracy on
-  Chameleon in a low-reliability 2026 benchmark, a drop under JPEG on text-rich images, and 61% of
-  VAE-round-tripped real photos flagged as fake.
+  under the non-commercial S-Lab License 1.0. Treat it as non-commercial (inherited) and flag it.
+  Independent evidence is mixed: 0.70 accuracy on Chameleon in a low-reliability 2026 benchmark, a
+  drop under JPEG on text-rich images, and 61% of VAE-round-tripped real photos flagged as fake.
 - Skip the small ProGAN-trained spectral CNNs (FreqNet, Frequency Masking, SAFE, DFFreq and
   relatives). Independent runs of their checkpoints sit near chance on modern generators: accuracy
   on fakes of 0.2-32.6% in AIGI-26 (all images JPEG Q100), 47.6% mean balanced accuracy for SAFE in
@@ -41,11 +40,11 @@ went through a neural codec or a VAE.
 | SPAI | CVPR 2025 | mever-team/spai | Google Drive, `spai.pth` (pickle) | Apache-2.0 / Apache-2.0 stated; MFM backbone S-Lab (non-commercial) | ViT-B/16, any resolution, standard | try, eval only (2/4/2) |
 | WaRPAD (training-free) | NeurIPS 2025 | sungikchoi/WaRPAD | none (DINOv2 ViT-L/14) | none (all rights reserved) / DINOv2 Apache-2.0 | ViT-L, 16 crops x 2 passes, standard | see `zero_shot.md`: maybe (2/3/2) |
 | SAFE | KDD 2025 | Ouxiang-Li/SAFE | in repo, 5.8 MB `.pth` | Apache-2.0 / Apache-2.0; NC training data | 1.44M params, CPU | skip (1/2/1) |
-| FreqNet | AAAI 2024 | chuangchuangtan/FreqNet-DeepfakeDetection | in repo, 7.5 MB `.pth` | none / none | 1.85M params | skip, blocked (1/2/2) |
+| FreqNet | AAAI 2024 | chuangchuangtan/FreqNet-DeepfakeDetection | in repo, 7.5 MB `.pth` | none / none | 1.85M params | skip (1/2/2) |
 | Frequency Masking | ICASSP 2024, TOMM 2026 | chandlerbing65nm/FakeImageDetection | Google Drive, `.pth` | Apache-2.0 / not stated | ResNet-50 | skip (1/2/2) |
-| DFFreq | TIFS 2026 | HorizonTEL/DFFreq-main | in repo, 5.9 MB `.pth` | none / none | 1.44M params | skip, blocked (1/2/2) |
+| DFFreq | TIFS 2026 | HorizonTEL/DFFreq-main | in repo, 5.9 MB `.pth` | none / none | 1.44M params | skip (1/2/2) |
 | Corvi et al. (DMID) | ICASSP 2023 | grip-unina/DMimageDetection | Google Drive `weights.zip` | Apache-2.0 / not stated | ResNet-50 stride 1, full res | skip (1/2/2) |
-| Synthbuster detector | IEEE OJSP 2024 | qbammey/synthbuster | in repo, `.joblib` (pickle) | none / none | CPU (numba) | skip, blocked (1/3/3) |
+| Synthbuster detector | IEEE OJSP 2024 | qbammey/synthbuster | in repo, `.joblib` (pickle) | none / none | CPU (numba) | skip (1/3/3) |
 | Durall et al. (UpConv) | CVPR 2020 | cc-hpc-itwm/UpConv | none | GPL-3.0 / n.a. | CPU | skip (1/3/4) |
 | Frank et al. (DCT) | ICML 2020 | RUB-SysSec/GANDCTAnalysis | Google Drive (TensorFlow) | MIT / not stated | CPU | skip (1/2/3) |
 | Dzanic et al. | NeurIPS 2020 | tarikdzanic/FourierSpectrumDiscrepancies | none (MATLAB code) | none / n.a. | CPU | skip (1/3/4) |
@@ -89,10 +88,10 @@ went through a neural codec or a VAE.
   from MFM's `mfm_pretrain_vit_base.pth`, which stays frozen inside the detector, and the README
   says pieces of MFM code were used as a basis. The MFM repo
   ([Jiahao000/MFM](https://github.com/Jiahao000/MFM)) is under S-Lab License 1.0, which permits
-  redistribution and use "for non-commercial purpose" only. Flags: non-commercial (inherited) until
-  the authors or the maintainer settle it. Training data: the Corvi et al. latent-diffusion set (LDM
-  fakes plus COCO and LSUN reals); MFM was pretrained on ImageNet-1k (1.2M images). Record COCO,
-  LSUN and ImageNet in the contamination ledger.
+  redistribution and use "for non-commercial purpose" only. Flags: non-commercial (inherited).
+  Training data: the Corvi et al. latent-diffusion set (LDM fakes plus COCO and LSUN reals); MFM was
+  pretrained on ImageNet-1k (1.2M images). Record COCO, LSUN and ImageNet in the contamination
+  ledger.
 - **Compute.** Frozen ViT-B/16 (about 86M parameters) plus small heads; three ViT passes per 224x224
   patch, so about 60 passes at 1 MP and about 500 at 4K, run in batches of up to 400 patches
   (`FEATURE_EXTRACTION_BATCH: 400`). Self-reported GPU memory (Table 7, NVIDIA L40S): 0.68 GB at 1
@@ -102,7 +101,7 @@ went through a neural codec or a VAE.
   NVIDIA Apex for training only. The loader calls `torch.load(weights_only=False)`: MPAID must load
   with `weights_only=True`, which may fail if the pickle holds non-tensor objects. Profile:
   standard.
-- **Verdict.** try, for local evaluation. It is the only frequency detector here with released
+- **Verdict.** try, flagged non-commercial. It is the only frequency detector here with released
   weights, native-resolution input and a backbone unlike CLIP/DINO, so it can supply the "different
   preprocessing" vote the quorum needs. Expect weak robust-track numbers; let it abstain on heavy
   recompression or tiny images. Not shippable as a default until the MFM license question is
@@ -174,7 +173,7 @@ went through a neural codec or a VAE.
   trained on ProGAN 4-class (car, cat, chair, horse).
 - **License.** No LICENSE file: all rights reserved, code and weights.
 - **Compute.** 1.85M parameters; complex FFTs; `.cuda()` hard-coded in `__init__`. Profile: fast.
-- **Verdict.** skip, and blocked by the missing license. G/D/E = 1/2/2.
+- **Verdict.** skip. G/D/E = 1/2/2. Unlicensed as well.
 - **Registry.** papers `freqnet-2024`; repos `gh-chuangchuangtan-freqnet-deepfakedetection`.
 
 ### Frequency Masking for Universal Deepfake Detection (ICASSP 2024; extended in ACM TOMM 2026)
@@ -210,7 +209,7 @@ went through a neural codec or a VAE.
   `058f1ca` (last commit 2026-07-31); `checkpoints/model_epoch_last.pth` (5.9 MB, pickle).
 - **License.** No LICENSE file: all rights reserved.
 - **Compute.** About 1.44M parameters; `.cuda()` hard-coded. Profile: fast.
-- **Verdict.** skip, blocked. G/D/E = 1/2/2.
+- **Verdict.** skip. G/D/E = 1/2/2.
 - **Registry.** papers `dffreq-2026`; repos `gh-horizontel-dffreq-main`.
 
 ### Corvi et al., On the Detection of Synthetic Images Generated by Diffusion Models (ICASSP 2023)
@@ -262,7 +261,7 @@ went through a neural codec or a VAE.
   1.4 MB).
 - **License.** No LICENSE file: all rights reserved. The `.joblib` files are pickles.
 - **Compute.** CPU with numba; fast.
-- **Verdict.** skip, blocked by license and format. The idea (a simple model on spectral peaks) is a
+- **Verdict.** skip (pickled models, no license). The idea (a simple model on spectral peaks) is a
   good interpretable negative control if reimplemented. G/D/E = 1/3/3.
 - **Registry.** papers `synthbuster-2024`; repos `gh-qbammey-synthbuster`.
 
@@ -326,8 +325,8 @@ went through a neural codec or a VAE.
 ## Open questions
 
 - **SPAI license chain.** SPAI states Apache-2.0 for code and weights, but its frozen backbone and
-  part of its code come from MFM (S-Lab License 1.0, non-commercial). Ask the SPAI authors, or keep
-  SPAI as an evaluation-only pass that is never shipped as a default?
+  part of its code come from MFM (S-Lab License 1.0, non-commercial). Decided on 2026-12-04: use it
+  as it is, flagged non-commercial; no request to the authors.
 - **Clean-track encoding (harness, rule 2).** If the clean track is JPEG, every high-frequency
   detector here collapses; if it is lossless PNG, camera JPEG history leaks (see the `forensic`
   page). Fix the normalization before the Phase 3 baselines.

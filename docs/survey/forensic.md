@@ -37,7 +37,7 @@ leakage test of `docs/PLAN.md` section 4.4 must rule out, so they double as benc
 |---|---|---|---|---|---|---|
 | JPEG file structure (quant. tables, header, dimples) | TIFS 2011, WIFS 2017 (+ refs) | own, on Pillow/jpegio | none | own Apache-2.0; jpegio Apache-2.0 / n.a. | CPU, ms | try, with-metadata only (1/5/2) |
 | Compression history from pixels (grid, double JPEG) | IPOL 2021, TIFS 2012 | pyIFD; ZERO | none | pyIFD Apache-2.0 (4 ports from GPL code); ZERO AGPL-3.0 / n.a. | CPU | try as leakage auditor, not a pass (1/5/2) |
-| SDAIE (camera-metadata self-supervision) | TPAMI 2026 | Ekko-zn/SDAIE | Google Drive, .pth | none (all rights reserved) / none stated | tiny CNN, CPU | maybe; blocked by license (2/4/3) |
+| SDAIE (camera-metadata self-supervision) | TPAMI 2026 | Ekko-zn/SDAIE | Google Drive, .pth | none (all rights reserved) / none stated | tiny CNN, CPU | maybe, no license (2/4/3) |
 | EXIF as Language | CVPR 2023 | hellomuffin/exif-as-language | Google Drive, .pth | MIT / none stated (YFCC100M) | RN50 + DistilBERT, mps | maybe (1/4/3) |
 | Noise residual and noise-level statistics | TIFS 2012, J. Imaging 2021 | own; Noisesniffer | none | own; Noisesniffer GPL-3.0 | CPU | maybe (1/3/2) |
 | Noiseprint, Noiseprint++, TruFor | TIFS 2020, CVPR 2023 | grip-unina | repo; grip.unina.it zip | GRIP non-profit (NC, custom) both | SegFormer-B2 | skip for v1 (1/3/3) |
@@ -148,7 +148,7 @@ leakage test of `docs/PLAN.md` section 4.4 must rule out, so they double as benc
 - **Compute.** 30 SRM filters, eleven 32-channel conv blocks, covariance pooling and a small
   transformer on non-overlapping 64x64 patches: CPU-friendly (parameter count not stated). Scripts
   hard-code `device = 'cuda'` and `.cuda()`; easy to patch. Profile: fast.
-- **Verdict.** maybe, blocked until the authors grant a license. It is the only released detector
+- **Verdict.** maybe, flagged (no license). It is the only released detector
   whose signal is camera-likeness learned from real photos, so it would add a genuinely different
   feature to the fusion, and its one-class form needs no fakes (but a fitted GMM). G/D/E = 2/4/3.
 - **Registry.** papers `sdaie-2026`; repos `gh-ekko-zn-sdaie`.
@@ -361,15 +361,15 @@ leakage test of `docs/PLAN.md` section 4.4 must rule out, so they double as benc
 - **Clean-track normalization (harness, rule 2).** Re-encoding both classes leaves camera JPEGs
   double-compressed and PNG fakes single-compressed. Options: give fakes a camera-like JPEG history
   first, prefer never-compressed real sources, or compress both at a quality low enough to swamp the
-  history. The maintainer must choose, and the leakage test should include pixel-level
+  history. This needs a decision before Phase 3, and the leakage test should include pixel-level
   compression-history features (previous section).
 - **Handcrafted scores in the fusion.** Can a forensic pass return an uncalibrated score that the
   stacker calibrates on `calib`, or must each pass return P(AI) from its own calibration fitted on
   `calib`? This decides whether noise and JPEG features are worth building.
-- **SDAIE license.** Ask the authors (Zhong, Zou, Ma) for a license on code and weights; also ask
-  whether a fitted one-class GMM can be shared. Until then it is local-evaluation only, if at all.
-- **Non-commercial forensic weights (TruFor, Noiseprint, CAT-Net).** Allowed for local evaluation on
-  the future edited-image track only, flagged, never shipped by default?
+- **SDAIE license.** Decided on 2026-12-04: used without asking the authors, flagged (no license).
+  Whether a fitted one-class GMM may be shared is still open.
+- **Non-commercial forensic weights (TruFor, Noiseprint, CAT-Net).** Decided on 2026-12-04: allowed,
+  flagged, for the future edited-image track.
 - **Camera-signature database.** A with-metadata JPEG pass is only as good as its table of camera
   quantization tables. Is building one from public, permissively licensed camera images (RAISE,
   FODB) in scope?
