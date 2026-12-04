@@ -2602,3 +2602,270 @@ entries:
       peak detector. Reports Corvi's TPR on uncompressed WILD images (0.846 average) and excludes
       the Synthbuster detector for false alarms. The repository (polimi-ispl/beyond-spectral-peaks,
       MIT) also contains a spectral-peak removal tool: never vendor it.
+
+  # --- ensembles: docs/survey/ensembles.md ---
+
+  - id: ntire-robust-aigi-2026
+    title: "NTIRE 2026 Challenge on Robust AI-Generated Image Detection in the Wild"
+    url: https://arxiv.org/abs/2604.11487
+    year: 2026
+    venue: "CVPR 2026 Workshops (NTIRE)"
+    topics: [benchmark, dataset, fusion]
+    notes: >-
+      Challenge report (Gushchin et al.; CVPRW 2026 pp. 1895-1913 per the dataset-card BibTeX).
+      108,750 real (CC12M, CommonPool, RedCaps) and 185,750 generated images from 42 generators
+      (2022-2026; test includes Nano Banana Pro/2, GPT Image 1.5, Imagen 4 Ultra, Seedream 5 Lite,
+      FLUX.2 Max, Grok Imagine; T7); half of val/test images get 1-5 chained distortions from 36
+      types. Ranked by robust ROC AUC (T3): MICV 0.9723 and Ant International 0.9721 (fine-tuned
+      DINOv3 ensembles, the latter two DINOv3-7B experts), TeleAI 0.9251, INTSIG/HEDGE 0.9130,
+      UESTC/FeatDistill 0.8679; clean AUC about 0.99 for most of the top nine. No baselines of
+      existing open detectors. Only UESTC released code/weights. Data on HF
+      deepfakesMSU/NTIRE-RobustAIGenDetection-{train,val,test-public} (val and public-test labels
+      released, private test hidden), no license field; Codabench 12761 rules: research and
+      educational use only, no redistribution. Train size stated as 177k, 227k and 277k.
+
+  - id: hedge-2026
+    title: "HEDGE: Heterogeneous Ensemble for Detection of AI-GEnerated Images in the Wild"
+    url: https://arxiv.org/abs/2604.03555
+    year: 2026
+    venue: "arXiv"
+    topics: [fusion, vfm]
+    notes: >-
+      INTSIG team, 4th in NTIRE 2026 (robust AUC 0.9130, NTIRE T3). Five fine-tuned members: three
+      DINOv3-Huge stages (256 px), a DINOv3-Huge 448 px branch, MetaCLIP2-Giant (378 px, partial
+      tuning); weighted logit fusion plus two hand-set gates (T1). Ablation on the challenge test
+      (T5): the MetaCLIP2 branch adds the most; gates +0.04 AUC; voting, probability averaging and
+      equal/tuned logit weights within about one point. Self-reported 98.3 / 96.8 / 93.2 balanced
+      accuracy on standard, in-the-wild and RealChain sets (T2-T4), but members were trained on
+      Chameleon, GenImage, AIGIBench and RRDataset, and baseline rows are copied from MIRROR and
+      REM. No code or weights.
+
+  - id: featdistill-2026
+    title: "FeatDistill: A Feature Distillation Enhanced Multi-Expert Ensemble Framework for Robust AI-generated Image Detection"
+    url: https://arxiv.org/abs/2603.21939
+    year: 2026
+    venue: "arXiv"
+    topics: [fusion, vfm]
+    code: https://github.com/tzlkkk/FeatDistill
+    weights: https://pan.baidu.com/s/1z4FfdeLJOu9PI0wks4vgqQ
+    notes: >-
+      UESTC team, 6th in NTIRE 2026 (robust AUC 0.8679, NTIRE T3). Two CLIP ViT-L/14 (224 px) and two
+      SigLIP So400M (384 px) experts with MLP heads, fine-tuned then self-distilled on dense
+      features; plain probability average. Trained on NTIRE data plus about 205k external images
+      and 35 extra degradations. Self (T2): ensemble 0.856 vs best single expert 0.848 robust AUC on
+      the hard test, i.e. correlated members add little. About 10 GB peak inference memory. Weights:
+      four .pth (pickle) state dicts on Baidu Netdisk, no weights license (README says terms still
+      to be reviewed); trained on research-only NTIRE data.
+
+  - id: quorum-2026
+    title: "Fusion Under Component Failure: Negative Results and Failure Modes in Ensemble AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2609.31749
+    year: 2026
+    venue: "arXiv"
+    topics: [fusion, benchmark]
+    notes: >-
+      Negative results for "Quorum", an XGBoost stacker over five scores from umm-maybe Swin,
+      Nonescape v0 and three AIDE checkpoints, abstentions as NaN. Zero-shot it does not beat its
+      best member (AUC 0.9896 vs 0.9961, T2); in-domain LR = XGBoost (0.9989 vs 0.9985, T11). With 4
+      of 5 members abstaining on a 1x1 px image it outputs P(AI) 0.9985 (T6); all-NaN -> 0.9995
+      (T8). Correlated abstention from shared preprocessing; 0.0 used as an error value; all-NaN
+      AIDE logits on Apple MPS with PyTorch 2.7.1. JPEG quantisation tables alone separate one
+      corpus (T5); on 80 screenshots all AUC CIs contain 0.5 (T4). Proposes a two-architecture
+      quorum rule. Small corpora; no venue; code said to be released but no URL found.
+
+  - id: fuzzy-dt-2026
+    title: "Generalizable Detection of AI Generated Images with Large Models and Fuzzy Decision Tree"
+    url: https://arxiv.org/abs/2603.28508
+    year: 2026
+    venue: "arXiv"
+    topics: [fusion, mllm, benchmark]
+    notes: >-
+      Off-the-shelf NPR, DRCT, AIDE (official weights) plus zero-shot Qwen2-VL-7B, Qwen3-VL-8B and
+      Qwen3-VL-32B, fused by a fuzzy decision tree fitted on 2,500 AIGIBench-Dev images. Accuracy
+      over six benchmarks (T-II): fuzzy tree 90.04 mean, random forest 88.92, logistic regression
+      88.79, voting 87.64; best single detector DDA 85.00, D3 81.19; best MLLM Qwen3-VL-8B 81.00
+      (95.81 on WildRF). Artifact-only 87.32 vs MLLM-only 77.83 vs both 90.14 overall (T-III).
+      Independent official-weight results for ten detectors. Caveats: robustness measured on the
+      fitting set; accuracy only; no code; no venue.
+
+  - id: quad-2026
+    title: "Quality-Aware Calibration for AI-Generated Image Detection in the Wild"
+    url: https://arxiv.org/abs/2604.15027
+    year: 2026
+    venue: "CVPR 2026 Workshops (APAI)"
+    topics: [fusion, dataset, benchmark]
+    code: https://github.com/grip-unina/QuAD
+    notes: >-
+      GRIP (Guillaro, De Rosa, Cozzolino, Verdoliva). Scores web near-duplicates of a query image,
+      models real/fake logit distributions as Gaussians conditioned on a no-reference IQA quality
+      score, and sums the calibrated logits; about 8% higher balanced accuracy than plain averaging
+      across several detectors (self). Datasets AncesTree (136,400 near-duplicates from degradation
+      trees) and ReWIND (9,646 copies of 162 viral images). Idea for MPAID: quality-conditioned
+      calibration in the stacker. Code under the GRIP-UNINA non-profit licence.
+
+  - id: organic-or-diffused-2024
+    title: "Organic or Diffused: Can We Distinguish Human Art from AI-generated Images?"
+    url: https://doi.org/10.1145/3658644.3670306
+    year: 2024
+    venue: "ACM CCS 2024"
+    topics: [benchmark, fusion]
+    notes: >-
+      arXiv 2402.03214. 280 human artworks vs 350 AI images (Civitai SDXL, DALL-E 3, Firefly,
+      Midjourney v6, SDXL); Hive, Optic, Illuminarty, DIRE, DE-FAKE and three human groups. Hive
+      98.03% accuracy, DIRE and DE-FAKE near chance (T1); max-confidence ensemble of three commercial
+      tools 98.75 (T1); Hive plus an expert artist helps only on Glazed images (92.54 vs 87.12) and
+      hurts on clean ones (92.19 vs 98.03; T10-T11). Lesson: fusion helps when the best member is
+      attacked; human art is a needed hard negative.
+
+  - id: itw-sm-2026
+    title: "Navigating the Challenges of AI-Generated Image Detection in the Wild: What Truly Matters?"
+    url: https://arxiv.org/abs/2507.10236
+    year: 2026
+    venue: "MAD '26 (ACM workshop)"
+    topics: [benchmark, dataset]
+    code: https://github.com/mever-team/itw-sm
+    notes: >-
+      ITW-SM: 10,000 real and AI images from Facebook, Instagram, LinkedIn and X (HF dkarageo/itw-sm,
+      manual gating, license "other"). Retrained detectors only. Resizing hurts; texture crops beat
+      center crops for DMID and RINE but not NPR (T5); DINOv2-L/14 beat CLIP variants and larger
+      pre-training did not help (T2); best AUC 98.23 (RINE) and 98.10 (SPAI) after redesign (T6);
+      zero-shot Gemma 3 27B 84.04 (T4). DOI 10.1145/3810988.3812665 per the README.
+
+  - id: oob-aigi-benchmark-2026
+    title: "How well are open sourced AI-generated image detection models out-of-the-box: A comprehensive benchmark study"
+    url: https://arxiv.org/abs/2602.07814
+    year: 2026
+    venue: "arXiv"
+    topics: [benchmark]
+    notes: >-
+      UNRELIABLE: not used as evidence anywhere in the survey. Ren et al. (Scam.AI), v2 2026-10-24.
+      Claims released weights (21 rows) on 12 datasets (about 2.6M images, 291 generators incl. Nano
+      Banana, GPT-4o, Midjourney v7, Imagen 4), with Community Forensics best (mean accuracy 0.780,
+      T3). Internally inconsistent (abstract vs T3, a duplicated row, whole columns copied in T4),
+      and its reference list is fabricated: Community Forensics, SAFE, AIDE and DRCT are credited to
+      the wrong authors, and the cited arXiv ids point to unrelated papers or do not exist (checked
+      2026-12-04). Paper CC BY-NC-SA 4.0; code and weights pointer scam.ai/research (not opened).
+
+  - id: aigibench-2025
+    title: "Is Artificial Intelligence Generated Image Detection a Solved Problem?"
+    url: https://arxiv.org/abs/2505.12335
+    year: 2025
+    venue: "NeurIPS 2025 (Datasets and Benchmarks Track)"
+    topics: [benchmark, dataset]
+    code: https://github.com/HorizonTEL/AIGIBench
+    weights: https://huggingface.co/HorizonTEL/AIGIBench
+    notes: >-
+      25 test subsets (GANs; SDXL, SD3, DALL-E 3, Midjourney v6, FLUX.1-dev, Imagen 3; face swaps;
+      personalized; in-the-wild SocialRF and CommunityAI) plus JPEG-50, noise, resampling and
+      crop-vs-resize tests. All detectors retrained on SD1.4 + ProGAN (Setting-II): best mean
+      accuracy about 80 (SAFE 79.9, AIDE 77.6; T3); in-the-wild fake accuracy at most 55.5 (T3);
+      JPEG 50 drives low-level detectors to 0-1.5 on fakes (T4). README adds DDA with official
+      weights (81.6 acc / 90.2 AP). Data CC BY-NC-SA 4.0, not gated; retrained checkpoints .pth,
+      NC. README and paper differ in places.
+
+  - id: deepfake-eval-2024-2025
+    title: "Deepfake-Eval-2024: A Multi-Modal In-the-Wild Benchmark of Deepfakes Circulated in 2024"
+    url: https://arxiv.org/abs/2503.02857
+    year: 2025
+    venue: "arXiv"
+    topics: [benchmark, dataset]
+    code: https://github.com/nuriachandra/Deepfake-Eval-2024
+    notes: >-
+      TrueMedia.org in-the-wild set: video, audio and 1,975 images (faces only, 2024, includes face
+      swaps and edits). Off-the-shelf detectors near chance: AUC UnivFD 0.56, DistilDIRE 0.52, NPR
+      0.53 vs 0.94-0.99 on their original sets (T3); UnivFD FPR 0.99. Best commercial AUC 0.90. HF
+      dataset CC-BY-SA-4.0, manual gating; terms allow evaluation only and forbid training. Repo has
+      no license.
+
+  - id: genimage-2023
+    title: "GenImage: A Million-Scale Benchmark for Detecting AI-Generated Image"
+    url: https://arxiv.org/abs/2306.08571
+    year: 2023
+    venue: "NeurIPS 2023 (Datasets and Benchmarks Track)"
+    topics: [benchmark, dataset]
+    code: https://github.com/GenImage-Dataset/GenImage
+    notes: >-
+      1.33M ImageNet reals and 1.35M fakes from 8 older generators (Midjourney v5 era, SD1.4/1.5,
+      ADM, GLIDE, Wukong, VQDM, BigGAN); JPEG, blur and low-resolution variants. Real = JPEG, fake =
+      PNG at fixed sizes: a strong shortcut (fake-or-jpeg-2024). Data CC BY-NC-SA 4.0 plus custom
+      non-commercial terms; ImageNet terms for the reals. Useful only as a "seen" sanity slice.
+
+  - id: wildfake-2025
+    title: "WildFake: A Large-Scale and Hierarchical Dataset for AI-Generated Images Detection"
+    url: https://doi.org/10.1609/aaai.v39i4.32363
+    year: 2025
+    venue: "AAAI 2025"
+    topics: [dataset, benchmark]
+    code: https://github.com/hy-zpg/AIGC-Image-Detection-Dataset
+    notes: >-
+      arXiv 2402.11843 under a different title. About 3.7M images (text and T1 disagree), GAN,
+      diffusion and other generators up to Midjourney v5, fakes from online communities;
+      degradations incl. 64 px downsampling, JPEG, watermarks. All detectors retrained, so no
+      zero-shot numbers for released weights. ModelScope (about 1.29 TB) metadata says Apache-2.0
+      but the card is a template and the images are crawled: license unverified.
+
+  - id: openfake-2025
+    title: "OpenFake: An Open Dataset and Platform Toward Real-World Deepfake Detection"
+    url: https://arxiv.org/abs/2509.09495
+    year: 2025
+    venue: "arXiv"
+    topics: [dataset, benchmark]
+    code: https://github.com/vicliv/OpenFake
+    notes: >-
+      About 3M real and 963k fake images (T5) of politically salient content; held-out-generator
+      test split and a Reddit in-the-wild config. Frontier generators: gpt-image-1/1.5/2,
+      nano-banana and nano-banana-pro, Imagen 3/4, Midjourney 6/7, FLUX.2, Qwen-Image, Seedream.
+      Released DRCT ConvNeXt AUC 0.616, CLIP probe 0.600, InternVL-3 zero-shot 0.629 (T3). HF
+      ComplexDataLab/OpenFake CC-BY-NC-4.0, not gated. Social-media reals: personal-data caution.
+
+  - id: rrdataset-2025
+    title: "Bridging the Gap Between Ideal and Real-world Evaluation: Benchmarking AI-Generated Image Detection in Challenging Scenarios"
+    url: https://arxiv.org/abs/2509.09172
+    year: 2025
+    venue: "ICCV 2025"
+    topics: [benchmark, dataset]
+    code: https://github.com/ChunXiaostudy/RRDataset
+    notes: >-
+      10k real + 10k AI originals (SD3.5-L, FLUX.1, DALL-E 3, SD1.x, Midjourney, ...) also passed
+      2-6 times through social apps and re-digitized (print-scan, photos of screens). 17 detectors
+      retrained (C2P-CLIP official: 58.58): best DRCT-ConvB 89.59; re-digitization breaks most,
+      AIDE most robust (T2). Zero-shot GPT-4o 84.09. Zenodo 14963880 says CC-BY-4.0 (test archive
+      20.1 GB); news-agency photos make redistribution rights doubtful.
+
+  - id: truefake-2025
+    title: "TrueFake: A Real World Case Dataset of Last Generation Fake Images also Shared on Social Networks"
+    url: https://arxiv.org/abs/2504.20658
+    year: 2025
+    venue: "IJCNN 2025"
+    topics: [benchmark, dataset]
+    code: https://github.com/MMLab-unitn/TrueFake-IJCNN25
+    notes: >-
+      600k images (FFHQ/FORLAB reals; SD1.5/2.1/3/XL, FLUX.1, StyleGAN 1-3), a 60k subset shared on
+      Facebook, X and Telegram. Detectors retrained; TPR/TNR only. Facebook most damaging; retrained
+      NPR on FLUX: TPR 0.86 -> 0.03 after Facebook (T3-T4). Data on Google Drive; FFHQ part CC
+      BY-NC-SA 4.0.
+
+  - id: ai-genbench-2025
+    title: "AI-GenBench: A New Ongoing Benchmark for AI-Generated Image Detection"
+    url: https://arxiv.org/abs/2504.20865
+    year: 2025
+    venue: "IJCNN 2025 (Verimedia workshop)"
+    topics: [benchmark, dataset]
+    code: https://github.com/MI-BioLab/AI-GenBench
+    notes: >-
+      DOI 10.1109/IJCNN64981.2025.11228377. Temporal protocol over 36 generators (2017 to FLUX.1,
+      2024-08) in 9 windows: train on the past, test on the next. Fine-tuned DINOv2 ViT-L/14 AUROC
+      94.24, CLIP ViT-L/14 92.04 (T III). No released detectors evaluated; dataset rebuilt from 12
+      sources with their own licenses. Model for MPAID's time-ordered `fresh` split.
+
+  - id: df40-2024
+    title: "DF40: Toward Next-Generation Deepfake Detection"
+    url: https://proceedings.neurips.cc/paper_files/paper/2024/hash/34239f60eca7ce9bee5280aaf81362d8-Abstract-Datasets_and_Benchmarks_Track.html
+    year: 2024
+    venue: "NeurIPS 2024 (Datasets and Benchmarks Track)"
+    topics: [dataset, benchmark]
+    code: https://github.com/YZY-stack/DF40
+    notes: >-
+      Face only (40 face swap, reenactment, entire-face synthesis and editing methods on face
+      crops): out of MPAID v1 scope. Data via a Google Form; README badge CC BY-NC 4.0, no LICENSE
+      file.

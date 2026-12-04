@@ -1,11 +1,38 @@
 # Literature and repository survey
 
-Phase 1 deliverable (`docs/PLAN.md` §8). One page per family (`provenance.md`, `watermark.md`,
-`forensic.md`, `artifact.md`, `frequency.md`, `reconstruction.md`, `vfm.md`, `zero_shot.md`,
-`mllm.md`), plus `ensembles.md` for fusion and evaluation lessons (negative results included) and
-`top15.md`, the ranked summary the maintainer reviews.
+Phase 1 deliverable (`docs/PLAN.md` §8), surveyed on 2026-12-03 and 2026-12-04. Start with
+[`top15.md`](top15.md), the ranked summary the maintainer reviews. Each family page owns the full
+entries and verdicts of its candidates; other pages link to it instead of repeating them.
 
-For each candidate, record:
+| Page | Covers | In one line |
+|---|---|---|
+| [`provenance.md`](provenance.md) | C2PA, IPTC, generator and UI tags, NovelAI, the GB 45438-2025 AIGC label | Try C2PA validation and one unsigned-metadata parser (with-metadata track only). |
+| [`watermark.md`](watermark.md) | Open and proprietary invisible watermarks | Try the DWT-DCT decoder for public SD, SDXL and FLUX.1 messages; reverse-SynthID is blocked by its license. |
+| [`forensic.md`](forensic.md) | Camera and compression forensics | No pixels-only pass; JPEG file structure on the with-metadata track; compression history belongs in the leakage test. |
+| [`artifact.md`](artifact.md) | Trained low-level artifact detectors | Try Community Forensics and Aligned Datasets; AIDE as a reference baseline. |
+| [`frequency.md`](frequency.md) | Spectral detectors | SPAI for local evaluation only; the ProGAN-era spectral CNNs are near chance. |
+| [`reconstruction.md`](reconstruction.md) | Reconstruction and inversion detectors with released weights | Nothing for v1. |
+| [`vfm.md`](vfm.md) | Detectors on vision foundation models | Try CuRe, DDA and SimLBR; then OmniAID and B-Free (local evaluation only). |
+| [`zero_shot.md`](zero_shot.md) | Training-free detectors | Try FSD (local evaluation only); one DINOv2 perturbation pass and one autoencoder-distance pass. |
+| [`mllm.md`](mllm.md) | Multimodal LLMs, zero-shot and detection-tuned | Qwen3-VL-8B scored by answer-token logits, Veritas++ as the tuned variant (deep profile). |
+| [`ensembles.md`](ensembles.md) | Fusion, evaluation lessons and benchmarks, negative results included | Keep the logistic-regression stacker, handle failures outside it, and expect released detectors to drop on 2025-26 generators. |
+| [`top15.md`](top15.md) | The ranked summary | The 15 techniques to turn into checklist issues, with questions for the maintainer. |
+
+## Conventions
+
+- **Scores.** G is the expected gain on unseen generators and degraded images, D the difference from
+  the other planned passes, E the effort; 1 to 5 each. Priority = G x D / E, as in the technique
+  issue template.
+- **Verdicts.** try, maybe, skip, blocked (no usable weights or license), reference (toolkits and
+  benchmarks).
+- **Numbers.** "Self" marks a method's own results; every other number says who produced it and
+  with which weights. T = table.
+- **arXiv 2602.07814** (an out-of-the-box benchmark of 16 detectors) is unreliable: its tables
+  duplicate columns and its reference list is fabricated. No verdict rests on it.
+- **Registry.** Every paper and repository surveyed has an entry in `registry/papers.yaml` or
+  `registry/repos.yaml` (`usage: reference`), with its license and flags.
+
+## What each entry records
 
 - the core idea;
 - reported results **and on which benchmark**;
