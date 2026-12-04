@@ -30,7 +30,8 @@ calibrate them on `calib` and let them abstain.
   weights are 3.35 GB pickles with no stated license. Keep it, but line up a replacement vote.
 - Best candidates for a second or third pixel vote:
   - Aligned Datasets: a Corvi-style ResNet-50 run at full resolution, Apache-2.0 code. It is
-    second only to DDA in the DDA authors' 11-benchmark comparison.
+    second only to DDA in the DDA authors' 11-benchmark comparison, but averages 45.3 in So-Fake's
+    independent in-the-wild test.
   - PatchCraft: a 0.1M-parameter texture-contrast CNN with very different preprocessing. It has no
     reliable independent evidence, and its license is unclear.
 
@@ -278,7 +279,9 @@ calibrate them on `calib` and let them abstain.
   - Chameleon 71.0, WildRF 80.1, Synthwildx 78.8, DRCT-2M 95.5, EvalGEN 68.0.
   - Minimum 53.9, on the ForenSynths GANs. That is expected, since training uses only LDM
     reconstructions.
-  - No other independent evaluation found.
+  - Independent (So-Fake T9, released weights): 45.3 mean accuracy over 12 in-the-wild sets;
+    Chameleon 65.3; WildRF 48.4 / 54.0 / 40.6 (Facebook / Reddit / X). The two sources disagree
+    (`ensembles.md`, lesson 8).
 - **Code and weights.**
   - Code: [repo](https://github.com/AniSundar18/AlignedForensics) at `e4cc011` (last commit
     2025-08-15), with test code.
