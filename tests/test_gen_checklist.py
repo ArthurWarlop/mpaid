@@ -58,7 +58,15 @@ Strong on unseen generators.
 ### Result link
 
 _No response_
+
+### Rank
+
+_No response_
 """
+
+
+def ranked(rank: int) -> str:
+    return FORM_BODY.replace("### Rank\n\n_No response_", f"### Rank\n\n{rank}")
 
 
 def issue(number: int, title: str, labels: list[str], body: str = FORM_BODY) -> dict[str, Any]:
@@ -76,6 +84,7 @@ def test_parse_form_reads_every_section_and_blanks_unanswered_ones() -> None:
     assert form["Family"] == "vfm"
     assert form["Weights URL"] == ""
     assert form["Result link"] == ""
+    assert form["Rank"] == ""
     assert form["Compute needs"] == "DINOv3 ViT-L/16,\nabout 1 GB in bf16"
 
 
@@ -96,6 +105,14 @@ def test_status_comes_from_the_status_label(labels: list[str], expected: str) ->
     assert gen.status_of(labels) == expected
 
 
+@pytest.mark.parametrize(
+    ("answer", "expected"),
+    [("7", 7), (" 12 ", 12), ("#3", 3), ("", None), ("0", None), ("-2", None), ("high", None)],
+)
+def test_rank_is_a_positive_integer_or_none(answer: str, expected: int | None) -> None:
+    assert gen.rank_of(answer) == expected
+
+
 def test_render_without_issues_says_so() -> None:
     text = gen.render([])
     assert text.startswith("# Technique checklist\n")
@@ -106,19 +123,26 @@ def test_render_links_the_project_board() -> None:
     assert f"[Project board]({gen.PROJECT_URL})" in gen.render([])
 
 
-def test_render_sorts_by_status_then_number_and_escapes_cells() -> None:
+def test_render_sorts_by_status_then_rank_then_number_and_escapes_cells() -> None:
     issues = [
-        issue(7, "[technique] Merged one", ["technique", "status:merged"]),
-        issue(5, "[technique] Backlog later", ["technique", "status:backlog"]),
-        issue(3, "[technique] Backlog first", ["technique", "status:backlog"]),
-        issue(9, "[technique] Working on it", ["technique", "status:in-progress"]),
+        issue(7, "[technique] Merged one", ["technique", "status:merged"], ranked(1)),
+        issue(5, "[technique] Backlog unranked", ["technique", "status:backlog"]),
+        issue(4, "[technique] Backlog second", ["technique", "status:backlog"], ranked(9)),
+        issue(8, "[technique] Backlog first", ["technique", "status:backlog"], ranked(2)),
+        issue(9, "[technique] Working on it", ["technique", "status:in-progress"], ranked(30)),
     ]
     text = gen.render(issues)
-    rows = [line for line in text.splitlines() if line.startswith("| [#")]
-    assert [row.split("]")[0] for row in rows] == ["| [#9", "| [#3", "| [#5", "| [#7"]
+    rows = [line for line in text.splitlines() if "| [#" in line]
+    assert [row.split("]")[0] for row in rows] == [
+        "| 30 | [#9",
+        "| 2 | [#8",
+        "| 9 | [#4",
+        "| - | [#5",
+        "| 1 | [#7",
+    ]
     assert "| Backlog first | vfm | backlog |" in rows[1]
     assert "code MIT \\| weights CC-BY-NC-4.0 (non-commercial)" in rows[1]
-    assert "4 techniques: 1 in-progress, 2 backlog, 1 merged." in text
+    assert "5 techniques: 1 in-progress, 3 backlog, 1 merged." in text
 
 
 def test_check_mode_reports_an_out_of_date_file(tmp_path: Path) -> None:

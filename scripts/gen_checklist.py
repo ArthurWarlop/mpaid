@@ -9,7 +9,8 @@ Usage::
 Technique issues are created from the Technique issue form
 (`.github/ISSUE_TEMPLATE/technique.yml`); GitHub renders each answer as a `### <label>` section of
 the issue body. The status is the issue's `status:*` label, so it changes without editing the body.
-Issues are listed by status, then by issue number: they were opened in priority order.
+The order is the number in each issue's "Rank" section (docs/PLAN.md section 7), within each status;
+unranked issues come last, by issue number.
 """
 
 from __future__ import annotations
@@ -36,9 +37,9 @@ PROJECT_URL = "https://github.com/users/ArthurWarlop/projects/3"
 HEADER = f"""# Technique checklist
 
 _Generated from the GitHub Issues labelled `technique` by `scripts/gen_checklist.py`; do not edit
-by hand. Status is the issue's `status:*` label. Priority follows the issue number within each
-status. See [`docs/survey/top15.md`](survey/top15.md) for the ranking and
-[`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on the
+by hand. Status is the issue's `status:*` label; within each status, issues follow the Rank section
+of their body (unranked ones last). See [`docs/survey/top15.md`](survey/top15.md) for the ranking
+and [`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on the
 [Project board]({PROJECT_URL})._
 """
 
@@ -48,6 +49,7 @@ class Technique:
     """One technique issue, reduced to what the checklist shows."""
 
     number: int
+    rank: int | None
     title: str
     url: str
     status: str
@@ -84,6 +86,12 @@ def status_of(labels: Sequence[str]) -> str:
     return "/".join(statuses) if statuses else "unlabelled"
 
 
+def rank_of(answer: str) -> int | None:
+    """The checklist rank in an issue's "Rank" section, or None if it holds no positive integer."""
+    text = answer.strip().lstrip("#")
+    return int(text) if text.isdigit() and int(text) > 0 else None
+
+
 def technique_from_issue(issue: Mapping[str, Any]) -> Technique:
     """Build a Technique from one issue as `gh issue list --json` returns it."""
     form = parse_form(str(issue.get("body") or ""))
@@ -93,6 +101,7 @@ def technique_from_issue(issue: Mapping[str, Any]) -> Technique:
         title = title[len(TITLE_PREFIX) :].strip()
     return Technique(
         number=int(issue["number"]),
+        rank=rank_of(form.get("Rank", "")),
         title=title,
         url=str(issue["url"]),
         status=status_of(labels),
@@ -107,9 +116,10 @@ def _cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
 
-def _sort_key(technique: Technique) -> tuple[int, int]:
-    rank = STATUSES.index(technique.status) if technique.status in STATUSES else len(STATUSES)
-    return rank, technique.number
+def _sort_key(technique: Technique) -> tuple[int, bool, int, int]:
+    status = STATUSES.index(technique.status) if technique.status in STATUSES else len(STATUSES)
+    rank = technique.rank
+    return status, rank is None, rank if rank is not None else 0, technique.number
 
 
 def render(issues: Sequence[Mapping[str, Any]]) -> str:
@@ -122,12 +132,12 @@ def render(issues: Sequence[Mapping[str, Any]]) -> str:
         counts[technique.status] = counts.get(technique.status, 0) + 1
     summary = ", ".join(f"{count} {status}" for status, count in counts.items())
     rows = [
-        "| Issue | Technique | Family | Status | License | Result |",
-        "|---|---|---|---|---|---|",
+        "| Rank | Issue | Technique | Family | Status | License | Result |",
+        "|---|---|---|---|---|---|---|",
     ]
     rows += [
-        f"| [#{t.number}]({t.url}) | {_cell(t.title)} | {_cell(t.family)} | {t.status} "
-        f"| {_cell(t.license)} | {_cell(t.result)} |"
+        f"| {t.rank if t.rank is not None else '-'} | [#{t.number}]({t.url}) | {_cell(t.title)} "
+        f"| {_cell(t.family)} | {t.status} | {_cell(t.license)} | {_cell(t.result)} |"
         for t in techniques
     ]
     return HEADER + f"\n{len(techniques)} techniques: {summary}.\n\n" + "\n".join(rows) + "\n"
