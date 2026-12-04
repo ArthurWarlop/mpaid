@@ -9,8 +9,8 @@ safety, conventions) are in [`CLAUDE.md`](../CLAUDE.md). The original project br
 unedited at [`archive/PROJECT_PROMPT.md`](archive/PROJECT_PROMPT.md); where it differs from this plan,
 the plan wins.
 
-The plan changes through pull requests, like code. Changes of scope, money, licensing or data storage
-need the maintainer's approval and go in the [decision log](#decision-log).
+The plan changes through pull requests, like code. Changes of scope, money, licensing or data
+storage are my decisions and go in the [decision log](#decision-log).
 
 **Contents:** [1 Mission and scope](#1-mission-and-scope) ·
 [2 Environment and compute](#2-environment-and-compute) · [3 Architecture](#3-architecture) ·
@@ -31,14 +31,14 @@ need the maintainer's approval and go in the [decision log](#decision-log).
   outputs presented as photos or art.
 - **Secondary scope (later track, separate metrics).** AI-edited or inpainted real photos, and
   localizing *which region* was edited. These never mix into the v1 metrics.
-- **Local-first.** Everything runs offline on the maintainer's machine. Online checks (for example a
+- **Local-first.** Everything runs offline on one laptop (§2). Online checks (for example a
   SynthID API, if access is granted) are optional plugins, off by default, and clearly labelled.
 - **Honesty over hype.** A detector that says "inconclusive" is better than one that is confidently
   wrong. Being wrong about a real photo is the most expensive kind of mistake.
 
 ## 2. Environment and compute
 
-- **Maintainer machine** (verified 2026-12-03): MacBook Pro, Apple M5, 24 GB unified memory,
+- **Reference machine** (verified 2026-12-03): MacBook Pro, Apple M5, 24 GB unified memory,
   macOS 26.5. PyTorch runs on the GPU through `mps`.
 - All inference runs locally on this machine, including 7B-class vision backbones in bf16 (one at a
   time, ~13.4 GB).
@@ -48,6 +48,8 @@ need the maintainer's approval and go in the [decision log](#decision-log).
   fusion/calibration model on `calib`, and, as an optional checklist item, a tiny linear or MLP head
   on frozen features *only if* no ready-made detector covers a gap (for example a new generator
   family). Prefer a downloaded detector whenever one exists.
+- **This Mac first.** Every technique this Mac can run is tried before any that would need cloud
+  compute (training, or more than 24 GB): the checklist is ordered by effort first (§7).
 - Disk is finite. Never download more than ~20 GB in one go without asking. Datasets live outside the
   Git repo (§4.2).
 - Python >= 3.11 (development pin: 3.12), managed with `uv`; dependencies pinned in `uv.lock`. Code
@@ -195,8 +197,7 @@ Split rules:
 > **Open question (see `STATUS.md`).** This section calls pixels-only/clean the primary track, while
 > §5 computes the primary metric (the merge gate) on pixels-only/robust and §11 defines "best" on
 > the robust track. Proposed reading: the gate and "best" use **robust**; **clean** is the headline
-> reference table in every report. To be confirmed by the maintainer before the harness is built
-> (Phase 3).
+> reference table in every report. To be confirmed before the harness is built (Phase 3).
 
 ### 4.6 Hard negatives (real images that are easy to mistake for AI)
 
@@ -249,7 +250,7 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
   permissive licenses) to catch crashes. *Since Phase 0, `.github/workflows/ci.yml` runs lint, type
   checks and unit tests on Python 3.11 and 3.12, aggregated into the required check `ci-ok`. The
   leakage test and the smoke evaluation arrive in Phases 2-3.*
-- **On every PR that changes detection (self-hosted runner on the maintainer's Mac, label
+- **On every PR that changes detection (self-hosted runner on the reference Mac, label
   `mac-mps`):** full `val` evaluation using the score cache, then the merge gate, then the PR comment
   with the results table.
 - **On merge to `main`:** update `results/leaderboard.json` and regenerate the README section
@@ -275,23 +276,31 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
 - **The technique checklist is a set of GitHub Issues on a GitHub Project board**, one issue per
   technique, created from the *Technique* issue form (`.github/ISSUE_TEMPLATE/technique.yml`) with
   these fields: paper, code URL, weights URL, license, family, compute needs, expected gain and why,
-  risks, result link. **Status** (`backlog / in-progress / merged / rejected`) is the issue's
-  `status:*` label, so it can change without editing the issue body; new issues start as
-  `status:backlog`. `docs/CHECKLIST.md` is generated from the issues by a script and committed by CI,
-  so the README can link to a readable list.
-- Prioritize techniques by expected value, roughly *(likely gain on unseen generators x difference
-  from what we already have) / effort*. A new family that is uncorrelated with existing passes usually
-  beats another member of an existing family.
+  risks, result link and rank. **Status** (`backlog / in-progress / merged / rejected`) is the
+  issue's `status:*` label, so it can change without editing the issue body; new issues start as
+  `status:backlog`. **Rank** is the issue's place in the order below, set when it joins the
+  checklist. `docs/CHECKLIST.md` is generated from the issues by a script and committed by CI, so
+  the README can link to a readable list.
+- **Order.** Each technique gets three scores from 1 to 5 (defined in `docs/survey/top15.md`): G,
+  the likely gain on unseen generators and degraded images; D, the difference from what we already
+  have; E, the effort to run it as a pass on the reference Mac, where 5 means it needs training or
+  more than 24 GB. The checklist is ordered by **E first** (cheapest first), then by G x D / E,
+  then by the higher G, then by the more permissive license, then by a family not yet in the list.
+  So every technique this Mac can run is tried before any that would need cloud compute.
+- **Licenses never rule a technique out** (`CLAUDE.md` rule 8). They decide whether its code and
+  weights are copied into the repository or fetched from upstream at install time, and what the
+  reports flag.
+- When a checklist item is merged or rejected, the next candidate in `docs/survey/top15.md` gets an
+  issue.
 
 ## 8. Roadmap
 
-Do the phases in order. Each phase ends with a short summary in `STATUS.md` and a check-in with the
-maintainer.
+Do the phases in order. Each phase ends with a short summary in `STATUS.md` and a check-in with me.
 
 | Phase | Name | Status |
 |---|---|---|
 | 0 | Bootstrap the repo | done (2026-12-03) |
-| 1 | Literature and repository survey -> the checklist | not started |
+| 1 | Literature and repository survey -> the checklist | done (2026-12-04) |
 | 2 | Datasets | not started |
 | 3 | Evaluation harness, score cache and baselines | not started |
 | 4 | CI/CD | not started |
@@ -306,7 +315,7 @@ maintainer.
 - Repo skeleton (§9), `pyproject.toml` with `uv`, ruff, pyright, pytest, pre-commit, `Makefile`
   (`make test`, `make eval`, `make gate`), Apache-2.0 license, `README.md`, `STATUS.md`,
   `EXPERIMENTS.md`, issue templates, PR template.
-- Ask the maintainer for: the GitHub owner/organization and repo visibility, whether `gh` is
+- Ask me for: the GitHub owner/organization and repo visibility, whether `gh` is
   authenticated, the data root location, and whether a HF/S3 mirror is wanted. *(Answered
   2026-12-03; see the decision log.)*
 - **Exit:** `make test` passes on the Mac; the repo is pushed; branch protection is on.
@@ -321,8 +330,9 @@ maintainer.
 - **Deliverables:** `registry/papers.yaml`, `registry/repos.yaml`, `docs/survey/` (one page per family
   plus a summary of the top 15 candidates), and one GitHub Issue per technique worth trying.
 - *Prerequisite:* the GitHub Project board needs the `project` scope on the `gh` token
-  (`gh auth refresh -s project`, run by the maintainer).
-- **Exit:** the maintainer has reviewed the top-15 list.
+  (`gh auth refresh -s project`, which I run myself because it is interactive).
+- **Exit:** I have reviewed the top-15 list. *(Done on 2026-12-04; the decisions are in the decision
+  log.)*
 
 ### Phase 2: Datasets
 
@@ -342,12 +352,12 @@ maintainer.
 
 - Implement metrics, bootstrap CIs, slicing, the gate script and the score cache.
 - Run downloaded baselines as-is, applying the contamination ledger: at least Community Forensics and
-  AIDE, plus any other strong open detector from Phase 1 with usable weights and license.
+  AIDE, plus any other strong open detector from Phase 1 with downloadable weights.
 - **Exit:** a baseline leaderboard on val (all tracks) is in the README. This is the number to beat.
 
 ### Phase 4: CI/CD
 
-- Set up the workflows in §6, the self-hosted Mac runner (give the maintainer exact setup steps), the
+- Set up the workflows in §6, the self-hosted Mac runner (with exact setup steps for me), the
   leaderboard auto-update and the protected release environment.
 - **Exit:** a dummy PR shows the full loop working: evaluation, gate, PR comment, merge and README
   update.
@@ -356,8 +366,9 @@ maintainer.
 
 1. Provenance pass (C2PA, EXIF/XMP/IPTC, vendor signatures).
 2. Open-watermark pass (SD invisible-watermark, TrustMark, WAM where decodable).
-3. `reverse-SynthID` spectral detection pass (detection code only; experimental flag; abstains on
-   unprofiled resolutions).
+3. `reverse-SynthID` spectral detection pass (experimental flag; abstains on unprofiled
+   resolutions). Only its detection files, fetched from upstream at a pinned commit, and its `.npz`
+   codebooks, downloaded at install time; never its pickles. Its license is flagged non-commercial.
 4. The best one or two downloaded pixel detectors as passes.
 5. First fusion with abstention handling, the quorum rule and calibration.
 
@@ -366,7 +377,7 @@ maintainer.
 
 ### Phase 6: Iteration loop (ongoing)
 
-For each checklist issue, highest priority first:
+For each checklist issue, in rank order (§7):
 
 1. Write the hypothesis in `EXPERIMENTS.md`.
 2. Implement it as a pass (or a fusion change), with unit tests, a license entry and a registry entry.
@@ -473,16 +484,26 @@ Anything less is described accurately and modestly in the README.
 
 ## Decision log
 
-Newest last. Decisions that change scope, money, licensing or data storage need the maintainer.
+Newest last. Decisions that change scope, money, licensing or data storage are mine.
 
 | Date | Decision | By |
 |---|---|---|
-| 2026-12-03 | License: **Apache-2.0** | maintainer |
-| 2026-12-03 | GitHub repo: **`ArthurWarlop/mpaid`, public** | maintainer |
-| 2026-12-03 | Data root: **`~/mpaid-data`**, overridable with `MPAID_DATA_ROOT` (namespaced so it cannot collide with another tool's `DATA_ROOT`) | maintainer (location), Phase 0 (variable name) |
-| 2026-12-03 | No remote mirror of the data root for now | maintainer |
-| 2026-12-03 | No AI-assistant attribution in commits, PRs or the contributor list (`CLAUDE.md` rule 13) | maintainer |
+| 2026-12-03 | License: **Apache-2.0** | me |
+| 2026-12-03 | GitHub repo: **`ArthurWarlop/mpaid`, public** | me |
+| 2026-12-03 | Data root: **`~/mpaid-data`**, overridable with `MPAID_DATA_ROOT` (namespaced so it cannot collide with another tool's `DATA_ROOT`) | me (location), Phase 0 (variable name) |
+| 2026-12-03 | No remote mirror of the data root for now | me |
+| 2026-12-03 | No AI-assistant attribution in commits, PRs or the contributor list (`CLAUDE.md` rule 13) | me |
 | 2026-12-03 | PyPI distribution name **`mpaid`** (free on PyPI when checked; not reserved) | Phase 0 |
 | 2026-12-03 | Tooling: uv, ruff (lint + format), pyright (strict on `src/`), pytest, pre-commit with tool versions from `uv.lock`; CLI on `argparse`; PyTorch in the optional `ml` extra; dev Python 3.12, CI on 3.11 and 3.12 | Phase 0 |
 | 2026-12-03 | Technique status lives in `status:*` issue labels rather than an issue-body field | Phase 0 |
-| 2026-12-03 | Branch protection as a repository ruleset on `main`: PR required (0 approvals, single maintainer), required check `ci-ok` (aggregates the CI matrix, branch must be up to date), no force-push, no deletion, no bypass actors | Phase 0 |
+| 2026-12-03 | Branch protection as a repository ruleset on `main`: PR required (0 approvals: one author), required check `ci-ok` (aggregates the CI matrix, branch must be up to date), no force-push, no deletion, no bypass actors | Phase 0 |
+| 2026-12-04 | The technique checklist's Project board is public: [MPAID technique checklist](https://github.com/users/ArthurWarlop/projects/3) | me |
+| 2026-12-04 | Licenses never rule a technique out: MPAID is non-commercial. Permissively licensed code and weights may be copied into the repo; everything else is fetched from upstream at install time and flagged (`CLAUDE.md` rule 8). No relicensing requests to authors | me |
+| 2026-12-04 | Checklist order: E first (cheapest on the reference Mac), then G x D / E (§7); techniques that need training or more than 24 GB come last | me |
+| 2026-12-04 | DINOv3 weights may be used: access was granted, and each user downloads them with their own Hugging Face access | me |
+| 2026-12-04 | MLLM passes run 8-bit on MLX (`mlx-vlm`), an optional dependency; they abstain where MLX is unavailable | me |
+| 2026-12-04 | C2PA camera signatures are reported as evidence but never lower P(AI) | me |
+| 2026-12-04 | `reverse-SynthID` stays in Phase 5, as its detection files and `.npz` codebooks only | me |
+| 2026-12-04 | A candidate below the checklist gets an issue only when a checklist item is merged or rejected | me |
+| 2026-12-04 | Pull requests merge without a manual review once `ci-ok` passes (and the merge gate, for detection changes), as rebase merges (`CLAUDE.md` rule 11) | me |
+| 2026-12-04 | Everything in the repository is written in my own voice, with no mention of a maintainer (`CLAUDE.md` rule 14) | me |

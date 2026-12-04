@@ -82,6 +82,7 @@ will make mistakes, especially on generators it has never seen and on heavily pr
 ## License
 
 Apache-2.0 (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)). Vendored code in `third_party/`
-keeps its own license. Models and datasets that MPAID downloads are not redistributed here; their
-licenses are recorded in [`registry/`](registry/), and non-commercial or research-only ones are
-flagged there.
+keeps its own license. MPAID is a non-commercial project, and some passes download code or weights
+that are non-commercial, research-only or unlicensed: they are fetched from their authors at install
+time, never redistributed here, and flagged in [`registry/`](registry/) and in every report. Check
+those flags before any commercial use.
