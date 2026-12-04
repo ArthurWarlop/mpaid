@@ -193,7 +193,10 @@ but every independent test found shows them fragile at a strict false-positive r
 - **Reported results.** AUROC Synthbuster 0.834, GenImage 0.946, Deepfake-LSUN-Bedroom 0.934, and
   0.765 on an AI-art set (self).
 - **Unseen generators and degradations.** No independent evaluation found; the comparisons in the
-  HFI and RDD papers come from the same group (Choi, Lee, Lee).
+  HFI and RDD papers come from the same group (Choi, Lee, Lee). Third-party (a competing method's
+  preprint, arXiv 2603.21619): mean AUROC 0.658 on OpenFake, 0.779 on Semi-Truths and 0.956 on
+  GenImage, with a runtime 45-60 times theirs on an A100. JPEG robustness is not measured by
+  anyone.
 - **Code and weights.** [repo](https://github.com/sungikchoi/WaRPAD) at `59f2b38` (last commit
   2026-01-14): GenImage replication scripts; DINOv2 through `torch.hub`, `pytorch_wavelets`,
   `.cuda()` hard-coded.
