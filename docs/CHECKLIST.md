@@ -3,7 +3,8 @@
 _Generated from the GitHub Issues labelled `technique` by `scripts/gen_checklist.py`; do not edit
 by hand. Status is the issue's `status:*` label. Priority follows the issue number within each
 status. See [`docs/survey/top15.md`](survey/top15.md) for the ranking and
-[`docs/PLAN.md`](PLAN.md) section 7 for the process._
+[`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on the
+[Project board](https://github.com/users/ArthurWarlop/projects/3)._
 
 15 techniques: 15 backlog.
 
