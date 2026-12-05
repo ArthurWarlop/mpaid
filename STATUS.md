@@ -8,8 +8,9 @@ _Last updated: 2026-12-05_
 19 datasets are in `registry/datasets.yaml` and the plan with sizes is
 `docs/datasets/download-plan.md`. Step 2 is done for batches A and B: 15 datasets, about 222 GB,
 are under `~/mpaid-data/raw/` and their checksums are pinned in `registry/checksums/`. Their
-manifests are in `manifests/` (281,725 images; summary in `docs/datasets/manifests.md`). **Next:
-deduplication**, while batch C waits on my logins and access requests.
+manifests are in `manifests/` (281,725 images; summary in `docs/datasets/manifests.md`), and
+duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). **Next: splits
+by generator family and source**, while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -19,7 +20,7 @@ Phase 2 steps:
       2026-12-04, downloaded 2026-12-04/05).
 - [ ] Batch C, after my logins and access requests (see "Open questions").
 - [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
-- [ ] Deduplication across all sets (exact SHA-256 and perceptual hash).
+- [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
 - [ ] Splits by generator family and source (PLAN §4.3).
 - [ ] Clean-normalized and robust tracks (needs open question 4).
 - [ ] Hard-negative slices, with the face filter.
@@ -43,6 +44,18 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-05)
+
+- Deduplicated the 15 manifests (`mpaid.data.dedupe`, `scripts/dedupe.py`). The perceptual hash
+  alone over-matches: on simple pictures (one object on a plain or dark background) unrelated
+  images, real and fake, fall within 2-4 bits. Candidate pairs within 10 bits are therefore
+  confirmed on a pixel signature (32x32 grayscale correlation >= 0.93, 8x8 colour distance <= 20),
+  which none of 12,739 cross-dataset real/fake candidate pairs passes and 66% of RRDataset's
+  social-app re-encodes pass. Uniform images (degenerate hash) are dropped.
+- Result: 594 rows dropped (578 exact copies, 57 uniform, some both), 281,131 kept; 18,121
+  clusters, none mixing real and fake, 20 spanning datasets, the largest 102 copies of one file.
+  The split step keeps each cluster in one split; prompt siblings come from `prompt_key`.
+- Signatures (327 MB) live in `$MPAID_DATA_ROOT/derived/signatures/`; `manifest.read_images`
+  reads images back from any container, which the harness will reuse.
 
 - Built the manifests of the 15 downloaded datasets (`mpaid.data.manifest`,
   `scripts/build_manifest.py`): 281,725 images, one row each with location, label, generator, real

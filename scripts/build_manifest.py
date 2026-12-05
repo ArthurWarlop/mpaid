@@ -511,7 +511,7 @@ def summary() -> None:
         "|---|---|---|---|---|---|---|",
     ]
     details: list[str] = []
-    for path in sorted(OUT.glob("*.parquet")):
+    for path in sorted(p for p in OUT.glob("*.parquet") if p.stem not in mf.NOT_DATASETS):
         rows = mf.read_manifest(path)
         real = sum(1 for r in rows if r["label"] == "real")
         errors = sum(1 for r in rows if r["error"])
