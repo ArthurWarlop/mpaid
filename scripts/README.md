@@ -8,6 +8,12 @@ Phases 1 and 2.
 `gh`); `--check` exits 1 when the committed file is out of date. Run it after opening, relabelling
 or closing a technique issue. CI takes it over in Phase 4.
 
+`build_manifest.py` writes one Parquet manifest per downloaded dataset to `manifests/<id>.parquet`:
+`list`, `build <id> | all [--workers 8]`, `summary` (rewrites `docs/datasets/manifests.md`). Each
+adapter reads the dataset as published (files, zip or tar members, Parquet or Arrow rows), labels
+every image from the dataset's own fields and hashes it (SHA-256 and a 64-bit perceptual hash);
+nothing is extracted or re-encoded. The library behind it is `mpaid.data.manifest`.
+
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are
 checked against the publisher's checksum where one exists, and `--record` pins each dataset's
