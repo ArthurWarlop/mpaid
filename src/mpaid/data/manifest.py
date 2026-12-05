@@ -47,11 +47,14 @@ HARD_NEGATIVES: Final = frozenset(
 )
 """Hard-negative categories (docs/PLAN.md section 4.6): real images easy to mistake for AI."""
 
+NOT_DATASETS: Final = frozenset({"dedupe"})
+"""Files in ``manifests/`` that are not a dataset's manifest (``dedupe.parquet``)."""
+
 PHASH_SIZE: Final = 32
 _PHASH_LOW: Final = 8
 _DRAFT_SIZE: Final = (256, 256)
-_HIGH_BIT_MODES: Final = frozenset({"I;16", "I;16B", "I;16L", "I;16N", "I", "F"})
-_DECODE_ERRORS: Final = (
+HIGH_BIT_MODES: Final = frozenset({"I;16", "I;16B", "I;16L", "I;16N", "I", "F"})
+DECODE_ERRORS: Final = (
     UnidentifiedImageError,
     Image.DecompressionBombError,
     OSError,
@@ -61,7 +64,7 @@ _DECODE_ERRORS: Final = (
 )
 
 
-def _arrow() -> tuple[Any, Any]:
+def arrow() -> tuple[Any, Any]:
     """``pyarrow`` and ``pyarrow.parquet``, imported on first use (they ship no type stubs)."""
     return importlib.import_module("pyarrow"), importlib.import_module("pyarrow.parquet")
 
@@ -175,13 +178,14 @@ def _bit_depth(im: Image.Image, data: bytes) -> int:
             return int(max(tag))  # type: ignore[arg-type]
         if isinstance(tag, int):
             return tag
-    if im.mode in _HIGH_BIT_MODES:
+    if im.mode in HIGH_BIT_MODES:
         return 32 if im.mode in {"I", "F"} else 16
     return int(getattr(im, "bits", 8))
 
 
-def _gray(im: Image.Image) -> Image.Image:
-    if im.mode in _HIGH_BIT_MODES:
+def gray_image(im: Image.Image) -> Image.Image:
+    """8-bit grayscale; high-bit-depth images are scaled by their maximum."""
+    if im.mode in HIGH_BIT_MODES:
         values = np.asarray(im, dtype=np.float64)
         top = float(values.max()) or 1.0
         scaled: NDArray[np.float64] = values * (255.0 / top)
@@ -189,6 +193,13 @@ def _gray(im: Image.Image) -> Image.Image:
     if im.mode in {"P", "PA"}:
         im = im.convert("RGBA")
     return im.convert("L")
+
+
+def rgb_image(im: Image.Image) -> Image.Image:
+    """8-bit RGB of an image Pillow can convert (palettes go through RGBA first)."""
+    if im.mode in {"P", "PA"}:
+        im = im.convert("RGBA")
+    return im.convert("RGB")
 
 
 def image_facts(data: bytes) -> ImageFacts:
@@ -202,9 +213,9 @@ def image_facts(data: bytes) -> ImageFacts:
             depth = _bit_depth(im, data)
             if fmt == "JPEG":
                 im.draft("L", _DRAFT_SIZE)
-            small = _gray(im).resize((PHASH_SIZE, PHASH_SIZE), Image.Resampling.LANCZOS)
+            small = gray_image(im).resize((PHASH_SIZE, PHASH_SIZE), Image.Resampling.LANCZOS)
             value = phash(np.asarray(small))
-    except _DECODE_ERRORS as exc:
+    except DECODE_ERRORS as exc:
         return ImageFacts(sha256=sha, bytes=len(data), error=f"{type(exc).__name__}: {exc}"[:300])
     return ImageFacts(
         sha256=sha,
@@ -256,7 +267,7 @@ def tar_names(path: Path) -> list[str]:
 
 def table_column(path: Path, column: str) -> list[str]:
     """One column of a Parquet file, as strings."""
-    _pa, pq = _arrow()
+    _pa, pq = arrow()
     return [str(v) for v in pq.read_table(path, columns=[column]).column(column).to_pylist()]
 
 
@@ -280,7 +291,7 @@ def iter_table(
     ``keep`` sees the other columns and can skip a row before its image is read. Arrow files are
     Hugging Face ``save_to_disk`` IPC streams.
     """
-    pa, pq = _arrow()
+    pa, pq = arrow()
 
     def batches() -> Iterator[Any]:
         if path.suffix == ".arrow":
@@ -299,6 +310,77 @@ def iter_table(
             if keep is None or keep(row):
                 yield index + i, row, _image_bytes(images[i].as_py())
         index += batch.num_rows
+
+
+def _image_column(schema: Any) -> str:
+    """The first column of a table schema that holds encoded images (binary or {bytes, path})."""
+    pa, _pq = arrow()
+    for f in schema:
+        kind = f.type
+        if pa.types.is_binary(kind) or pa.types.is_large_binary(kind):
+            return str(f.name)
+        if pa.types.is_struct(kind) and kind.get_field_index("bytes") >= 0:
+            return str(f.name)
+    raise ValueError("no image column in table")
+
+
+def _table_rows(path: Path, wanted: set[int]) -> dict[int, bytes | None]:
+    pa, pq = arrow()
+    out: dict[int, bytes | None] = {}
+    if path.suffix == ".arrow":
+        offset = 0
+        with pa.memory_map(str(path)) as source:
+            reader = pa.ipc.open_stream(source)
+            column = _image_column(reader.schema)
+            for batch in reader:
+                images = batch.column(column)
+                for row in wanted:
+                    if offset <= row < offset + batch.num_rows:
+                        out[row] = _image_bytes(images[row - offset].as_py())
+                offset += batch.num_rows
+        return out
+    parquet = pq.ParquetFile(path)
+    column = _image_column(parquet.schema_arrow)
+    start = 0
+    for group in range(parquet.num_row_groups):
+        size = int(parquet.metadata.row_group(group).num_rows)
+        rows = [r for r in wanted if start <= r < start + size]
+        if rows:
+            images = parquet.read_row_group(group, columns=[column]).column(column)
+            for row in rows:
+                out[row] = _image_bytes(images[row - start].as_py())
+        start += size
+    return out
+
+
+def read_images(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[bytes | None]:
+    """The encoded bytes of manifest ``rows`` of one dataset, read from ``root`` (its raw dir).
+
+    Rows are grouped by container, so each archive is opened once; a tar is read as one stream.
+    ``None`` where an image is missing.
+    """
+    by_container: dict[str, list[int]] = {}
+    for index, row in enumerate(rows):
+        by_container.setdefault(str(row["container"]), []).append(index)
+    out: list[bytes | None] = [None] * len(rows)
+    for container, indices in by_container.items():
+        path = root / container
+        first = rows[indices[0]]
+        if first["row"] is not None:
+            found_rows = _table_rows(path, {int(rows[i]["row"]) for i in indices})
+            for i in indices:
+                out[i] = found_rows.get(int(rows[i]["row"]))
+        elif first["member"] is not None:
+            members = {str(rows[i]["member"]) for i in indices}
+            reader = iter_zip if zipfile.is_zipfile(path) else iter_tar
+            found = dict(reader(path, keep=members.__contains__))
+            for i in indices:
+                out[i] = found.get(str(rows[i]["member"]))
+        else:
+            data = path.read_bytes() if path.is_file() else None
+            for i in indices:
+                out[i] = data
+    return out
 
 
 # --- Parallel hashing ---------------------------------------------------------------------------
@@ -329,7 +411,7 @@ def map_ordered(
 
 
 def _schema() -> Any:
-    pa, _pq = _arrow()
+    pa, _pq = arrow()
     return pa.schema(
         [
             ("image_id", pa.string()),
@@ -408,7 +490,7 @@ def write_manifest(
     ``metadata`` goes into the file's key-value metadata (for example the manifest version and
     the digest of the registry checksums the images were verified against).
     """
-    pa, pq = _arrow()
+    pa, pq = arrow()
     ordered = sorted(
         rows,
         key=lambda r: (r["container"], r["member"] or "", -1 if r["row"] is None else r["row"]),
@@ -424,14 +506,14 @@ def write_manifest(
 
 def manifest_metadata(path: Path) -> dict[str, str]:
     """The key-value metadata :func:`write_manifest` stored."""
-    _pa, pq = _arrow()
+    _pa, pq = arrow()
     raw: dict[bytes, bytes] = pq.read_schema(path).metadata or {}
     return {k.decode(): v.decode() for k, v in raw.items()}
 
 
 def read_manifest(path: Path) -> list[dict[str, Any]]:
     """The rows of a manifest, with ``attrs`` parsed back into a dict."""
-    _pa, pq = _arrow()
+    _pa, pq = arrow()
     rows: list[dict[str, Any]] = pq.read_table(path).to_pylist()
     for row in rows:
         row["attrs"] = json.loads(row["attrs"] or "{}")

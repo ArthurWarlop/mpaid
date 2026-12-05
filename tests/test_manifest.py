@@ -195,7 +195,9 @@ REPO = Path(__file__).resolve().parent.parent
 
 
 @pytest.mark.parametrize(
-    "path", sorted((REPO / "manifests").glob("*.parquet")), ids=lambda p: p.stem
+    "path",
+    sorted(p for p in (REPO / "manifests").glob("*.parquet") if p.stem not in mf.NOT_DATASETS),
+    ids=lambda p: p.stem,
 )
 def test_committed_manifests_are_consistent(path: Path) -> None:
     """Each manifest names its dataset, matches the pinned checksums and has valid rows."""
@@ -217,3 +219,48 @@ def test_committed_manifests_are_consistent(path: Path) -> None:
         assert row["label"] in mf.LABELS
         assert row["hard_negative"] is None or row["hard_negative"] in mf.HARD_NEGATIVES
         assert row["generator"] is None or row["label"] == "fake"
+
+
+def test_read_images_gets_bytes_back_from_every_kind_of_container(tmp_path: Path) -> None:
+    pa = importlib.import_module("pyarrow")
+    pq = importlib.import_module("pyarrow.parquet")
+    (tmp_path / "dir").mkdir()
+    (tmp_path / "dir" / "a.jpg").write_bytes(b"file-a")
+    with zipfile.ZipFile(tmp_path / "z.zip", "w") as archive:
+        archive.writestr("x/1.png", b"zip-1")
+        archive.writestr("x/2.png", b"zip-2")
+    with tarfile.open(tmp_path / "t.tar.gz", "w:gz") as archive:
+        for name, data in {"y/1.png": b"tar-1", "y/2.png": b"tar-2"}.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(data)
+            archive.addfile(info, io.BytesIO(data))
+    table = pa.table({"id": [0, 1, 2], "image": [{"bytes": b"pq-0"}, {"bytes": b"pq-1"}, None]})
+    pq.write_table(table, tmp_path / "p.parquet", row_group_size=1)
+    plain = pa.table({"image": [b"ar-0", b"ar-1"]})
+    with (
+        pa.OSFile(str(tmp_path / "a.arrow"), "wb") as sink,
+        pa.ipc.new_stream(sink, plain.schema) as writer,
+    ):
+        writer.write_table(plain)
+
+    def loc(container: str, member: str | None = None, row: int | None = None) -> dict[str, Any]:
+        return {"container": container, "member": member, "row": row}
+
+    rows = [
+        loc("z.zip", member="x/2.png"),
+        loc("p.parquet", row=1),
+        loc("dir/a.jpg"),
+        loc("t.tar.gz", member="y/2.png"),
+        loc("a.arrow", row=0),
+        loc("p.parquet", row=2),
+        loc("z.zip", member="x/missing.png"),
+    ]
+    assert mf.read_images(tmp_path, rows) == [
+        b"zip-2",
+        b"pq-1",
+        b"file-a",
+        b"tar-2",
+        b"ar-0",
+        None,
+        None,
+    ]
