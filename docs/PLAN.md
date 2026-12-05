@@ -139,8 +139,9 @@ Image data lives in a data root outside the repo: `$MPAID_DATA_ROOT`, default `~
 resolved by `mpaid.paths.data_root()`. There is no remote mirror for now (decision log); a private
 Hugging Face dataset or S3/R2 bucket can be added later, for datasets whose terms allow it, without
 changing the layout. The repo stores only **manifests** (Parquet: image id, relative path, SHA-256,
-perceptual hash, label, generator, source, split, track flags) and download scripts. Downloads must
-be resumable and checksum-verified.
+perceptual hash, label, generator, source, split, track flags) and download scripts. Manifests live
+in `manifests/<dataset>.parquet`, one per dataset; the columns are `mpaid.data.manifest.COLUMNS`.
+Downloads must be resumable and checksum-verified.
 
 Proposed layout of the data root (Phase 2 finalizes it):
 
@@ -420,6 +421,7 @@ several releases.
 │   ├── datasets/           # one datasheet per dataset (Phase 2)
 │   └── archive/            # PROJECT_PROMPT.md, the original brief
 ├── registry/               # datasets.yaml models.yaml papers.yaml repos.yaml
+├── manifests/              # one Parquet manifest per dataset (Phase 2)
 ├── src/mpaid/
 │   ├── passes/             # one module per pass + base.py (the pass contract)
 │   ├── fusion/             # stacker, calibration, quorum, tri-state

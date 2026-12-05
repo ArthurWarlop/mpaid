@@ -7,8 +7,9 @@ _Last updated: 2026-12-05_
 **Phase 2 (datasets) is in progress.** Step 1, the inventory and download plan, is done:
 19 datasets are in `registry/datasets.yaml` and the plan with sizes is
 `docs/datasets/download-plan.md`. Step 2 is done for batches A and B: 15 datasets, about 222 GB,
-are under `~/mpaid-data/raw/` and their checksums are pinned in `registry/checksums/`. **Next:
-manifests and deduplication**, while batch C waits on my logins and access requests.
+are under `~/mpaid-data/raw/` and their checksums are pinned in `registry/checksums/`. Their
+manifests are in `manifests/` (281,725 images; summary in `docs/datasets/manifests.md`). **Next:
+deduplication**, while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -17,7 +18,8 @@ Phase 2 steps:
 - [x] Batches A and B on disk, their SHA256SUMS pinned in `registry/checksums/` (approved
       2026-12-04, downloaded 2026-12-04/05).
 - [ ] Batch C, after my logins and access requests (see "Open questions").
-- [ ] Manifests (Parquet) and deduplication across all sets.
+- [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
+- [ ] Deduplication across all sets (exact SHA-256 and perceptual hash).
 - [ ] Splits by generator family and source (PLAN §4.3).
 - [ ] Clean-normalized and robust tracks (needs open question 4).
 - [ ] Hard-negative slices, with the face filter.
@@ -41,6 +43,22 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-05)
+
+- Built the manifests of the 15 downloaded datasets (`mpaid.data.manifest`,
+  `scripts/build_manifest.py`): 281,725 images, one row each with location, label, generator, real
+  source, hard-negative category, prompt key, SHA-256 and a 64-bit perceptual hash (bit-identical to
+  `imagehash.phash` on the images I compared). Every image decoded; OpenFake's published per-image
+  SHA-256 all matched.
+- Exact duplicates: 281,147 distinct files; 316 groups of identical bytes, none with conflicting
+  labels, 2 across datasets (ImageNet photos in both GenImage and OpenFake). Within datasets:
+  Community Forensics 268, OpenFake 255, RRDataset 39, Hypersim 9, Synthbuster 4, DomainNet 1.
+  Deduplication is the next step.
+- Corrections from the data: RRDataset's test set has 50,999 images (the plan estimated about
+  59,000); So-Fake-OOD's three shards hold 2,233 fully synthetic images; EvalGEN's `Flux` folder
+  does not say which FLUX model (`flux.1`).
+- Added `pyarrow` as a dependency (imported only where manifests are read or written), and exempted
+  `manifests/*.parquet` from the 1 MB large-file hook (OpenFake's manifest is 7.4 MB; all 15 are
+  19 MB).
 
 - Downloaded batches A and B overnight: 15 datasets, about 222 GB, 3,500+ files. Every file
   matched its publisher's checksum where one is published (Hugging Face SHA-256, Zenodo and
