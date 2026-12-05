@@ -1,20 +1,21 @@
 # Status
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-05_
 
 ## Current phase
 
 **Phase 2 (datasets) is in progress.** Step 1, the inventory and download plan, is done:
 19 datasets are in `registry/datasets.yaml` and the plan with sizes is
-`docs/datasets/download-plan.md`. Step 2 is under way: `scripts/download.py` is fetching batches A
-and B (about 215 GB; the line gives about 8-10 MB/s). **Next: record their checksums.**
+`docs/datasets/download-plan.md`. Step 2 is done for batches A and B: 15 datasets, about 222 GB,
+are under `~/mpaid-data/raw/` and their checksums are pinned in `registry/checksums/`. **Next:
+manifests and deduplication**, while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
 - [x] Inventory and download plan (`docs/datasets/download-plan.md`, `registry/datasets.yaml`).
 - [x] Resumable, checksum-verified downloader (`mpaid.data.download`, `scripts/download.py`).
-- [ ] Batches A and B on disk, their SHA256SUMS pinned in `registry/checksums/` (approved
-      2026-12-04; downloading).
+- [x] Batches A and B on disk, their SHA256SUMS pinned in `registry/checksums/` (approved
+      2026-12-04, downloaded 2026-12-04/05).
 - [ ] Batch C, after my logins and access requests (see "Open questions").
 - [ ] Manifests (Parquet) and deduplication across all sets.
 - [ ] Splits by generator family and source (PLAN §4.3).
@@ -39,7 +40,18 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-04)
+## Last session (2026-12-05)
+
+- Downloaded batches A and B overnight: 15 datasets, about 222 GB, 3,500+ files. Every file
+  matched its publisher's checksum where one is published (Hugging Face SHA-256, Zenodo and
+  Google Cloud MD5); DomainNet, FiveK and Hypersim publish none, so their first-download SHA-256
+  is what is pinned.
+- RRDataset's Zenodo transfer stalled once at 0.5 GB (curl's two-minute low-speed limit tripped);
+  rerunning the fetch resumed it from the partial file.
+- FiveK's 800 expert-C TIFFs came to 41.5 GB, not the estimated 35 GB; the registry and the plan
+  now say so.
+
+## Earlier session (2026-12-04)
 
 - Phase 2, step 1: checked about 40 candidate datasets on their own pages and APIs (Hugging Face
   file lists and Parquet footers, Zenodo records, landing pages). Kept 19: 6 pools of 2025-26
@@ -95,7 +107,7 @@ None.
 ## Open questions
 
 0. **Dataset downloads** (`docs/datasets/download-plan.md`, "Decisions for me" and batch C):
-   batches A and B are approved (2026-12-04). Still open: Wikimedia Commons phone photos; and,
+   batches A and B are approved (2026-12-04) and downloaded. Still open: Wikimedia Commons phone photos; and,
    for batch C, `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
    the RAISE form and a Kaggle token.
 

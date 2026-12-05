@@ -31,7 +31,7 @@ entries:
     gating: none
     size: >-
       core/test: 67.7 GB, 91,397 images in 13 Parquet shards of about 5.2 GB (whole repo 3.97 TB)
-    sha256: {}
+    sha256: {registry/checksums/openfake-core-v2.sha256: 4137bfa9a69ecd1a9ef2c5363f6b8da62edc95130f5fcdc5f1f11245692625f2}
     generators: [gpt-image-1.5, gpt-image-2, nano-banana-pro, midjourney-7, flux.2-klein-9b,
       z-image-turbo, seedream-v5.0, recraft-v2, recraft-v3, ideogram-2.0, ernie-image,
       ernie-image-turbo, illustrious fine-tunes, lumina, aurora,
@@ -53,7 +53,7 @@ entries:
     license_flags: [non-commercial]
     gating: none
     size: 134.9 GB, 100,603 images in 46 Parquet shards of about 2.9 GB
-    sha256: {}
+    sha256: {registry/checksums/so-fake-ood-v3.sha256: c3da0f529f22fc221d864cf673018fc9fcfd62f93c53db03029a3fadc0f58105}
     generators: [FLUX.1-pro, FLUX.2, GPT-4o, GPT-image-1.5, GPT-image-2, Imagen 3, Imagen 4,
       Seedream 3.0, Seedream 4.5, nano-banana, nano-banana-2, Ideogram 2, Ideogram 3, Recraft v3,
       HiDream]
@@ -123,7 +123,7 @@ entries:
     size: >-
       268.7 GB in one tar per model; Nano-Banana 6.7 GB, Nano-Banana-2 7.65 GB, Nano-Banana-Pro 7.48
       GB (4,320 images each)
-    sha256: {}
+    sha256: {registry/checksums/t2i-corebench-images.sha256: 2f38c3f96bc2c22eb7caa2ae776b90d2c52958fdbc22b585644fb3569bccbc8c}
     generators: [Nano-Banana, Nano-Banana-2, Nano-Banana-Pro, "20+ other models, not planned"]
     real_sources: []
     contamination: []
@@ -139,7 +139,7 @@ entries:
     license: Apache-2.0
     gating: none
     size: 14.54 GB, one zip, about 55,300 images (11,060 per generator)
-    sha256: {}
+    sha256: {registry/checksums/evalgen.sha256: 16067f75364209e59a9e49f0c9b2523100e2235bb6d61708e22c2430b8a63ce9}
     generators: [FLUX, GoT, Infinity, NOVA, OmniGen]
     real_sources: []
     contamination: [Built by the DDA authors (#14) to evaluate DDA; not in its training data]
@@ -158,7 +158,7 @@ entries:
     license_flags: [non-commercial, copyleft]
     gating: none
     size: 206.2 GB, 51,836 images in 413 Parquet files; subset 16.5 GB, 27,860 images (222 files)
-    sha256: {}
+    sha256: {registry/checksums/community-forensics-eval.sha256: 245a42a6e2432c3dcfdf2e678be4440edaac5da385c1141007989c326abc6795}
     generators: [DALL-E 2, DALL-E 3, Firefly Image 2, Firefly Image 3, Ideogram v1, Ideogram v2,
       Imagen 3, Midjourney v5.2, Midjourney v6.1, FLUX.1-dev, FLUX.1-schnell,
       and 10 open or older generators not planned]
@@ -180,7 +180,7 @@ entries:
     license_flags: [non-commercial, copyleft]
     gating: none
     size: 12.37 GB, one zip, 9,000 PNG (0.09-2.16 GB per generator folder)
-    sha256: {}
+    sha256: {registry/checksums/synthbuster.sha256: 337dfa1e80d5a37d79538a50d26fb47725c33f7e34762b3d82944b6d94ca0173}
     generators: [DALL-E 2, DALL-E 3, Firefly, Midjourney v5, SD 1.3, SD 1.4, SD 2, SDXL, GLIDE]
     real_sources: []
     contamination: []
@@ -213,7 +213,7 @@ entries:
     license_flags: [non-commercial, copyleft, custom]
     gating: none
     size: "data/test/SD1.4: 3.56 GB, 6,000 fake + 6,000 ImageNet-val real (mirror total 655 GB)"
-    sha256: {}
+    sha256: {registry/checksums/genimage-sd14-test.sha256: fb0ba5127914145661f90b4164550e6ae77e63241d4fadcea2fbc028467d64c3}
     generators: [Stable Diffusion v1.4]
     real_sources: [ImageNet validation]
     contamination: ["seen by CuRe, SimLBR, OmniAID and most baselines (GenImage SD v1.4)"]
@@ -237,7 +237,7 @@ entries:
     gating: none
     size: >-
       4.85 GB: val 10,000 images (3.19 GB), val-hard 2,500 (0.80 GB), test-public 2,500 (0.85 GB)
-    sha256: {}
+    sha256: {registry/checksums/ntire-2026-robust-aigi.sha256: f5d0a2d8c81df6963527d8ebbabd4db878b2d071411bf4488128688d13790c6b}
     generators: ["42 generators released 2022-26 (report T7), no per-image labels"]
     real_sources: [CC12M, CommonPool, RedCaps]
     contamination: [Challenge teams and FeatDistill (training split; none in the checklist)]
@@ -254,7 +254,7 @@ entries:
     license_flags: [custom]
     gating: none
     size: test 20.12 GB; original train/val 2.16 GB
-    sha256: {}
+    sha256: {registry/checksums/rrdataset.sha256: d8265cf0c658fd9876a6359b38d471c6b01b404d5751981150524608532f40b2}
     generators: ["SD 3.5-L, FLUX.1, DALL-E 3, SD 1.x, Midjourney (paper; no labels)"]
     real_sources: [news-agency and other photos (paper)]
     contamination: [The authors' retrained detectors used train/val; MPAID uses the test split]
@@ -274,7 +274,7 @@ entries:
     license_flags: [copyleft]
     gating: none
     size: 3,640 final.jpg, 16.4 GB; planned 1,000 (about 4.5 GB)
-    sha256: {}
+    sha256: {registry/checksums/hdrplus-final.sha256: 201b22263ba17c8e223b91af1c265d7a4e9bd24d088213e31acfe6352f12b6ca}
     generators: []
     real_sources: ["Nexus and Pixel phones, 2014-16, HDR+ multi-frame merge"]
     contamination: []
@@ -290,8 +290,8 @@ entries:
     license: "Adobe and Adobe+MIT research licenses (per image, legal/*.txt): research only"
     license_flags: [research-only, non-commercial, custom]
     gating: none
-    size: 800 expert-C TIFFs (31-61 MB each), about 35 GB
-    sha256: {}
+    size: 800 expert-C TIFFs (31-61 MB each), 41.5 GB
+    sha256: {registry/checksums/mit-adobe-fivek.sha256: 0efb72eecdc47adf64e72483efe4fd3d1b9e74a466e6574e8f04f1973c5c3e1e}
     generators: []
     real_sources: [DSLR photos retouched by a professional (expert C)]
     contamination: []
@@ -309,7 +309,7 @@ entries:
     license_flags: [research-only, no-redistribution, custom]
     gating: none
     size: clipart 1.27 GB (48,129), painting 3.68 GB (72,266); planned 1,500 + 1,000 images
-    sha256: {}
+    sha256: {registry/checksums/domainnet-art.sha256: c46e4892fc66e0e1438d90c94932282d6944996b7c710763f243027b1aed0397}
     generators: []
     real_sources: ["clipart and paintings made by people, collected before 2019"]
     contamination: []
@@ -327,7 +327,7 @@ entries:
     size: >-
       1.9 TB in full; planned 1,500 preview JPEGs (about 0.5 GB, read by HTTP range from the scene
       zips)
-    sha256: {}
+    sha256: {registry/checksums/hypersim.sha256: 70f5b3e331f1406ac25183fed4e8b0c0ead9dc953f002be1c6e49217bdb2f474}
     generators: []
     real_sources: [photorealistic path-traced indoor renders (V-Ray)]
     contamination: []
@@ -343,7 +343,7 @@ entries:
     license_flags: [research-only, custom]
     gating: click-through
     size: 6.47 GB tar (66k+ Android screens); planned 1,500 kept (about 0.5 GB)
-    sha256: {}
+    sha256: {registry/checksums/rico.sha256: 7a6ca37a2ab8be790ab8521826069371147874c45555987c91d2f758283e6226}
     generators: []
     real_sources: ["Android app screenshots, 2017"]
     contamination: []
@@ -360,7 +360,7 @@ entries:
     license_flags: [custom]
     gating: none
     size: one test shard of about 0.5 GB (about 5,000 pages); planned 2,000 pages
-    sha256: {}
+    sha256: {registry/checksums/rvl-cdip-redact.sha256: e0b32fb31a4d563767ebe00a63435f37ca046c673f36f1569316dbac9b3e03df}
     generators: []
     real_sources: [scanned business documents (IIT-CDIP)]
     contamination: []

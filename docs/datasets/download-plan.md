@@ -64,8 +64,8 @@ No login needed. These can start as soon as the downloaders exist (next step).
 | `openfake-core-v2` | the other 10 test shards | 52.1 GB | 52.1 GB | about 70,300 | Rows are mixed across shards, so the rare frontier generators (about 19 Nano Banana Pro and 41 GPT-Image-2 images per shard) need all 13 |
 | `community-forensics-eval` | the 222 files of the 11 commercial generators, with their LAION reals | 16.5 GB | 16.5 GB | 27,860 | 2023-24 commercial generators with per-image labels: the natural `calib` pool |
 | `rrdataset` | the test archive | 20.1 GB | 20.1 GB | about 59,000 (estimate) | The only re-digitization (print-scan, photographed screens) in the plan |
-| `mit-adobe-fivek` | expert C TIFFs of 800 images without people | about 35 GB | about 35 GB | 800 | Professionally retouched photos, kept as published (16-bit) |
-| **Total** | | **about 124 GB** | **about 124 GB** | **about 158,000** | |
+| `mit-adobe-fivek` | expert C TIFFs of 800 images without people | 41.5 GB | 41.5 GB | 800 | Professionally retouched photos, kept as published (16-bit) |
+| **Total** | | **about 130 GB** | **about 130 GB** | **about 158,000** | |
 
 ## Batch C: needs my login, an access request or a form
 
@@ -83,7 +83,7 @@ Google Drive copy posted in an issue is not endorsed by the authors and is not u
 
 ## Totals and disk
 
-- All three batches: about 277 GB transferred and about 260 GB kept under `~/mpaid-data/raw/`.
+- All three batches: about 283 GB transferred and about 266 GB kept under `~/mpaid-data/raw/`.
 - The clean-normalized and robust copies of `val` and `test_sealed` add an estimated 60-80 GB
   under `derived/`.
 - This Mac has about 568 GiB free, so the plan fits with room for model weights.
