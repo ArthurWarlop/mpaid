@@ -26,6 +26,12 @@ siblings together, and writes `manifests/splits.parquet` and `docs/datasets/spli
 harness file: changing its rules bumps the benchmark version (`CLAUDE.md` rule 2). The library
 behind it is `mpaid.data.splits`.
 
+`face_filter.py` (needs the `data` extra: `uv sync --extra data`) checks every image of the photo
+sets that may show private individuals (HDR+, FiveK) with the YuNet face detector: `fetch-model`,
+`run [--workers 8]` (writes `manifests/faces.parquet` and `docs/datasets/faces.md`), and `sheet`
+for contact sheets to check it by eye, written outside the repository. `make_splits.py` excludes
+every image with a face. The library behind it is `mpaid.data.faces`.
+
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are
 checked against the publisher's checksum where one exists, and `--record` pins each dataset's

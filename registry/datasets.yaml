@@ -273,15 +273,16 @@ entries:
     license: CC-BY-SA-4.0
     license_flags: [copyleft]
     gating: none
-    size: 3,640 final.jpg, 16.4 GB; planned 1,000 (about 4.5 GB)
-    sha256: {registry/checksums/hdrplus-final.sha256: 201b22263ba17c8e223b91af1c265d7a4e9bd24d088213e31acfe6352f12b6ca}
+    size: 3,640 final.jpg, 16.4 GB; 2,000 kept (about 9 GB; 1,000 more added 2026-12-06)
+    sha256: {registry/checksums/hdrplus-final.sha256: d6573580f3c8a87684109f93a5268060ca885109f51c9a3eae6aefc25df1a67a}
     generators: []
     real_sources: ["Nexus and Pixel phones, 2014-16, HDR+ multi-frame merge"]
     contamination: []
     notes: >-
       Computational photography (category a). Subjects include the authors' friends and family:
-      images with a detected face are dropped (rule 9). No public portrait-mode or night-mode set
-      was found.
+      images with a detected face are excluded by the face filter (docs/datasets/faces.md, rule 9),
+      about 40% of them, which is why 2,000 bursts are fetched. No public portrait-mode or
+      night-mode set was found.
 
   - id: mit-adobe-fivek
     name: MIT-Adobe FiveK (expert C)
@@ -298,7 +299,9 @@ entries:
     notes: >-
       Edited and retouched photos (category b). The 1,341 images tagged 'person(s)' and the 366
       tagged 'unknown' are skipped; the 800 are a seed-0 sample of the rest
-      (scripts/sources/mit-adobe-fivek.txt). 16-bit ProPhoto TIFFs are kept as published in raw/;
+      (scripts/sources/mit-adobe-fivek.txt). The face filter (docs/datasets/faces.md) also
+      excludes the images of this sample in which it finds a face. 16-bit ProPhoto TIFFs are kept
+      as published in raw/;
       the 8-bit sRGB conversion belongs to the derived tracks.
 
   - id: domainnet-art

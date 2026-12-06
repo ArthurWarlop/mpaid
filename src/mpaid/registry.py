@@ -27,6 +27,8 @@ MODEL_FORMATS: Final = frozenset({"safetensors", "pickle", "onnx", "other"})
 REPO_USAGE: Final = frozenset({"reference", "wrapped", "vendored"})
 FAMILIES: Final = frozenset(f.value for f in Family)
 PAPER_TOPICS: Final = FAMILIES | {"fusion", "benchmark", "dataset", "survey", "backbone"}
+MODEL_FAMILIES: Final = FAMILIES | {"data-tool"}
+"""A model is a pass family, or ``data-tool`` when it only helps build the data."""
 
 _ID: Final = re.compile(r"[a-z0-9][a-z0-9._-]*")
 _SHA256: Final = re.compile(r"[0-9a-f]{64}")
@@ -139,7 +141,7 @@ SCHEMAS: Final[Mapping[str, Mapping[str, tuple[Check, bool]]]] = {
         "size": (_non_empty_str, True),
         "sha256": (_sha256_map, True),
         "format": (_one_of(MODEL_FORMATS), True),
-        "family": (_one_of(FAMILIES), True),
+        "family": (_one_of(MODEL_FAMILIES), True),
         "trained_on": (_string_list, True),
         "backbone": (_non_empty_str, False),
         "paper": (_identifier, False),

@@ -175,14 +175,16 @@ def test_the_committed_splits_match_their_inputs_and_rules() -> None:
     )
     inputs = {p.stem: mf.sha256_file(p) for p in manifests}
     inputs["dedupe"] = mf.sha256_file(REPO / "manifests" / "dedupe.parquet")
+    inputs["faces"] = mf.sha256_file(REPO / "manifests" / "faces.parquet")
     assert json.loads(meta["inputs"]) == inputs, "inputs changed: rerun `make_splits.py run`"
 
-    rows = _read(path, ["split", "role", "family", "group"])
+    rows = _read(path, ["split", "role", "family", "group", "excluded_by"])
     assert len(rows) == sum(len(_read(p, ["label"])) for p in manifests)
     per_group: dict[int, set[str]] = collections.defaultdict(set)
     for row in rows:
         assert row["split"] in sp.SPLITS
         assert row["role"] in sp.ROLES
+        assert (row["split"] == "excluded") == (row["excluded_by"] in {"duplicate", "face"})
         if row["split"] != "excluded":
             per_group[row["group"]].add(row["split"])
         if row["split"] in FIT:

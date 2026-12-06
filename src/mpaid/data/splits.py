@@ -22,7 +22,8 @@ Images are split by generator family and by real-image source, never at random:
   not dominate and ``val`` stays near its 20-40k target. Real images of the main pool are then
   taken in proportion to their availability until they match the fakes of the same split.
   Groups not taken go to ``reserve``: deduplicated images that this benchmark version does not
-  use. Images dropped by deduplication are ``excluded``.
+  use. Images dropped by deduplication or the face filter (``mpaid.data.faces``) are
+  ``excluded``.
 
 Everything here is a split definition, part of the benchmark: changing it is a harness change
 (``CLAUDE.md`` rule 2) and bumps ``mpaid.benchmark.VERSION``.

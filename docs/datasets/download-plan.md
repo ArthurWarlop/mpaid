@@ -50,12 +50,16 @@ No login needed. These can start as soon as the downloaders exist (next step).
 | `evalgen` | the zip | 14.5 GB | 14.5 GB | about 55,300 |
 | `synthbuster` | the zip | 12.4 GB | 12.4 GB | 9,000 |
 | `genimage-sd14-test` | data/test/SD1.4 | 3.6 GB | 3.6 GB | 12,000 |
-| `hdrplus-final` | 1,000 final.jpg | 4.5 GB | 4.5 GB | 1,000 |
+| `hdrplus-final` | 1,000 final.jpg (2,000 since 2026-12-06, see below) | 4.5 GB | 4.5 GB | 1,000 |
 | `domainnet-art` | clipart and painting zips | 5.0 GB | 0.5 GB | 2,500 |
 | `rico` | unique_uis.tar.gz | 6.5 GB | 0.5 GB | 1,500 |
 | `hypersim` | preview JPEGs, by range read | 0.5 GB | 0.5 GB | 1,500 |
 | `rvl-cdip-redact` | one test shard | 0.5 GB | 0.2 GB | 2,000 |
 | **Total** | | **91.8 GB** | **75.3 GB** | **about 131,700** |
+
+On 2026-12-06 HDR+ grew to 2,000 bursts (about 9 GB): the face filter excludes about 40% of its
+photos (`faces.md`), which left too few for its false-positive slice. The first 1,000 are
+unchanged; the totals above are as approved.
 
 ## Batch B: over 20 GB in one go (I approved it on 2026-12-04, `CLAUDE.md` rule 11)
 
