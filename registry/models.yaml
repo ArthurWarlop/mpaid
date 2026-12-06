@@ -14,7 +14,7 @@
 #               A pickle checkpoint needs this before it is ever loaded (rule 10).
 #   format      safetensors | pickle | onnx | other
 #   family      provenance | watermark | forensic | artifact | frequency | reconstruction |
-#               vfm | zero_shot | mllm
+#               vfm | zero_shot | mllm; or data-tool, for a model that only helps build the data
 #   trained_on  datasets the model was trained on: the contamination ledger (docs/PLAN.md 4.3)
 # Optional:
 #   license_flags  any of: non-commercial, research-only, no-redistribution, copyleft, custom
@@ -23,4 +23,20 @@
 #   repo        id in repos.yaml
 #   notes       free text
 schema_version: 1
-entries: []
+entries:
+  - id: yunet-2026may
+    name: YuNet face detector (OpenCV Zoo, dynamic input)
+    url: https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet
+    version: opencv_zoo commit eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4
+    license: MIT
+    gating: none
+    size: 229.7 kB
+    sha256: {face_detection_yunet_2026may.onnx: ebafce4e3c118d6554634be5c27ab333b4c047a9a8c3faf1d7cf93101c22f0f0}
+    format: onnx
+    family: data-tool
+    trained_on: [WIDER FACE]
+    notes: >-
+      Used only by the face filter (mpaid.data.faces, scripts/face_filter.py), which excludes
+      photos with a detected face from HDR+ and FiveK (CLAUDE.md rule 9); never a detection pass.
+      Fetched at install time into the data root, checked against the SHA-256 above. Re-export of
+      face_detection_yunet_2023mar.onnx with dynamic input size, for OpenCV 5.

@@ -11,8 +11,9 @@ are under `~/mpaid-data/raw/` and their checksums are pinned in `registry/checks
 manifests are in `manifests/` (281,725 images; summary in `docs/datasets/manifests.md`), and
 duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
 generator family and source are in `manifests/splits.parquet` (`docs/datasets/splits.md`, benchmark
-0.1.0). **Next: hard-negative slices with the face filter**, or the clean and robust tracks once
-open question 4 is decided, while batch C waits on my logins and access requests.
+0.2.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`).
+**Next: the clean and robust tracks** once open question 4 is decided, or datasheets, while batch C
+waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -26,7 +27,8 @@ Phase 2 steps:
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
       redone when batch C lands.
 - [ ] Clean-normalized and robust tracks (needs open question 4).
-- [ ] Hard-negative slices, with the face filter.
+- [x] Hard-negative slices, with the face filter (`scripts/face_filter.py`); FiveK is below 500
+      per split (open question 6).
 - [ ] Datasheets, the leakage test, split statistics; freeze benchmark v1.0.0.
 
 Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top15.md` on
@@ -47,6 +49,22 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-06)
+
+- Face filter for the photo sets that may show private individuals (`mpaid.data.faces`,
+  `scripts/face_filter.py`, rule 9): YuNet (MIT, `registry/models.yaml` `yunet-2026may`, fetched
+  into the data root and checked by SHA-256) at long sides 2048, 640 and 320 px, score >= 0.6.
+  It found faces in 793 of 2,000 HDR+ photos and 163 of 800 FiveK photos. These photos and their
+  near duplicates (958 rows) are excluded from every split; the files stay in the data root.
+  Contact sheets of the kept photos show no visible face at thumbnail size. People seen from
+  behind or far away remain. Many FiveK hits are false positives (animal faces, statues).
+- HDR+ grew from 1,000 to 2,000 bursts (4.5 GB more; the first 1,000 are unchanged) so that its
+  slice stays above 500 per split after the filter: 607 in `val`, 598 in `test_sealed`. FiveK's
+  retouched-photo slice is now 306 and 331, below the 500 the merge gate uses (open question 6).
+- Benchmark 0.2.0 (split membership changed). Hard negatives in `val`: 4,607, in six categories.
+  `phone-photo` waits on batch C or Wikimedia Commons.
+- OpenCV (`opencv-python-headless`, Apache-2.0) is in the new `data` extra, imported only by
+  the face filter.
+
 
 - Assigned splits (`mpaid.data.splits`, `scripts/make_splits.py`), benchmark version 0.1.0
   (`mpaid.benchmark.VERSION`; versions stay 0.x until the Phase 2 freeze at 1.0.0). Generator
@@ -146,11 +164,12 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2: hard-negative slices with the face filter (HDR+ needs it), then the clean and robust
-   tracks once open question 4 is decided; datasheets and the leakage test before freezing 1.0.0.
-2. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
+1. Phase 2: the clean and robust tracks once open question 4 is decided; datasheets and the
+   leakage test before freezing 1.0.0.
+2. Open question 6 (FiveK top-up) and the `phone-photo` slice (batch C or Wikimedia Commons).
+3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
-3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
+4. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
    (`uv run python scripts/gen_checklist.py`) and the issue for the next rank of `top15.md`.
@@ -183,6 +202,11 @@ None.
 5. **Evaluation-only data for calibration.** Can the stacker or a calibrator be fitted on data
    whose terms say "evaluation only" (Deepfake-Eval-2024) or "research and educational use, no
    redistribution" (NTIRE 2026)?
+6. **More FiveK photos?** After the face filter, the retouched-photo slice has 306 images in
+   `val` and 331 in `test_sealed`, below the 500 the merge gate needs for a slice. Another 1,200
+   expert-C TIFFs without person tags (about 62 GB, over the 20 GB limit) would bring it to about
+   500 per split. The alternative is to report retouched photos as a smaller slice that the gate
+   does not use.
 
 The family pages list further, narrower questions under "Open questions".
 

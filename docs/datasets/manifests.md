@@ -12,7 +12,7 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 | `domainnet-art` | 2,500 | 2,500 | 0 | 0 | 1 | JPEG 2,500 |
 | `evalgen` | 55,296 | 0 | 55,296 | 0 | 0 | JPEG 55,296 |
 | `genimage-sd14-test` | 12,000 | 6,000 | 6,000 | 0 | 0 | JPEG 6,000, PNG 6,000 |
-| `hdrplus-final` | 1,000 | 1,000 | 0 | 0 | 0 | JPEG 1,000 |
+| `hdrplus-final` | 2,000 | 2,000 | 0 | 0 | 0 | JPEG 2,000 |
 | `hypersim` | 1,500 | 1,500 | 0 | 0 | 9 | JPEG 1,500 |
 | `mit-adobe-fivek` | 800 | 800 | 0 | 0 | 0 | TIFF 800 |
 | `ntire-2026-robust-aigi` | 15,000 | 7,450 | 7,550 | 0 | 0 | JPEG 15,000 |
@@ -49,8 +49,8 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 
 ## `hdrplus-final`
 
-- Real sources: hdrplus 1,000.
-- Hard negatives: computational-photo 1,000.
+- Real sources: hdrplus 2,000.
+- Hard negatives: computational-photo 2,000.
 - Median size 12.29 megapixels.
 
 ## `hypersim`

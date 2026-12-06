@@ -42,6 +42,9 @@ dependencies = [
 ml = [
     "torch>=2.15.0",
 ]
+data = [
+    "opencv-python-headless>=5.1.0.95",
+]
 
 [project.scripts]
 mpaid = "mpaid.cli:main"

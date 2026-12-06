@@ -211,7 +211,9 @@ Split rules:
 Include heavily processed smartphone photos (computational photography, portrait mode, night mode),
 edited/retouched photos, HDR, digital art and illustrations made by people, renders/CGI (label
 decided in the datasheet), screenshots and scanned documents. Report the false-positive rate on
-each.
+each. Photo sets that may show private individuals (HDR+, FiveK) go through the face filter
+(`mpaid.data.faces`, `docs/datasets/faces.md`): an image with a detected face is excluded
+(`CLAUDE.md` rule 9).
 
 ## 5. Metrics and the merge gate
 

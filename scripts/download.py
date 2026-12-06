@@ -169,7 +169,7 @@ RECIPES: dict[str, Recipe] = {
     "evalgen": Recipe("A", evalgen, "the zip"),
     "synthbuster": Recipe("A", zenodo(10066460, {"synthbuster.zip"}), "the zip"),
     "genimage-sd14-test": Recipe("A", genimage, "data/test/stable_diffusion_v_1_4"),
-    "hdrplus-final": Recipe("A", hdrplus, "1,000 final.jpg (scripts/sources)"),
+    "hdrplus-final": Recipe("A", hdrplus, "2,000 final.jpg (scripts/sources)"),
     "domainnet-art": Recipe("A", domainnet, "clipart and painting zips"),
     "rico": Recipe("A", rico, "unique_uis.tar.gz and ui_details.csv"),
     "hypersim": Recipe("A", None, "1,500 preview JPEGs by range read (scripts/sources)"),
@@ -233,7 +233,7 @@ def select(dataset_id: str) -> list[str]:
             for f in dl.gcs_objects(HDRPLUS_BUCKET, HDRPLUS_PREFIX)
             if f.path.endswith("/final.jpg")
         )
-        return sorted(rng.sample(bursts, 1000))
+        return sorted(rng.sample(bursts, 2000))  # its first 1,000 draws are the 2026-12-04 set
     if dataset_id == "mit-adobe-fivek":
         page = dl.get_text(FIVEK)
         rows = re.findall(r'img/tiff16_c/([^"]+)\.tif".*?Subject:<br>([^<]+)</td>', page, re.S)
