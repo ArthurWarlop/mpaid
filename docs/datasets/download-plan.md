@@ -144,6 +144,9 @@ Google Drive copy posted in an issue is not endorsed by the authors and is not u
 
 ## Splits (sketch for the split step)
 
+_The split step is done; the rules as built, and the resulting sizes, are in
+[`splits.md`](splits.md). This sketch is kept as the plan it started from._
+
 - Group generators by vendor family (for example, all Nano Banana versions together), so that no
   family straddles `calib` and `val`/`test_sealed`.
 - `calib` takes the 2023-24 commercial generators (Community Forensics), the open 2024 generators

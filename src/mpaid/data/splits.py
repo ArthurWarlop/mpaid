@@ -1,0 +1,323 @@
+"""Split assignment: train, calib, val and test_sealed (docs/PLAN.md section 4.3).
+
+Images are split by generator family and by real-image source, never at random:
+
+- **Families.** Every generator belongs to a family (its model line: all Nano Banana versions,
+  all Midjourney versions, ...). A family is either ``seen``, and may appear in every split, or
+  ``unseen``, and appears only in ``val`` and ``test_sealed``, so that those measure
+  generalization to generators the fusion was never fitted on.
+- **Real sources** are ``seen`` or ``unseen`` the same way. Hard negatives (docs/PLAN.md section
+  4.6) and the external robustness references (NTIRE 2026, RRDataset: no per-image generator)
+  only appear in ``val`` and ``test_sealed``, as their own slices.
+- **Groups.** Duplicate clusters (``manifests/dedupe.parquet``) and images that share a prompt
+  are merged into groups, and a whole group goes to one split. A group with any member that is
+  not ``seen`` is evaluation-only.
+- **Hashing.** Each group gets a number in [0, 1) from the SHA-256 of a fixed salt and its
+  smallest image id; fixed ranges of that number pick its split. That never depends on other
+  datasets, so adding datasets (batch C) moves no existing group to another split, unless a new
+  image joins its duplicate cluster. (Which real images of the main pool are used can change, as
+  they balance the fakes; see the quotas.)
+- **Quotas.** Each split takes at most a fixed number of images per stratum (one generator of one
+  dataset, or one real source of one dataset), filling in hash order, so that large datasets do
+  not dominate and ``val`` stays near its 20-40k target. Real images of the main pool are then
+  taken in proportion to their availability until they match the fakes of the same split.
+  Groups not taken go to ``reserve``: deduplicated images that this benchmark version does not
+  use. Images dropped by deduplication are ``excluded``.
+
+Everything here is a split definition, part of the benchmark: changing it is a harness change
+(``CLAUDE.md`` rule 2) and bumps ``mpaid.benchmark.VERSION``.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import math
+from collections import Counter, defaultdict
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Any, Final, Literal
+
+import numpy as np
+from numpy.typing import NDArray
+
+from mpaid.data.dedupe import components
+from mpaid.data.manifest import Label
+
+Role = Literal["seen", "unseen", "reference", "hard-negative"]
+Split = Literal["train", "calib", "val", "test_sealed", "reserve", "excluded"]
+
+SPLITS: Final = ("train", "calib", "val", "test_sealed", "reserve", "excluded")
+EVALUATION_SPLITS: Final = ("val", "test_sealed")
+ROLES: Final = ("seen", "unseen", "reference", "hard-negative")
+
+SALT: Final = "mpaid-splits"
+"""Never change it: it would move every group."""
+
+SEEN_RANGES: Final[tuple[tuple[Split, float], ...]] = (
+    ("train", 0.15),
+    ("calib", 0.60),
+    ("val", 0.80),
+    ("test_sealed", 1.0),
+)
+"""Upper bounds of the hash ranges for groups whose members are all ``seen``."""
+
+EVALUATION_RANGES: Final[tuple[tuple[Split, float], ...]] = (("val", 0.5), ("test_sealed", 1.0))
+"""Upper bounds of the hash ranges for every other group."""
+
+FAKE_QUOTAS: Final[Mapping[tuple[str, str], int]] = {
+    ("train", "seen"): 200,
+    ("calib", "seen"): 600,
+    ("val", "seen"): 250,
+    ("test_sealed", "seen"): 250,
+    ("val", "unseen"): 800,
+    ("test_sealed", "unseen"): 800,
+    ("val", "reference"): 1500,
+    ("test_sealed", "reference"): 1500,
+}
+"""Most fake images per (split, role) and stratum."""
+
+REAL_QUOTAS: Final[Mapping[tuple[str, str], int]] = {
+    ("val", "reference"): 1500,
+    ("test_sealed", "reference"): 1500,
+    ("val", "hard-negative"): 1500,
+    ("test_sealed", "hard-negative"): 1500,
+}
+"""Most real images per (split, role) and stratum outside the main pool. Real images of the
+main pool (roles ``seen`` and ``unseen``) are balanced against the fakes instead."""
+
+FAMILIES: Final[Mapping[str, tuple[str, ...]]] = {
+    # seen: older commercial and open generators, and a few 2025-26 open ones
+    "dall-e": ("dall-e-2", "dall-e-3"),
+    "firefly": ("firefly", "firefly-image-2", "firefly-image-3"),
+    "flux": ("flux.1", "flux.1-dev", "flux.1-schnell", "flux.1-pro", "flux.2", "flux.2-klein-9b"),
+    "glide": ("glide",),
+    "got": ("got",),
+    "hidream": ("hidream",),
+    "ideogram": ("ideogram-1", "ideogram-2", "ideogram-3"),
+    "illustrious": ("illustrious",),
+    "imagen": ("imagen-3", "imagen-4"),
+    "infinity": ("infinity",),
+    "lumina": ("lumina",),
+    "midjourney": ("midjourney-5", "midjourney-5.2", "midjourney-6.1", "midjourney-7"),
+    "nova": ("nova",),
+    "omnigen": ("omnigen",),
+    "stable-diffusion": (
+        "stable-diffusion-1.3",
+        "stable-diffusion-1.4",
+        "stable-diffusion-2",
+        "stable-diffusion-xl",
+    ),
+    "z-image": ("z-image-turbo",),
+    # unseen: the 2025-26 commercial and video model lines
+    "aurora": ("aurora",),
+    "ernie-image": ("ernie-image", "ernie-image-turbo"),
+    "frames": ("frames",),
+    "gpt-image": ("gpt-4o", "gpt-image-1.5", "gpt-image-2"),
+    "halfmoon": ("halfmoon",),
+    "nano-banana": ("nano-banana", "nano-banana-2", "nano-banana-pro"),
+    "recraft": ("recraft-2", "recraft-3"),
+    "seedream": ("seedream-3.0", "seedream-4.5", "seedream-5.0"),
+    "sora": ("sora-2",),
+    "veo": ("veo-3",),
+    "wan": ("wan-2.5",),
+}
+"""Generator families: a family is a model line, whatever its version."""
+
+UNSEEN_FAMILIES: Final = frozenset(
+    {
+        "aurora",
+        "ernie-image",
+        "frames",
+        "gpt-image",
+        "halfmoon",
+        "nano-banana",
+        "recraft",
+        "seedream",
+        "sora",
+        "veo",
+        "wan",
+    }
+)
+
+UNSEEN_SOURCES: Final = frozenset({"docci"})
+"""Real-image sources held out of train and calib; every other source of the main pool is seen."""
+
+SEEN_SOURCES: Final = frozenset({"imagenet", "laion"})
+
+REFERENCE_DATASETS: Final = frozenset({"ntire-2026-robust-aigi", "rrdataset"})
+"""External robustness references without per-image generators: evaluation-only slices."""
+
+_FAMILY_OF: Final = {g: f for f, gens in FAMILIES.items() for g in gens}
+
+
+@dataclass(frozen=True)
+class Item:
+    """What the assignment needs to know about one manifest row."""
+
+    label: Label
+    role: Role
+    stratum: str
+    kept: bool
+
+
+def family(generator: str) -> str:
+    """The family of a generator; a generator without one is an error, not a guess."""
+    try:
+        return _FAMILY_OF[generator]
+    except KeyError:
+        raise KeyError(f"generator {generator!r} has no family in mpaid.data.splits") from None
+
+
+def role(
+    dataset: str, label: Label, generator: str | None, source: str | None, hard_negative: str | None
+) -> Role:
+    """The role of an image, which decides the splits it may go to."""
+    if dataset in REFERENCE_DATASETS:
+        return "reference"
+    if label == "fake":
+        if generator is None:
+            raise ValueError(f"{dataset}: a fake image without a generator")
+        return "unseen" if family(generator) in UNSEEN_FAMILIES else "seen"
+    if hard_negative is not None:
+        return "hard-negative"
+    if source in UNSEEN_SOURCES:
+        return "unseen"
+    if source in SEEN_SOURCES:
+        return "seen"
+    raise KeyError(f"{dataset}: real source {source!r} has no role in mpaid.data.splits")
+
+
+def stratum(dataset: str, label: Label, generator: str | None, source: str | None) -> str:
+    """The unit quotas count in: one generator, or one real source, of one dataset."""
+    return f"{dataset}/{label}/{generator if label == 'fake' else source}"
+
+
+def uniform(key: str) -> float:
+    """A number in [0, 1) fixed by the key and ``SALT``."""
+    digest = hashlib.sha256(f"{SALT}:{key}".encode()).digest()
+    return int.from_bytes(digest[:8], "big") / 2.0**64
+
+
+def groups(clusters: Sequence[str | None], prompt_keys: Sequence[str | None]) -> NDArray[np.int64]:
+    """Group label per row: rows sharing a duplicate cluster or a prompt key are one group."""
+    if len(clusters) != len(prompt_keys):
+        raise ValueError("clusters and prompt_keys differ in length")
+    first: dict[tuple[str, str], int] = {}
+    edges: list[tuple[int, int]] = []
+    for index, (cluster, prompt) in enumerate(zip(clusters, prompt_keys, strict=True)):
+        for key in (("cluster", cluster), ("prompt", prompt)):
+            if key[1] is None:
+                continue
+            seen = first.setdefault((key[0], key[1]), index)
+            if seen != index:
+                edges.append((seen, index))
+    return components(len(clusters), edges)
+
+
+def parameters() -> dict[str, Any]:
+    """Everything the assignment depends on besides the data; stored with the result."""
+    return {
+        "salt": SALT,
+        "seen_ranges": [list(r) for r in SEEN_RANGES],
+        "evaluation_ranges": [list(r) for r in EVALUATION_RANGES],
+        "fake_quotas": {f"{s}/{r}": n for (s, r), n in sorted(FAKE_QUOTAS.items())},
+        "real_quotas": {f"{s}/{r}": n for (s, r), n in sorted(REAL_QUOTAS.items())},
+        "families": {f: list(g) for f, g in sorted(FAMILIES.items())},
+        "unseen_families": sorted(UNSEEN_FAMILIES),
+        "seen_sources": sorted(SEEN_SOURCES),
+        "unseen_sources": sorted(UNSEEN_SOURCES),
+        "reference_datasets": sorted(REFERENCE_DATASETS),
+    }
+
+
+def _pick(ranges: tuple[tuple[Split, float], ...], u: float) -> Split:
+    for split, bound in ranges:
+        if u < bound:
+            return split
+    raise ValueError(f"no range for {u}")
+
+
+def assign(
+    items: Sequence[Item], group: Sequence[int] | NDArray[np.int64], keys: Sequence[str]
+) -> list[Split]:
+    """The split of every row. ``keys`` are stable per-row keys (image ids)."""
+    if not len(items) == len(group) == len(keys):
+        raise ValueError("items, group and keys differ in length")
+    members: dict[int, list[int]] = defaultdict(list)
+    for index, g in enumerate(group):
+        members[int(g)].append(index)
+
+    candidate: dict[int, Split] = {}
+    order: list[tuple[float, str, int]] = []
+    for g, rows in members.items():
+        kept = [i for i in rows if items[i].kept]
+        if not kept:
+            continue
+        labels = {items[i].label for i in kept}
+        if len(labels) != 1:
+            raise ValueError(f"group {g} mixes real and fake images")
+        key = min(keys[i] for i in rows)
+        u = uniform(key)
+        all_seen = all(items[i].role == "seen" for i in kept)
+        candidate[g] = _pick(SEEN_RANGES if all_seen else EVALUATION_RANGES, u)
+        order.append((u, key, g))
+    order.sort()
+
+    role_of = {item.stratum: item.role for item in items}
+    counts: Counter[tuple[str, str]] = Counter()
+    chosen: dict[int, Split] = {}
+
+    def fill(label: Label, quota: Mapping[tuple[str, str], int]) -> None:
+        for _u, _key, g in order:
+            kept = [i for i in members[g] if items[i].kept]
+            if items[kept[0]].label != label:
+                continue
+            split = candidate[g]
+            strata = Counter(items[i].stratum for i in kept)
+            if all(counts[split, s] < quota.get((split, s), 0) for s in strata):
+                chosen[g] = split
+                for s, n in strata.items():
+                    counts[split, s] += n
+
+    def fake_quota() -> dict[tuple[str, str], int]:
+        out: dict[tuple[str, str], int] = {}
+        for s, r in role_of.items():
+            for split in SPLITS:
+                out[split, s] = FAKE_QUOTAS.get((split, r), 0)
+        return out
+
+    fill("fake", fake_quota())
+
+    available: Counter[tuple[str, str]] = Counter()
+    for g, split in candidate.items():
+        for i in members[g]:
+            if items[i].kept and items[i].label == "real":
+                available[split, items[i].stratum] += 1
+    real_quota: dict[tuple[str, str], int] = {}
+    for split in SPLITS:
+        fakes = sum(
+            n
+            for (sp, s), n in counts.items()
+            if sp == split and role_of[s] in ("seen", "unseen") and s.split("/")[1] == "fake"
+        )
+        main = {
+            s: n
+            for (sp, s), n in available.items()
+            if sp == split and role_of[s] in ("seen", "unseen")
+        }
+        total = sum(main.values())
+        share = min(1.0, fakes / total) if total else 0.0
+        for s, n in main.items():
+            real_quota[split, s] = math.ceil(share * n)
+        for (sp, s), _n in available.items():
+            if sp == split and role_of[s] not in ("seen", "unseen"):
+                real_quota[split, s] = REAL_QUOTAS.get((split, role_of[s]), 0)
+    fill("real", real_quota)
+
+    out: list[Split] = []
+    for index, item in enumerate(items):
+        if not item.kept:
+            out.append("excluded")
+        else:
+            out.append(chosen.get(int(group[index]), "reserve"))
+    return out
