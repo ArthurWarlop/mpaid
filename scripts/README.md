@@ -20,6 +20,12 @@ near duplicates (perceptual hash, confirmed on pixels) and RRDataset's declared 
 clusters, writing `manifests/dedupe.parquet` and `docs/datasets/dedupe.md`. The library behind
 it is `mpaid.data.dedupe`.
 
+`make_splits.py run` assigns every manifest row to `train`, `calib`, `val`, `test_sealed`,
+`reserve` or `excluded` by generator family and real source, keeping duplicate clusters and prompt
+siblings together, and writes `manifests/splits.parquet` and `docs/datasets/splits.md`. It is a
+harness file: changing its rules bumps the benchmark version (`CLAUDE.md` rule 2). The library
+behind it is `mpaid.data.splits`.
+
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are
 checked against the publisher's checksum where one exists, and `--record` pins each dataset's

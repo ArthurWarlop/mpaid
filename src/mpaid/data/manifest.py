@@ -3,8 +3,8 @@
 A manifest says where each image lives in ``<data root>/raw/<dataset id>/`` (a file, a member of
 a zip or tar archive, or a row of a Parquet or Arrow file), what it is (label, generator, real
 source, hard-negative category) and what its bytes are (SHA-256, size, format, pixel size, bit
-depth and a 64-bit perceptual hash for deduplication). Splits and track flags are added later, by
-the split step; nothing here decides them.
+depth and a 64-bit perceptual hash for deduplication). Splits are assigned separately
+(``mpaid.data.splits``, ``manifests/splits.parquet``); nothing here decides them.
 
 Images are read from the archives as published and never written anywhere. Their bytes are
 untrusted: Pillow keeps its decompression-bomb limit, and a file that cannot be decoded is still
@@ -47,8 +47,8 @@ HARD_NEGATIVES: Final = frozenset(
 )
 """Hard-negative categories (docs/PLAN.md section 4.6): real images easy to mistake for AI."""
 
-NOT_DATASETS: Final = frozenset({"dedupe"})
-"""Files in ``manifests/`` that are not a dataset's manifest (``dedupe.parquet``)."""
+NOT_DATASETS: Final = frozenset({"dedupe", "splits"})
+"""Files in ``manifests/`` that are not a dataset's manifest (dedupe and split results)."""
 
 PHASH_SIZE: Final = 32
 _PHASH_LOW: Final = 8

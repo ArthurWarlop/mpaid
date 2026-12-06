@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-05_
+_Last updated: 2026-12-06_
 
 ## Current phase
 
@@ -9,8 +9,10 @@ _Last updated: 2026-12-05_
 `docs/datasets/download-plan.md`. Step 2 is done for batches A and B: 15 datasets, about 222 GB,
 are under `~/mpaid-data/raw/` and their checksums are pinned in `registry/checksums/`. Their
 manifests are in `manifests/` (281,725 images; summary in `docs/datasets/manifests.md`), and
-duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). **Next: splits
-by generator family and source**, while batch C waits on my logins and access requests.
+duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
+generator family and source are in `manifests/splits.parquet` (`docs/datasets/splits.md`, benchmark
+0.1.0). **Next: hard-negative slices with the face filter**, or the clean and robust tracks once
+open question 4 is decided, while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -21,7 +23,8 @@ Phase 2 steps:
 - [ ] Batch C, after my logins and access requests (see "Open questions").
 - [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
 - [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
-- [ ] Splits by generator family and source (PLAN §4.3).
+- [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
+      redone when batch C lands.
 - [ ] Clean-normalized and robust tracks (needs open question 4).
 - [ ] Hard-negative slices, with the face filter.
 - [ ] Datasheets, the leakage test, split statistics; freeze benchmark v1.0.0.
@@ -43,7 +46,27 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-05)
+## Last session (2026-12-06)
+
+- Assigned splits (`mpaid.data.splits`, `scripts/make_splits.py`), benchmark version 0.1.0
+  (`mpaid.benchmark.VERSION`; versions stay 0.x until the Phase 2 freeze at 1.0.0). Generator
+  families are model lines. Unseen, so only in `val`/`test_sealed`: Nano Banana, GPT-Image,
+  Seedream, Recraft, ERNIE-Image, Veo, Sora, Wan and the arena models (Aurora, Frames, Halfmoon).
+  Seen: the 2023-24 generators plus Z-Image, Illustrious, HiDream, Lumina and newer versions of
+  seen lines (FLUX.2, Midjourney 7, Imagen 4, Ideogram 3). DOCCI is the unseen real source; hard
+  negatives, NTIRE and RRDataset are evaluation-only slices.
+- Duplicate clusters and prompt siblings form groups that stay in one split; each group's split
+  comes from a salted SHA-256 of its smallest image id, so adding batch C moves no existing group.
+  Quotas per generator (or source) and dataset keep large sets from dominating, and real images
+  are balanced against fakes.
+- Result: `train` 10,609, `calib` 31,427, `val` 39,080, `test_sealed` 39,045, `reserve` 160,970
+  (unused by this version), `excluded` 594. `val` has 27 families (11 unseen, 13,361 unseen fakes
+  in `val`+`test_sealed`), 4,582 hard negatives and 6,002 reference images.
+- Split definitions are a harness change: this PR has no detection code (`CLAUDE.md` rule 2).
+  Neither open question 1 (primary track) nor 5 (NTIRE in `calib`) blocked it: NTIRE stays out of
+  `calib`, and tracks are a later step.
+
+## Earlier session (2026-12-05)
 
 - Deduplicated the 15 manifests (`mpaid.data.dedupe`, `scripts/dedupe.py`). The perceptual hash
   alone over-matches: on simple pictures (one object on a plain or dark background) unrelated
@@ -123,10 +146,11 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2, step 2: when batches A and B have finished downloading, run
-   `uv run python scripts/download.py fetch <id> --record` for each dataset (it re-verifies from
-   its cache) and commit `registry/checksums/` with the pinned digests.
-2. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
+1. Phase 2: hard-negative slices with the face filter (HDR+ needs it), then the clean and robust
+   tracks once open question 4 is decided; datasheets and the leakage test before freezing 1.0.0.
+2. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
+   HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
+3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
    (`uv run python scripts/gen_checklist.py`) and the issue for the next rank of `top15.md`.

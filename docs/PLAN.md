@@ -139,8 +139,10 @@ Image data lives in a data root outside the repo: `$MPAID_DATA_ROOT`, default `~
 resolved by `mpaid.paths.data_root()`. There is no remote mirror for now (decision log); a private
 Hugging Face dataset or S3/R2 bucket can be added later, for datasets whose terms allow it, without
 changing the layout. The repo stores only **manifests** (Parquet: image id, relative path, SHA-256,
-perceptual hash, label, generator, source, split, track flags) and download scripts. Manifests live
+perceptual hash, label, generator, source) and download scripts. Manifests live
 in `manifests/<dataset>.parquet`, one per dataset; the columns are `mpaid.data.manifest.COLUMNS`.
+Deduplication and splits are separate files keyed by the same location columns:
+`manifests/dedupe.parquet` and `manifests/splits.parquet`.
 Downloads must be resumable and checksum-verified.
 
 Proposed layout of the data root (Phase 2 finalizes it):
@@ -162,6 +164,10 @@ Proposed layout of the data root (Phase 2 finalizes it):
   outside the release workflow (it checks an environment flag that only the release job sets).
 - **fresh**: a rolling in-the-wild set of newly released generators and recent real photos, added
   quarterly and versioned.
+- **reserve**: deduplicated images a benchmark version does not use (over a stratum's quota).
+
+The rules below are implemented in `mpaid.data.splits` (`scripts/make_splits.py`); the families
+held out, the quotas and the resulting sizes are in `docs/datasets/splits.md`.
 
 Split rules:
 
@@ -433,6 +439,7 @@ several releases.
 │   ├── device.py           # the one device helper (cuda > mps > cpu)
 │   ├── paths.py            # data root and cache locations
 │   ├── registry.py         # loads and validates registry/*.yaml
+│   ├── benchmark.py        # the benchmark version
 │   └── cli.py              # the `mpaid` command
 ├── third_party/            # vendored code at pinned commits, with LICENSE files
 ├── scripts/                # download_*.py, build_manifest.py, make_splits.py
@@ -516,3 +523,5 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-04 | Checklist order: every technique this Mac can run (E <= 4) first, by expected value G x D / E; E = 5 after them (§7). Replaces the E-first order | me |
 | 2026-12-04 | Every technique tried is tracked through its issue, `EXPERIMENTS.md` and `docs/CHECKLIST.md` (`CLAUDE.md`, "Tracking techniques") | me |
 | 2026-12-04 | All repository work (git, `gh`, issues, the Project board) is done for me; I am asked only for API keys, tokens and logins, and for the items of `CLAUDE.md` rule 11 | me |
+| 2026-12-06 | Benchmark versions before the Phase 2 freeze (1.0.0) are 0.x drafts; the first split definition is 0.1.0 (`mpaid.benchmark.VERSION`) | Phase 2 |
+| 2026-12-06 | Splits: generator families are model lines; the 2025-26 commercial and video lines (Nano Banana, GPT-Image, Seedream, Recraft, ERNIE-Image, Veo, Sora, Wan and the arena models) are unseen, held out of `train`/`calib`; DOCCI is the unseen real source; hard negatives, NTIRE and RRDataset are `val`/`test_sealed` only (`docs/datasets/splits.md`) | Phase 2 |
