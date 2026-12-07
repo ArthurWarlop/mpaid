@@ -11,9 +11,9 @@ _Last updated: 2026-12-07_
 pinned in `registry/checksums/`. Their manifests are in `manifests/` (283,925 images; summary in
 `docs/datasets/manifests.md`), and duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
 generator family and source are in `manifests/splits.parquet` (`docs/datasets/splits.md`, benchmark
-0.3.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`).
-**Next: the clean and robust tracks** once open question 4 is decided, or datasheets, while batch C
-waits on my logins and access requests.
+0.4.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`). The
+clean and robust tracks of `train`, `calib` and `val` are built (`docs/datasets/tracks.md`).
+**Next: the leakage test**, then datasheets, while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -26,7 +26,7 @@ Phase 2 steps:
 - [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
       redone when batch C lands.
-- [ ] Clean-normalized and robust tracks (needs open question 4).
+- [x] Clean-normalized and robust tracks (`scripts/build_tracks.py`, `docs/datasets/tracks.md`).
 - [x] Hard-negative slices, with the face filter (`scripts/face_filter.py`); every slice is above
       500 per split except `phone-photo`, which waits on batch C.
 - [ ] Datasheets, the leakage test, split statistics; freeze benchmark v1.0.0.
@@ -49,6 +49,27 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-07)
+
+- Decided open questions 1 and 4. The robust track is primary (merge gate and "best"); clean is the
+  headline reference table. The clean track center-crops every image of both classes to a square,
+  downscales it to 256 x 256, converts it to sRGB, drops all metadata and saves it once as JPEG
+  quality 90. Images with a short side below 288 px are left out of both pixels-only tracks (so
+  every image is downscaled by at least 8/9 and no earlier JPEG grid stays aligned). The source
+  gap this closes: seen real photos are almost all JPEG with a median short side of 375 px, seen
+  fakes 60% PNG at 1,024 px.
+- Built both tracks for `train`, `calib` and `val` (`mpaid.data.tracks`, `scripts/build_tracks.py`):
+  77,442 of 81,610 images, 2.5 GB in the data root. The 4,168 left out as too small are mostly small
+  real photos (ImageNet- and LAION-sized) plus 779 small Synthbuster fakes; they stay in their split
+  for the with-metadata track. Every hard-negative slice in `val` is still above 500 (human art
+  drops to 1,006). The robust track adds a seeded chain per image (crop, resize, colour, blur or
+  sharpen, noise, screenshot-like border, then one to three JPEGs at quality 50-95), recorded in
+  `manifests/tracks.parquet` for slicing by degradation. `test_sealed` is not built; the release
+  workflow will build it. Benchmark 0.4.0 (split rows unchanged).
+- Resampling misaligns but does not erase the faint blocking of an earlier JPEG, so the clean
+  track may still carry a trace of the real photos' compression history; the leakage test (next)
+  checks it with compression-history features.
+
+## Earlier session (2026-12-07)
 
 - Grew FiveK from 800 to 2,000 expert-C TIFFs (about 62 GB more, approved 2026-12-06; the first
   800 unchanged; now 103.7 GB). The face filter found faces in 419 of the 2,000 (21%), so the
@@ -172,8 +193,8 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2: the clean and robust tracks once open question 4 is decided; datasheets and the
-   leakage test before freezing 1.0.0.
+1. Phase 2: the leakage test (file-level and compression-history features on the clean and robust
+   tracks), then datasheets and split statistics before freezing 1.0.0.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
@@ -193,20 +214,16 @@ None.
    for batch C, `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
    the RAISE form and a Kaggle token.
 
-1. **Which track is primary?** `docs/PLAN.md` §4.5 calls pixels-only/clean "the primary track",
-   but the primary metric and merge gate (§5) and the definition of "best" (§11) use
-   pixels-only/robust. Proposal: the gate and "best" use robust, and clean is the headline reference
-   table in every report. Needed before Phase 3.
+1. **Which track is primary?** Decided on 2026-12-07: robust gates merges and defines "best"; clean
+   is the headline reference table (`docs/PLAN.md` decision log).
 2. **Reserve the PyPI name?** (optional) `mpaid` was free on 2026-12-03. Reserving it means
    publishing a placeholder release from my PyPI account. Not needed before v0.1.0.
 3. **AIDE as a Phase 3 baseline.** PLAN §8 names AIDE, but its released weights have no license, sit
    near chance on 2025-26 generators (AIGI-26) and score 53-58 in most independent in-the-wild
    tests. Keep it as a reference baseline only, and add DDA (Apache-2.0, the strongest independent
    record) as a baseline?
-4. **Clean-track normalization** (a harness decision, rule 2). Re-encoding both classes leaves
-   camera JPEGs double-compressed and PNG-born fakes single-compressed, which a detector can learn.
-   Choose the normalization before the Phase 3 baselines (`docs/survey/forensic.md`, open
-   questions).
+4. **Clean-track normalization.** Decided on 2026-12-07: square crop, 256 x 256, sRGB, no metadata,
+   one JPEG at quality 90 (`docs/PLAN.md` §4.4 and decision log).
 5. **Evaluation-only data for calibration.** Can the stacker or a calibrator be fitted on data
    whose terms say "evaluation only" (Deepfake-Eval-2024) or "research and educational use, no
    redistribution" (NTIRE 2026)?
