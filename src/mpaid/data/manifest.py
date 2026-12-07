@@ -47,7 +47,7 @@ HARD_NEGATIVES: Final = frozenset(
 )
 """Hard-negative categories (docs/PLAN.md section 4.6): real images easy to mistake for AI."""
 
-NOT_DATASETS: Final = frozenset({"dedupe", "faces", "splits"})
+NOT_DATASETS: Final = frozenset({"dedupe", "faces", "splits", "tracks"})
 """Files in ``manifests/`` that are not a dataset's manifest (dedupe, face-filter and split results)."""
 
 PHASH_SIZE: Final = 32

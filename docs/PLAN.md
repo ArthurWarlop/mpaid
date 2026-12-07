@@ -141,8 +141,8 @@ Hugging Face dataset or S3/R2 bucket can be added later, for datasets whose term
 changing the layout. The repo stores only **manifests** (Parquet: image id, relative path, SHA-256,
 perceptual hash, label, generator, source) and download scripts. Manifests live
 in `manifests/<dataset>.parquet`, one per dataset; the columns are `mpaid.data.manifest.COLUMNS`.
-Deduplication and splits are separate files keyed by the same location columns:
-`manifests/dedupe.parquet` and `manifests/splits.parquet`.
+Deduplication, splits and tracks are separate files keyed by the same location columns:
+`manifests/dedupe.parquet`, `manifests/splits.parquet` and `manifests/tracks.parquet`.
 Downloads must be resumable and checksum-verified.
 
 Proposed layout of the data root (Phase 2 finalizes it):
@@ -150,7 +150,7 @@ Proposed layout of the data root (Phase 2 finalizes it):
 ```
 ~/mpaid-data/
 ├── raw/<dataset>/      # downloads as published, verified against the registry SHA-256
-├── derived/<track>/    # clean-normalized and robust-degraded copies
+├── derived/<track>/    # clean and robust copies: <track>/<split>/<dataset>.parquet
 ├── models/             # downloaded checkpoints
 └── cache/              # score cache (§6)
 ```
@@ -186,25 +186,37 @@ Split rules:
 ### 4.4 Removing shortcuts
 
 - Real photos tend to be camera JPEGs and fakes tend to be PNGs. **Normalize format.** Every image in
-  val and test exists in a "clean-normalized" version in which both classes went through the same
+  the splits exists in a "clean-normalized" version in which both classes went through the same
   re-encoding pipeline, so file format, JPEG tables, EXIF presence and size cannot give away the
-  label.
+  label. In the source data the gap is large: in `train`/`calib`/`val`, seen real photos are almost
+  all JPEG with a median short side of 375 px, and seen fakes are 60% PNG with a median short side
+  of 1,024 px. The pipeline (`mpaid.data.tracks`, decided 2026-12-07): apply the EXIF orientation,
+  put transparency on white, center-crop the largest square and downscale it to 256 x 256 (images
+  with a short side below 288 px are left out, so every image is downscaled by at least 8/9 and no
+  earlier JPEG grid stays aligned), convert to sRGB from the embedded profile, drop all metadata
+  and save once as JPEG quality 90. Resampling misaligns but does not remove the faint blocking of
+  an earlier JPEG, so the leakage test below also uses compression-history features. Sizes and
+  what was left out: `docs/datasets/tracks.md`.
 - A unit test trains a trivial classifier on file-level features only (format, size, JPEG
   quantization tables, metadata presence). If it beats chance by more than a few points on any split,
   the split is leaking and must be fixed.
 
 ### 4.5 Tracks (every metric is reported per track)
 
-- **pixels-only/clean**: metadata stripped, normalized encoding. **This is the primary track.**
-- **pixels-only/robust**: degradations like NTIRE 2026: JPEG at various qualities, resizing,
-  cropping, blur, noise, color shifts, screenshots, social-media-style recompression chains.
+- **pixels-only/robust**: the clean pipeline's 256 x 256 image, then degradations like NTIRE 2026:
+  cropping, resizing, color shifts, blur or sharpening, noise, screenshot-like rescaling with a
+  border, and one to three JPEG compressions at qualities 50 to 95 (social-media-style chains).
+  Each image's chain is drawn from a seed made from its image id and recorded in
+  `manifests/tracks.parquet`, so results can be sliced by degradation. **This is the primary
+  track:** the merge gate (§5) and "best" (§11) use it.
+- **pixels-only/clean**: the normalized 256 x 256 JPEG of §4.4, with no further degradation. The
+  headline reference table of every report.
 - **with-metadata**: original files, so the provenance passes get credit. Reported separately so they
   don't inflate the pixel numbers.
 
-> **Open question (see `STATUS.md`).** This section calls pixels-only/clean the primary track, while
-> §5 computes the primary metric (the merge gate) on pixels-only/robust and §11 defines "best" on
-> the robust track. Proposed reading: the gate and "best" use **robust**; **clean** is the headline
-> reference table in every report. To be confirmed before the harness is built (Phase 3).
+Both pixels-only tracks are built for `train`, `calib` and `val` by `scripts/build_tracks.py`;
+`test_sealed` is built only by the release workflow. The with-metadata track uses the files as
+published.
 
 ### 4.6 Hard negatives (real images that are easy to mistake for AI)
 
@@ -444,7 +456,7 @@ several releases.
 │   ├── benchmark.py        # the benchmark version
 │   └── cli.py              # the `mpaid` command
 ├── third_party/            # vendored code at pinned commits, with LICENSE files
-├── scripts/                # download_*.py, build_manifest.py, make_splits.py
+├── scripts/                # download.py, build_manifest.py, make_splits.py, build_tracks.py
 ├── tests/                  # unit tests, leakage test, fusion edge cases, smoke subset
 ├── results/                # leaderboard.json, experiments/, releases/
 └── .github/                # workflows/, ISSUE_TEMPLATE/, pull_request_template.md
@@ -527,3 +539,5 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-04 | All repository work (git, `gh`, issues, the Project board) is done for me; I am asked only for API keys, tokens and logins, and for the items of `CLAUDE.md` rule 11 | me |
 | 2026-12-06 | Benchmark versions before the Phase 2 freeze (1.0.0) are 0.x drafts; the first split definition is 0.1.0 (`mpaid.benchmark.VERSION`) | Phase 2 |
 | 2026-12-06 | Splits: generator families are model lines; the 2025-26 commercial and video lines (Nano Banana, GPT-Image, Seedream, Recraft, ERNIE-Image, Veo, Sora, Wan and the arena models) are unseen, held out of `train`/`calib`; DOCCI is the unseen real source; hard negatives, NTIRE and RRDataset are `val`/`test_sealed` only (`docs/datasets/splits.md`) | Phase 2 |
+| 2026-12-07 | Robust is the primary track: the merge gate and "best" use pixels-only/robust; pixels-only/clean is the headline reference table of every report (§4.5) | me |
+| 2026-12-07 | Clean-track normalization: both classes are center-cropped to a square, downscaled to 256 x 256 (short side at least 288 px), converted to sRGB, stripped of metadata and saved once as JPEG quality 90; the with-metadata track keeps the original files at full size (§4.4) | me |

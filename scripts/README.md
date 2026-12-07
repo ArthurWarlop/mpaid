@@ -1,8 +1,8 @@
 # Scripts
 
 Command-line scripts that are not part of the installed package: the dataset downloader
-(`download.py`), `build_manifest.py`, `make_splits.py` and the checklist generator. They arrive in
-Phases 1 and 2.
+(`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py` and the checklist
+generator. They arrive in Phases 1 and 2.
 
 `gen_checklist.py` renders `docs/CHECKLIST.md` from the GitHub issues labelled `technique` (through
 `gh`); `--check` exits 1 when the committed file is out of date. Run it after opening, relabelling
@@ -31,6 +31,12 @@ sets that may show private individuals (HDR+, FiveK) with the YuNet face detecto
 `run [--workers 8]` (writes `manifests/faces.parquet` and `docs/datasets/faces.md`), and `sheet`
 for contact sheets to check it by eye, written outside the repository. `make_splits.py` excludes
 every image with a face. The library behind it is `mpaid.data.faces`.
+
+`build_tracks.py run [--workers 8]` makes the clean and robust copies of every `train`, `calib`
+and `val` image (`docs/PLAN.md` §4.4-4.5) into `$MPAID_DATA_ROOT/derived/<track>/<split>/`, and
+writes `manifests/tracks.parquet` (status, file SHA-256 and robust chain per image) and
+`docs/datasets/tracks.md`. It never builds `test_sealed`. It is a harness file: changing the
+pipeline bumps the benchmark version. The library behind it is `mpaid.data.tracks`.
 
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are
