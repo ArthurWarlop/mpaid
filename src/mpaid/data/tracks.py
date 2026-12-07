@@ -4,12 +4,14 @@ Real photos in the source datasets are mostly small camera JPEGs, and fakes are 
 so a detector could learn the file instead of the picture. Both pixels-only tracks therefore start
 from one canonical image, made the same way for every image of either class:
 
-1. decode the first frame, apply the EXIF orientation, put transparent pixels on white, and
-   reduce high-bit-depth images to 8 bits;
-2. center-crop the largest square and downscale it to 256 x 256 (Lanczos). Images whose short side
+1. decode the first frame, apply the EXIF orientation, put transparent pixels on white, reduce
+   high-bit-depth images to 8 bits, and convert to sRGB with the embedded ICC profile, if any;
+2. compress it once as JPEG at quality :data:`PRE_QUALITY` and decode it again, so that both
+   classes have a JPEG past: most real photos already have one, and the leakage test found that a
+   low-quality one stays faintly visible after step 3 (``docs/datasets/leakage.md``);
+3. center-crop the largest square and downscale it to 256 x 256 (Lanczos). Images whose short side
    is below :data:`MIN_SIDE` are left out of the pixels-only tracks, so every image is downscaled
-   by at least 8/9 and no earlier JPEG grid stays aligned;
-3. convert to sRGB with the embedded ICC profile, if any, then drop every piece of metadata.
+   by at least 8/9 and no earlier JPEG grid stays aligned. Nothing of the file's metadata is kept.
 
 **Clean** stores the canonical image once as a baseline JPEG at quality 90 (4:2:0). **Robust**
 applies a chain of degradations like those of NTIRE 2026 (crop, resize, colour, blur or sharpen,
@@ -18,8 +20,8 @@ qualities 50 to 95, the last of which is stored. The chain of each image is draw
 from its image id, so it is the same on every machine and in every run; :func:`robust_plan`
 returns it as JSON-ready operations, which are kept so that results can be sliced by degradation.
 
-The decision to normalize this way is recorded in the decision log of ``docs/PLAN.md``
-(2026-12-07). Whether a classifier can still tell the classes apart from file-level or
+The decisions to normalize this way are recorded in the decision log of ``docs/PLAN.md``
+(2026-12-07; step 2 added the same day after the leakage test). Whether a classifier can still tell the classes apart from file-level or
 compression-history features is checked by the leakage test, not assumed here.
 """
 
@@ -41,6 +43,8 @@ SIZE: Final = 256
 MIN_SIDE: Final = 288
 """Smallest short side kept: 256 / 288 = 8/9, the gentlest downscale any image gets."""
 CLEAN_QUALITY: Final = 90
+PRE_QUALITY: Final = 75
+"""Quality of the JPEG every image gets before the crop (step 2 above)."""
 SUBSAMPLING: Final = 2
 """Pillow's code for 4:2:0 chroma subsampling, used for every JPEG written here."""
 
@@ -78,6 +82,7 @@ def parameters() -> dict[str, Any]:
         "resample": "lanczos",
         "crop": "center square",
         "clean_quality": CLEAN_QUALITY,
+        "pre_quality": PRE_QUALITY,
         "subsampling": "4:2:0",
         "color": "embedded ICC to sRGB (perceptual), alpha on white, EXIF orientation applied",
         "robust_p": ROBUST_P,
@@ -136,13 +141,16 @@ def canonical(data: bytes) -> tuple[Image.Image, dict[str, Any]]:
             opened.load()
             icc = opened.info.get("icc_profile")
             side = min(opened.size)
+            if side < MIN_SIDE:
+                raise TrackError("too-small")
             oriented = ImageOps.exif_transpose(opened)
-            im = _square(_eight_bit(oriented))
+            srgb, color = _to_srgb(_eight_bit(oriented), icc if isinstance(icc, bytes) else None)
+            with Image.open(io.BytesIO(jpeg(srgb, PRE_QUALITY))) as past:
+                out = _square(past.convert("RGB"))
     except TrackError:
         raise
     except mf.DECODE_ERRORS as exc:
         raise TrackError("undecodable") from exc
-    out, color = _to_srgb(im, icc if isinstance(icc, bytes) else None)
     return out, {"side": int(side), "icc": color}
 
 

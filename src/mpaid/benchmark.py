@@ -8,4 +8,4 @@ made while Phase 2 assembles the data; 1.0.0 is frozen when Phase 2 ends.
 
 from typing import Final
 
-VERSION: Final = "0.4.0"
+VERSION: Final = "0.5.0"

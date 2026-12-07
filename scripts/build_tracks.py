@@ -229,13 +229,15 @@ def _write_doc(out: list[dict[str, Any]], rows: dict[str, list[dict[str, Any]]])
         "",
         f"Benchmark {benchmark.VERSION}. Method: `mpaid.data.tracks` and `docs/PLAN.md` §4.4-4.5."
         " Every",
-        f"image is center-cropped to a square and downscaled to {tr.SIZE} x {tr.SIZE} (images"
-        f" with a short side",
-        f"below {tr.MIN_SIDE} px are left out), converted to sRGB and stripped of metadata."
-        f" **Clean** stores it",
-        f"once as JPEG quality {tr.CLEAN_QUALITY}; **robust** applies a seeded degradation chain"
-        " and stores its last",
-        "JPEG. `test_sealed` is built only by the release workflow.",
+        f"image is converted to sRGB, compressed once at JPEG quality {tr.PRE_QUALITY} so that"
+        " both classes have a",
+        f"JPEG past, center-cropped to a square and downscaled to {tr.SIZE} x {tr.SIZE} (images"
+        " with a short side",
+        f"below {tr.MIN_SIDE} px are left out) and stripped of metadata. **Clean** stores it once"
+        f" as JPEG quality {tr.CLEAN_QUALITY};",
+        "**robust** applies a seeded degradation chain and stores its last JPEG. `test_sealed` is"
+        " built",
+        "only by the release workflow.",
         "",
         "## Images in the tracks",
         "",

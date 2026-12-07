@@ -191,15 +191,21 @@ Split rules:
   label. In the source data the gap is large: in `train`/`calib`/`val`, seen real photos are almost
   all JPEG with a median short side of 375 px, and seen fakes are 60% PNG with a median short side
   of 1,024 px. The pipeline (`mpaid.data.tracks`, decided 2026-12-07): apply the EXIF orientation,
-  put transparency on white, center-crop the largest square and downscale it to 256 x 256 (images
-  with a short side below 288 px are left out, so every image is downscaled by at least 8/9 and no
-  earlier JPEG grid stays aligned), convert to sRGB from the embedded profile, drop all metadata
-  and save once as JPEG quality 90. Resampling misaligns but does not remove the faint blocking of
-  an earlier JPEG, so the leakage test below also uses compression-history features. Sizes and
-  what was left out: `docs/datasets/tracks.md`.
-- A unit test trains a trivial classifier on file-level features only (format, size, JPEG
-  quantization tables, metadata presence). If it beats chance by more than a few points on any split,
-  the split is leaking and must be fixed.
+  put transparency on white, convert to sRGB from the embedded profile, compress once as JPEG
+  quality 75 so that both classes have a JPEG past, center-crop the largest square and downscale it
+  to 256 x 256 (images with a short side below 288 px are left out, so every image is downscaled by
+  at least 8/9 and no earlier JPEG grid stays aligned), drop all metadata and save once as JPEG
+  quality 90. The quality-75 step was added after the leakage test: without it, a real photo's own
+  low-quality JPEG past stayed faintly visible after the downscale. Sizes and what was left out:
+  `docs/datasets/tracks.md`.
+- **Leakage test** (`mpaid.data.leakage`, `scripts/leakage.py`, `docs/datasets/leakage.md`). A
+  trivial classifier (L2 logistic regression, out-of-fold) on file-level features only (format,
+  size, JPEG quantization tables and quality, subsampling, metadata presence) tries to tell real
+  from fake on each split and pixels-only track; a second check asks whether a classifier on
+  compression-history features can tell which of two copies of the same picture had a JPEG past.
+  If either beats chance by more than a few points (out-of-fold ROC-AUC above 0.55), the track is
+  leaking and must be fixed. The committed result (`results/leakage.json`) is checked by `make
+  test`, which fails when the tracks change without a rerun.
 
 ### 4.5 Tracks (every metric is reported per track)
 
@@ -541,3 +547,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-06 | Splits: generator families are model lines; the 2025-26 commercial and video lines (Nano Banana, GPT-Image, Seedream, Recraft, ERNIE-Image, Veo, Sora, Wan and the arena models) are unseen, held out of `train`/`calib`; DOCCI is the unseen real source; hard negatives, NTIRE and RRDataset are `val`/`test_sealed` only (`docs/datasets/splits.md`) | Phase 2 |
 | 2026-12-07 | Robust is the primary track: the merge gate and "best" use pixels-only/robust; pixels-only/clean is the headline reference table of every report (§4.5) | me |
 | 2026-12-07 | Clean-track normalization: both classes are center-cropped to a square, downscaled to 256 x 256 (short side at least 288 px), converted to sRGB, stripped of metadata and saved once as JPEG quality 90; the with-metadata track keeps the original files at full size (§4.4) | me |
+| 2026-12-07 | After the leakage test found a real photo's low-quality JPEG past still faintly visible in the clean track (AUC 0.56-0.58 against 0.55), every image of both classes is compressed once at JPEG quality 75 before the crop (§4.4) | me |

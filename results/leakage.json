@@ -1,0 +1,234 @@
+{
+  "benchmark_version": "0.5.0",
+  "file_level": [
+    {
+      "auc": 0.9903,
+      "ci": [
+        0.988,
+        0.9926
+      ],
+      "features": 13,
+      "n": 10609,
+      "n_positive": 5304,
+      "split": "train",
+      "track": "original"
+    },
+    {
+      "auc": 0.5,
+      "ci": [
+        0.5,
+        0.5
+      ],
+      "features": 13,
+      "n": 9969,
+      "n_positive": 5164,
+      "split": "train",
+      "track": "clean"
+    },
+    {
+      "auc": 0.504,
+      "ci": [
+        0.4932,
+        0.5152
+      ],
+      "features": 58,
+      "n": 9969,
+      "n_positive": 5164,
+      "split": "train",
+      "track": "robust"
+    },
+    {
+      "auc": 0.9909,
+      "ci": [
+        0.9896,
+        0.9922
+      ],
+      "features": 15,
+      "n": 31427,
+      "n_positive": 15713,
+      "split": "calib",
+      "track": "original"
+    },
+    {
+      "auc": 0.5,
+      "ci": [
+        0.5,
+        0.5
+      ],
+      "features": 13,
+      "n": 29653,
+      "n_positive": 15301,
+      "split": "calib",
+      "track": "clean"
+    },
+    {
+      "auc": 0.5076,
+      "ci": [
+        0.5014,
+        0.5141
+      ],
+      "features": 58,
+      "n": 29653,
+      "n_positive": 15301,
+      "split": "calib",
+      "track": "robust"
+    },
+    {
+      "auc": 0.8883,
+      "ci": [
+        0.8835,
+        0.8925
+      ],
+      "features": 15,
+      "n": 39574,
+      "n_positive": 17247,
+      "split": "val",
+      "track": "original"
+    },
+    {
+      "auc": 0.5,
+      "ci": [
+        0.5,
+        0.5
+      ],
+      "features": 13,
+      "n": 37820,
+      "n_positive": 16639,
+      "split": "val",
+      "track": "clean"
+    },
+    {
+      "auc": 0.4992,
+      "ci": [
+        0.4932,
+        0.5051
+      ],
+      "features": 58,
+      "n": 37820,
+      "n_positive": 16639,
+      "split": "val",
+      "track": "robust"
+    }
+  ],
+  "history": {
+    "conditions": {
+      "aligned": {
+        "auc": 0.7592,
+        "ci": [
+          0.7446,
+          0.7745
+        ],
+        "features": 317,
+        "gentle": {
+          "auc": 0.7592,
+          "ci": [
+            0.7424,
+            0.7774
+          ],
+          "n": 1982
+        },
+        "n": 2836,
+        "n_positive": 1418
+      },
+      "clean": {
+        "auc": 0.5112,
+        "ci": [
+          0.4946,
+          0.5278
+        ],
+        "features": 317,
+        "gentle": {
+          "auc": 0.5124,
+          "ci": [
+            0.4938,
+            0.5327
+          ],
+          "n": 1982
+        },
+        "n": 2836,
+        "n_positive": 1418
+      },
+      "lossless": {
+        "auc": 0.9436,
+        "ci": [
+          0.9358,
+          0.9507
+        ],
+        "features": 317,
+        "gentle": {
+          "auc": 0.9435,
+          "ci": [
+            0.9344,
+            0.9529
+          ],
+          "n": 1982
+        },
+        "n": 2836,
+        "n_positive": 1418
+      },
+      "robust": {
+        "auc": 0.5123,
+        "ci": [
+          0.4973,
+          0.5266
+        ],
+        "features": 317,
+        "gentle": {
+          "auc": 0.5198,
+          "ci": [
+            0.5021,
+            0.5376
+          ],
+          "n": 1982
+        },
+        "n": 2836,
+        "n_positive": 1418
+      }
+    },
+    "pairs": 1418,
+    "real_quality": {
+      "p10": 75,
+      "p50": 96,
+      "p90": 96
+    },
+    "real_side": {
+      "p10": 330,
+      "p50": 375,
+      "p90": 595
+    },
+    "sources": {
+      "community-forensics-eval": 691,
+      "genimage-sd14-test": 82,
+      "openfake-core-v2": 159,
+      "so-fake-ood-v3": 44,
+      "synthbuster": 524
+    }
+  },
+  "parameters": {
+    "bootstrap": 1000,
+    "classifier": "L2 logistic regression on standardized features (Newton)",
+    "dct_frequencies": [
+      1,
+      8,
+      16,
+      9,
+      2,
+      3,
+      10,
+      17,
+      24
+    ],
+    "folds": 5,
+    "histogram_range": 10,
+    "l2": 1.0,
+    "max_auc": 0.55,
+    "min_control_auc": 0.9,
+    "spectrum_bins": 64
+  },
+  "tracks_sha256": "b020689f0f27ace33b92820e33d043ce4593a4231998d5ee554eda3af5a6dc7e",
+  "verdict": {
+    "control_powered": true,
+    "failures": [],
+    "passed": true
+  }
+}
