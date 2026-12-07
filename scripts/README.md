@@ -1,8 +1,8 @@
 # Scripts
 
 Command-line scripts that are not part of the installed package: the dataset downloader
-(`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py` and the checklist
-generator. They arrive in Phases 1 and 2.
+(`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py`, `leakage.py` and the
+checklist generator. They arrive in Phases 1 and 2.
 
 `gen_checklist.py` renders `docs/CHECKLIST.md` from the GitHub issues labelled `technique` (through
 `gh`); `--check` exits 1 when the committed file is out of date. Run it after opening, relabelling
@@ -37,6 +37,13 @@ and `val` image (`docs/PLAN.md` §4.4-4.5) into `$MPAID_DATA_ROOT/derived/<track
 writes `manifests/tracks.parquet` (status, file SHA-256 and robust chain per image) and
 `docs/datasets/tracks.md`. It never builds `test_sealed`. It is a harness file: changing the
 pipeline bumps the benchmark version. The library behind it is `mpaid.data.tracks`.
+
+`leakage.py run [--workers 8] [--pairs 1500]` runs the leakage test on the built tracks
+(`docs/PLAN.md` §4.4): a file-level classifier per split and track, and the compression-history
+check on pairs of the same picture with and without a JPEG past. It writes `results/leakage.json`
+and `docs/datasets/leakage.md` (`doc` rewrites the page from the JSON). `make test` fails if the
+committed result fails or is older than `manifests/tracks.parquet`. The library behind it is
+`mpaid.data.leakage`.
 
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are

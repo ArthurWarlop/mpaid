@@ -360,9 +360,10 @@ leakage test of `docs/PLAN.md` section 4.4 must rule out, so they double as benc
 
 - **Clean-track normalization (harness, rule 2).** Re-encoding both classes leaves camera JPEGs
   double-compressed and PNG fakes single-compressed. Decided on 2026-12-07: both classes are
-  center-cropped and downscaled to 256 x 256 (by at least 8/9) before one JPEG at quality 90, so no
-  earlier JPEG grid stays aligned (`docs/PLAN.md` §4.4). The leakage test still includes
-  pixel-level compression-history features (previous section), since resampling does not erase faint blocking.
+  compressed once at JPEG quality 75, then center-cropped and downscaled to 256 x 256 (by at least
+  8/9) before one JPEG at quality 90 (`docs/PLAN.md` §4.4). The quality-75 step came from the
+  leakage test, whose compression-history features (previous section) still saw a real photo's
+  low-quality JPEG past through the downscale (`docs/datasets/leakage.md`).
 - **Handcrafted scores in the fusion.** Can a forensic pass return an uncalibrated score that the
   stacker calibrates on `calib`, or must each pass return P(AI) from its own calibration fitted on
   `calib`? This decides whether noise and JPEG features are worth building.

@@ -11,9 +11,10 @@ _Last updated: 2026-12-07_
 pinned in `registry/checksums/`. Their manifests are in `manifests/` (283,925 images; summary in
 `docs/datasets/manifests.md`), and duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
 generator family and source are in `manifests/splits.parquet` (`docs/datasets/splits.md`, benchmark
-0.4.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`). The
-clean and robust tracks of `train`, `calib` and `val` are built (`docs/datasets/tracks.md`).
-**Next: the leakage test**, then datasheets, while batch C waits on my logins and access requests.
+0.5.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`). The
+clean and robust tracks of `train`, `calib` and `val` are built (`docs/datasets/tracks.md`) and
+pass the leakage test (`docs/datasets/leakage.md`). **Next: datasheets** and split statistics,
+while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -29,7 +30,9 @@ Phase 2 steps:
 - [x] Clean-normalized and robust tracks (`scripts/build_tracks.py`, `docs/datasets/tracks.md`).
 - [x] Hard-negative slices, with the face filter (`scripts/face_filter.py`); every slice is above
       500 per split except `phone-photo`, which waits on batch C.
-- [ ] Datasheets, the leakage test, split statistics; freeze benchmark v1.0.0.
+- [x] Leakage test (`scripts/leakage.py`, `docs/datasets/leakage.md`): passes on every split and
+      track; `make test` checks the committed result.
+- [ ] Datasheets, split statistics; freeze benchmark v1.0.0.
 
 Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top15.md` on
 2026-12-04, and the decisions are in the decision log of `docs/PLAN.md`. Phase 1 deliverables:
@@ -50,6 +53,23 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 
 ## Last session (2026-12-07)
 
+- Leakage test (`mpaid.data.leakage`, `scripts/leakage.py`, `results/leakage.json`). File level:
+  an out-of-fold logistic regression on format, size, quantization tables, subsampling and
+  metadata scores 0.89-0.99 ROC-AUC on the original files and 0.50 on every split of both tracks.
+  Compression history: 1,418 pairs of the same never-compressed fake, one copy given a real
+  photo's JPEG past (median quality 96, 10th percentile 75) at a real photo's size.
+- The first run found a leak: on the clean track as built (benchmark 0.4.0), a classifier told
+  which copy had the JPEG past at AUC 0.559 [0.544, 0.576] and 0.576 [0.559, 0.593] on two
+  samples, above the 0.55 limit, almost all from earlier JPEGs at quality 85 or below. Changing the
+  clean quality or size only nudged it (`EXPERIMENTS.md`). I chose to give every image of both
+  classes one JPEG at quality 75 before the crop: 0.511 [0.495, 0.528] on the clean track and
+  0.512 on the robust track, with the lossless control at 0.944 (the features do see a JPEG past
+  when nothing masks it). Tracks rebuilt; benchmark 0.5.0.
+- Fixed a numerical artefact in the classifier along the way: a column of identical values could
+  have a tiny non-zero spread and turn rounding noise into a feature (clean train had read 0.472).
+
+## Earlier session (2026-12-07)
+
 - Decided open questions 1 and 4. The robust track is primary (merge gate and "best"); clean is the
   headline reference table. The clean track center-crops every image of both classes to a square,
   downscales it to 256 x 256, converts it to sRGB, drops all metadata and saves it once as JPEG
@@ -66,8 +86,8 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   `manifests/tracks.parquet` for slicing by degradation. `test_sealed` is not built; the release
   workflow will build it. Benchmark 0.4.0 (split rows unchanged).
 - Resampling misaligns but does not erase the faint blocking of an earlier JPEG, so the clean
-  track may still carry a trace of the real photos' compression history; the leakage test (next)
-  checks it with compression-history features.
+  track may still carry a trace of the real photos' compression history (the leakage test, above,
+  found it and the quality-75 step fixed it).
 
 ## Earlier session (2026-12-07)
 
@@ -193,8 +213,7 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2: the leakage test (file-level and compression-history features on the clean and robust
-   tracks), then datasheets and split statistics before freezing 1.0.0.
+1. Phase 2: datasheets and split statistics, then freeze benchmark 1.0.0.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
