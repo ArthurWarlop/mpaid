@@ -38,6 +38,7 @@ entries:
       "frames of veo-3, sora-2 and wan-2.5", others in the model column]
     real_sources: [DOCCI, ImageNet]
     contamination: ["ImageNet reals may overlap GenImage reals (CuRe, SimLBR, OmniAID)"]
+    datasheet: docs/datasets/openfake-core-v2.md
     notes: >-
       Held-out OOD generators and held-out real sources (card, 'Splits and OOD design'). Per-row
       model column. Rows are mixed across shards: shard 0 has 7,031 rows (3,565 real, 3,466 fake; 19
@@ -59,6 +60,7 @@ entries:
       HiDream]
     real_sources: [Reddit, Tumblr, Bluesky, X and Instagram (links only)]
     contamination: []
+    datasheet: docs/datasets/so-fake-ood-v3.md
     notes: >-
       32,511 real, 34,046 fully synthetic, 34,046 tampered; per-row generator field; original bytes
       kept (fakes mostly PNG, reals mostly JPEG). Rows are shuffled (68-row row groups). MPAID uses
@@ -127,6 +129,7 @@ entries:
     generators: [Nano-Banana, Nano-Banana-2, Nano-Banana-Pro, "20+ other models, not planned"]
     real_sources: []
     contamination: []
+    datasheet: docs/datasets/t2i-corebench-images.md
     notes: >-
       A text-to-image reasoning benchmark, not a detection set: fakes only, 1,080 prompts x 4 images
       per model. Planned for the Gemini family only, which also gives the reverse-SynthID pass its
@@ -143,6 +146,7 @@ entries:
     generators: [FLUX, GoT, Infinity, NOVA, OmniGen]
     real_sources: []
     contamination: [Built by the DDA authors (#14) to evaluate DDA; not in its training data]
+    datasheet: docs/datasets/evalgen.md
     notes: >-
       Fakes only, all JPEG quality 96; GenEval prompts. Adds autoregressive and unified-model
       architectures that few other sets cover.
@@ -165,6 +169,7 @@ entries:
     real_sources: [LAION, RAISE, COCO, FFHQ, ImageNet]
     contamination: ["Community Forensics (#9): its own held-out generators",
       "COCO reals: DDA (#14) and B-Free (#15) trained on COCO"]
+    datasheet: docs/datasets/community-forensics-eval.md
     notes: >-
       Files are sorted by generator and label, so the subset is the 222 files whose row-group
       statistics name only the 11 commercial generators (with their LAION reals); the list is
@@ -184,6 +189,7 @@ entries:
     generators: [DALL-E 2, DALL-E 3, Firefly, Midjourney v5, SD 1.3, SD 1.4, SD 2, SDXL, GLIDE]
     real_sources: []
     contamination: []
+    datasheet: docs/datasets/synthbuster.md
     notes: >-
       Prompts made from RAISE-1k photos, which are the matching real set (raise-1k, separate
       download). The generator is the folder name. Zenodo serves byte ranges, so single folders can
@@ -217,6 +223,7 @@ entries:
     generators: [Stable Diffusion v1.4]
     real_sources: [ImageNet validation]
     contamination: ["seen by CuRe, SimLBR, OmniAID and most baselines (GenImage SD v1.4)"]
+    datasheet: docs/datasets/genimage-sd14-test.md
     notes: >-
       A 'seen' sanity slice only: a detector that fails here is broken, not unlucky. Third-party
       mirror of GenImage in Arrow format, chosen because the official Google Drive release cannot be
@@ -241,6 +248,7 @@ entries:
     generators: ["42 generators released 2022-26 (report T7), no per-image labels"]
     real_sources: [CC12M, CommonPool, RedCaps]
     contamination: [Challenge teams and FeatDistill (training split; none in the checklist)]
+    datasheet: docs/datasets/ntire-2026-robust-aigi.md
     notes: >-
       Labels are real/fake plus the applied distortion chain (1-5 of 36 types, half of the images).
       No generator labels, so it cannot be split by generator: it is reported as an external
@@ -258,6 +266,7 @@ entries:
     generators: ["SD 3.5-L, FLUX.1, DALL-E 3, SD 1.x, Midjourney (paper; no labels)"]
     real_sources: [news-agency and other photos (paper)]
     contamination: [The authors' retrained detectors used train/val; MPAID uses the test split]
+    datasheet: docs/datasets/rrdataset.md
     notes: >-
       The test archive holds original, social-app transferred (2-6 passes through 8 apps) and
       re-digitized (print-scan, photographed screens) versions. File names carry a topic, not a
@@ -278,6 +287,7 @@ entries:
     generators: []
     real_sources: ["Nexus and Pixel phones, 2014-16, HDR+ multi-frame merge"]
     contamination: []
+    datasheet: docs/datasets/hdrplus-final.md
     notes: >-
       Computational photography (category a). Subjects include the authors' friends and family:
       images with a detected face are excluded by the face filter (docs/datasets/faces.md, rule 9),
@@ -296,6 +306,7 @@ entries:
     generators: []
     real_sources: [DSLR photos retouched by a professional (expert C)]
     contamination: []
+    datasheet: docs/datasets/mit-adobe-fivek.md
     notes: >-
       Edited and retouched photos (category b). The 1,341 images tagged 'person(s)' and the 366
       tagged 'unknown' are skipped; the 2,000 are a seed-0 sample of the rest
@@ -316,6 +327,7 @@ entries:
     generators: []
     real_sources: ["clipart and paintings made by people, collected before 2019"]
     contamination: []
+    datasheet: docs/datasets/domainnet-art.md
     notes: >-
       Human-made art from before generative AI, so the label is trustworthy (category c). 'painting'
       mixes digital paintings and photos of physical ones.
@@ -334,6 +346,7 @@ entries:
     generators: []
     real_sources: [photorealistic path-traced indoor renders (V-Ray)]
     contamination: []
+    datasheet: docs/datasets/hypersim.md
     notes: >-
       Renders and CGI (category d). Label: real (not generated by a generative model); reported as
       its own slice. Images with people were excluded by the authors.
@@ -350,6 +363,7 @@ entries:
     generators: []
     real_sources: ["Android app screenshots, 2017"]
     contamination: []
+    datasheet: docs/datasets/rico.md
     notes: >-
       Screenshots (category e). The whole tar must be downloaded; the rest is deleted after
       sampling.
@@ -367,6 +381,7 @@ entries:
     generators: []
     real_sources: [scanned business documents (IIT-CDIP)]
     contamination: []
+    datasheet: docs/datasets/rvl-cdip-redact.md
     notes: >-
       Scanned documents (category f). Third-party mirror with social security numbers replaced by
       synthetic ones; names and business contacts remain. Grayscale JPEG re-encoded from TIFF.

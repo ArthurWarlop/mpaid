@@ -1,8 +1,8 @@
 # Scripts
 
 Command-line scripts that are not part of the installed package: the dataset downloader
-(`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py`, `leakage.py` and the
-checklist generator. They arrive in Phases 1 and 2.
+(`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py`, `leakage.py`,
+`datasheets.py` and the checklist generator. They arrive in Phases 1 and 2.
 
 `gen_checklist.py` renders `docs/CHECKLIST.md` from the GitHub issues labelled `technique` (through
 `gh`); `--check` exits 1 when the committed file is out of date. Run it after opening, relabelling
@@ -44,6 +44,10 @@ check on pairs of the same picture with and without a JPEG past. It writes `resu
 and `docs/datasets/leakage.md` (`doc` rewrites the page from the JSON). `make test` fails if the
 committed result fails or is older than `manifests/tracks.parquet`. The library behind it is
 `mpaid.data.leakage`.
+
+`datasheets.py write | check` refreshes the generated parts of each datasheet in
+`docs/datasets/<id>.md` (the header table from the registry, the numbers from the manifests, splits
+and tracks); the prose is written by hand. `make test` fails when a datasheet is out of date.
 
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are
