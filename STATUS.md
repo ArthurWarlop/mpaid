@@ -1,17 +1,17 @@
 # Status
 
-_Last updated: 2026-12-06_
+_Last updated: 2026-12-07_
 
 ## Current phase
 
 **Phase 2 (datasets) is in progress.** Step 1, the inventory and download plan, is done:
 19 datasets are in `registry/datasets.yaml` and the plan with sizes is
-`docs/datasets/download-plan.md`. Step 2 is done for batches A and B: 15 datasets, about 222 GB,
-are under `~/mpaid-data/raw/` and their checksums are pinned in `registry/checksums/`. Their
-manifests are in `manifests/` (281,725 images; summary in `docs/datasets/manifests.md`), and
-duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
+`docs/datasets/download-plan.md`. Step 2 is done for batches A and B: 15 datasets, about 289 GB
+(HDR+ and FiveK grown on 2026-12-06/07), are under `~/mpaid-data/raw/` and their checksums are
+pinned in `registry/checksums/`. Their manifests are in `manifests/` (283,925 images; summary in
+`docs/datasets/manifests.md`), and duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
 generator family and source are in `manifests/splits.parquet` (`docs/datasets/splits.md`, benchmark
-0.2.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`).
+0.3.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`).
 **Next: the clean and robust tracks** once open question 4 is decided, or datasheets, while batch C
 waits on my logins and access requests.
 
@@ -27,8 +27,8 @@ Phase 2 steps:
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
       redone when batch C lands.
 - [ ] Clean-normalized and robust tracks (needs open question 4).
-- [x] Hard-negative slices, with the face filter (`scripts/face_filter.py`); FiveK is below 500
-      per split (open question 6).
+- [x] Hard-negative slices, with the face filter (`scripts/face_filter.py`); every slice is above
+      500 per split except `phone-photo`, which waits on batch C.
 - [ ] Datasheets, the leakage test, split statistics; freeze benchmark v1.0.0.
 
 Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top15.md` on
@@ -48,7 +48,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-06)
+## Last session (2026-12-07)
+
+- Grew FiveK from 800 to 2,000 expert-C TIFFs (about 62 GB more, approved 2026-12-06; the first
+  800 unchanged; now 103.7 GB). The face filter found faces in 419 of the 2,000 (21%), so the
+  retouched-photo slice has 775 images in `val` and 806 in `test_sealed`, above the 500 the merge
+  gate uses. Contact sheets of the new kept photos show no visible face; a few people seen from
+  behind or the side remain. Benchmark 0.3.0. This settles open question 6.
+
+## Earlier session (2026-12-06)
 
 - Face filter for the photo sets that may show private individuals (`mpaid.data.faces`,
   `scripts/face_filter.py`, rule 9): YuNet (MIT, `registry/models.yaml` `yunet-2026may`, fetched
@@ -166,7 +174,7 @@ Earlier the same day (Phase 1):
 
 1. Phase 2: the clean and robust tracks once open question 4 is decided; datasheets and the
    leakage test before freezing 1.0.0.
-2. Open question 6 (FiveK top-up) and the `phone-photo` slice (batch C or Wikimedia Commons).
+2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
 4. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
@@ -202,13 +210,6 @@ None.
 5. **Evaluation-only data for calibration.** Can the stacker or a calibrator be fitted on data
    whose terms say "evaluation only" (Deepfake-Eval-2024) or "research and educational use, no
    redistribution" (NTIRE 2026)?
-6. **More FiveK photos?** After the face filter, the retouched-photo slice has 306 images in
-   `val` and 331 in `test_sealed`, below the 500 the merge gate needs for a slice. Another 1,200
-   expert-C TIFFs without person tags (about 62 GB, over the 20 GB limit) would bring it to about
-   500 per split. The alternative is to report retouched photos as a smaller slice that the gate
-   does not use.
-
-The family pages list further, narrower questions under "Open questions".
 
 ## Environment (verified 2026-12-03)
 

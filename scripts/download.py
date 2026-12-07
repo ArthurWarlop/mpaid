@@ -176,7 +176,7 @@ RECIPES: dict[str, Recipe] = {
     "rvl-cdip-redact": Recipe("A", rvlcdip, "one test shard"),
     "community-forensics-eval": Recipe("B", commfor, "11 commercial generators (scripts/sources)"),
     "rrdataset": Recipe("B", zenodo(14963880, {"RRDataset_test.tar.gz"}), "the test archive"),
-    "mit-adobe-fivek": Recipe("B", fivek, "800 expert-C TIFFs without people (scripts/sources)"),
+    "mit-adobe-fivek": Recipe("B", fivek, "2,000 expert-C TIFFs without people (scripts/sources)"),
 }
 
 
@@ -240,7 +240,7 @@ def select(dataset_id: str) -> list[str]:
         pool = sorted(
             name for name, subject in rows if html.unescape(subject) not in {"person(s)", "unknown"}
         )
-        return sorted(rng.sample(pool, 800))
+        return sorted(rng.sample(pool, 2000))  # its first 800 draws are the 2026-12-04 set
     if dataset_id == "hypersim":
         member = re.compile(r"[^/]+/images/scene_cam_\d+_final_preview/frame\.\d+\.color\.jpg")
         urls = sorted(_hypersim_urls())

@@ -11,19 +11,19 @@ at long sides of 2048, 640, 320 pixels with score threshold 0.6,
 and an image with a detected face is excluded from every split (`docs/datasets/splits.md`,
 `CLAUDE.md` rule 9). The files stay in the data root as published.
 
-Checked by eye on contact sheets (2026-12-06): no visible face among the kept images at thumbnail
-size. People seen from behind or far away remain, which a face filter cannot catch. Many FiveK
+Checked by eye on contact sheets (2026-12-06 and 2026-12-07): no visible face among the kept images
+at thumbnail size. People seen from behind, from the side or far away remain, which a face filter cannot catch. Many FiveK
 detections are false positives (animal faces, statues, mannequins): the filter errs on the side
 of dropping a photo.
 
 | Dataset | Checked | With a face | Kept |
 |---|---:|---:|---:|
 | `hdrplus-final` | 2,000 | 793 | 1,207 |
-| `mit-adobe-fivek` | 800 | 163 | 637 |
+| `mit-adobe-fivek` | 2,000 | 419 | 1,581 |
 
 Largest face found, longer side:
 
 | Dataset | under 32 px | under 64 px | under 128 px | under 256 px | under 512 px | 512 px or more |
 |---|---:|---:|---:|---:|---:|---:|
 | `hdrplus-final` | 46 | 117 | 139 | 141 | 150 | 200 |
-| `mit-adobe-fivek` | 14 | 33 | 38 | 22 | 27 | 29 |
+| `mit-adobe-fivek` | 34 | 78 | 81 | 74 | 70 | 82 |
