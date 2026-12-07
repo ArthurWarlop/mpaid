@@ -14,7 +14,7 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 | `genimage-sd14-test` | 12,000 | 6,000 | 6,000 | 0 | 0 | JPEG 6,000, PNG 6,000 |
 | `hdrplus-final` | 2,000 | 2,000 | 0 | 0 | 0 | JPEG 2,000 |
 | `hypersim` | 1,500 | 1,500 | 0 | 0 | 9 | JPEG 1,500 |
-| `mit-adobe-fivek` | 800 | 800 | 0 | 0 | 0 | TIFF 800 |
+| `mit-adobe-fivek` | 2,000 | 2,000 | 0 | 0 | 0 | TIFF 2,000 |
 | `ntire-2026-robust-aigi` | 15,000 | 7,450 | 7,550 | 0 | 0 | JPEG 15,000 |
 | `openfake-core-v2` | 91,397 | 45,699 | 45,698 | 0 | 255 | JPEG 77,243, PNG 13,761, WEBP 393 |
 | `rico` | 1,500 | 1,500 | 0 | 0 | 0 | JPEG 1,500 |
@@ -61,9 +61,9 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 
 ## `mit-adobe-fivek`
 
-- Real sources: mit-adobe-fivek 800.
-- Hard negatives: retouched-photo 800.
-- Median size 10.31 megapixels.
+- Real sources: mit-adobe-fivek 2,000.
+- Hard negatives: retouched-photo 2,000.
+- Median size 10.08 megapixels.
 
 ## `ntire-2026-robust-aigi`
 

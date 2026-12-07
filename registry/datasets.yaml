@@ -291,18 +291,18 @@ entries:
     license: "Adobe and Adobe+MIT research licenses (per image, legal/*.txt): research only"
     license_flags: [research-only, non-commercial, custom]
     gating: none
-    size: 800 expert-C TIFFs (31-61 MB each), 41.5 GB
-    sha256: {registry/checksums/mit-adobe-fivek.sha256: 0efb72eecdc47adf64e72483efe4fd3d1b9e74a466e6574e8f04f1973c5c3e1e}
+    size: 2,000 expert-C TIFFs (31-61 MB each), 103.7 GB
+    sha256: {registry/checksums/mit-adobe-fivek.sha256: 9859c305df9d5e9235ce2475c1393784995a7d853befd671e145b6628f3e3857}
     generators: []
     real_sources: [DSLR photos retouched by a professional (expert C)]
     contamination: []
     notes: >-
       Edited and retouched photos (category b). The 1,341 images tagged 'person(s)' and the 366
-      tagged 'unknown' are skipped; the 800 are a seed-0 sample of the rest
-      (scripts/sources/mit-adobe-fivek.txt). The face filter (docs/datasets/faces.md) also
-      excludes the images of this sample in which it finds a face. 16-bit ProPhoto TIFFs are kept
-      as published in raw/;
-      the 8-bit sRGB conversion belongs to the derived tracks.
+      tagged 'unknown' are skipped; the 2,000 are a seed-0 sample of the rest
+      (scripts/sources/mit-adobe-fivek.txt; 800 on 2026-12-04, grown to 2,000 on 2026-12-06 with
+      the first 800 unchanged). The face filter (docs/datasets/faces.md) also excludes the images
+      in which it finds a face, about 20% of them. 16-bit ProPhoto TIFFs are kept as published in
+      raw/; the 8-bit sRGB conversion belongs to the derived tracks.
 
   - id: domainnet-art
     name: DomainNet clipart and painting

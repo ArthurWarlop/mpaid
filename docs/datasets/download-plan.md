@@ -68,8 +68,13 @@ unchanged; the totals above are as approved.
 | `openfake-core-v2` | the other 10 test shards | 52.1 GB | 52.1 GB | about 70,300 | Rows are mixed across shards, so the rare frontier generators (about 19 Nano Banana Pro and 41 GPT-Image-2 images per shard) need all 13 |
 | `community-forensics-eval` | the 222 files of the 11 commercial generators, with their LAION reals | 16.5 GB | 16.5 GB | 27,860 | 2023-24 commercial generators with per-image labels: the natural `calib` pool |
 | `rrdataset` | the test archive | 20.1 GB | 20.1 GB | 50,999 | The only re-digitization (print-scan, photographed screens) in the plan |
-| `mit-adobe-fivek` | expert C TIFFs of 800 images without people | 41.5 GB | 41.5 GB | 800 | Professionally retouched photos, kept as published (16-bit) |
+| `mit-adobe-fivek` | expert C TIFFs of 800 images without people (2,000 since 2026-12-06, see below) | 41.5 GB | 41.5 GB | 800 | Professionally retouched photos, kept as published (16-bit) |
 | **Total** | | **about 130 GB** | **about 130 GB** | **about 150,000** | |
+
+On 2026-12-06 I approved growing FiveK to 2,000 images (about 62 GB more, `CLAUDE.md` rule 11):
+the face filter excludes about 20% of its photos, which left its retouched-photo slice under the
+500 images per split the merge gate uses. The first 800 are unchanged; the totals above are as
+approved on 2026-12-04.
 
 ## Batch C: needs my login, an access request or a form
 

@@ -138,9 +138,10 @@ def _write_doc(out: list[dict[str, Any]]) -> None:
         " (`docs/datasets/splits.md`,",
         "`CLAUDE.md` rule 9). The files stay in the data root as published.",
         "",
-        "Checked by eye on contact sheets (2026-12-06): no visible face among the kept images at"
-        " thumbnail",
-        "size. People seen from behind or far away remain, which a face filter cannot catch."
+        "Checked by eye on contact sheets (2026-12-06 and 2026-12-07): no visible face among the"
+        " kept images",
+        "at thumbnail size. People seen from behind, from the side or far away remain, which a"
+        " face filter cannot catch."
         " Many FiveK",
         "detections are false positives (animal faces, statues, mannequins): the filter errs on"
         " the side",
