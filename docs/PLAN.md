@@ -322,7 +322,9 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
 - **On merge to `main`:** update `results/leaderboard.json` and regenerate the README section
   between `<!-- LEADERBOARD:START -->` and `<!-- LEADERBOARD:END -->` (val metrics, benchmark
   version, active pass list and fusion version). *Because `main` only accepts PRs, this job has to
-  open a PR (or run as a ruleset bypass actor); decide in Phase 4.*
+  open a PR (or run as a ruleset bypass actor); decide in Phase 4. Since Phase 3,
+  `scripts/leaderboard.py write` builds both from the committed `val` reports
+  (`results/eval/<pass>/val-<track>.json`), and `make test` fails when they are out of date.*
 - **On a release tag (manual approval through a protected GitHub Environment):** score `test_sealed`
   and `fresh` exactly once for that release, publish the results in the release notes and
   `results/releases/`, and attach a model/config bundle.
