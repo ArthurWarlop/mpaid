@@ -21,6 +21,58 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-08: Community Forensics ViT-S/384 baseline on `val` (issue #9)
+
+- **Hypothesis:** a detector trained on about 4,800 generators carries over to MPAID's 2025-26
+  generators: well above chance on the clean track, lower but useful on the robust track.
+- **Technique / issue:** [#9](https://github.com/ArthurWarlop/mpaid/issues/9); PR: the Community
+  Forensics baseline pass.
+- **Config:** pass `community_forensics` v1 (weights `OwensLab/commfor-model-384` revision
+  6076002, MIT), fp32 on MPS (variant `mps-fp32`), run as published (upstream test transform), no
+  fusion; benchmark 1.0.0, `val`, all three tracks; no abstentions; no dataset excluded (none of
+  the benchmark's datasets is in its training data; see `registry/models.yaml`). The port
+  reproduces the upstream notebook's five scores to four decimals on CPU and MPS. Median 16 ms per
+  image (19 ms on original files).
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Track | Slice | n | Value [95% CI] |
+  |---|---|---|---:|---|
+  | **Macro TPR at 1% FPR**, % | robust | main pool | 21,355 | 5.0 [4.1, 5.8] |
+  | Macro TPR, seen families, % | robust | main pool | 15,951 | 7.5 [6.1, 8.6] |
+  | Macro TPR, unseen families, % | robust | main pool | 15,959 | 1.6 [1.1, 2.2] |
+  | Macro TPR at 0.1% FPR, % | robust | main pool | 21,355 | 2.2 [1.4, 2.7] |
+  | ROC-AUC | robust | main pool | 21,496 | 0.563 [0.555, 0.571] |
+  | ECE | robust | main pool | 21,496 | 0.482 [0.476, 0.488] |
+  | **Macro TPR at 1% FPR**, % | clean | main pool | 21,355 | 22.4 [20.7, 24.5] |
+  | Macro TPR, seen families, % | clean | main pool | 15,951 | 32.7 [30.3, 35.4] |
+  | Macro TPR, unseen families, % | clean | main pool | 15,959 | 8.0 [6.7, 9.6] |
+  | Macro TPR at 0.1% FPR, % | clean | main pool | 21,355 | 10.8 [8.7, 12.3] |
+  | ROC-AUC | clean | main pool | 21,496 | 0.734 [0.727, 0.742] |
+  | ECE | clean | main pool | 21,496 | 0.382 [0.377, 0.387] |
+  | **Macro TPR at 1% FPR**, % | metadata | main pool | 22,114 | 73.3 [71.7, 74.7] |
+  | Macro TPR, seen families, % | metadata | main pool | 16,708 | 86.0 [84.7, 87.1] |
+  | Macro TPR, unseen families, % | metadata | main pool | 16,535 | 54.1 [51.7, 56.8] |
+  | Macro TPR at 0.1% FPR, % | metadata | main pool | 22,114 | 54.8 [50.7, 58.3] |
+  | ROC-AUC | metadata | main pool | 22,255 | 0.957 [0.954, 0.960] |
+  | ECE | metadata | main pool | 22,255 | 0.220 [0.216, 0.225] |
+
+  Sanity check on 60 fake and 60 real GenImage SD 1.4 images: ROC-AUC 1.000 on the original files,
+  0.998 on the clean track, 0.738 on the robust track.
+
+- **Gate:** not applicable: a published baseline run as released, with nothing on `main` to
+  compare it to. It is a number to beat.
+- **Lesson:** it is close to chance on the primary track (5.0% macro TPR at 1% FPR, ROC-AUC
+  0.563): the robust track's resizing, blur, noise and repeated JPEG erase what it relies on,
+  even on GenImage SD 1.4 (20.8% TPR), which it separates perfectly in the original files. On the
+  clean track it reaches 22.4%, with a wide seen/unseen gap (32.7% against 8.0%): the newest
+  commercial families stay under 5% (GPT Image 2.0%, Nano Banana 0.9%, Sora 2.4%, Ideogram 4.4%).
+  The with-metadata track's 73.3% is not comparable to the others: original files keep their
+  format and size shortcuts, and retouched photos reach 18.2% FPR there. Its probabilities are far
+  from calibrated (ECE 0.22-0.48), so fusion must recalibrate it.
+
+---
+
 ### 2026-12-08: leakage test rerun on benchmark 0.6.0 (one image per group and stratum)
 
 - **Hypothesis:** taking one image per prompt and generator changes which images are in the
