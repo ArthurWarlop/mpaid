@@ -17,6 +17,6 @@ The four batch C datasets (Treasure, AIGI-26, RAISE-1k, SCMI30) get their datash
 downloaded.
 
 Pipeline pages: [`manifests.md`](manifests.md), [`dedupe.md`](dedupe.md), [`faces.md`](faces.md),
-[`splits.md`](splits.md), [`tracks.md`](tracks.md), [`leakage.md`](leakage.md). The download plan,
+[`splits.md`](splits.md), [`split-stats.md`](split-stats.md), [`tracks.md`](tracks.md), [`leakage.md`](leakage.md). The download plan,
 with sizes, licenses and what each set is for, is [`download-plan.md`](download-plan.md). Nothing is
 downloaded before it is approved.
