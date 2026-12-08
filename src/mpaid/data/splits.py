@@ -22,7 +22,13 @@ Images are split by generator family and by real-image source, never at random:
   not dominate and ``val`` stays near its 20-40k target. Real images of the main pool are then
   taken in proportion to their availability until they match the fakes of the same split.
   Groups not taken go to ``reserve``: deduplicated images that this benchmark version does not
-  use. Images dropped by deduplication or the face filter (``mpaid.data.faces``) are
+  use.
+- **One image per group and stratum.** A split takes at most ``GROUP_CAP`` images of a group per
+  stratum (the ones with the smallest image ids); the group's other members of that stratum go to
+  ``reserve``. Many images of one prompt from one generator (several seeds) are nearly one
+  measurement, so they would fill a quota without adding independent evidence
+  (``docs/datasets/split-stats.md``). A version that ever uses ``reserve`` must keep a group's
+  members out of every other split. Images dropped by deduplication or the face filter (``mpaid.data.faces``) are
   ``excluded``.
 
 Everything here is a split definition, part of the benchmark: changing it is a harness change
@@ -85,6 +91,9 @@ REAL_QUOTAS: Final[Mapping[tuple[str, str], int]] = {
 }
 """Most real images per (split, role) and stratum outside the main pool. Real images of the
 main pool (roles ``seen`` and ``unseen``) are balanced against the fakes instead."""
+
+GROUP_CAP: Final = 1
+"""Most images a split takes of one group per stratum; the rest of the group goes to reserve."""
 
 FAMILIES: Final[Mapping[str, tuple[str, ...]]] = {
     # seen: older commercial and open generators, and a few 2025-26 open ones
@@ -221,6 +230,7 @@ def parameters() -> dict[str, Any]:
         "salt": SALT,
         "seen_ranges": [list(r) for r in SEEN_RANGES],
         "evaluation_ranges": [list(r) for r in EVALUATION_RANGES],
+        "group_cap": GROUP_CAP,
         "fake_quotas": {f"{s}/{r}": n for (s, r), n in sorted(FAKE_QUOTAS.items())},
         "real_quotas": {f"{s}/{r}": n for (s, r), n in sorted(REAL_QUOTAS.items())},
         "families": {f: list(g) for f, g in sorted(FAMILIES.items())},
@@ -268,15 +278,25 @@ def assign(
     counts: Counter[tuple[str, str]] = Counter()
     chosen: dict[int, Split] = {}
 
+    taken: dict[int, list[int]] = {}
+    for g in candidate:
+        per: Counter[str] = Counter()
+        taken[g] = []
+        for i in sorted((i for i in members[g] if items[i].kept), key=lambda i: keys[i]):
+            if per[items[i].stratum] < GROUP_CAP:
+                per[items[i].stratum] += 1
+                taken[g].append(i)
+
     def fill(label: Label, quota: Mapping[tuple[str, str], int]) -> None:
         for _u, _key, g in order:
-            kept = [i for i in members[g] if items[i].kept]
-            if items[kept[0]].label != label:
+            rows = taken[g]
+            if items[rows[0]].label != label:
                 continue
             split = candidate[g]
-            strata = Counter(items[i].stratum for i in kept)
+            strata = Counter(items[i].stratum for i in rows)
             if all(counts[split, s] < quota.get((split, s), 0) for s in strata):
-                chosen[g] = split
+                for i in rows:
+                    chosen[i] = split
                 for s, n in strata.items():
                     counts[split, s] += n
 
@@ -291,8 +311,8 @@ def assign(
 
     available: Counter[tuple[str, str]] = Counter()
     for g, split in candidate.items():
-        for i in members[g]:
-            if items[i].kept and items[i].label == "real":
+        for i in taken[g]:
+            if items[i].label == "real":
                 available[split, items[i].stratum] += 1
     real_quota: dict[tuple[str, str], int] = {}
     for split in SPLITS:
@@ -320,5 +340,5 @@ def assign(
         if not item.kept:
             out.append("excluded")
         else:
-            out.append(chosen.get(int(group[index]), "reserve"))
+            out.append(chosen.get(index, "reserve"))
     return out

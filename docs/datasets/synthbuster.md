@@ -54,22 +54,22 @@ _`manifests/synthbuster.parquet`, `manifests/splits.parquet`, `manifests/tracks.
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: dall-e-2 | dall-e (seen) | 1,000 | 140 | 412 | 227 | 221 | 0 | 0 |
-| fake: dall-e-3 | dall-e (seen) | 1,000 | 140 | 412 | 227 | 221 | 0 | 0 |
-| fake: firefly | firefly (seen) | 1,000 | 139 | 412 | 226 | 220 | 0 | 3 |
-| fake: glide | glide (seen) | 1,000 | 140 | 412 | 227 | 221 | 0 | 0 |
-| fake: midjourney-5 | midjourney (seen) | 1,000 | 140 | 412 | 227 | 220 | 0 | 1 |
-| fake: stable-diffusion-1.3 | stable-diffusion (seen) | 1,000 | 140 | 412 | 227 | 221 | 0 | 0 |
-| fake: stable-diffusion-1.4 | stable-diffusion (seen) | 1,000 | 140 | 412 | 227 | 221 | 0 | 0 |
-| fake: stable-diffusion-2 | stable-diffusion (seen) | 1,000 | 140 | 412 | 227 | 221 | 0 | 0 |
-| fake: stable-diffusion-xl | stable-diffusion (seen) | 1,000 | 140 | 412 | 227 | 221 | 0 | 0 |
+| fake: dall-e-2 | dall-e (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
+| fake: dall-e-3 | dall-e (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
+| fake: firefly | firefly (seen) | 1,000 | 130 | 361 | 183 | 169 | 154 | 3 |
+| fake: glide | glide (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
+| fake: midjourney-5 | midjourney (seen) | 1,000 | 130 | 361 | 183 | 169 | 156 | 1 |
+| fake: stable-diffusion-1.3 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
+| fake: stable-diffusion-1.4 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
+| fake: stable-diffusion-2 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
+| fake: stable-diffusion-xl | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
 | fake | PNG 8,000, JPEG 1,000 | 256 / 896 / 1536 |
 
-Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 140 in train (too-small), 412 in
-calib (too-small), 227 in val (too-small).
+Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 130 in train (too-small), 361 in
+calib (too-small), 183 in val (too-small).
 
 ### Checksums
 

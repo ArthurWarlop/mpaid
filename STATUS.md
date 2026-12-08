@@ -11,12 +11,11 @@ _Last updated: 2026-12-08_
 pinned in `registry/checksums/`. Their manifests are in `manifests/` (283,925 images; summary in
 `docs/datasets/manifests.md`), and duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
 generator family and source are in `manifests/splits.parquet` (`docs/datasets/splits.md`, benchmark
-0.5.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`). The
+0.6.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`). The
 clean and robust tracks of `train`, `calib` and `val` are built (`docs/datasets/tracks.md`) and
 pass the leakage test (`docs/datasets/leakage.md`). Each downloaded dataset has a datasheet
 (`docs/datasets/README.md`), and the split statistics are in `docs/datasets/split-stats.md`.
-**Next: decide open question 7 (one image per prompt per generator), then freeze benchmark
-1.0.0**, while batch C waits on my logins and access requests.
+**Next: freeze benchmark 1.0.0**, while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -39,7 +38,8 @@ Phase 2 steps:
       when it lands.
 - [x] Split statistics (`scripts/split_stats.py`, `docs/datasets/split-stats.md`), checked by
       `make test`.
-- [ ] Freeze benchmark v1.0.0, after open question 7.
+- [x] One image per group and stratum in each split (open question 7; benchmark 0.6.0).
+- [ ] Freeze benchmark v1.0.0.
 
 Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top15.md` on
 2026-12-04, and the decisions are in the decision log of `docs/PLAN.md`. Phase 1 deliverables:
@@ -59,6 +59,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-08)
+
+- Open question 7 decided: a split takes at most one image of a group (prompt siblings or duplicate
+  cluster) per stratum; the rest of the group goes to `reserve` (`GROUP_CAP` in
+  `mpaid.data.splits`). Benchmark 0.6.0: `train` 8,024, `calib` 23,205, `val` 33,276, `test_sealed`
+  33,044 images. In `val`, the families that came in large groups gain most in effective n (EvalGEN
+  families 11 -> 105, FLUX 141 -> 815, Nano Banana 262 -> 722); Stable Diffusion stays lowest for
+  its size (303 of 982), from Synthbuster's chained near-duplicate clusters. Nine families have 500
+  images or more (Wan, Firefly and ERNIE-Image fell below). Tracks rebuilt (64,505 images, 3,390 too
+  small), leakage test rerun (passes: file level 0.50 on every split of both tracks; compression
+  history 0.513 clean, 0.492 robust, lossless control 0.951), datasheets and split statistics
+  regenerated.
+
+## Earlier session (2026-12-08)
 
 - Split statistics (`scripts/split_stats.py`, `docs/datasets/split-stats.md`, checked by `make
   test`): images per split, role and track; groups and Kish's effective sample size per slice; the
@@ -244,7 +257,7 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2: open question 7, then freeze benchmark 1.0.0.
+1. Phase 2: freeze benchmark 1.0.0.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
@@ -278,12 +291,9 @@ None.
    whose terms say "evaluation only" (Deepfake-Eval-2024) or "research and educational use, no
    redistribution" (NTIRE 2026)?
 
-7. **One image per prompt and generator in each split?** Proposed on 2026-12-08 after the split
-   statistics: a split takes at most one image of each group (prompt siblings or duplicate
-   cluster) per stratum; the other siblings go to `reserve`. Simulated: `val` 39,574 -> 33,276
-   images, but effective n per family rises (EvalGEN families 11 -> 105, FLUX 141 -> 815, Nano
-   Banana 262 -> 722, Stable Diffusion 125 -> 303). Wan, Firefly and ERNIE-Image drop below 500
-   images in `val`. A split change: its own PR and a version bump, before the 1.0.0 freeze.
+7. **One image per prompt and generator in each split?** Decided on 2026-12-08: yes. A split takes
+   at most one image of a group per stratum; the rest goes to `reserve` (`docs/PLAN.md` decision
+   log, benchmark 0.6.0).
 
 ## Environment (verified 2026-12-03)
 

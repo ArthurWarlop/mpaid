@@ -30,12 +30,14 @@ Built by the DDA authors to evaluate DDA (issue #14, checklist rank 8); not in i
 ## Labels
 
 All fake. The generator is the folder name; the prompt is in the file name, so the 20 samples of a
-prompt share a prompt key and stay in one split.
+prompt share a prompt key and stay in one split. A split takes one of them per generator (the one
+with the smallest image id); the other 19 go to `reserve`.
 
 ## Use in MPAID
 
-Seen generators: FLUX (with the other FLUX lines), GoT, Infinity, NOVA and OmniGen, each with 200 in
-`train`, 600 in `calib` and about 260 in `val` and `test_sealed`. Every kept image is in the
+Seen generators: FLUX (with the other FLUX lines), GoT, Infinity, NOVA and OmniGen, each with 85 in
+`train`, 243 in `calib` and about 105 in `val` and `test_sealed`: one image per prompt, so the
+number of prompts in each split is the limit. Every kept image is in the
 with-metadata track as published, and, unless its short side is under 288 px, in the clean and
 robust tracks (`docs/datasets/tracks.md`).
 
@@ -53,11 +55,11 @@ _`manifests/evalgen.parquet`, `manifests/splits.parquet`, `manifests/tracks.parq
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: flux.1 | flux (seen) | 11,060 | 200 | 600 | 260 | 260 | 9,740 | 0 |
-| fake: got | got (seen) | 11,060 | 200 | 600 | 260 | 260 | 9,740 | 0 |
-| fake: infinity | infinity (seen) | 11,060 | 200 | 600 | 260 | 260 | 9,740 | 0 |
-| fake: nova | nova (seen) | 11,059 | 200 | 600 | 260 | 260 | 9,739 | 0 |
-| fake: omnigen | omnigen (seen) | 11,057 | 200 | 599 | 258 | 260 | 9,740 | 0 |
+| fake: flux.1 | flux (seen) | 11,060 | 85 | 243 | 105 | 111 | 10,516 | 0 |
+| fake: got | got (seen) | 11,060 | 85 | 243 | 105 | 111 | 10,516 | 0 |
+| fake: infinity | infinity (seen) | 11,060 | 85 | 243 | 105 | 111 | 10,516 | 0 |
+| fake: nova | nova (seen) | 11,059 | 85 | 243 | 105 | 111 | 10,515 | 0 |
+| fake: omnigen | omnigen (seen) | 11,057 | 85 | 243 | 105 | 111 | 10,513 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

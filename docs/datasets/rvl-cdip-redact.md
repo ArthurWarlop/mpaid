@@ -51,7 +51,7 @@ _`manifests/rvl-cdip-redact.parquet`, `manifests/splits.parquet`, `manifests/tra
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: scanned-document | hard-negative | 2,000 | 0 | 0 | 987 | 1,013 | 0 | 0 |
+| real: scanned-document | hard-negative | 2,000 | 0 | 0 | 976 | 1,009 | 15 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

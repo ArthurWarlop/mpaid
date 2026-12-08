@@ -1,15 +1,15 @@
 {
-  "benchmark_version": "0.5.0",
+  "benchmark_version": "0.6.0",
   "file_level": [
     {
-      "auc": 0.9903,
+      "auc": 0.9917,
       "ci": [
-        0.988,
-        0.9926
+        0.9899,
+        0.9933
       ],
       "features": 13,
-      "n": 10609,
-      "n_positive": 5304,
+      "n": 8024,
+      "n_positive": 4011,
       "split": "train",
       "track": "original"
     },
@@ -20,92 +20,92 @@
         0.5
       ],
       "features": 13,
-      "n": 9969,
-      "n_positive": 5164,
+      "n": 7540,
+      "n_positive": 3881,
       "split": "train",
       "track": "clean"
     },
     {
-      "auc": 0.504,
+      "auc": 0.4923,
       "ci": [
-        0.4932,
-        0.5152
-      ],
-      "features": 58,
-      "n": 9969,
-      "n_positive": 5164,
-      "split": "train",
-      "track": "robust"
-    },
-    {
-      "auc": 0.9909,
-      "ci": [
-        0.9896,
-        0.9922
-      ],
-      "features": 15,
-      "n": 31427,
-      "n_positive": 15713,
-      "split": "calib",
-      "track": "original"
-    },
-    {
-      "auc": 0.5,
-      "ci": [
-        0.5,
-        0.5
-      ],
-      "features": 13,
-      "n": 29653,
-      "n_positive": 15301,
-      "split": "calib",
-      "track": "clean"
-    },
-    {
-      "auc": 0.5076,
-      "ci": [
-        0.5014,
-        0.5141
-      ],
-      "features": 58,
-      "n": 29653,
-      "n_positive": 15301,
-      "split": "calib",
-      "track": "robust"
-    },
-    {
-      "auc": 0.8883,
-      "ci": [
-        0.8835,
-        0.8925
-      ],
-      "features": 15,
-      "n": 39574,
-      "n_positive": 17247,
-      "split": "val",
-      "track": "original"
-    },
-    {
-      "auc": 0.5,
-      "ci": [
-        0.5,
-        0.5
-      ],
-      "features": 13,
-      "n": 37820,
-      "n_positive": 16639,
-      "split": "val",
-      "track": "clean"
-    },
-    {
-      "auc": 0.4992,
-      "ci": [
-        0.4932,
+        0.4788,
         0.5051
       ],
       "features": 58,
-      "n": 37820,
-      "n_positive": 16639,
+      "n": 7540,
+      "n_positive": 3881,
+      "split": "train",
+      "track": "robust"
+    },
+    {
+      "auc": 0.9921,
+      "ci": [
+        0.9911,
+        0.993
+      ],
+      "features": 14,
+      "n": 23205,
+      "n_positive": 11602,
+      "split": "calib",
+      "track": "original"
+    },
+    {
+      "auc": 0.5,
+      "ci": [
+        0.5,
+        0.5
+      ],
+      "features": 13,
+      "n": 21849,
+      "n_positive": 11241,
+      "split": "calib",
+      "track": "clean"
+    },
+    {
+      "auc": 0.508,
+      "ci": [
+        0.5001,
+        0.5152
+      ],
+      "features": 58,
+      "n": 21849,
+      "n_positive": 11241,
+      "split": "calib",
+      "track": "robust"
+    },
+    {
+      "auc": 0.8768,
+      "ci": [
+        0.8726,
+        0.8805
+      ],
+      "features": 14,
+      "n": 33276,
+      "n_positive": 14126,
+      "split": "val",
+      "track": "original"
+    },
+    {
+      "auc": 0.5,
+      "ci": [
+        0.5,
+        0.5
+      ],
+      "features": 13,
+      "n": 31726,
+      "n_positive": 13554,
+      "split": "val",
+      "track": "clean"
+    },
+    {
+      "auc": 0.5025,
+      "ci": [
+        0.4957,
+        0.5083
+      ],
+      "features": 58,
+      "n": 31726,
+      "n_positive": 13554,
       "split": "val",
       "track": "robust"
     }
@@ -113,95 +113,95 @@
   "history": {
     "conditions": {
       "aligned": {
-        "auc": 0.7592,
+        "auc": 0.7701,
         "ci": [
-          0.7446,
-          0.7745
+          0.7544,
+          0.784
         ],
         "features": 317,
         "gentle": {
-          "auc": 0.7592,
+          "auc": 0.7618,
           "ci": [
-            0.7424,
-            0.7774
+            0.7438,
+            0.7786
           ],
-          "n": 1982
+          "n": 1952
         },
-        "n": 2836,
-        "n_positive": 1418
+        "n": 2832,
+        "n_positive": 1416
       },
       "clean": {
-        "auc": 0.5112,
+        "auc": 0.5133,
         "ci": [
-          0.4946,
+          0.4965,
           0.5278
         ],
         "features": 317,
         "gentle": {
-          "auc": 0.5124,
-          "ci": [
-            0.4938,
-            0.5327
-          ],
-          "n": 1982
-        },
-        "n": 2836,
-        "n_positive": 1418
-      },
-      "lossless": {
-        "auc": 0.9436,
-        "ci": [
-          0.9358,
-          0.9507
-        ],
-        "features": 317,
-        "gentle": {
-          "auc": 0.9435,
-          "ci": [
-            0.9344,
-            0.9529
-          ],
-          "n": 1982
-        },
-        "n": 2836,
-        "n_positive": 1418
-      },
-      "robust": {
-        "auc": 0.5123,
-        "ci": [
-          0.4973,
-          0.5266
-        ],
-        "features": 317,
-        "gentle": {
-          "auc": 0.5198,
+          "auc": 0.5208,
           "ci": [
             0.5021,
-            0.5376
+            0.54
           ],
-          "n": 1982
+          "n": 1952
         },
-        "n": 2836,
-        "n_positive": 1418
+        "n": 2832,
+        "n_positive": 1416
+      },
+      "lossless": {
+        "auc": 0.9507,
+        "ci": [
+          0.9438,
+          0.958
+        ],
+        "features": 317,
+        "gentle": {
+          "auc": 0.9489,
+          "ci": [
+            0.9401,
+            0.9577
+          ],
+          "n": 1952
+        },
+        "n": 2832,
+        "n_positive": 1416
+      },
+      "robust": {
+        "auc": 0.4917,
+        "ci": [
+          0.476,
+          0.5073
+        ],
+        "features": 317,
+        "gentle": {
+          "auc": 0.4942,
+          "ci": [
+            0.4743,
+            0.5131
+          ],
+          "n": 1952
+        },
+        "n": 2832,
+        "n_positive": 1416
       }
     },
-    "pairs": 1418,
+    "pairs": 1416,
     "real_quality": {
       "p10": 75,
       "p50": 96,
       "p90": 96
     },
     "real_side": {
-      "p10": 330,
+      "p10": 331,
       "p50": 375,
-      "p90": 595
+      "p90": 598
     },
     "sources": {
-      "community-forensics-eval": 691,
-      "genimage-sd14-test": 82,
-      "openfake-core-v2": 159,
-      "so-fake-ood-v3": 44,
-      "synthbuster": 524
+      "community-forensics-eval": 614,
+      "genimage-sd14-test": 93,
+      "openfake-core-v2": 192,
+      "so-fake-ood-v3": 54,
+      "synthbuster": 547
     }
   },
   "parameters": {
@@ -225,7 +225,7 @@
     "min_control_auc": 0.9,
     "spectrum_bins": 64
   },
-  "tracks_sha256": "b020689f0f27ace33b92820e33d043ce4593a4231998d5ee554eda3af5a6dc7e",
+  "tracks_sha256": "5805acee5816c6b5ecce9ead46a658bd0bfd5f273080447356bb8285766f52a7",
   "verdict": {
     "control_powered": true,
     "failures": [],

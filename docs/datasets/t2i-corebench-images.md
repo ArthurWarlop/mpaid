@@ -31,12 +31,13 @@ None known. AIGI-26 reuses five of the benchmark's models but not these files.
 ## Labels
 
 All fake. The generator is the tar file's model folder; the four samples of a prompt share a prompt
-key and stay in one split.
+key and stay in one split. A split takes one of the four (the one with the smallest image id); the
+other three go to `reserve`.
 
 ## Use in MPAID
 
-The largest source of the unseen Nano Banana family: 800 images of each model in `val` and in
-`test_sealed`. These are Gemini outputs at native resolution, which the reverse-SynthID pass needs
+The largest source of the unseen Nano Banana family: 533 images of each model in `val` and
+547 in `test_sealed`, one per prompt. These are Gemini outputs at native resolution, which the reverse-SynthID pass needs
 to be measured honestly. Every kept image is in the with-metadata track as published, and, unless
 its short side is under 288 px, in the clean and robust tracks (`docs/datasets/tracks.md`).
 
@@ -54,8 +55,8 @@ _`manifests/t2i-corebench-images.parquet`, `manifests/splits.parquet`, `manifest
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: nano-banana-2 | nano-banana (unseen) | 4,320 | 0 | 0 | 800 | 800 | 2,720 | 0 |
-| fake: nano-banana-pro | nano-banana (unseen) | 4,320 | 0 | 0 | 800 | 800 | 2,720 | 0 |
+| fake: nano-banana-2 | nano-banana (unseen) | 4,320 | 0 | 0 | 533 | 547 | 3,240 | 0 |
+| fake: nano-banana-pro | nano-banana (unseen) | 4,320 | 0 | 0 | 533 | 547 | 3,240 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

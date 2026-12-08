@@ -49,7 +49,7 @@ _`manifests/rico.parquet`, `manifests/splits.parquet`, `manifests/tracks.parquet
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: screenshot | hard-negative | 1,500 | 0 | 0 | 692 | 808 | 0 | 0 |
+| real: screenshot | hard-negative | 1,500 | 0 | 0 | 652 | 755 | 93 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

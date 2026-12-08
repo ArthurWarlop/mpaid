@@ -51,7 +51,7 @@ _`manifests/domainnet-art.parquet`, `manifests/splits.parquet`, `manifests/track
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: human-art | hard-negative | 2,500 | 0 | 0 | 1,272 | 1,217 | 0 | 11 |
+| real: human-art | hard-negative | 2,500 | 0 | 0 | 1,272 | 1,216 | 1 | 11 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
