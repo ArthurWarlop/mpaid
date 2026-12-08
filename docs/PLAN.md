@@ -253,6 +253,19 @@ real-image source):
 Every reported number carries a benchmark version, a split, a track, a sample count and a 95%
 bootstrap confidence interval.
 
+Definitions (`mpaid.eval.metrics`, `mpaid.eval.bootstrap`; part of benchmark 1.0.0):
+
+- A score is P(AI); label 1 is fake. The operating threshold for a false-positive budget is the
+  smallest real score with at most that share of real images strictly above it, and an image is
+  called fake when its score is strictly above the threshold: ties count as real, so a saturated
+  detector cannot exceed the budget by tying. TPR at x% FPR is the share of fakes above it.
+- ROC-AUC counts ties as half; ECE uses 15 equal-width bins; tri-state accuracy is measured on
+  decided images only, next to coverage.
+- **Confidence intervals** are percentile intervals of 1,000 bootstrap resamples from a fixed
+  seed. A resample draws whole groups (duplicate clusters and prompt siblings), real and fake
+  groups separately, and recomputes everything, operating thresholds included. **Paired**
+  comparisons apply the same resamples to both detectors.
+
 **Primary metric:** macro-average over generators of TPR@1%FPR on `val`, track `pixels-only/robust`.
 **Secondary metric:** the same on `pixels-only/clean`.
 
@@ -561,3 +574,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-07 | After the leakage test found a real photo's low-quality JPEG past still faintly visible in the clean track (AUC 0.56-0.58 against 0.55), every image of both classes is compressed once at JPEG quality 75 before the crop (§4.4) | me |
 | 2026-12-08 | Splits take at most one image of a group (duplicate cluster or prompt siblings) per generator or real source; the rest goes to `reserve`. The split statistics showed EvalGEN's families at an effective n of 11 in `val` (20 seeds of each prompt); with the cap, 105. `val` shrinks from 39,574 to 33,276 images (§4.3, benchmark 0.6.0) | me |
 | 2026-12-08 | Benchmark 1.0.0 frozen at the end of Phase 2, without batch C: from now on any change that could alter a number is a new major version (batch C will make 2.0.0), a new metric or slice on the same images a minor one; `manifests/benchmark.json` records each version's defining files (§6) | Phase 2 |
+| 2026-12-08 | Metric definitions (§5): threshold at an FPR budget with ties counted as real, percentile intervals over 1,000 group resamples drawn per label, thresholds recomputed in each resample. They are part of benchmark 1.0.0, since no number had been reported under it; from the first reported number on, changing them is a new major version | Phase 3 |

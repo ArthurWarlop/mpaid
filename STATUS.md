@@ -4,6 +4,17 @@ _Last updated: 2026-12-08_
 
 ## Current phase
 
+**Phase 3 (evaluation harness, score cache and baselines) is in progress.** Phase 2 ended on
+2026-12-08 with benchmark 1.0.0 frozen (below). Phase 3 steps, one harness PR each:
+
+- [x] Metrics and grouped bootstrap intervals (`mpaid.eval.metrics`, `mpaid.eval.bootstrap`).
+- [ ] Slicing and the evaluation runner (`make eval`): per track and slice, every number with its
+      benchmark version, split, track, n and 95% CI.
+- [ ] Score cache (`$MPAID_DATA_ROOT/cache`, keyed by pass id, version, image SHA-256 and
+      preprocessing).
+- [ ] Gate script (`make gate`, `docs/PLAN.md` §5).
+- [ ] Downloaded baselines on `val`, with the contamination ledger; the leaderboard in the README.
+
 **Phase 2 (datasets) is done: benchmark 1.0.0 is frozen (2026-12-08).** 15 datasets, about
 289 GB, are under `~/mpaid-data/raw/` with their checksums pinned in `registry/checksums/`; their
 manifests (283,925 images) are in `manifests/`, with duplicates resolved, photos with a face
@@ -12,8 +23,7 @@ tracks of `train`, `calib` and `val` (`docs/datasets/tracks.md`), a passing leak
 (`docs/datasets/leakage.md`), a datasheet per dataset (`docs/datasets/README.md`) and the split
 statistics (`docs/datasets/split-stats.md`). `manifests/benchmark.json` records the files that
 define 1.0.0. Batch C (four datasets behind my logins and access requests) and the `phone-photo`
-slice are not in it; adding them will make benchmark 2.0.0. **Next: Phase 3, the evaluation
-harness, score cache and baselines.**
+slice are not in it; adding them will make benchmark 2.0.0.
 
 Phase 2 steps:
 
@@ -59,6 +69,16 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-08)
+
+- Phase 3, step 1: metrics (`mpaid.eval.metrics`: ROC-AUC, operating threshold at an FPR budget,
+  TPR at FPR, per-slice rates at one threshold, balanced accuracy, Brier, ECE, tri-state coverage
+  and accuracy, all with per-image weights) and grouped bootstrap intervals
+  (`mpaid.eval.bootstrap`: whole groups drawn per label, thresholds recomputed per resample,
+  paired comparisons through one difference statistic). Ties at the threshold count as real, so a
+  saturated detector cannot exceed the FPR budget by tying. 1,000 resamples of every family's TPR
+  on a `val`-sized set take about a second. Definitions in `docs/PLAN.md` §5.
+
+## Earlier session (2026-12-08)
 
 - Froze benchmark 1.0.0, the end of Phase 2. The version rules are now in `mpaid.benchmark`: major
   when any number could change (batch C will make 2.0.0), minor for a new metric or slice on the
@@ -267,9 +287,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 3: metrics with grouped bootstrap CIs, slicing, the gate script and the score cache
-   (`docs/PLAN.md` §5, §8), in harness PRs; then the downloaded baselines (open question 3 decides
-   whether AIDE stays a baseline).
+1. Phase 3: slicing and the evaluation runner, the score cache, the gate script (`docs/PLAN.md`
+   §5, §8), in harness PRs; then the downloaded baselines (open question 3 decides whether AIDE
+   stays a baseline).
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
