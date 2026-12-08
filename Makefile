@@ -34,8 +34,8 @@ test: lint typecheck unit ## Everything CI runs on a PR: lint, types, unit tests
 eval: ## Score the default passes on val through the score cache and write their reports
 	$(UV) run python scripts/run_eval.py
 
-gate: ## Run the merge gate against main (Phase 3)
-	@echo "make gate: not implemented yet; the merge gate arrives in Phase 3 (docs/PLAN.md)." >&2; exit 2
+gate: ## Merge gate: make gate BASELINE=base.parquet CANDIDATE=cand.parquet (val, robust track)
+	$(UV) run python scripts/gate.py --baseline $(BASELINE) --candidate $(CANDIDATE)
 
 clean: ## Remove caches and build outputs (never touches the data root)
 	rm -rf .pytest_cache .ruff_cache build dist

@@ -2,8 +2,8 @@
 
 Command-line scripts that are not part of the installed package: the dataset downloader
 (`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py`, `leakage.py`,
-`datasheets.py`, `split_stats.py`, `freeze.py`, `evaluate.py`, `run_eval.py` and the checklist
-generator. They arrive in Phases 1
+`datasheets.py`, `split_stats.py`, `freeze.py`, `evaluate.py`, `run_eval.py`, `gate.py` and the
+checklist generator. They arrive in Phases 1
 and 2.
 
 `gen_checklist.py` renders `docs/CHECKLIST.md` from the GitHub issues labelled `technique` (through
@@ -72,6 +72,11 @@ is `make eval`: it scores passes (by default `mpaid.passes.registry.DEFAULT`) on
 score cache in `$MPAID_DATA_ROOT/cache/scores.sqlite`, running only what is not cached, and writes
 each pass's report like `evaluate.py`. An abstention is an error unless `--abstain-as` gives the
 score that stands in for it; the report records how many there were and why.
+
+`gate.py --baseline BASE.parquet --candidate CAND.parquet [--clean-baseline ... --clean-candidate
+...] [--runtime BASE CAND] [--runtime-justified]` is `make gate`: the merge gate of `docs/PLAN.md`
+§5 on `val`, robust track, with paired bootstrap intervals. It writes `results/gate/gate.json` and
+`gate.md` (the table for the pull request) and exits 1 when the gate fails.
 
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are
