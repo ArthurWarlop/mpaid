@@ -67,6 +67,7 @@ def test_rows_are_ordered_by_track_then_primary_metric(tmp_path: Path) -> None:
     ]
     assert table[0]["report"] == "results/eval/b/val-robust.md"
     assert table[0]["metrics"]["macro_tpr_unseen"]["value"] is None
+    assert table[0]["metrics"]["roc_auc"]["value"] == 0.9  # full precision: rounding is display
     json.loads(lb.to_json(table))  # NaN never reaches the JSON
 
 
@@ -81,6 +82,14 @@ def test_the_section_shows_every_number_with_its_interval(tmp_path: Path) -> Non
     assert "| MIT |" in text
     assert "| ? |" in text
     assert "Clean" not in text
+
+
+def test_a_value_on_a_rounding_edge_reads_as_in_its_report(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    _write(results, "a", "metadata", 0.0745026)
+    text = lb.to_markdown(lb.rows(lb.reports(results), tmp_path), {})
+    assert "**7.5 [6.5, 8.5]**" in text
+    assert "not comparable" in text
 
 
 def test_the_readme_section_is_replaced_between_the_markers() -> None:
