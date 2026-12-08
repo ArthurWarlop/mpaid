@@ -59,6 +59,10 @@ class Table:
     split: str
     track: str
     image_id: list[str]
+    sha256: list[str]
+    """SHA-256 of the bytes a detector sees on this track: the track's file, or the original."""
+    locations: list[tuple[Any, ...]]
+    """Where each image is: (dataset, container, member, row), as in the manifests."""
     labels: NDArray[np.int64]
     groups: NDArray[np.int64]
     main: NDArray[np.bool_]
@@ -110,7 +114,7 @@ def load(manifests: Path, split: str, track: str) -> Table:
             key(r): r
             for r in pq.read_table(
                 manifests / "tracks.parquet",
-                columns=[*LOCATION, "split", "status", "robust_plan"],
+                columns=[*LOCATION, "split", "status", "robust_plan", f"{track}_sha256"],
             ).to_pylist()
             if r["split"] == split
         }
@@ -130,6 +134,7 @@ def load(manifests: Path, split: str, track: str) -> Table:
                 continue
             r.update(role=s["role"], family=s["family"], group=s["group"])
             r["ops"] = _robust_ops(t["robust_plan"]) if track == "robust" and t else []
+            r["sha256"] = t[f"{track}_sha256"] if t else r["image_id"]
             rows.append(r)
     rows.sort(key=lambda r: r["image_id"])
     return _table(split, track, rows)
@@ -169,6 +174,8 @@ def _table(split: str, track: str, rows: list[dict[str, Any]]) -> Table:
         split=split,
         track=track,
         image_id=[r["image_id"] for r in rows],
+        sha256=[r.get("sha256", r["image_id"]) for r in rows],
+        locations=[key(r) if "container" in r else (r["dataset"], "", None, None) for r in rows],
         labels=labels,
         groups=np.array([r["group"] for r in rows], dtype=np.int64),
         main=main,

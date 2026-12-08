@@ -296,7 +296,12 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
 - **Score cache.** Every pass writes its outputs to a cache keyed by
   `(pass_id, pass_version, image_sha256, preprocessing_hash)` (Parquet or SQLite in
   `$MPAID_DATA_ROOT/cache`). A fusion-only change is re-evaluated in seconds; only new or changed
-  passes need inference.
+  passes need inference. *Since Phase 3 (`mpaid.cache`): one SQLite file, `scores.sqlite`; the
+  image hash is that of the exact bytes the pass saw (the track's file, or the original on the
+  with-metadata track); the preprocessing id covers the image loader's version
+  (`mpaid.image.LOADER_VERSION`) and a variant such as device and precision. `make eval`
+  (`scripts/run_eval.py`) scores the default passes on `val` through it, reading only the images
+  not yet cached, each checked against its manifest SHA-256.*
 - **On every PR (GitHub-hosted runner):** lint (ruff), type checks (pyright), unit tests, the
   file-level-leakage test, and a smoke evaluation on a tiny bundled subset (a few hundred images with
   permissive licenses) to catch crashes. *Since Phase 0, `.github/workflows/ci.yml` runs lint, type
@@ -583,3 +588,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-08 | Benchmark 1.0.0 frozen at the end of Phase 2, without batch C: from now on any change that could alter a number is a new major version (batch C will make 2.0.0), a new metric or slice on the same images a minor one; `manifests/benchmark.json` records each version's defining files (§6) | Phase 2 |
 | 2026-12-08 | Metric definitions (§5): threshold at an FPR budget with ties counted as real, percentile intervals over 1,000 group resamples drawn per label, thresholds recomputed in each resample. They are part of benchmark 1.0.0, since no number had been reported under it; from the first reported number on, changing them is a new major version | Phase 3 |
 | 2026-12-08 | Reports (§5): one threshold at 1% FPR on the main pool's real images, used for every slice; macro-average over families with at least 100 images in the track; every image needs a score; contaminated datasets are left out whole | Phase 3 |
+| 2026-12-08 | Score cache: SQLite in the data root, keyed by pass id, pass version, SHA-256 of the bytes the pass saw and a preprocessing id (loader version and variant); an image the loader cannot decode is an abstention, and a report must state how abstentions are scored (§6) | Phase 3 |

@@ -31,8 +31,8 @@ unit: ## Unit tests only (skips network and slow tests)
 
 test: lint typecheck unit ## Everything CI runs on a PR: lint, types, unit tests
 
-eval: ## Evaluate on val through the score cache (Phase 3)
-	@echo "make eval: needs the score cache (next Phase 3 step). Until then, evaluate a scores file: uv run python scripts/evaluate.py SCORES.parquet --detector NAME" >&2; exit 2
+eval: ## Score the default passes on val through the score cache and write their reports
+	$(UV) run python scripts/run_eval.py
 
 gate: ## Run the merge gate against main (Phase 3)
 	@echo "make gate: not implemented yet; the merge gate arrives in Phase 3 (docs/PLAN.md)." >&2; exit 2

@@ -25,7 +25,9 @@ for the contamination ledger (a detector trained on a dataset is not scored on i
 from __future__ import annotations
 
 import dataclasses
+import json
 from collections.abc import Iterable, Mapping
+from pathlib import Path
 from typing import Any, Final
 
 import numpy as np
@@ -247,3 +249,14 @@ def to_markdown(result: Mapping[str, Any]) -> str:
             f" {sl['groups']:,} | {'yes' if sl['gate'] else ''} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def write_report(result: Mapping[str, Any], out: Path) -> Path:
+    """Write ``<out>/<detector>/<split>-<track>.json`` and ``.md``; returns the JSON path."""
+    folder = out / str(result["detector"])
+    folder.mkdir(parents=True, exist_ok=True)
+    stem = f"{result['split']}-{result['track']}"
+    path = folder / f"{stem}.json"
+    path.write_text(json.dumps(result, indent=1) + "\n")
+    (folder / f"{stem}.md").write_text(to_markdown(result))
+    return path
