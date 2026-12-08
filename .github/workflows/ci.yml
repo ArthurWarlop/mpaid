@@ -35,8 +35,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
-      - name: Install the environment (PyTorch stays out of CI for now)
-        run: uv sync
+      - name: Install the environment, with CPU-only PyTorch (the ml extra)
+        run: uv sync --extra ml
       - name: Lint, type checks, unit tests
         run: make test
 

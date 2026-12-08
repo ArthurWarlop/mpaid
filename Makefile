@@ -11,7 +11,7 @@ install: ## Create or refresh the dev environment and install the git hooks
 	$(UV) sync
 	$(UV) run pre-commit install
 
-install-ml: ## Same as install, plus PyTorch (the `ml` extra)
+install-ml: ## Same as install, plus PyTorch, timm and safetensors (the `ml` extra)
 	$(UV) sync --extra ml
 	$(UV) run pre-commit install
 

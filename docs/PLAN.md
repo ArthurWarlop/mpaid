@@ -334,8 +334,11 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
   they change without a new version.
 - Branch protection on `main` (a repository ruleset since Phase 0): PRs only, CI must pass, no
   force-push, no deletion.
-- Planned additions (Phase 4): an automatic license check of the locked Python dependencies (rule 8
-  of `CLAUDE.md`), and PyTorch (CPU wheels) in CI once passes import it.
+- CI installs the `ml` extra, with PyTorch's CPU-only wheels on Linux (from PyTorch's own index,
+  pinned in `uv.lock`), so passes are type-checked and unit-tested with random weights; no weights
+  are downloaded in CI.
+- Planned addition (Phase 4): an automatic license check of the locked Python dependencies (rule 8
+  of `CLAUDE.md`).
 
 ## 7. Experiments and the technique checklist
 

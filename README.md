@@ -48,7 +48,9 @@ make test             # lint, type checks, unit tests
 uv run mpaid info     # version, compute device, memory, data root
 ```
 
-`make install-ml` adds PyTorch, which the learned passes and `mpaid info --check` need.
+`make install-ml` adds PyTorch, timm and safetensors, which the learned passes and `mpaid info
+--check` need. `uv run python scripts/fetch_weights.py` then downloads the weights of the
+registered passes into the data root, each checked against the SHA-256 in `registry/models.yaml`.
 
 Datasets, checkpoints and the score cache live outside the repository, in `~/mpaid-data` by default
 (set `MPAID_DATA_ROOT` to move it).
