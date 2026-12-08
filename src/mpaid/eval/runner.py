@@ -66,7 +66,21 @@ def aligned(table: Table, scores: Mapping[str, float]) -> NDArray[np.float64]:
     return np.array([scores[i] for i in table.image_id], dtype=np.float64)
 
 
-def _nanmean(values: NDArray[np.float64]) -> float:
+def slice_masks(table: Table) -> NDArray[np.float64]:
+    """One row per slice of ``table``: 1.0 for its images, 0.0 elsewhere."""
+    return np.array([sl.mask for sl in table.slices], dtype=np.float64).reshape(
+        len(table.slices), table.n
+    )
+
+
+def macro_families(table: Table, sizes: NDArray[np.float64]) -> list[int]:
+    """Indices of the family slices that enter the macro-average (``sizes``: images per slice)."""
+    return [
+        i for i, sl in enumerate(table.slices) if sl.kind == "family" and sizes[i] >= MIN_FAMILY
+    ]
+
+
+def nanmean(values: NDArray[np.float64]) -> float:
     return float(np.nanmean(values)) if len(values) and not np.all(np.isnan(values)) else np.nan
 
 
@@ -87,13 +101,8 @@ def evaluate(
     main = table.main.astype(np.float64)
     fake = table.labels == mt.FAKE
 
-    masks = np.array([sl.mask for sl in table.slices], dtype=np.float64).reshape(
-        len(table.slices), table.n
-    )
-    sizes = masks @ base
-    families = [
-        i for i, sl in enumerate(table.slices) if sl.kind == "family" and sizes[i] >= MIN_FAMILY
-    ]
+    masks = slice_masks(table)
+    families = macro_families(table, masks @ base)
     seen = [i for i in families if table.slices[i].role == "seen"]
     unseen = [i for i in families if table.slices[i].role == "unseen"]
     references = sorted({str(d) for d in table.datasets[~table.main]} - set(excluded))
@@ -113,10 +122,10 @@ def evaluate(
             rate1 = (masks @ (w * (s > t1))) / total
             rate01 = (masks @ (w * (s > t01))) / total
         summary = [
-            _nanmean(rate1[families]),
-            _nanmean(rate1[seen]),
-            _nanmean(rate1[unseen]),
-            _nanmean(rate01[families]),
+            nanmean(rate1[families]),
+            nanmean(rate1[seen]),
+            nanmean(rate1[unseen]),
+            nanmean(rate01[families]),
             sc.roc_auc(wm),
             sc.balanced_accuracy(t1, wm),
             sc.ece(wm),

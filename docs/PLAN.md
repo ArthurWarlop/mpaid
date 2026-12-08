@@ -288,6 +288,15 @@ these hold:
 5. Runtime of the `standard` profile does not regress by more than 25% without an explicit
    justification in the PR.
 
+As implemented (`mpaid.eval.gate`, `scripts/gate.py`, `make gate`): each detector gets its own
+threshold at 1% FPR on the main pool's real images, and every comparison is paired over the same
+group resamples. Rule 2 fails a fake slice when it loses more than 2.0 points *and* the interval
+of its change lies entirely below 0 (on 500 images, a 2-point change is within the noise of a
+single measurement). Rule 3 fails a real slice (source, hard-negative category, reference set)
+when its FPR rises significantly *and* ends above the budget: a slice may not cross 1%, and a
+slice already above it, as hard negatives often are, may not get worse. Rule 4 compares point
+estimates. Rule 5 is checked when both runtimes are given.
+
 The gate script prints a table that is posted as a PR comment. "Better on validation" always means
 "passes this gate", not "a higher number once".
 
@@ -589,3 +598,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-08 | Metric definitions (§5): threshold at an FPR budget with ties counted as real, percentile intervals over 1,000 group resamples drawn per label, thresholds recomputed in each resample. They are part of benchmark 1.0.0, since no number had been reported under it; from the first reported number on, changing them is a new major version | Phase 3 |
 | 2026-12-08 | Reports (§5): one threshold at 1% FPR on the main pool's real images, used for every slice; macro-average over families with at least 100 images in the track; every image needs a score; contaminated datasets are left out whole | Phase 3 |
 | 2026-12-08 | Score cache: SQLite in the data root, keyed by pass id, pass version, SHA-256 of the bytes the pass saw and a preprocessing id (loader version and variant); an image the loader cannot decode is an abstention, and a report must state how abstentions are scored (§6) | Phase 3 |
+| 2026-12-08 | Merge gate as implemented (§5): rule 2 fails a slice that loses over 2 points with its paired interval below 0; rule 3 fails a real slice whose FPR rises significantly and ends above 1% (read literally, "stays <= 1%" would block every change, since hard negatives sit above 1% for most detectors) | Phase 3 |

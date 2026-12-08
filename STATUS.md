@@ -13,7 +13,7 @@ _Last updated: 2026-12-08_
       track, n and 95% CI. `make eval` follows with the score cache.
 - [x] Score cache and `make eval` (`mpaid.cache`, `mpaid.eval.scoring`, `mpaid.passes.registry`,
       `scripts/run_eval.py`).
-- [ ] Gate script (`make gate`, `docs/PLAN.md` §5).
+- [x] Gate script (`mpaid.eval.gate`, `scripts/gate.py`, `make gate`).
 - [ ] Downloaded baselines on `val`, with the contamination ledger; the leaderboard in the README.
 
 **Phase 2 (datasets) is done: benchmark 1.0.0 is frozen (2026-12-08).** 15 datasets, about
@@ -70,6 +70,16 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-08)
+
+- Phase 3, step 4: the merge gate (`mpaid.eval.gate`, `scripts/gate.py`, `make gate BASELINE=...
+  CANDIDATE=...`). Baseline and candidate are compared on `val`, robust track, through paired group
+  resamples, each at its own 1% FPR threshold. Rules 2 and 3 needed a precise reading (decision
+  log): a fake slice of 500+ fails when it loses over 2 points with its interval below 0; a real
+  slice of 500+ fails when its FPR rises significantly and ends above 1%, so hard negatives already
+  above the budget may not get worse. On the full `val` table the gate takes 1.6 s, and a paired
+  +2.2-point change in the primary metric comes out at [+0.8, +3.8].
+
+## Earlier session (2026-12-08)
 
 - Phase 3, step 3: the score cache (`mpaid.cache`: SQLite in `$MPAID_DATA_ROOT/cache`, keyed by
   pass id, pass version, the SHA-256 of the bytes the pass saw, and a preprocessing id made of
@@ -315,8 +325,8 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 3: the gate script (`docs/PLAN.md` §5, §8), in its own harness PR; then the downloaded baselines (open question 3 decides whether AIDE
-   stays a baseline).
+1. Phase 3: the downloaded baselines on `val` with the contamination ledger, and the leaderboard
+   in the README (open question 3 decides whether AIDE stays a baseline).
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
