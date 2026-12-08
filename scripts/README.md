@@ -2,7 +2,7 @@
 
 Command-line scripts that are not part of the installed package: the dataset downloader
 (`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py`, `leakage.py`,
-`datasheets.py` and the checklist generator. They arrive in Phases 1 and 2.
+`datasheets.py`, `split_stats.py` and the checklist generator. They arrive in Phases 1 and 2.
 
 `gen_checklist.py` renders `docs/CHECKLIST.md` from the GitHub issues labelled `technique` (through
 `gh`); `--check` exits 1 when the committed file is out of date. Run it after opening, relabelling
@@ -48,6 +48,11 @@ committed result fails or is older than `manifests/tracks.parquet`. The library 
 `datasheets.py write | check` refreshes the generated parts of each datasheet in
 `docs/datasets/<id>.md` (the header table from the registry, the numbers from the manifests, splits
 and tracks); the prose is written by hand. `make test` fails when a datasheet is out of date.
+
+`split_stats.py write | check` writes `docs/datasets/split-stats.md`: what `train`, `calib` and
+`val` hold on each track, groups and effective sample sizes, the precision each `val` slice allows,
+the degradation slices and the original files' sizes and formats. It never reads `test_sealed`.
+`make test` fails when the page is out of date.
 
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are

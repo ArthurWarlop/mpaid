@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-08_
 
 ## Current phase
 
@@ -14,8 +14,9 @@ generator family and source are in `manifests/splits.parquet` (`docs/datasets/sp
 0.5.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`). The
 clean and robust tracks of `train`, `calib` and `val` are built (`docs/datasets/tracks.md`) and
 pass the leakage test (`docs/datasets/leakage.md`). Each downloaded dataset has a datasheet
-(`docs/datasets/README.md`). **Next: split statistics and freezing benchmark 1.0.0**, while batch C
-waits on my logins and access requests.
+(`docs/datasets/README.md`), and the split statistics are in `docs/datasets/split-stats.md`.
+**Next: decide open question 7 (one image per prompt per generator), then freeze benchmark
+1.0.0**, while batch C waits on my logins and access requests.
 
 Phase 2 steps:
 
@@ -36,7 +37,9 @@ Phase 2 steps:
 - [x] Datasheets for the 15 downloaded datasets (`docs/datasets/<id>.md`); the numbers in them are
       generated (`scripts/datasheets.py`) and checked by `make test`. Batch C gets its datasheets
       when it lands.
-- [ ] Split statistics; freeze benchmark v1.0.0.
+- [x] Split statistics (`scripts/split_stats.py`, `docs/datasets/split-stats.md`), checked by
+      `make test`.
+- [ ] Freeze benchmark v1.0.0, after open question 7.
 
 Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top15.md` on
 2026-12-04, and the decisions are in the decision log of `docs/PLAN.md`. Phase 1 deliverables:
@@ -55,7 +58,23 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-07)
+## Last session (2026-12-08)
+
+- Split statistics (`scripts/split_stats.py`, `docs/datasets/split-stats.md`, checked by `make
+  test`): images per split, role and track; groups and Kish's effective sample size per slice; the
+  95% half-width each `val` slice allows for a TPR (at 50%) or an FPR (at 1%); which slices reach
+  the 500 images the merge gate checks; degradation slices of the robust track (real and fake
+  shares match within a point); the original files' sizes and formats. `test_sealed` is not read.
+- Findings. `val`'s main pool has 13,509 pixels-only real images, so TPR at 0.1% FPR rests on
+  about 14 of them: reported, not gated on. GLIDE (Synthbuster, 256 px) has no image in the
+  pixels-only tracks. Some families sit in a few large groups: EvalGEN has 20 seeds of each prompt
+  for each of its five generators, so its four seen families' 260 `val` images each come from 12
+  groups (effective n 11), and Synthbuster's near-duplicate clusters chain 14 prompts into one
+  group; Stable Diffusion's effective n is 125 of 1,158, FLUX's 141 of 972, Nano Banana's 262 of
+  1,848. A cap of one image per prompt and generator per split would fix most of it (open question
+  7).
+
+## Earlier session (2026-12-07)
 
 - Datasheets for the 15 downloaded datasets, from `docs/datasets/_template.md`: composition,
   shortcuts and biases, contamination, labels, use in MPAID and personal data, written by hand; the
@@ -225,7 +244,7 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2: split statistics, then freeze benchmark 1.0.0.
+1. Phase 2: open question 7, then freeze benchmark 1.0.0.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
@@ -258,6 +277,13 @@ None.
 5. **Evaluation-only data for calibration.** Can the stacker or a calibrator be fitted on data
    whose terms say "evaluation only" (Deepfake-Eval-2024) or "research and educational use, no
    redistribution" (NTIRE 2026)?
+
+7. **One image per prompt and generator in each split?** Proposed on 2026-12-08 after the split
+   statistics: a split takes at most one image of each group (prompt siblings or duplicate
+   cluster) per stratum; the other siblings go to `reserve`. Simulated: `val` 39,574 -> 33,276
+   images, but effective n per family rises (EvalGEN families 11 -> 105, FLUX 141 -> 815, Nano
+   Banana 262 -> 722, Stable Diffusion 125 -> 303). Wan, Firefly and ERNIE-Image drop below 500
+   images in `val`. A split change: its own PR and a version bump, before the 1.0.0 freeze.
 
 ## Environment (verified 2026-12-03)
 
