@@ -34,6 +34,13 @@ METRICS: Final = (
     "balanced_accuracy",
     "ece",
 )
+TRACK_NOTES: Final = {
+    "metadata": (
+        "The original files keep their formats, sizes and metadata, which tell many fakes from"
+        " real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks"
+        " above."
+    ),
+}
 EMPTY: Final = "No results yet."
 
 
@@ -47,7 +54,7 @@ def reports(results: Path, split: str = SPLIT) -> list[tuple[Path, dict[str, Any
 
 def _estimate(e: Mapping[str, Any]) -> dict[str, float | None]:
     def num(x: Any) -> float | None:
-        return None if x is None or x != x else round(float(x), 4)
+        return None if x is None or x != x else float(x)
 
     return {"value": num(e["value"]), "low": num(e["low"]), "high": num(e["high"])}
 
@@ -108,7 +115,8 @@ def to_markdown(table: Sequence[Mapping[str, Any]], licenses: Mapping[str, str])
         first = here[0]
         lines += [
             f"**{TRACK_TITLES[track]}**: benchmark {first['benchmark_version']}, `{first['split']}`,"
-            f" {first['n']:,} images in {first['groups']:,} groups, {first['families']} families.",
+            f" {first['n']:,} images in {first['groups']:,} groups, {first['families']} families."
+            + (f" {TRACK_NOTES[track]}" if track in TRACK_NOTES else ""),
             "",
             "| Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, %"
             " | ROC-AUC | Balanced acc. | ECE | License |",
