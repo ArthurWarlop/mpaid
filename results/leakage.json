@@ -1,5 +1,5 @@
 {
-  "benchmark_version": "0.6.0",
+  "benchmark_version": "1.0.0",
   "file_level": [
     {
       "auc": 0.9917,
@@ -225,7 +225,7 @@
     "min_control_auc": 0.9,
     "spectrum_bins": 64
   },
-  "tracks_sha256": "5805acee5816c6b5ecce9ead46a658bd0bfd5f273080447356bb8285766f52a7",
+  "tracks_sha256": "ea6e98bc8845965b2ad37a7dc661d39a595657ed12c61cb1bce4230915481ce7",
   "verdict": {
     "control_powered": true,
     "failures": [],

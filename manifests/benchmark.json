@@ -1,0 +1,18 @@
+{
+  "versions": {
+    "1.0.0": {
+      "images": {
+        "calib": 23205,
+        "test_sealed": 33044,
+        "train": 8024,
+        "val": 33276
+      },
+      "recorded": "2026-12-08",
+      "sha256": {
+        "manifests/splits.parquet": "856357f2515c2f44f05033dcce5e787898e736f317f40cbd79bbbe76b28c42c1",
+        "manifests/tracks.parquet": "ea6e98bc8845965b2ad37a7dc661d39a595657ed12c61cb1bce4230915481ce7",
+        "results/leakage.json": "b8e2f17eb10fcc72874adc8dee316d336f161963184a47a97a61156de313ecfa"
+      }
+    }
+  }
+}
