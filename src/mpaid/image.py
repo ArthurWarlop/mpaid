@@ -28,6 +28,10 @@ _RGB_CONVERTIBLE_MODES: Final = frozenset(
     {"1", "L", "LA", "P", "PA", "RGB", "RGBA", "RGBX", "CMYK", "YCbCr"}
 )
 _PALETTE_MODES: Final = frozenset({"P", "PA"})
+
+LOADER_VERSION: Final = "1"
+"""Bump whenever :func:`load_image` would decode some file differently: it is part of the
+score-cache key (``mpaid.cache``)."""
 _DECODE_ERRORS: Final = (
     UnidentifiedImageError,
     Image.DecompressionBombError,

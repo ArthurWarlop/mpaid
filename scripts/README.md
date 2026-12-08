@@ -2,7 +2,8 @@
 
 Command-line scripts that are not part of the installed package: the dataset downloader
 (`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py`, `leakage.py`,
-`datasheets.py`, `split_stats.py`, `freeze.py`, `evaluate.py` and the checklist generator. They arrive in Phases 1
+`datasheets.py`, `split_stats.py`, `freeze.py`, `evaluate.py`, `run_eval.py` and the checklist
+generator. They arrive in Phases 1
 and 2.
 
 `gen_checklist.py` renders `docs/CHECKLIST.md` from the GitHub issues labelled `technique` (through
@@ -65,6 +66,12 @@ evaluates one detector's scores (`image_id`, `score`) on one split and track and
 `results/eval/<NAME>/<split>-<track>.json` and `.md`: the macro TPR at 1% FPR and every slice, each
 with its n, groups and 95% bootstrap interval (`mpaid.eval.runner`). `test_sealed` is refused
 outside the release workflow.
+
+`run_eval.py [--pass ID ...] [--track robust clean metadata] [--variant TEXT] [--abstain-as SCORE]`
+is `make eval`: it scores passes (by default `mpaid.passes.registry.DEFAULT`) on `val` through the
+score cache in `$MPAID_DATA_ROOT/cache/scores.sqlite`, running only what is not cached, and writes
+each pass's report like `evaluate.py`. An abstention is an error unless `--abstain-as` gives the
+score that stands in for it; the report records how many there were and why.
 
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are

@@ -11,8 +11,8 @@ _Last updated: 2026-12-08_
 - [x] Slicing and the evaluation runner (`mpaid.eval.slices`, `mpaid.eval.runner`,
       `scripts/evaluate.py`): per track and slice, every number with its benchmark version, split,
       track, n and 95% CI. `make eval` follows with the score cache.
-- [ ] Score cache (`$MPAID_DATA_ROOT/cache`, keyed by pass id, version, image SHA-256 and
-      preprocessing).
+- [x] Score cache and `make eval` (`mpaid.cache`, `mpaid.eval.scoring`, `mpaid.passes.registry`,
+      `scripts/run_eval.py`).
 - [ ] Gate script (`make gate`, `docs/PLAN.md` §5).
 - [ ] Downloaded baselines on `val`, with the contamination ledger; the leaderboard in the README.
 
@@ -70,6 +70,21 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-08)
+
+- Phase 3, step 3: the score cache (`mpaid.cache`: SQLite in `$MPAID_DATA_ROOT/cache`, keyed by
+  pass id, pass version, the SHA-256 of the bytes the pass saw, and a preprocessing id made of
+  `mpaid.image.LOADER_VERSION` and a variant such as `mps-bf16`). `mpaid.eval.scoring` runs a pass
+  over an evaluation table: cached results are found from the manifests' hashes without reading
+  any image; misses are read from the derived tracks or the raw downloads, checked against their
+  SHA-256, run and cached. An undecodable image is an abstention (`load error`), and a report must
+  state the score that stands in for abstentions. `make eval` (`scripts/run_eval.py`) does this
+  for the passes in `mpaid.passes.registry.DEFAULT`, which is empty until the baselines.
+- Checked on real data with a toy pass: all 31,726 `val` robust images scored in 6 s, and in 0.1 s
+  from the cache; with-metadata images read from the raw downloads match their manifest hashes.
+  FiveK's 16-bit TIFFs open in Pillow's 8-bit RGB mode, so the loader decodes them (no
+  abstention).
+
+## Earlier session (2026-12-08)
 
 - Phase 3, step 2: slicing and the evaluation runner. `mpaid.eval.slices` builds the table of a
   split and track from the manifests (no image read; `test_sealed` refused unless
@@ -300,8 +315,7 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 3: the score cache and `make eval`, then the gate script (`docs/PLAN.md` §5, §8), in
-   harness PRs; then the downloaded baselines (open question 3 decides whether AIDE
+1. Phase 3: the gate script (`docs/PLAN.md` §5, §8), in its own harness PR; then the downloaded baselines (open question 3 decides whether AIDE
    stays a baseline).
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and

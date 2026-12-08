@@ -14,7 +14,6 @@ refused outside the release workflow.
 from __future__ import annotations
 
 import argparse
-import json
 import sys
 from pathlib import Path
 
@@ -39,14 +38,10 @@ def main(argv: list[str] | None = None) -> int:
     scores = {r["image_id"]: float(r["score"]) for r in rows}
     table = slices.load(REPO / "manifests", args.split, args.track)
     result = runner.evaluate(table, scores, detector=args.detector, exclude_datasets=args.exclude)
-    out = args.out / args.detector
-    out.mkdir(parents=True, exist_ok=True)
-    stem = f"{args.split}-{args.track}"
-    (out / f"{stem}.json").write_text(json.dumps(result, indent=1, allow_nan=True) + "\n")
-    (out / f"{stem}.md").write_text(runner.to_markdown(result))
+    runner.write_report(result, args.out)
     primary = result["summary"]["macro_tpr_at_1pct_fpr"]
     print(
-        f"{args.detector} {stem}: macro TPR at 1% FPR {100 * primary['value']:.1f}%"
+        f"{args.detector} {args.split}-{args.track}: macro TPR at 1% FPR {100 * primary['value']:.1f}%"
         f" [{100 * primary['low']:.1f}, {100 * primary['high']:.1f}], n {primary['n']:,}"
     )
     return 0
