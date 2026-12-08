@@ -4,18 +4,16 @@ _Last updated: 2026-12-08_
 
 ## Current phase
 
-**Phase 2 (datasets) is in progress.** Step 1, the inventory and download plan, is done:
-19 datasets are in `registry/datasets.yaml` and the plan with sizes is
-`docs/datasets/download-plan.md`. Step 2 is done for batches A and B: 15 datasets, about 289 GB
-(HDR+ and FiveK grown on 2026-12-06/07), are under `~/mpaid-data/raw/` and their checksums are
-pinned in `registry/checksums/`. Their manifests are in `manifests/` (283,925 images; summary in
-`docs/datasets/manifests.md`), and duplicates are resolved in `manifests/dedupe.parquet` (`docs/datasets/dedupe.md`). Splits by
-generator family and source are in `manifests/splits.parquet` (`docs/datasets/splits.md`, benchmark
-0.6.0), and photos with a face are excluded from HDR+ and FiveK (`docs/datasets/faces.md`). The
-clean and robust tracks of `train`, `calib` and `val` are built (`docs/datasets/tracks.md`) and
-pass the leakage test (`docs/datasets/leakage.md`). Each downloaded dataset has a datasheet
-(`docs/datasets/README.md`), and the split statistics are in `docs/datasets/split-stats.md`.
-**Next: freeze benchmark 1.0.0**, while batch C waits on my logins and access requests.
+**Phase 2 (datasets) is done: benchmark 1.0.0 is frozen (2026-12-08).** 15 datasets, about
+289 GB, are under `~/mpaid-data/raw/` with their checksums pinned in `registry/checksums/`; their
+manifests (283,925 images) are in `manifests/`, with duplicates resolved, photos with a face
+excluded, splits by generator family and source (`docs/datasets/splits.md`), the clean and robust
+tracks of `train`, `calib` and `val` (`docs/datasets/tracks.md`), a passing leakage test
+(`docs/datasets/leakage.md`), a datasheet per dataset (`docs/datasets/README.md`) and the split
+statistics (`docs/datasets/split-stats.md`). `manifests/benchmark.json` records the files that
+define 1.0.0. Batch C (four datasets behind my logins and access requests) and the `phone-photo`
+slice are not in it; adding them will make benchmark 2.0.0. **Next: Phase 3, the evaluation
+harness, score cache and baselines.**
 
 Phase 2 steps:
 
@@ -23,7 +21,8 @@ Phase 2 steps:
 - [x] Resumable, checksum-verified downloader (`mpaid.data.download`, `scripts/download.py`).
 - [x] Batches A and B on disk, their SHA256SUMS pinned in `registry/checksums/` (approved
       2026-12-04, downloaded 2026-12-04/05).
-- [ ] Batch C, after my logins and access requests (see "Open questions").
+- [ ] Batch C, after my logins and access requests (see "Open questions"); it will make
+      benchmark 2.0.0.
 - [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
 - [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
@@ -39,7 +38,8 @@ Phase 2 steps:
 - [x] Split statistics (`scripts/split_stats.py`, `docs/datasets/split-stats.md`), checked by
       `make test`.
 - [x] One image per group and stratum in each split (open question 7; benchmark 0.6.0).
-- [ ] Freeze benchmark v1.0.0.
+- [x] Benchmark v1.0.0 frozen (`manifests/benchmark.json`, `scripts/freeze.py`; versioning rules in
+      `mpaid.benchmark` and `docs/PLAN.md` §6).
 
 Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top15.md` on
 2026-12-04, and the decisions are in the decision log of `docs/PLAN.md`. Phase 1 deliverables:
@@ -59,6 +59,16 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-08)
+
+- Froze benchmark 1.0.0, the end of Phase 2. The version rules are now in `mpaid.benchmark`: major
+  when any number could change (batch C will make 2.0.0), minor for a new metric or slice on the
+  same images, patch when no number changes. `scripts/freeze.py` records in
+  `manifests/benchmark.json` the SHA-256 of the splits, the tracks and the leakage result, with the
+  images per split; `make test` fails when they change without a new version. Rebuilding the tracks
+  for the new version stamp reproduced every clean and robust image byte for byte (all 64,505 rows
+  identical to 0.6.0); the leakage test was rerun.
+
+## Earlier session (2026-12-08)
 
 - Open question 7 decided: a split takes at most one image of a group (prompt siblings or duplicate
   cluster) per stratum; the rest of the group goes to `reserve` (`GROUP_CAP` in
@@ -257,10 +267,13 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 2: freeze benchmark 1.0.0.
+1. Phase 3: metrics with grouped bootstrap CIs, slicing, the gate script and the score cache
+   (`docs/PLAN.md` §5, §8), in harness PRs; then the downloaded baselines (open question 3 decides
+   whether AIDE stays a baseline).
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
-   HunyuanImage as unseen), rerun `scripts/make_splits.py run` and bump the benchmark version.
+   HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
+   statistics, and record benchmark 2.0.0.
 4. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`

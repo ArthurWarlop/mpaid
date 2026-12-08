@@ -292,8 +292,12 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
 - **On a release tag (manual approval through a protected GitHub Environment):** score `test_sealed`
   and `fresh` exactly once for that release, publish the results in the release notes and
   `results/releases/`, and attach a model/config bundle.
-- Benchmark versions use semantic versioning. Old numbers are never compared across benchmark
-  versions without re-scoring.
+- Benchmark versions use semantic versioning (`mpaid.benchmark`): **major** when any number could
+  change (the images of a split, the pixels of a track, how a metric is computed), **minor** for a
+  new metric or slice on the same images, **patch** for changes that alter no number. Old numbers
+  are never compared across major versions without re-scoring. `manifests/benchmark.json` records
+  the SHA-256 of the files that define each version (`scripts/freeze.py`); `make test` fails when
+  they change without a new version.
 - Branch protection on `main` (a repository ruleset since Phase 0): PRs only, CI must pass, no
   force-push, no deletion.
 - Planned additions (Phase 4): an automatic license check of the locked Python dependencies (rule 8
@@ -381,6 +385,8 @@ Do the phases in order. Each phase ends with a short summary in `STATUS.md` and 
   the plugin's license in the registry before adding it. `LoadedImage` currently refuses
   high-bit-depth modes rather than guessing a conversion; decide their handling here.
 - **Exit:** the leakage test passes; split statistics are documented; benchmark v1.0.0 is frozen.
+  *(Done on 2026-12-08 without batch C, which waits on logins and access requests; adding it will
+  make benchmark 2.0.0.)*
 
 ### Phase 3: Evaluation harness, score cache and baselines
 
@@ -554,3 +560,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-07 | Clean-track normalization: both classes are center-cropped to a square, downscaled to 256 x 256 (short side at least 288 px), converted to sRGB, stripped of metadata and saved once as JPEG quality 90; the with-metadata track keeps the original files at full size (§4.4) | me |
 | 2026-12-07 | After the leakage test found a real photo's low-quality JPEG past still faintly visible in the clean track (AUC 0.56-0.58 against 0.55), every image of both classes is compressed once at JPEG quality 75 before the crop (§4.4) | me |
 | 2026-12-08 | Splits take at most one image of a group (duplicate cluster or prompt siblings) per generator or real source; the rest goes to `reserve`. The split statistics showed EvalGEN's families at an effective n of 11 in `val` (20 seeds of each prompt); with the cap, 105. `val` shrinks from 39,574 to 33,276 images (§4.3, benchmark 0.6.0) | me |
+| 2026-12-08 | Benchmark 1.0.0 frozen at the end of Phase 2, without batch C: from now on any change that could alter a number is a new major version (batch C will make 2.0.0), a new metric or slice on the same images a minor one; `manifests/benchmark.json` records each version's defining files (§6) | Phase 2 |
