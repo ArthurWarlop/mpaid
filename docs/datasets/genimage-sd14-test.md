@@ -54,15 +54,15 @@ _`manifests/genimage-sd14-test.parquet`, `manifests/splits.parquet`, `manifests/
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | fake: stable-diffusion-1.4 | stable-diffusion (seen) | 6,000 | 200 | 600 | 250 | 250 | 4,700 | 0 |
-| real: imagenet | seen | 6,000 | 641 | 1,860 | 983 | 979 | 1,537 | 0 |
+| real: imagenet | seen | 6,000 | 486 | 1,374 | 768 | 758 | 2,614 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
 | real | JPEG 6,000 | 333 / 375 / 484 |
 | fake | PNG 6,000 | 512 / 512 / 512 |
 
-Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 23 in train (too-small), 89 in calib
-(too-small), 34 in val (too-small).
+Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 17 in train (too-small), 65 in calib
+(too-small), 28 in val (too-small).
 
 ### Checksums
 

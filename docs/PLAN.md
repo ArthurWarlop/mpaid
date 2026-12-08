@@ -176,6 +176,11 @@ Split rules:
   generators**. Report "seen" and "unseen" generator groups separately.
 - **Deduplicate across all splits** with perceptual hashes (and exact SHA-256). Remove
   near-duplicates and same-prompt siblings that cross splits.
+- **One image per group and generator.** A split takes at most one image of a group (duplicate
+  cluster or prompt siblings) per generator or real source; the rest of the group goes to
+  `reserve`. Several seeds of one prompt are nearly one measurement, and the bootstrap resamples
+  whole groups: without the cap, a few datasets put a family's `val` images on a dozen prompts
+  (`docs/datasets/split-stats.md`).
 - **Contamination ledger.** For each downloaded detector, mark which datasets it trained on
   (`trained_on` in `registry/models.yaml`). Exclude those images from that detector's reported
   numbers (or report them flagged).
@@ -548,3 +553,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-07 | Robust is the primary track: the merge gate and "best" use pixels-only/robust; pixels-only/clean is the headline reference table of every report (§4.5) | me |
 | 2026-12-07 | Clean-track normalization: both classes are center-cropped to a square, downscaled to 256 x 256 (short side at least 288 px), converted to sRGB, stripped of metadata and saved once as JPEG quality 90; the with-metadata track keeps the original files at full size (§4.4) | me |
 | 2026-12-07 | After the leakage test found a real photo's low-quality JPEG past still faintly visible in the clean track (AUC 0.56-0.58 against 0.55), every image of both classes is compressed once at JPEG quality 75 before the crop (§4.4) | me |
+| 2026-12-08 | Splits take at most one image of a group (duplicate cluster or prompt siblings) per generator or real source; the rest goes to `reserve`. The split statistics showed EvalGEN's families at an effective n of 11 in `val` (20 seeds of each prompt); with the cap, 105. `val` shrinks from 39,574 to 33,276 images (§4.3, benchmark 0.6.0) | me |

@@ -21,6 +21,30 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-08: leakage test rerun on benchmark 0.6.0 (one image per group and stratum)
+
+- **Hypothesis:** taking one image per prompt and generator changes which images are in the
+  splits but not the track pipeline, so the tracks still pass.
+- **Technique / issue:** harness check, no technique issue; PR: one image per group and stratum.
+- **Config:** as on 2026-12-07 (`scripts/leakage.py run`, default salt), benchmark 0.6.0, tracks
+  rebuilt for the new splits.
+- **Results** (ROC-AUC, out-of-fold, 95% CI over groups; limit 0.55):
+
+  | Check | Split | Track | n | AUC [95% CI] |
+  |---|---|---|---:|---|
+  | file level | train / calib / val | clean | 7,540 / 21,849 / 31,726 | 0.500 on each |
+  | file level | train | robust | 7,540 | 0.492 [0.479, 0.505] |
+  | file level | calib | robust | 21,849 | 0.508 [0.500, 0.515] |
+  | file level | val | robust | 31,726 | 0.502 [0.496, 0.508] |
+  | compression history | train+calib pairs | clean | 1,416 | 0.513 [0.496, 0.528] |
+  | compression history | train+calib pairs | robust | 1,416 | 0.492 [0.476, 0.507] |
+  | control: aligned, lossless | train+calib pairs | - | 1,416 | 0.951 [0.944, 0.958] |
+
+- **Gate:** passes (no merge gate: a harness check).
+- **Lesson:** as expected; the numbers match 0.5.0 within their intervals.
+
+---
+
 ### 2026-12-07: leakage test of the clean and robust tracks
 
 - **Hypothesis:** after the clean pipeline (sRGB, square crop downscaled to 256 x 256 by at least

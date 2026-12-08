@@ -58,14 +58,14 @@ _`manifests/rrdataset.parquet`, `manifests/splits.parquet`, `manifests/tracks.pa
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | fake: unknown | reference | 25,500 | 0 | 0 | 1,500 | 1,500 | 22,500 | 0 |
-| real: rrdataset | reference | 25,499 | 0 | 0 | 1,502 | 1,501 | 22,457 | 39 |
+| real: rrdataset | reference | 25,499 | 0 | 0 | 1,500 | 1,500 | 22,460 | 39 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
 | real | JPEG 25,477, PNG 22 | 512 / 683 / 1362 |
 | fake | JPEG 17,840, PNG 7,660 | 256 / 618 / 1024 |
 
-Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 255 in val (too-small).
+Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 260 in val (too-small).
 
 ### Checksums
 

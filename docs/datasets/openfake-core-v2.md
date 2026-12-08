@@ -73,35 +73,35 @@ _`manifests/openfake-core-v2.parquet`, `manifests/splits.parquet`, `manifests/tr
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
 | fake: aurora | aurora (unseen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 |
-| fake: ernie-image | ernie-image (unseen) | 315 | 0 | 0 | 193 | 120 | 0 | 2 |
-| fake: ernie-image-turbo | ernie-image (unseen) | 687 | 0 | 0 | 338 | 345 | 3 | 1 |
+| fake: ernie-image | ernie-image (unseen) | 315 | 0 | 0 | 139 | 115 | 59 | 2 |
+| fake: ernie-image-turbo | ernie-image (unseen) | 687 | 0 | 0 | 328 | 329 | 29 | 1 |
 | fake: flux.2-klein-9b | flux (seen) | 8,249 | 200 | 600 | 250 | 250 | 6,942 | 7 |
 | fake: frames | frames (unseen) | 250 | 0 | 0 | 132 | 118 | 0 | 0 |
 | fake: gpt-image-1.5 | gpt-image (unseen) | 5,573 | 0 | 0 | 800 | 800 | 3,964 | 9 |
-| fake: gpt-image-2 | gpt-image (unseen) | 474 | 0 | 0 | 241 | 221 | 6 | 6 |
+| fake: gpt-image-2 | gpt-image (unseen) | 474 | 0 | 0 | 230 | 208 | 30 | 6 |
 | fake: halfmoon | halfmoon (unseen) | 190 | 0 | 0 | 94 | 96 | 0 | 0 |
 | fake: ideogram-2 | ideogram (seen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 |
-| fake: illustrious | illustrious (seen) | 6,694 | 200 | 600 | 250 | 263 | 5,364 | 17 |
+| fake: illustrious | illustrious (seen) | 6,694 | 200 | 600 | 250 | 250 | 5,377 | 17 |
 | fake: lumina | lumina (seen) | 543 | 34 | 112 | 195 | 202 | 0 | 0 |
 | fake: midjourney-7 | midjourney (seen) | 3,586 | 200 | 600 | 250 | 250 | 2,286 | 0 |
-| fake: nano-banana-pro | nano-banana (unseen) | 386 | 0 | 0 | 185 | 197 | 0 | 4 |
+| fake: nano-banana-pro | nano-banana (unseen) | 386 | 0 | 0 | 181 | 191 | 10 | 4 |
 | fake: recraft-2 | recraft (unseen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 |
 | fake: recraft-3 | recraft (unseen) | 1,000 | 0 | 0 | 511 | 489 | 0 | 0 |
-| fake: seedream-5.0 | seedream (unseen) | 372 | 0 | 0 | 145 | 164 | 2 | 61 |
-| fake: sora-2 | sora (unseen) | 557 | 0 | 0 | 271 | 282 | 0 | 4 |
-| fake: veo-3 | veo (unseen) | 2,169 | 0 | 0 | 800 | 800 | 527 | 42 |
-| fake: wan-2.5 | wan (unseen) | 1,174 | 0 | 0 | 558 | 592 | 6 | 18 |
+| fake: seedream-5.0 | seedream (unseen) | 372 | 0 | 0 | 117 | 105 | 89 | 61 |
+| fake: sora-2 | sora (unseen) | 557 | 0 | 0 | 255 | 263 | 35 | 4 |
+| fake: veo-3 | veo (unseen) | 2,169 | 0 | 0 | 560 | 576 | 991 | 42 |
+| fake: wan-2.5 | wan (unseen) | 1,174 | 0 | 0 | 261 | 261 | 634 | 18 |
 | fake: z-image-turbo | z-image (seen) | 12,633 | 200 | 600 | 250 | 250 | 11,328 | 5 |
-| real: docci | unseen | 14,847 | 0 | 0 | 6,059 | 5,935 | 2,853 | 0 |
-| real: imagenet | seen | 30,852 | 3,205 | 9,571 | 5,021 | 5,093 | 7,881 | 81 |
+| real: docci | unseen | 14,847 | 0 | 0 | 4,733 | 4,592 | 5,522 | 0 |
+| real: imagenet | seen | 30,852 | 2,427 | 7,068 | 3,923 | 3,940 | 13,413 | 81 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
 | real | JPEG 45,699 | 329 / 375 / 1536 |
 | fake | JPEG 31,544, PNG 13,760, WEBP 393, PNG 16-bit 1 | 720 / 1024 / 1328 |
 
-Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 323 in train (too-small), 906 in
-calib (too-small), 508 in val (too-small).
+Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 226 in train (too-small), 672 in
+calib (too-small), 392 in val (too-small).
 
 ### Checksums
 

@@ -96,14 +96,17 @@ def test_assignment_respects_roles_groups_and_quotas() -> None:
     split = sp.assign(items, group, keys)
     assert all((s == "excluded") == (not it.kept) for s, it in zip(split, items, strict=True))
     per_group: dict[int, set[str]] = collections.defaultdict(set)
+    taken: collections.Counter[tuple[int, str]] = collections.Counter()
     for s, g, it in zip(split, group, items, strict=True):
-        if it.kept:
+        if it.kept and s != "reserve":
             per_group[g].add(s)
+            taken[g, it.stratum] += 1
     assert all(len(v) == 1 for v in per_group.values())
+    assert max(taken.values()) == sp.GROUP_CAP
     for s, it in zip(split, items, strict=True):
         if it.role != "seen":
             assert s not in FIT
-    largest = max(collections.Counter(group).values())
+    largest = sp.GROUP_CAP
     counts = collections.Counter((s, it.stratum) for s, it in zip(split, items, strict=True))
     by_stratum = {it.stratum: it for it in items}
     for (s, stratum), n in counts.items():
@@ -152,6 +155,17 @@ def test_adding_a_dataset_moves_no_existing_group() -> None:
             assert a == b
 
 
+def test_a_split_takes_one_image_of_a_group_per_stratum() -> None:
+    seeds = [sp.Item("fake", "seen", "a/fake/x", True) for _ in range(5)]
+    other = [sp.Item("fake", "seen", "a/fake/y", True) for _ in range(5)]
+    keys = [f"k{i}" for i in range(10)]
+    split = sp.assign(seeds + other, [0] * 10, keys)
+    used = [i for i, s in enumerate(split) if s != "reserve"]
+    # the smallest key of each stratum, all in the group's one split
+    assert used == [0, 5]
+    assert len({split[i] for i in used}) == 1
+
+
 def test_a_group_mixing_labels_is_refused() -> None:
     items = [sp.Item("real", "seen", "a/real/x", True), sp.Item("fake", "seen", "a/fake/y", True)]
     with pytest.raises(ValueError, match="mixes"):
@@ -185,7 +199,7 @@ def test_the_committed_splits_match_their_inputs_and_rules() -> None:
         assert row["split"] in sp.SPLITS
         assert row["role"] in sp.ROLES
         assert (row["split"] == "excluded") == (row["excluded_by"] in {"duplicate", "face"})
-        if row["split"] != "excluded":
+        if row["split"] not in ("excluded", "reserve"):
             per_group[row["group"]].add(row["split"])
         if row["split"] in FIT:
             assert row["role"] == "seen"

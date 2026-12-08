@@ -34,9 +34,10 @@ All real (category `computational-photo`).
 ## Use in MPAID
 
 A hard-negative slice, `val` and `test_sealed` only, for the false-positive rate on computational
-photos. 795 photos with a detected face (or a near duplicate of one) are excluded, leaving 607 in
-`val` and 598 in `test_sealed`. Every kept image is in the with-metadata track as published, and,
-unless its short side is under 288 px, in the clean and robust tracks (`docs/datasets/tracks.md`).
+photos. 795 photos with a detected face (or a near duplicate of one) are excluded, leaving 603 in
+`val` and 588 in `test_sealed` (14 near duplicates of kept photos go to `reserve`). Every kept image
+is in the with-metadata track as published, and, unless its short side is under 288 px, in the clean
+and robust tracks (`docs/datasets/tracks.md`).
 
 ## Personal data
 
@@ -55,7 +56,7 @@ _`manifests/hdrplus-final.parquet`, `manifests/splits.parquet`, `manifests/track
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: computational-photo | hard-negative | 2,000 | 0 | 0 | 607 | 598 | 0 | 795 |
+| real: computational-photo | hard-negative | 2,000 | 0 | 0 | 603 | 588 | 14 | 795 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

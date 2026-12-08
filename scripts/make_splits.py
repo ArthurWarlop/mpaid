@@ -185,6 +185,12 @@ a harness change in its own PR and bumps the version (`CLAUDE.md` rule 2).
 - **Groups.** Duplicate clusters (`docs/datasets/dedupe.md`) and images sharing a prompt are
   merged into groups; a group goes to one split as a whole. A group with any member that is not
   seen is evaluation-only.
+- **One image per group and stratum.** A split takes at most {cap} image of a group per stratum
+  (one generator, or one real source, of one dataset): the one with the smallest image id. The
+  group's other images of that stratum go to `reserve`. Several seeds of one prompt from one
+  generator are nearly one measurement; without the cap, EvalGEN (20 seeds of each prompt per
+  generator) put each of its generators' 260 `val` images on 12 prompts
+  ([`split-stats.md`](split-stats.md)).
 - **Hashing.** A group's number in [0, 1) comes from the SHA-256 of
   `{salt}:<smallest image id>`. Groups of seen images go to `train` below {train}, `calib`
   below {calib}, `val` below {val}, and `test_sealed` above; evaluation-only groups go to `val`
@@ -193,7 +199,8 @@ a harness change in its own PR and bumps the version (`CLAUDE.md` rule 2).
   though it can change which real images of the main pool are used, as those balance the fakes.
 - **Quotas.** Per split, each stratum (one generator, or one real source, of one dataset) takes
   groups in hash order up to its quota (table below); the groups left over go to `reserve`, which
-  this version does not use. Real images of the main pool (seen and unseen sources) are taken in
+  this version does not use. A later version that uses `reserve` keeps each group's images out of
+  every split but the group's own. Real images of the main pool (seen and unseen sources) are taken in
   proportion to what each source has in the split, up to the number of fakes of the main pool.
 - Images dropped by deduplication (`docs/datasets/dedupe.md`) and photos with a detected face,
   with their near duplicates (`docs/datasets/faces.md`, `CLAUDE.md` rule 9), are `excluded`;
@@ -231,6 +238,7 @@ def _write_doc(rows: list[dict[str, Any]], items: list[sp.Item], out: list[dict[
         calib=sp.SEEN_RANGES[1][1],
         val=sp.SEEN_RANGES[2][1],
         eval_val=sp.EVALUATION_RANGES[0][1],
+        cap=sp.GROUP_CAP,
     ).splitlines()
     lines += [
         "",

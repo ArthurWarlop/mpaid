@@ -41,7 +41,9 @@ keep the generator they are paired with as an attribute. Every image here has `n
 ## Use in MPAID
 
 The main `calib` pool of 2023-24 commercial generators, all seen. Each generator is capped at 200 in
-`train`, 600 in `calib` and 250 in `val` and `test_sealed`; LAION is a seen real source. Every kept
+`train`, 600 in `calib` and 250 in `val` and `test_sealed`, and a split takes one image per prompt
+and generator, so the generators whose prompts repeat (Firefly, Imagen 3, Midjourney) have fewer;
+LAION is a seen real source. Every kept
 image is in the with-metadata track as published, and, unless its short side is under 288 px, in the
 clean and robust tracks (`docs/datasets/tracks.md`).
 
@@ -61,26 +63,26 @@ _`manifests/community-forensics-eval.parquet`, `manifests/splits.parquet`,
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: dall-e-2 | dall-e (seen) | 892 | 137 | 413 | 149 | 186 | 7 | 0 |
-| fake: dall-e-3 | dall-e (seen) | 982 | 136 | 423 | 212 | 200 | 11 | 0 |
-| fake: firefly-image-2 | firefly (seen) | 1,899 | 202 | 603 | 251 | 250 | 549 | 44 |
-| fake: firefly-image-3 | firefly (seen) | 1,679 | 202 | 601 | 253 | 251 | 353 | 19 |
-| fake: flux.1-dev | flux (seen) | 999 | 153 | 434 | 193 | 204 | 9 | 6 |
-| fake: flux.1-schnell | flux (seen) | 1,000 | 136 | 458 | 214 | 176 | 7 | 9 |
-| fake: ideogram-1 | ideogram (seen) | 952 | 141 | 429 | 175 | 192 | 15 | 0 |
-| fake: ideogram-2 | ideogram (seen) | 1,000 | 174 | 409 | 211 | 192 | 14 | 0 |
-| fake: imagen-3 | imagen (seen) | 1,053 | 145 | 434 | 235 | 235 | 0 | 4 |
-| fake: midjourney-5.2 | midjourney (seen) | 1,860 | 202 | 600 | 250 | 250 | 551 | 7 |
-| fake: midjourney-6.1 | midjourney (seen) | 1,780 | 203 | 600 | 251 | 252 | 466 | 8 |
-| real: laion | seen | 13,764 | 1,459 | 4,283 | 2,186 | 2,167 | 3,493 | 176 |
+| fake: dall-e-2 | dall-e (seen) | 892 | 136 | 409 | 149 | 185 | 13 | 0 |
+| fake: dall-e-3 | dall-e (seen) | 982 | 138 | 423 | 211 | 200 | 10 | 0 |
+| fake: firefly-image-2 | firefly (seen) | 1,899 | 77 | 212 | 100 | 88 | 1,378 | 44 |
+| fake: firefly-image-3 | firefly (seen) | 1,679 | 65 | 231 | 100 | 85 | 1,179 | 19 |
+| fake: flux.1-dev | flux (seen) | 999 | 154 | 435 | 193 | 204 | 7 | 6 |
+| fake: flux.1-schnell | flux (seen) | 1,000 | 136 | 453 | 214 | 176 | 12 | 9 |
+| fake: ideogram-1 | ideogram (seen) | 952 | 143 | 425 | 173 | 192 | 19 | 0 |
+| fake: ideogram-2 | ideogram (seen) | 1,000 | 175 | 407 | 210 | 192 | 16 | 0 |
+| fake: imagen-3 | imagen (seen) | 1,053 | 37 | 111 | 61 | 62 | 778 | 4 |
+| fake: midjourney-5.2 | midjourney (seen) | 1,860 | 71 | 215 | 118 | 91 | 1,358 | 7 |
+| fake: midjourney-6.1 | midjourney (seen) | 1,780 | 70 | 215 | 106 | 104 | 1,277 | 8 |
+| real: laion | seen | 13,764 | 1,100 | 3,161 | 1,705 | 1,672 | 5,950 | 176 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
 | real | JPEG 12,694, PNG 830, WEBP 198, GIF 42 | 285 / 400 / 796 |
 | fake | PNG 10,518, JPEG 3,578 | 512 / 1024 / 2048 |
 
-Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 154 in train (too-small), 367 in
-calib (too-small), 199 in val (too-small).
+Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 111 in train (too-small), 258 in
+calib (too-small), 156 in val (too-small).
 
 ### Checksums
 
