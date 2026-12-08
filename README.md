@@ -5,9 +5,9 @@
 [![CI](https://github.com/ArthurWarlop/mpaid/actions/workflows/ci.yml/badge.svg)](https://github.com/ArthurWarlop/mpaid/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
-> **Status: pre-alpha (Phase 0, repository bootstrap).** MPAID cannot detect anything yet: there
-> are no detection passes and no benchmark numbers. Nothing on this page is a claim about accuracy
-> until the leaderboard below says otherwise.
+> **Status: pre-alpha (Phase 3, evaluation harness and baselines).** MPAID has no detector of its
+> own yet: the leaderboard below scores published detectors, run as released, on MPAID's benchmark.
+> They are the numbers MPAID's own passes and fusion will have to beat.
 
 Given an image, MPAID will answer **AI**, **real** or **inconclusive**, with a calibrated
 probability and a human-readable evidence report: which passes fired, what they found and how
@@ -33,7 +33,7 @@ confident they are.
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-No results yet. Baselines arrive in Phase 3; CI regenerates this section.
+No results yet.
 <!-- LEADERBOARD:END -->
 
 ## Quickstart (development)
