@@ -265,6 +265,13 @@ Definitions (`mpaid.eval.metrics`, `mpaid.eval.bootstrap`; part of benchmark 1.0
   seed. A resample draws whole groups (duplicate clusters and prompt siblings), real and fake
   groups separately, and recomputes everything, operating thresholds included. **Paired**
   comparisons apply the same resamples to both detectors.
+- **One operating threshold per report** (`mpaid.eval.runner`): 1% FPR on the real images of the
+  main pool (seen and unseen sources). Every slice is read at it: TPR on fake slices, FPR on real
+  ones (hard negatives and reference sets included). The macro-average takes the families with at
+  least 100 images in the track; smaller ones are reported as slices only. Reference sets (NTIRE,
+  RRDataset) also get their own ROC-AUC. Every image of the split and track needs a score; a
+  missing one is an error, never a silent drop. Datasets a detector trained on are left out of
+  its report as a whole (contamination ledger, §4.3).
 
 **Primary metric:** macro-average over generators of TPR@1%FPR on `val`, track `pixels-only/robust`.
 **Secondary metric:** the same on `pixels-only/clean`.
@@ -575,3 +582,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-08 | Splits take at most one image of a group (duplicate cluster or prompt siblings) per generator or real source; the rest goes to `reserve`. The split statistics showed EvalGEN's families at an effective n of 11 in `val` (20 seeds of each prompt); with the cap, 105. `val` shrinks from 39,574 to 33,276 images (§4.3, benchmark 0.6.0) | me |
 | 2026-12-08 | Benchmark 1.0.0 frozen at the end of Phase 2, without batch C: from now on any change that could alter a number is a new major version (batch C will make 2.0.0), a new metric or slice on the same images a minor one; `manifests/benchmark.json` records each version's defining files (§6) | Phase 2 |
 | 2026-12-08 | Metric definitions (§5): threshold at an FPR budget with ties counted as real, percentile intervals over 1,000 group resamples drawn per label, thresholds recomputed in each resample. They are part of benchmark 1.0.0, since no number had been reported under it; from the first reported number on, changing them is a new major version | Phase 3 |
+| 2026-12-08 | Reports (§5): one threshold at 1% FPR on the main pool's real images, used for every slice; macro-average over families with at least 100 images in the track; every image needs a score; contaminated datasets are left out whole | Phase 3 |
