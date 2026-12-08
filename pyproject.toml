@@ -43,6 +43,7 @@ ml = [
     "safetensors>=0.8.0",
     "timm>=1.0.31",
     "torch>=2.15.0",
+    "torchvision>=0.29.2",
 ]
 data = [
     "opencv-python-headless>=5.1.0.95",
@@ -56,9 +57,11 @@ Homepage = "https://github.com/ArthurWarlop/mpaid"
 Issues = "https://github.com/ArthurWarlop/mpaid/issues"
 Plan = "https://github.com/ArthurWarlop/mpaid/blob/main/docs/PLAN.md"
 
-# PyTorch from its CPU-only index on Linux (CI): the default Linux wheels pull in CUDA.
+# PyTorch and torchvision (which timm imports) from PyTorch's CPU-only index on Linux (CI): the
+# default Linux wheels pull in CUDA, and a PyPI torchvision does not load with a CPU-only torch.
 [tool.uv.sources]
 torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+torchvision = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
 
 [[tool.uv.index]]
 name = "pytorch-cpu"
