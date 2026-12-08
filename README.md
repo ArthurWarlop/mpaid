@@ -33,7 +33,25 @@ confident they are.
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-No results yet.
+**Robust track (primary)**: benchmark 1.0.0, `val`, 21,496 images in 18,533 groups, 24 families.
+
+| Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
+|---|---|---|---|---|---|---|---|---|
+| [community_forensics](results/eval/community_forensics/val-robust.md) | **5.0 [4.1, 5.8]** | 7.5 [6.1, 8.6] | 1.6 [1.1, 2.2] | 2.2 [1.4, 2.7] | 0.563 [0.555, 0.571] | 0.513 [0.510, 0.515] | 0.482 [0.476, 0.488] | MIT |
+
+**Clean-normalized track**: benchmark 1.0.0, `val`, 21,496 images in 18,533 groups, 24 families.
+
+| Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
+|---|---|---|---|---|---|---|---|---|
+| [community_forensics](results/eval/community_forensics/val-clean.md) | **22.4 [20.7, 24.5]** | 32.7 [30.3, 35.4] | 8.0 [6.7, 9.6] | 10.8 [8.7, 12.3] | 0.734 [0.727, 0.742] | 0.578 [0.572, 0.585] | 0.382 [0.377, 0.387] | MIT |
+
+**With-metadata track (original files)**: benchmark 1.0.0, `val`, 22,255 images in 19,109 groups, 25 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
+
+| Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
+|---|---|---|---|---|---|---|---|---|
+| [community_forensics](results/eval/community_forensics/val-metadata.md) | **73.3 [71.7, 74.7]** | 86.0 [84.7, 87.1] | 54.1 [51.7, 56.8] | 54.8 [50.7, 58.3] | 0.957 [0.954, 0.960] | 0.827 [0.818, 0.837] | 0.220 [0.216, 0.225] | MIT |
+
+Every pass is a published detector run as released, on its own (no fusion yet). Each number is a point estimate with its 95% interval from 1,000 resamples of whole groups (prompt siblings and near-duplicates). The threshold is set per detector and track at 1% FPR on the main pool's real photos; macro TPR averages the generator families with at least 100 images, and seen and unseen are relative to MPAID's `train` split, not to each detector's training data. A detector's datasets in `registry/models.yaml` (`trained_on`) are excluded from its row when they are in the benchmark; possible overlaps are flagged there. Each detector name links to its full report, with every slice.
 <!-- LEADERBOARD:END -->
 
 ## Quickstart (development)

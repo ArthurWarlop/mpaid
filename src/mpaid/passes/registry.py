@@ -15,10 +15,12 @@ from typing import Final
 from mpaid.passes.base import Pass
 from mpaid.weights import WeightFile
 
-PASSES: Final[Mapping[str, str]] = {}
-"""Pass id -> ``"module:Class"``. Empty until Phase 3's baselines and Phase 5's passes."""
+PASSES: Final[Mapping[str, str]] = {
+    "community_forensics": "mpaid.passes.community_forensics:CommunityForensics",
+}
+"""Pass id -> ``"module:Class"``."""
 
-DEFAULT: Final[tuple[str, ...]] = ()
+DEFAULT: Final[tuple[str, ...]] = ("community_forensics",)
 """The passes ``make eval`` scores and reports, in order."""
 
 

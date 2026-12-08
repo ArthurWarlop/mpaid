@@ -16,9 +16,10 @@ _Last updated: 2026-12-08_
 - [x] Gate script (`mpaid.eval.gate`, `scripts/gate.py`, `make gate`).
 - [ ] Downloaded baselines on `val`, with the contamination ledger; the leaderboard in the README.
       Community Forensics and DDA (open question 3, decided 2026-12-08). Done so far: the weights
-      loader (`mpaid.weights`, `scripts/fetch_weights.py`), CPU-only PyTorch in CI, and the
+      loader (`mpaid.weights`, `scripts/fetch_weights.py`), CPU-only PyTorch in CI, the
       leaderboard generator (`mpaid.eval.leaderboard`, `scripts/leaderboard.py`, checked by
-      `make test`).
+      `make test`), and Community Forensics (`mpaid.passes.community_forensics`, on the
+      leaderboard). DDA is next.
 
 **Phase 2 (datasets) is done: benchmark 1.0.0 is frozen (2026-12-08).** 15 datasets, about
 289 GB, are under `~/mpaid-data/raw/` with their checksums pinned in `registry/checksums/`; their
@@ -74,6 +75,18 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-08)
+
+- Phase 3, baselines: open question 3 decided (Community Forensics and DDA; AIDE stays a survey
+  reference). Added the weights loader (`mpaid.weights`: fetched on request by
+  `scripts/fetch_weights.py` into `<data root>/models/`, SHA-256 checked on every load; pickles only
+  through `load_pickle`, `weights_only=True`), CPU-only PyTorch in CI, and the leaderboard
+  generator. Community Forensics ViT-S/384 runs as published (it reproduces the upstream notebook's
+  scores to four decimals) and is on the leaderboard: macro TPR at 1% FPR 5.0% [4.1, 5.8] on the
+  robust track, 22.4% [20.7, 24.5] on the clean track (seen 32.7%, unseen 8.0%), 73.3% on the
+  original files, where format shortcuts remain (`EXPERIMENTS.md`). The robust track's
+  degradations defeat it even on GenImage SD 1.4.
+
+## Earlier session (2026-12-08)
 
 - Phase 3, step 4: the merge gate (`mpaid.eval.gate`, `scripts/gate.py`, `make gate BASELINE=...
   CANDIDATE=...`). Baseline and candidate are compared on `val`, robust track, through paired group

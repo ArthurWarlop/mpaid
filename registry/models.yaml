@@ -40,3 +40,26 @@ entries:
       photos with a detected face from HDR+ and FiveK (CLAUDE.md rule 9); never a detection pass.
       Fetched at install time into the data root, checked against the SHA-256 above. Re-export of
       face_detection_yunet_2023mar.onnx with dynamic input size, for OpenCV 5.
+
+  - id: commfor-model-384
+    name: Community Forensics ViT-S/16, 384 px
+    url: https://huggingface.co/OwensLab/commfor-model-384
+    version: 6076002bf0d9dd37537f965ee2f06f826c333b61
+    license: MIT
+    gating: none
+    size: 87.3 MB
+    sha256: {model.safetensors: b89f36275f3bf5e2b040eee36597a8f19db051bff9a473a9cf7b2466284fb387}
+    format: safetensors
+    family: artifact
+    trained_on: [Community Forensics training set (Systematic and Manual subsets), LAION, ImageNet,
+      CelebA, COCO, LandscapesHQ, FFHQ, IMD2020, AFHQv2, VISION, Forchheim, MetFaces]
+    backbone: ViT-S/16 (timm vit_small_patch16_384, fully fine-tuned, one logit)
+    paper: community-forensics-2025
+    repo: gh-jeongsoop-community-forensics
+    notes: >-
+      Pass community_forensics (checklist rank 3, issue #9). Contamination: none of the benchmark's
+      datasets is in its training data, so nothing is excluded. Flagged, not excluded: its own
+      evaluation set (community-forensics-eval) holds its generators out but shares the authors'
+      real-image pipeline (LAION reals), and OpenFake's ImageNet reals may overlap its ImageNet
+      reals. Checked 2026-12-08: the pass reproduces the five scores of the upstream notebook
+      (eval_using_huggingface.ipynb) to four decimals on CPU and MPS.
