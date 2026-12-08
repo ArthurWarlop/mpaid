@@ -15,6 +15,8 @@ _Last updated: 2026-12-08_
       `scripts/run_eval.py`).
 - [x] Gate script (`mpaid.eval.gate`, `scripts/gate.py`, `make gate`).
 - [ ] Downloaded baselines on `val`, with the contamination ledger; the leaderboard in the README.
+      Community Forensics and DDA (open question 3, decided 2026-12-08). Done so far: the weights
+      loader (`mpaid.weights`, `scripts/fetch_weights.py`) and CPU-only PyTorch in CI.
 
 **Phase 2 (datasets) is done: benchmark 1.0.0 is frozen (2026-12-08).** 15 datasets, about
 289 GB, are under `~/mpaid-data/raw/` with their checksums pinned in `registry/checksums/`; their

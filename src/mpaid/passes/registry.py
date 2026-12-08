@@ -1,7 +1,9 @@
 """Which passes exist, and which ones ``make eval`` evaluates.
 
 A pass is registered by its id and the import path of its class, so that listing passes never
-imports their heavy dependencies (``CLAUDE.md``, "Environment and dependencies").
+imports their heavy dependencies (``CLAUDE.md``, "Environment and dependencies"). A pass module
+that uses downloaded weights lists them in a module-level ``WEIGHTS`` tuple of
+:class:`~mpaid.weights.WeightFile`, which ``scripts/fetch_weights.py`` downloads.
 """
 
 from __future__ import annotations
@@ -11,6 +13,7 @@ from collections.abc import Mapping
 from typing import Final
 
 from mpaid.passes.base import Pass
+from mpaid.weights import WeightFile
 
 PASSES: Final[Mapping[str, str]] = {}
 """Pass id -> ``"module:Class"``. Empty until Phase 3's baselines and Phase 5's passes."""
@@ -19,13 +22,28 @@ DEFAULT: Final[tuple[str, ...]] = ()
 """The passes ``make eval`` scores and reports, in order."""
 
 
-def load_pass(pass_id: str) -> Pass:
-    """A new instance of a registered pass (weights load lazily, on first use)."""
+def _target(pass_id: str) -> tuple[str, str]:
     try:
         target = PASSES[pass_id]
     except KeyError:
         raise KeyError(f"no pass {pass_id!r}; registered: {sorted(PASSES)}") from None
     module_name, _, class_name = target.partition(":")
+    return module_name, class_name
+
+
+def weights_of(pass_id: str) -> tuple[WeightFile, ...]:
+    """The weight files a registered pass loads (its module's ``WEIGHTS``), without loading them."""
+    module_name, _ = _target(pass_id)
+    found: object = getattr(importlib.import_module(module_name), "WEIGHTS", ())
+    if not isinstance(found, tuple) or not all(isinstance(w, WeightFile) for w in found):  # pyright: ignore[reportUnknownVariableType]
+        raise TypeError(f"{module_name}.WEIGHTS must be a tuple of WeightFile")
+    return tuple(found)  # pyright: ignore[reportUnknownArgumentType]
+
+
+def load_pass(pass_id: str) -> Pass:
+    """A new instance of a registered pass (weights load lazily, on first use)."""
+    module_name, class_name = _target(pass_id)
+    target = f"{module_name}:{class_name}"
     cls = getattr(importlib.import_module(module_name), class_name)
     instance = cls()
     if not isinstance(instance, Pass):

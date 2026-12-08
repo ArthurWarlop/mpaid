@@ -103,7 +103,7 @@ multi-pass AI-image detector with honest benchmarks.
 | Command | What it does |
 |---|---|
 | `make install` | Create or refresh the dev environment (`uv sync`) and install the pre-commit hooks |
-| `make install-ml` | Same, plus PyTorch (the `ml` extra): needed for learned passes and the MPS check |
+| `make install-ml` | Same, plus PyTorch, timm and safetensors (the `ml` extra): needed for learned passes and the MPS check |
 | `make test` | Lint, type checks and unit tests, i.e. everything CI runs on a PR. Must pass before you finish |
 | `make unit` | Unit tests only |
 | `make fmt` | Apply safe lint fixes and format |
@@ -142,7 +142,8 @@ multi-pass AI-image detector with honest benchmarks.
 - Type hints everywhere; pyright is strict on `src/`. Ruff lints and formats (line length 100). Keep
   `.py` files ASCII.
 - `pickle`, `torch.load` and `torch.hub.load` are banned by lint (ruff TID251). The one audited
-  checkpoint loader (Phase 3) may call `torch.load(..., weights_only=True)` behind a SHA-256 check.
+  checkpoint loader, `mpaid.weights.load_pickle`, calls `torch.load(..., weights_only=True)` behind
+  a SHA-256 check.
   Use `trust_remote_code=True` only with a pinned `revision` whose code you have read; prefer
   vendoring it into `third_party/`.
 - Vendored code goes in `third_party/<name>/` with its LICENSE, the upstream URL and commit, and only
