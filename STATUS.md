@@ -8,8 +8,9 @@ _Last updated: 2026-12-08_
 2026-12-08 with benchmark 1.0.0 frozen (below). Phase 3 steps, one harness PR each:
 
 - [x] Metrics and grouped bootstrap intervals (`mpaid.eval.metrics`, `mpaid.eval.bootstrap`).
-- [ ] Slicing and the evaluation runner (`make eval`): per track and slice, every number with its
-      benchmark version, split, track, n and 95% CI.
+- [x] Slicing and the evaluation runner (`mpaid.eval.slices`, `mpaid.eval.runner`,
+      `scripts/evaluate.py`): per track and slice, every number with its benchmark version, split,
+      track, n and 95% CI. `make eval` follows with the score cache.
 - [ ] Score cache (`$MPAID_DATA_ROOT/cache`, keyed by pass id, version, image SHA-256 and
       preprocessing).
 - [ ] Gate script (`make gate`, `docs/PLAN.md` §5).
@@ -69,6 +70,18 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-08)
+
+- Phase 3, step 2: slicing and the evaluation runner. `mpaid.eval.slices` builds the table of a
+  split and track from the manifests (no image read; `test_sealed` refused unless
+  `MPAID_RELEASE_WORKFLOW=1`), with slices by family, seen/unseen, dataset, real source,
+  hard-negative category, reference set and robust degradation. `mpaid.eval.runner` reads every
+  slice at one threshold (1% FPR on the main pool's real images) and reports the primary metric
+  (macro TPR at 1% FPR over families with at least 100 images; seen and unseen apart; also at 0.1%
+  FPR), ROC-AUC, balanced accuracy, ECE, Brier, the reference sets' own AUC and every slice's TPR
+  or FPR, with n, groups and 95% intervals. A random detector on `val` robust gives 1.1% [0.8, 1.4]
+  macro TPR and AUC 0.501 [0.494, 0.509], as it should; a full report takes about 2 s.
+
+## Earlier session (2026-12-08)
 
 - Phase 3, step 1: metrics (`mpaid.eval.metrics`: ROC-AUC, operating threshold at an FPR budget,
   TPR at FPR, per-slice rates at one threshold, balanced accuracy, Brier, ECE, tri-state coverage
@@ -287,8 +300,8 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 3: slicing and the evaluation runner, the score cache, the gate script (`docs/PLAN.md`
-   §5, §8), in harness PRs; then the downloaded baselines (open question 3 decides whether AIDE
+1. Phase 3: the score cache and `make eval`, then the gate script (`docs/PLAN.md` §5, §8), in
+   harness PRs; then the downloaded baselines (open question 3 decides whether AIDE
    stays a baseline).
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and

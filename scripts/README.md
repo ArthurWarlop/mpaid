@@ -2,7 +2,7 @@
 
 Command-line scripts that are not part of the installed package: the dataset downloader
 (`download.py`), `build_manifest.py`, `make_splits.py`, `build_tracks.py`, `leakage.py`,
-`datasheets.py`, `split_stats.py`, `freeze.py` and the checklist generator. They arrive in Phases 1
+`datasheets.py`, `split_stats.py`, `freeze.py`, `evaluate.py` and the checklist generator. They arrive in Phases 1
 and 2.
 
 `gen_checklist.py` renders `docs/CHECKLIST.md` from the GitHub issues labelled `technique` (through
@@ -59,6 +59,12 @@ the degradation slices and the original files' sizes and formats. It never reads
 define the current benchmark version (`manifests/splits.parquet`, `manifests/tracks.parquet`,
 `results/leakage.json`) and the images per split. A version's entry is never rewritten: `make
 test` fails when those files change without a new `mpaid.benchmark.VERSION`.
+
+`evaluate.py SCORES.parquet --detector NAME [--split val] [--track robust] [--exclude DATASET ...]`
+evaluates one detector's scores (`image_id`, `score`) on one split and track and writes
+`results/eval/<NAME>/<split>-<track>.json` and `.md`: the macro TPR at 1% FPR and every slice, each
+with its n, groups and 95% bootstrap interval (`mpaid.eval.runner`). `test_sealed` is refused
+outside the release workflow.
 
 `download.py` fetches the datasets of `docs/datasets/download-plan.md` into
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are

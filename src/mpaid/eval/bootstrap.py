@@ -23,6 +23,7 @@ so the same inputs always give the same interval.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from typing import Final
@@ -118,7 +119,9 @@ def interval(
     for i, w in enumerate(resampler.weights(resamples)):
         draws[i] = np.atleast_1d(np.asarray(statistic(w * w0), dtype=np.float64))
     tail = (1 - LEVEL) / 2 * 100
-    with np.errstate(all="ignore"):
+    with np.errstate(all="ignore"), warnings.catch_warnings():
+        # a slice empty in every resample (all NaN) has a NaN interval, which is what we want
+        warnings.simplefilter("ignore", RuntimeWarning)
         lows = np.nanpercentile(draws, tail, axis=0) if resamples else point
         highs = np.nanpercentile(draws, 100 - tail, axis=0) if resamples else point
     used = w0 > 0
