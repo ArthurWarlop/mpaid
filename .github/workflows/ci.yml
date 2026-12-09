@@ -99,12 +99,14 @@ jobs:
       - name: Evaluate, check the committed reports, run the merge gate
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BASE_NAME: ${{ github.event.pull_request.base.ref }}
           JUSTIFIED: ${{ contains(github.event.pull_request.labels.*.name, 'runtime-justified') }}
         run: |
           rm -rf "$RUNNER_TEMP/mpaid-ci"
           flag=""
           if [ "$JUSTIFIED" = "true" ]; then flag="--runtime-justified"; fi
-          uv run python scripts/ci_detection.py --base "$BASE_SHA" --work "$RUNNER_TEMP/mpaid-ci" $flag
+          uv run python scripts/ci_detection.py --base "$BASE_SHA" --base-name "$BASE_NAME" \
+            --work "$RUNNER_TEMP/mpaid-ci" $flag
       - name: Post the results on the pull request
         if: always()
         env:

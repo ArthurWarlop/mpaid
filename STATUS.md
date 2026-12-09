@@ -4,17 +4,22 @@ _Last updated: 2026-12-09_
 
 ## Current phase
 
-**Phase 4 (CI/CD) is in progress.** Steps:
+**Phase 4 (CI/CD) is done (2026-12-09).** Phase 5 (first detection passes) is next. Phase 4
+steps:
 
 - [x] License check of the locked Python dependencies (`mpaid.licenses`,
       `registry/dependencies.yaml`, `scripts/dependency_licenses.py`, run by `make test`).
 - [x] Evaluation and merge gate on the self-hosted Mac runner for detection PRs, with the PR
       comment (`ci.yml` jobs `changes` and `detection`, `scripts/ci_detection.py`,
-      `mpaid.eval.ci`), and the runner's setup steps for me (`docs/ci/mac-runner.md`).
-- [ ] The runner registered on the Mac: my step (see "Open questions").
-- [x] Leaderboard on merge to `main`: decided 2026-12-09 that the PR carries it, checked by
-      `make test` and the Mac job, so no job writes to `main` (`docs/PLAN.md` §6).
-- [ ] A dummy PR that shows the whole loop, once the runner is registered.
+      `mpaid.eval.ci`), and the runner's setup steps (`docs/ci/mac-runner.md`).
+- [x] The runner `mpaid-mac` registered on the Mac (labels `self-hosted`, `macOS`, `ARM64`,
+      `mac-mps`; a LaunchAgent that starts at login), and fork workflows set to need my
+      approval (2026-12-09, open question 8).
+- [x] Leaderboard on merge to `main`: the PR carries it, checked by `make test` and the Mac job,
+      so no job writes to `main` (`docs/PLAN.md` §6).
+- [x] The loop shown on GitHub: #64 replayed the DDA v2 change, the Mac job posted the gate's
+      table and failed `ci-ok` (closed, as planned); #65 touched a pass without changing a
+      version, and the Mac job passed and the PR merged.
 - Moved to the v0.1.0 release (end of Phase 5): the release workflow behind a protected GitHub
   Environment. `test_sealed` has no clean or robust track yet, `fresh` does not exist and there
   is no fusion to score (`docs/PLAN.md` decision log).
@@ -89,6 +94,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-09)
+
+- Phase 4 is done. With my OK, the GitHub Actions runner `mpaid-mac` (v2.338.2, SHA-256
+  checked against the release notes) is registered on the Mac and runs as a LaunchAgent, with
+  `MPAID_DATA_ROOT` and `LANG` in `~/actions-runner/.env`; fork pull-request workflows now need my
+  approval. On GitHub, the replayed DDA v2 change (#64) got the gate's table from the Mac in 40 s
+  and a red `ci-ok`; a pass-file change with no version bump (#65) passed and merged. Detection
+  PRs of Phase 5 can now merge through the gate.
+
+## Earlier session (2026-12-09)
 
 - Phase 4, step 2: the detection check on the reference Mac. CI's new `changes` job decides
   whether a PR can change a score (it touches `src/mpaid/passes/`, `src/mpaid/fusion/` or
@@ -410,8 +424,8 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 4: CI/CD (`docs/PLAN.md` §6): the self-hosted Mac runner, the leaderboard auto-update
-   and the protected release environment.
+1. Phase 5: first detection passes (`docs/PLAN.md` §8), starting with the provenance pass (C2PA,
+   EXIF/XMP/IPTC, vendor signatures). Each lands through the Mac's detection check.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
@@ -448,11 +462,8 @@ None.
    at most one image of a group per stratum; the rest goes to `reserve` (`docs/PLAN.md` decision
    log, benchmark 0.6.0).
 
-8. **The self-hosted runner on my Mac** (Phase 4). The detection job needs a GitHub Actions runner
-   registered on this Mac, running as my user, and the repository set to require my approval
-   before a fork's workflow runs. Both are changes to my machine and to the repository's security
-   settings, so they are mine to make: `docs/ci/mac-runner.md` lists the steps (about 10 minutes).
-   Until then, a PR that changes detection waits for the runner and cannot merge.
+8. **The self-hosted runner on my Mac.** Done on 2026-12-09: the runner `mpaid-mac` is set up
+   and fork workflows need my approval. To remove it, see `docs/ci/mac-runner.md`.
 
 ## Environment (verified 2026-12-03)
 
