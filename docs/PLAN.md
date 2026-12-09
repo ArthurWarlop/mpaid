@@ -297,6 +297,21 @@ when its FPR rises significantly *and* ends above the budget: a slice may not cr
 slice already above it, as hard negatives often are, may not get worse. Rule 4 compares point
 estimates. Rule 5 is checked when both runtimes are given.
 
+The gate's inputs come from `make eval` (`scripts/run_eval.py --scores`): per pass and track, the
+scores its report used, abstentions replaced by `--abstain-as`, as
+`$MPAID_DATA_ROOT/scores/<split>/<pass>@<version>[+<variant>]/<track>.parquet` (`image_id`,
+`score` for every image of the split and track; the pass, version, variant, abstention score,
+benchmark version and median runtime in the file's metadata). The baseline side of a pass whose
+version the pull request bumped is `--pass <id>@<old version>`: read from the score cache only,
+never run, and an error if any image has no cached result (then score it from a checkout of
+`main`). For example, DDA version 2 against version 1:
+
+    uv run python scripts/run_eval.py --pass dda dda@1 --variant mps-fp32 --abstain-as 0.5 --scores
+    uv run python scripts/gate.py --baseline $S/dda@1+mps-fp32/robust.parquet \
+        --candidate $S/dda@2+mps-fp32/robust.parquet --clean-baseline ... --clean-candidate ...
+
+with `S=$MPAID_DATA_ROOT/scores/val` (run on the pull request's branch, where `dda` is version 2).
+
 The gate script prints a table that is posted as a PR comment. "Better on validation" always means
 "passes this gate", not "a higher number once".
 

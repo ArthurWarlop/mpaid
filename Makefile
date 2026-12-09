@@ -31,8 +31,8 @@ unit: ## Unit tests only (skips network and slow tests)
 
 test: lint typecheck unit ## Everything CI runs on a PR: lint, types, unit tests
 
-eval: ## Score the default passes on val through the score cache and write their reports
-	$(UV) run python scripts/run_eval.py
+eval: ## Score the default passes on val, write their reports and the gate's score parquets
+	$(UV) run python scripts/run_eval.py --scores $(EVAL_ARGS)
 
 gate: ## Merge gate: make gate BASELINE=base.parquet CANDIDATE=cand.parquet (val, robust track)
 	$(UV) run python scripts/gate.py --baseline $(BASELINE) --candidate $(CANDIDATE)

@@ -76,6 +76,17 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 
 ## Last session (2026-12-09)
 
+- `make eval` now writes the gate's inputs (`scripts/run_eval.py --scores`): per pass and track,
+  `$MPAID_DATA_ROOT/scores/<split>/<pass>@<version>[+<variant>]/<track>.parquet` with `image_id`
+  and `score` for every image, the scores the report used with abstentions replaced by
+  `--abstain-as`. `--pass <id>@<version>` reads an older version of a pass from the score cache
+  only (the baseline side when a pull request bumps a pass) and fails on any cache miss. On the
+  real cache, `--pass dda dda@2 --variant mps-fp32 --abstain-as 0.5 --scores` followed by
+  `scripts/gate.py` reproduces the issue #57 verdict with no hand-written export. Usage is in
+  `docs/PLAN.md` section 5. Infra only: no detection, metric or benchmark change.
+
+## Earlier session (2026-12-09)
+
 - DDA at the input's own size (issue #57) is rejected by the merge gate. Version 2 cropped
   256 px images to 252 x 252 and ran the model on an 18 x 18 patch grid instead of padding them
   with black. On `val`, robust track, macro TPR at 1% FPR is 4.9% for v1 against 4.7% for v2:
@@ -373,8 +384,6 @@ Earlier the same day (Phase 1):
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
    (`uv run python scripts/gen_checklist.py`) and the issue for the next rank of `top15.md`.
-5. `make eval` writes the scores of every `val` image as the parquet the gate reads, so a gate
-   run needs no hand-written export (infra).
 
 ## Blockers
 
