@@ -14,8 +14,10 @@ _Last updated: 2026-12-09_
 - [ ] The runner registered on the Mac: my step (see "Open questions").
 - [x] Leaderboard on merge to `main`: decided 2026-12-09 that the PR carries it, checked by
       `make test` and the Mac job, so no job writes to `main` (`docs/PLAN.md` §6).
-- [ ] Release workflow behind a protected GitHub Environment (`test_sealed` and `fresh`).
-- [ ] A dummy PR that shows the whole loop.
+- [ ] A dummy PR that shows the whole loop, once the runner is registered.
+- Moved to the v0.1.0 release (end of Phase 5): the release workflow behind a protected GitHub
+  Environment. `test_sealed` has no clean or robust track yet, `fresh` does not exist and there
+  is no fusion to score (`docs/PLAN.md` decision log).
 
 **Phase 3 (evaluation harness, score cache and baselines) is done (2026-12-09).** The baseline
 leaderboard on `val`, all three tracks, is in the README: the number to beat. Phase 3 steps:
