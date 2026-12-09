@@ -28,8 +28,8 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
   those fakes with almost no false positives: a 48-bit match by chance is very unlikely. Recall is
   limited to unedited files from those pipelines. The mark does not survive resizing or strong
   JPEG, so the clean and robust tracks should gain little.
-- **Technique / issue:** [#8](https://github.com/ArthurWarlop/mpaid/issues/8), checklist rank 5;
-  PR: the DWT-DCT watermark pass.
+- **Technique / issue:** [#8](https://github.com/ArthurWarlop/mpaid/issues/8), checklist rank 2;
+  PR [#74](https://github.com/ArthurWarlop/mpaid/pull/74).
 - **Config:**
   - Pass `dwt_dct_watermark` v1 (OpenCV and PyWavelets, CPU). It is a vectorized port of the
     vendored `invisible-watermark` decoder (`third_party/invisible-watermark/`, MIT, decoding code
