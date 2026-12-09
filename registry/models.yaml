@@ -63,3 +63,26 @@ entries:
       real-image pipeline (LAION reals), and OpenFake's ImageNet reals may overlap its ImageNet
       reals. Checked 2026-12-08: the pass reproduces the five scores of the upstream notebook
       (eval_using_huggingface.ipynb) to four decimals on CPU and MPS.
+  - id: dda-dinov2-vitl14
+    name: DDA (Dual Data Alignment), DINOv2 ViT-L/14 with LoRA
+    url: https://huggingface.co/Junwei-Xi/Dual-Data-Alignment
+    version: 4390d9023899196b437480bb6a441915ef5d816c
+    license: Apache-2.0
+    gating: none
+    size: 1.26 GB
+    sha256: {DDA_ckpt.pth: b27a31d39374803ddeff02bfabb2be76e190b04300490cddfafb24f683f37e3e}
+    format: pickle
+    family: vfm
+    trained_on: [COCO train2017 (reals and their VAE reconstructions; DDA-Training-Set),
+      LVD-142M (DINOv2 pretraining)]
+    backbone: DINOv2 ViT-L/14 with rank-8 LoRA on qkv, proj, fc1 and fc2, linear head on CLS
+    paper: dda-2025
+    repo: gh-roy-ch-dual-data-alignment
+    notes: >-
+      Pass dda (checklist rank 8, issue #14). The README's "new release" (2026-02 news; the older
+      ModelScope checkpoint is marked legacy). The pickle holds model, optimizer and total_steps;
+      it loads with weights_only=True after the SHA-256 check (mpaid.weights.load_pickle).
+      Contamination: none of the benchmark's datasets is in its training data, so nothing is
+      excluded. Flagged, not excluded: EvalGEN was built by the DDA authors to evaluate DDA. Checked
+      2026-12-08: with the LoRA merged and run on timm's DINOv2, the pass matches the upstream model
+      (DINOv2's own code with DDA's LoRA wrappers) within 2.5e-5 in logit on four images.

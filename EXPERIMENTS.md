@@ -21,6 +21,66 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-09: DDA (DINOv2 ViT-L/14 + LoRA) baseline on `val` (issue #14)
+
+- **Hypothesis:** DDA, trained only on COCO photos and their VAE reconstructions, carries over to
+  MPAID's 2025-26 generators better than Community Forensics, above all on unseen families,
+  because it learns what generation adds to a photo rather than one generator's artifacts.
+- **Technique / issue:** [#14](https://github.com/ArthurWarlop/mpaid/issues/14); PR: the DDA
+  baseline pass.
+- **Config:** pass `dda` v1 (weights `Junwei-Xi/Dual-Data-Alignment` revision 4390d90,
+  `DDA_ckpt.pth`, Apache-2.0; the release the authors point to, the ModelScope one being legacy),
+  LoRA merged into the linear weights, run on timm's DINOv2 ViT-L/14 with no code fetched; fp32 on
+  MPS (variant `mps-fp32`), run as published (upstream test transform: center crop 336 x 336, no
+  resize, zero padding for smaller images), no fusion; benchmark 1.0.0, `val`, all three tracks;
+  no abstentions; no dataset excluded (none of the benchmark's datasets is in its training data;
+  EvalGEN, built by the DDA authors, is flagged in `registry/models.yaml`). The port matches the
+  upstream DINOv2 + LoRA model within 2.5e-5 in logit on four images. Median 134 ms per image.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Track | Slice | n | Value [95% CI] |
+  |---|---|---|---:|---|
+  | **Macro TPR at 1% FPR**, % | robust | main pool | 21,355 | 4.9 [4.0, 5.7] |
+  | Macro TPR, seen families, % | robust | main pool | 15,951 | 6.7 [5.5, 7.7] |
+  | Macro TPR, unseen families, % | robust | main pool | 15,959 | 2.4 [1.6, 3.3] |
+  | Macro TPR at 0.1% FPR, % | robust | main pool | 21,355 | 1.3 [0.6, 1.8] |
+  | ROC-AUC | robust | main pool | 21,496 | 0.606 [0.598, 0.614] |
+  | ECE | robust | main pool | 21,496 | 0.140 [0.134, 0.147] |
+  | **Macro TPR at 1% FPR**, % | clean | main pool | 21,355 | 8.9 [7.8, 10.5] |
+  | Macro TPR, seen families, % | clean | main pool | 15,951 | 11.8 [10.6, 14.0] |
+  | Macro TPR, unseen families, % | clean | main pool | 15,959 | 4.7 [3.5, 5.9] |
+  | Macro TPR at 0.1% FPR, % | clean | main pool | 21,355 | 2.6 [1.6, 3.5] |
+  | ROC-AUC | clean | main pool | 21,496 | 0.664 [0.656, 0.673] |
+  | ECE | clean | main pool | 21,496 | 0.208 [0.203, 0.214] |
+  | **Macro TPR at 1% FPR**, % | metadata | main pool | 22,114 | 62.5 [59.6, 64.5] |
+  | Macro TPR, seen families, % | metadata | main pool | 16,708 | 70.2 [67.6, 72.4] |
+  | Macro TPR, unseen families, % | metadata | main pool | 16,535 | 50.8 [47.4, 53.0] |
+  | Macro TPR at 0.1% FPR, % | metadata | main pool | 22,114 | 41.6 [38.1, 45.3] |
+  | ROC-AUC | metadata | main pool | 22,255 | 0.928 [0.924, 0.932] |
+  | ECE | metadata | main pool | 22,255 | 0.042 [0.038, 0.046] |
+
+  Sanity check on 60 fake and 60 real GenImage SD 1.4 images: ROC-AUC 0.999 on the original files,
+  0.923 on the clean track, 0.731 on the robust track (Community Forensics: 1.000, 0.998, 0.738).
+
+- **Gate:** not applicable: a published baseline run as released, with nothing on `main` to
+  compare it to. It is a number to beat.
+- **Lesson:** on the primary track it is no better than Community Forensics (4.9% against 5.0%
+  macro TPR at 1% FPR, intervals overlapping), though its ROC-AUC is higher (0.606 against 0.563);
+  on the clean track it is clearly worse (8.9% against 22.4%). Its unseen-family TPR is low on
+  every track that strips metadata (2.4% robust, 4.7% clean), so the hypothesis does not hold
+  here. One likely reason is the input size: every clean and robust image is 256 x 256, and DDA's
+  test transform, which never resizes, pads it to 336 x 336 with a 40-pixel black frame that it
+  never saw in training. The sanity check fits that: on the same GenImage images it loses more
+  between the original files and the clean track than Community Forensics does (0.999 to 0.923
+  against 1.000 to 0.998). On the original files, which are mostly larger than 336 px, it reaches
+  62.5% (below Community Forensics' 73.3%, and with the same format shortcuts). It is much better
+  calibrated than Community Forensics (ECE 0.04-0.21 against 0.22-0.48). Running it at the
+  input's own size (252 x 252, an 18 x 18 patch grid) instead of padding is a separate
+  experiment, gated on `val`.
+
+---
+
 ### 2026-12-08: Community Forensics ViT-S/384 baseline on `val` (issue #9)
 
 - **Hypothesis:** a detector trained on about 4,800 generators carries over to MPAID's 2025-26

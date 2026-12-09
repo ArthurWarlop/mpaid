@@ -1,11 +1,12 @@
 # Status
 
-_Last updated: 2026-12-08_
+_Last updated: 2026-12-09_
 
 ## Current phase
 
-**Phase 3 (evaluation harness, score cache and baselines) is in progress.** Phase 2 ended on
-2026-12-08 with benchmark 1.0.0 frozen (below). Phase 3 steps, one harness PR each:
+**Phase 3 (evaluation harness, score cache and baselines) is done (2026-12-09).** The baseline
+leaderboard on `val`, all three tracks, is in the README: the number to beat. Phase 4 (CI/CD) is
+next. Phase 3 steps:
 
 - [x] Metrics and grouped bootstrap intervals (`mpaid.eval.metrics`, `mpaid.eval.bootstrap`).
 - [x] Slicing and the evaluation runner (`mpaid.eval.slices`, `mpaid.eval.runner`,
@@ -14,12 +15,11 @@ _Last updated: 2026-12-08_
 - [x] Score cache and `make eval` (`mpaid.cache`, `mpaid.eval.scoring`, `mpaid.passes.registry`,
       `scripts/run_eval.py`).
 - [x] Gate script (`mpaid.eval.gate`, `scripts/gate.py`, `make gate`).
-- [ ] Downloaded baselines on `val`, with the contamination ledger; the leaderboard in the README.
-      Community Forensics and DDA (open question 3, decided 2026-12-08). Done so far: the weights
-      loader (`mpaid.weights`, `scripts/fetch_weights.py`), CPU-only PyTorch in CI, the
-      leaderboard generator (`mpaid.eval.leaderboard`, `scripts/leaderboard.py`, checked by
-      `make test`), and Community Forensics (`mpaid.passes.community_forensics`, on the
-      leaderboard). DDA is next.
+- [x] Downloaded baselines on `val`, with the contamination ledger; the leaderboard in the README.
+      Community Forensics and DDA (open question 3, decided 2026-12-08), with the weights loader
+      (`mpaid.weights`, `scripts/fetch_weights.py`), CPU-only PyTorch in CI and the leaderboard
+      generator (`mpaid.eval.leaderboard`, `scripts/leaderboard.py`, checked by `make test`).
+      Both baselines sit near 5% macro TPR at 1% FPR on the robust track.
 
 **Phase 2 (datasets) is done: benchmark 1.0.0 is frozen (2026-12-08).** 15 datasets, about
 289 GB, are under `~/mpaid-data/raw/` with their checksums pinned in `registry/checksums/`; their
@@ -74,7 +74,16 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-08)
+## Last session (2026-12-09)
+
+- Phase 3 is done. DDA (DINOv2 ViT-L/14 with LoRA, Apache-2.0) runs as published: its LoRA is
+  merged into the linear weights and it runs on timm's DINOv2, matching the upstream model within
+  2.5e-5 in logit. On `val`: macro TPR at 1% FPR 4.9% [4.0, 5.7] on the robust track (Community
+  Forensics 5.0%), 8.9% [7.8, 10.5] on the clean track (22.4%), 62.5% on the original files
+  (`EXPERIMENTS.md`). Every clean and robust image is 256 x 256, which DDA's test transform pads to
+  336 x 336 with black; running it at 252 x 252 instead is a separate experiment.
+
+## Earlier session (2026-12-08)
 
 - Phase 3, baselines: open question 3 decided (Community Forensics and DDA; AIDE stays a survey
   reference). Added the weights loader (`mpaid.weights`: fetched on request by
@@ -342,8 +351,8 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 3: the downloaded baselines on `val` with the contamination ledger, and the leaderboard
-   in the README (open question 3 decides whether AIDE stays a baseline).
+1. Phase 4: CI/CD (`docs/PLAN.md` §6): the self-hosted Mac runner, the leaderboard auto-update
+   and the protected release environment.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
@@ -368,10 +377,8 @@ None.
    is the headline reference table (`docs/PLAN.md` decision log).
 2. **Reserve the PyPI name?** (optional) `mpaid` was free on 2026-12-03. Reserving it means
    publishing a placeholder release from my PyPI account. Not needed before v0.1.0.
-3. **AIDE as a Phase 3 baseline.** PLAN §8 names AIDE, but its released weights have no license, sit
-   near chance on 2025-26 generators (AIGI-26) and score 53-58 in most independent in-the-wild
-   tests. Keep it as a reference baseline only, and add DDA (Apache-2.0, the strongest independent
-   record) as a baseline?
+3. **AIDE as a Phase 3 baseline.** Decided on 2026-12-08: Community Forensics and DDA are the
+   baselines; AIDE stays a survey reference (`docs/PLAN.md` decision log).
 4. **Clean-track normalization.** Decided on 2026-12-07: square crop, 256 x 256, sRGB, no metadata,
    one JPEG at quality 90 (`docs/PLAN.md` §4.4 and decision log).
 5. **Evaluation-only data for calibration.** Can the stacker or a calibrator be fitted on data
