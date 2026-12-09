@@ -21,6 +21,66 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-09: C2PA manifest validation on `val` (issue #12)
+
+- **Hypothesis:** a C2PA manifest whose signer declares generative AI marks a fake with
+  near-perfect precision. Recall equals the share of files that still carry such a manifest: zero
+  on the clean and robust tracks, which strip metadata, and small on the original files.
+- **Technique / issue:** [#12](https://github.com/ArthurWarlop/mpaid/issues/12), checklist rank 6;
+  PR: the C2PA pass.
+- **Config:**
+  - Pass `c2pa` v1. c2pa-python 0.39.1 (MIT OR Apache-2.0) runs offline: remote manifest fetch
+    and OCSP are off, and trust is checked against the official C2PA Trust List (vendored, commit
+    dd91e68, CC-BY-4.0).
+  - What counts as an AI declaration is the GenAI `digitalSourceType` set of the C2PA signal
+    rubrics. The image is *fully* generated when the creation it descends from (through `parentOf`
+    ingredients) is `trainedAlgorithmicMedia`, otherwise *partly*.
+  - Scores were fixed in the design, not on `val`: fully 0.99 / 0.98 / 0.95 and partly 0.90 /
+    0.88 / 0.85 (trusted / valid / invalid). No manifest, or a manifest without an AI declaration
+    such as a camera's, is an abstention, scored 0.5 in the reports.
+  - Interpretation checked on `calib` first: 533 manifests, all on fakes (Firefly, Black Forest
+    Labs, ChatGPT).
+  - CPU, no variant; benchmark 1.0.0, `val`, all three tracks; no fusion. Median 0.04-0.09 ms
+    per image.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Track | Slice | n | Value [95% CI] |
+  |---|---|---|---:|---|
+  | **Macro TPR at 1% FPR**, % | robust | main pool | 21,355 | 0.0 [0.0, 0.0] (abstains on all 31,726) |
+  | **Macro TPR at 1% FPR**, % | clean | main pool | 21,355 | 0.0 [0.0, 0.0] (abstains on all 31,726) |
+  | **Macro TPR at 1% FPR**, % | metadata | main pool | 22,114 | 5.7 [5.4, 6.1] |
+  | Macro TPR, seen families, % | metadata | main pool | 16,708 | 3.8 [3.4, 4.1] |
+  | Macro TPR, unseen families, % | metadata | main pool | 16,535 | 8.6 [8.0, 9.3] |
+  | TPR, % | metadata | gpt-image | 1,253 | 53.7 [51.0, 56.3] |
+  | TPR, % | metadata | firefly | 383 | 47.8 [42.8, 52.6] |
+  | TPR, % | metadata | sora | 255 | 15.7 [11.5, 19.9] |
+  | TPR, % | metadata | seedream | 269 | 13.4 [9.4, 17.5] |
+  | TPR, % | metadata | flux | 817 | 6.7 [5.0, 8.6] |
+  | FPR, % | metadata | real, seen and unseen sources | 11,129 | 0.0 [0.0, 0.0] |
+  | ROC-AUC | metadata | main pool | 22,255 | 0.547 [0.544, 0.549] |
+
+  On the original files it scores 1,040 images, all of them fakes. Of these, 178 are in the
+  trusted tier (OpenAI OpCo and Google, whose certificates are on the C2PA Trust List). 655 are
+  valid or invalid with signers the list does not hold (OpenAI's older certificate, Adobe,
+  Microsoft, Black Forest Labs, Volcano Engine), and 132 are partly generated: ChatGPT files
+  whose active manifest links the AI image as a component. It abstains on five files whose
+  manifest is only on the web (fetching it is off) and on five manifests with no AI declaration.
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as
+  a baseline (the Mac's detection check verified its reports).
+- **Lesson:**
+  - The precision is what the design promised: no real image scored, on any source.
+  - Recall on the original files is 5.7% macro, but it is high where the vendors sign: about half
+    of GPT Image and Firefly images. Nothing pixel-based gives that signal, so its value is in the
+    fusion's with-metadata profile, not as a detector on its own.
+  - Most signers are valid but not on the official C2PA Trust List, which covers only the
+    conformance program's products. So the trust tier separates little here, and validity
+    separates more.
+  - On the primary track it can add nothing: platforms strip the manifest.
+
+---
+
 ### 2026-12-09: DDA at the input's own size (issue #57)
 
 - **Hypothesis:** DDA v1 pads every 256 x 256 image of the clean and robust tracks to 336 x 336
