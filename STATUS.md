@@ -8,9 +8,12 @@ _Last updated: 2026-12-09_
 
 - [x] License check of the locked Python dependencies (`mpaid.licenses`,
       `registry/dependencies.yaml`, `scripts/dependency_licenses.py`, run by `make test`).
-- [ ] Evaluation and merge gate on the self-hosted Mac runner for detection PRs, with the PR
-      comment, and the runner's setup steps for me.
-- [ ] Leaderboard on merge to `main`.
+- [x] Evaluation and merge gate on the self-hosted Mac runner for detection PRs, with the PR
+      comment (`ci.yml` jobs `changes` and `detection`, `scripts/ci_detection.py`,
+      `mpaid.eval.ci`), and the runner's setup steps for me (`docs/ci/mac-runner.md`).
+- [ ] The runner registered on the Mac: my step (see "Open questions").
+- [x] Leaderboard on merge to `main`: decided 2026-12-09 that the PR carries it, checked by
+      `make test` and the Mac job, so no job writes to `main` (`docs/PLAN.md` §6).
 - [ ] Release workflow behind a protected GitHub Environment (`test_sealed` and `fresh`).
 - [ ] A dummy PR that shows the whole loop.
 
@@ -84,6 +87,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-09)
+
+- Phase 4, step 2: the detection check on the reference Mac. CI's new `changes` job decides
+  whether a PR can change a score (it touches `src/mpaid/passes/`, `src/mpaid/fusion/` or
+  `src/mpaid/image.py`, or has the label `detection`); if so, the `detection` job runs on the
+  self-hosted runner `mac-mps`. For each default pass whose version changed, it scores `val`
+  through the score cache, checks that the committed reports are the cache's, gates the pass
+  against the base branch's version and posts the result on the PR; `ci-ok` requires it only for
+  those PRs, and fork PRs never reach the Mac. Replaying the DDA v2 change (#57) on this branch
+  gave the same verdict in 23 s from the cache. The leaderboard needs no job on `main`: the PR
+  carries it (decision log). The runner itself is not registered yet: that is my step
+  (`docs/ci/mac-runner.md`).
+
+## Earlier session (2026-12-09)
 
 - Phase 4, step 1: the license check of the locked Python dependencies. Each of the 47 packages
   of `uv.lock` has an entry in `registry/dependencies.yaml` with the license its metadata
@@ -429,6 +445,12 @@ None.
 7. **One image per prompt and generator in each split?** Decided on 2026-12-08: yes. A split takes
    at most one image of a group per stratum; the rest goes to `reserve` (`docs/PLAN.md` decision
    log, benchmark 0.6.0).
+
+8. **The self-hosted runner on my Mac** (Phase 4). The detection job needs a GitHub Actions runner
+   registered on this Mac, running as my user, and the repository set to require my approval
+   before a fork's workflow runs. Both are changes to my machine and to the repository's security
+   settings, so they are mine to make: `docs/ci/mac-runner.md` lists the steps (about 10 minutes).
+   Until then, a PR that changes detection waits for the runner and cannot merge.
 
 ## Environment (verified 2026-12-03)
 

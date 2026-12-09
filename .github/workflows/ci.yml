@@ -1,6 +1,7 @@
-# Checks every pull request and every push to main (docs/PLAN.md section 6).
-# Today: lint, type checks and unit tests. The leakage test and the smoke evaluation
-# join in Phases 2-3; the Mac evaluation and merge gate run on a self-hosted runner (Phase 4).
+# Checks every pull request and every push to main (docs/PLAN.md section 6): lint, type checks
+# and unit tests on GitHub's runners; and, for a pull request that can change a score, the
+# evaluation on val, the report check and the merge gate on the reference Mac (a self-hosted
+# runner labelled mac-mps; setup in docs/ci/mac-runner.md).
 name: CI
 
 on:
@@ -40,17 +41,99 @@ jobs:
       - name: Lint, type checks, unit tests
         run: make test
 
-  # The single required status check on main: green only when every job above is green,
-  # so the matrix can change without touching branch protection.
+  # Whether the pull request touches a file that can change a score (mpaid.eval.ci), or carries
+  # the label "detection": then the detection job below has to pass on the reference Mac.
+  changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      detection: ${{ steps.check.outputs.detection }}
+    env:
+      UV_LOCKED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Does it change detection?
+        id: check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          LABELLED: ${{ contains(github.event.pull_request.labels.*.name, 'detection') }}
+        run: |
+          found=$(uv run --no-dev python scripts/ci_detection.py --changes-only --base "$BASE_SHA")
+          if [ "$LABELLED" = "true" ]; then found=true; fi
+          echo "detection: $found"
+          echo "detection=$found" >> "$GITHUB_OUTPUT"
+
+  # Evaluation on val through the score cache, the check that the committed reports are the
+  # cache's, and the merge gate; the results go to a comment on the pull request. Runs only for
+  # branches of this repository: a fork's pull request never reaches the Mac.
+  detection:
+    needs: [changes]
+    if: >-
+      needs.changes.outputs.detection == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: [self-hosted, macOS, ARM64, mac-mps]
+    timeout-minutes: 720
+    concurrency:
+      group: mac-mps
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      UV_LOCKED: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install the environment with the ml extra
+        run: uv sync --extra ml
+      - name: Evaluate, check the committed reports, run the merge gate
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          JUSTIFIED: ${{ contains(github.event.pull_request.labels.*.name, 'runtime-justified') }}
+        run: |
+          rm -rf "$RUNNER_TEMP/mpaid-ci"
+          flag=""
+          if [ "$JUSTIFIED" = "true" ]; then flag="--runtime-justified"; fi
+          uv run python scripts/ci_detection.py --base "$BASE_SHA" --work "$RUNNER_TEMP/mpaid-ci" $flag
+      - name: Post the results on the pull request
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          comment="$RUNNER_TEMP/mpaid-ci/comment.md"
+          if [ ! -f "$comment" ]; then echo "no comment written"; exit 0; fi
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$comment" \
+            --edit-last --create-if-none
+
+  # The single required status check on main: green only when every job above that applies is
+  # green, so the matrix can change without touching branch protection. The Mac job applies to
+  # a pull request that changes detection, and then has to pass (a fork's cannot: it is refused).
   ci-ok:
     if: always()
-    needs: [test]
+    needs: [test, changes, detection]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Check that every CI job passed
         env:
+          EVENT: ${{ github.event_name }}
           TEST_RESULT: ${{ needs.test.result }}
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          DETECTION: ${{ needs.changes.outputs.detection }}
+          DETECTION_RESULT: ${{ needs.detection.result }}
         run: |
-          echo "test: $TEST_RESULT"
+          echo "test: $TEST_RESULT; changes: $CHANGES_RESULT; detection ($DETECTION): $DETECTION_RESULT"
           test "$TEST_RESULT" = "success"
+          if [ "$EVENT" = "pull_request" ]; then test "$CHANGES_RESULT" = "success"; fi
+          if [ "$DETECTION" = "true" ]; then test "$DETECTION_RESULT" = "success"; fi

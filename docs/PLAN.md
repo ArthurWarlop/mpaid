@@ -333,13 +333,23 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
   leakage test and the smoke evaluation arrive in Phases 2-3.*
 - **On every PR that changes detection (self-hosted runner on the reference Mac, label
   `mac-mps`):** full `val` evaluation using the score cache, then the merge gate, then the PR comment
-  with the results table.
+  with the results table. *Since Phase 4 (`ci.yml` jobs `changes` and `detection`,
+  `scripts/ci_detection.py`, `mpaid.eval.ci`; runner setup in `docs/ci/mac-runner.md`): a PR
+  changes detection when it touches `src/mpaid/passes/`, `src/mpaid/fusion/` or
+  `src/mpaid/image.py`, or carries the label `detection`. For each default pass whose version
+  differs from the base branch's, the Mac scores `val` (all three tracks) through the score cache,
+  checks that the reports committed in the PR are the ones the cache gives (runtime aside), and
+  gates it against the base branch's version, read from the cache; a new pass enters ungated, as
+  a new baseline. The label `runtime-justified` passes rule 5. `ci-ok` requires the job only
+  for such PRs, and only branches of this repository reach the Mac: a fork's detection PR fails.*
 - **On merge to `main`:** update `results/leaderboard.json` and regenerate the README section
   between `<!-- LEADERBOARD:START -->` and `<!-- LEADERBOARD:END -->` (val metrics, benchmark
-  version, active pass list and fusion version). *Because `main` only accepts PRs, this job has to
-  open a PR (or run as a ruleset bypass actor); decide in Phase 4. Since Phase 3,
-  `scripts/leaderboard.py write` builds both from the committed `val` reports
-  (`results/eval/<pass>/val-<track>.json`), and `make test` fails when they are out of date.*
+  version, active pass list and fusion version). *Decided in Phase 4: no job writes to `main`.
+  The PR itself carries its `val` reports (`results/eval/<pass>/val-<track>.json`) and the
+  leaderboard built from them (`scripts/leaderboard.py write`); `make test` fails when the
+  leaderboard is out of date with the reports, and the Mac job fails when the reports are not
+  the score cache's. So `main` is current the moment a PR merges, with no bypass actor and no
+  bot PR.*
 - **On a release tag (manual approval through a protected GitHub Environment):** score `test_sealed`
   and `fresh` exactly once for that release, publish the results in the release notes and
   `results/releases/`, and attach a model/config bundle.
@@ -623,3 +633,5 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-08 | Score cache: SQLite in the data root, keyed by pass id, pass version, SHA-256 of the bytes the pass saw and a preprocessing id (loader version and variant); an image the loader cannot decode is an abstention, and a report must state how abstentions are scored (§6) | Phase 3 |
 | 2026-12-08 | Merge gate as implemented (§5): rule 2 fails a slice that loses over 2 points with its paired interval below 0; rule 3 fails a real slice whose FPR rises significantly and ends above 1% (read literally, "stays <= 1%" would block every change, since hard negatives sit above 1% for most detectors) | Phase 3 |
 | 2026-12-08 | Phase 3 baselines are Community Forensics and DDA (Apache-2.0, the strongest independent record); AIDE, whose weights have no license and sit near chance on 2025-26 generators, stays a survey reference (open question 3) | me |
+| 2026-12-09 | The leaderboard is updated in the PR that changes it, not by a job on `main`: the PR commits its `val` reports and the leaderboard, `make test` checks the leaderboard against the reports and the Mac's detection job checks the reports against the score cache. No ruleset bypass actor or bot PR is needed (§6) | Phase 4 |
+| 2026-12-09 | The detection job runs on a self-hosted runner on my Mac only for branches of this repository; fork pull requests that change detection fail `ci-ok` and need a branch here, and fork workflows need my approval in the repository settings (§6, `docs/ci/mac-runner.md`) | Phase 4 |

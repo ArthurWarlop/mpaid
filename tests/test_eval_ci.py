@@ -1,0 +1,93 @@
+"""Tests for mpaid.eval.ci, the detection check CI runs on the reference Mac."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+import yaml
+
+from mpaid.eval import ci
+
+REPO = Path(__file__).resolve().parents[1]
+
+
+@pytest.mark.parametrize(
+    ("paths", "expected"),
+    [
+        (["src/mpaid/passes/dda.py"], True),
+        (["README.md", "src/mpaid/fusion/stack.py"], True),
+        (["src/mpaid/image.py"], True),
+        (["src/mpaid/eval/gate.py", "docs/PLAN.md", "tests/test_pass_dda.py"], False),
+        (["src/mpaid/image_utils.py"], False),
+        ([], False),
+    ],
+)
+def test_detection_changes_are_passes_fusion_and_the_image_loader(
+    paths: list[str], expected: bool
+) -> None:
+    assert ci.changes_detection(paths) is expected
+
+
+def test_changed_passes_are_new_or_have_another_version() -> None:
+    base = {"community_forensics": "1", "dda": "1", "gone": "3"}
+    head = {"community_forensics": "1", "dda": "2", "new": "1"}
+    assert ci.changed_passes(base, head) == [
+        ci.Change("dda", "1", "2"),
+        ci.Change("new", None, "1"),
+    ]
+    assert ci.changed_passes(head, head) == []
+
+
+def test_report_differences_name_each_path() -> None:
+    committed = {"summary": {"auc": {"value": 0.6, "n": 10}}, "slices": [1, 2], "only_here": 1}
+    fresh = {"summary": {"auc": {"value": 0.61, "n": 10}}, "slices": [1, 3], "new": 2}
+    assert ci.report_differences(committed, fresh) == [
+        "new: missing from the committed report",
+        "only_here: missing from the fresh report",
+        "slices[1]: 2 != 3",
+        "summary.auc.value: 0.6 != 0.61",
+    ]
+    assert ci.report_differences(committed, committed) == []
+    timed = {**committed, "runtime_ms_median": 1.0}
+    assert ci.report_differences(timed, {**committed, "runtime_ms_median": 2.0}) == []
+    assert ci.report_differences({"a": [1]}, {"a": [1, 2]}) == ["a: 1 items committed, 2 fresh"]
+
+
+GATE_MD = "## Merge gate: **FAILED**\n\n| Rule | Check |\n|---|---|\n"
+
+
+def test_the_comment_has_one_section_per_changed_pass() -> None:
+    outcomes = [
+        ci.Outcome(ci.Change("dda", "1", "2"), (), GATE_MD, False),
+        ci.Outcome(ci.Change("new", None, "1"), (), None, None),
+        ci.Outcome(
+            ci.Change("cf", "1", "2"), ("robust: summary.auc.value: 0.6 != 0.7",), "## ok", True
+        ),
+    ]
+    text = ci.comment(outcomes, base_ref="main", commit="0123456789abcdef")
+    assert text.startswith(ci.COMMENT_MARKER + "\n")
+    assert "### `dda`: version `1` -> `2` (**failed**)" in text
+    assert "#### Merge gate: **FAILED**" in text  # the gate's heading sits under the pass's
+    assert "### `new`: version none -> `1` (passed)" in text
+    assert "enters as a new baseline" in text
+    assert "### `cf`: version `1` -> `2` (**failed**)" in text
+    assert "- `robust: summary.auc.value: 0.6 != 0.7`" in text
+    assert "Commit `0123456`" in text
+    assert [o.passed for o in outcomes] == [False, True, False]
+
+
+def test_the_comment_says_when_no_pass_changed() -> None:
+    text = ci.comment([], base_ref="main", commit="abc1234")
+    assert "nothing to evaluate" in text
+
+
+def test_ci_ok_requires_the_mac_job_only_for_detection_changes() -> None:
+    workflow = yaml.safe_load((REPO / ".github" / "workflows" / "ci.yml").read_text())
+    jobs = workflow["jobs"]
+    assert jobs["ci-ok"]["needs"] == ["test", "changes", "detection"]
+    detection = jobs["detection"]
+    assert "mac-mps" in detection["runs-on"]
+    assert "github.event.pull_request.head.repo.full_name == github.repository" in detection["if"]
+    assert detection["permissions"] == {"contents": "read", "pull-requests": "write"}
+    assert workflow["permissions"] == {"contents": "read"}
