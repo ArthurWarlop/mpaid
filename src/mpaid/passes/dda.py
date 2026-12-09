@@ -9,7 +9,9 @@ loaded with ``weights_only=True`` after its SHA-256 check). Checklist rank 8, is
 
 Preprocessing is the upstream test transform: centre-crop 336 x 336 with no resize (an image
 smaller than that is padded with black, as torchvision's ``CenterCrop`` does), scale to [0, 1],
-normalize with the CLIP mean and standard deviation.
+normalize with the CLIP mean and standard deviation. Running a smaller image on its own patch
+grid instead of padding it (252 x 252 for the 256 px clean and robust tracks) was tried and
+rejected by the merge gate (issue #57, ``EXPERIMENTS.md``; code on branch ``pass/dda-native``).
 
 The upstream model loads DINOv2 through ``torch.hub`` and wraps its linear layers with LoRA.
 Here the LoRA is merged into the linear weights (``W + (alpha / rank) B A``, exact up to
