@@ -21,6 +21,60 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-09: Public DWT-DCT watermarks on `val` (issue #8)
+
+- **Hypothesis:** the public `invisible-watermark` dwtDct marks that diffusers writes by default
+  into SDXL and FLUX.1 outputs, and that the Stable Diffusion 1 and 2 scripts wrote, identify
+  those fakes with almost no false positives: a 48-bit match by chance is very unlikely. Recall is
+  limited to unedited files from those pipelines. The mark does not survive resizing or strong
+  JPEG, so the clean and robust tracks should gain little.
+- **Technique / issue:** [#8](https://github.com/ArthurWarlop/mpaid/issues/8), checklist rank 5;
+  PR: the DWT-DCT watermark pass.
+- **Config:**
+  - Pass `dwt_dct_watermark` v1 (OpenCV and PyWavelets, CPU). It is a vectorized port of the
+    vendored `invisible-watermark` decoder (`third_party/invisible-watermark/`, MIT, decoding code
+    only), checked bit-for-bit against it in the tests.
+  - Four public messages: the SDXL 48-bit and FLUX.1 46-bit messages from diffusers, and the
+    `StableDiffusionV1` and `SDV2` strings from the Stability scripts. Each is decoded from the
+    image in both BGR and RGB order, since older diffusers did not flip the channels.
+  - Thresholds fixed on `calib` (23,205 original files and 21,849 clean images): the largest
+    match count on any `calib` image was 38 of 48 (SDXL), 36 of 46 (FLUX.1), 88 of 136 (SD 1) and
+    26 of 32 (SD 2). I set the thresholds just above those: 40, 39, 100 and 30. No `calib` fake
+    exceeded them, so no `calib` image carries one of the marks.
+  - A match scores 0.97. No match is an abstention, scored 0.5 in the reports; so is an image
+    with fewer than four 4x4 blocks per bit.
+  - Benchmark 1.0.0, `val`, all three tracks; no fusion. Median 1.8 ms (robust), 3.5 ms (clean)
+    and 54 ms (original files) per image.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Track | Slice | n | Value [95% CI] |
+  |---|---|---|---:|---|
+  | **Macro TPR at 1% FPR**, % | robust | main pool | 21,355 | 0.0 [0.0, 0.0] (abstains on all 31,726) |
+  | **Macro TPR at 1% FPR**, % | clean | main pool | 21,355 | 0.0 [0.0, 0.0] (abstains on all 31,726) |
+  | **Macro TPR at 1% FPR**, % | metadata | main pool | 22,114 | 0.0 [0.0, 0.0] |
+  | FPR, % | metadata | real sources, hard negatives, references | 11,129 + 5,021 + 3,000 | 0.0 [0.0, 0.0] each |
+  | ROC-AUC | metadata | ntire-2026-robust-aigi (reference) | 3,000 | 0.501 [0.500, 0.502] |
+
+  It scores 2 of 33,276 original files, both fakes from the NTIRE 2026 reference set, whose
+  generator is not labelled. Both match the SDXL message in BGR order, with 45 and 48 of 48 bits.
+  It abstains on everything else: 372 images are too small to decode (366 of them on the robust
+  track) and the rest carry no mark.
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as
+  a baseline (checked by the Mac's detection job).
+- **Lesson:**
+  - Negative on this benchmark: no main-pool fake carries a public dwtDct mark, so recall is 0.0.
+    The benchmark's SDXL and FLUX images come from datasets that resized, cropped or re-encoded
+    them, or from pipelines that did not embed the mark.
+  - Precision held where it fired: 2 of 2 scored images are fakes and no real image matched on
+    any track.
+  - I merge it anyway, as a cheap high-precision signal for the fusion's with-metadata profile
+    and for unedited local SDXL and FLUX outputs in the wild, which this benchmark does not
+    contain. It costs about 54 ms on a full-size original. If a later benchmark version adds
+    unedited diffusers outputs, it should be measured again there.
+
+---
+
 ### 2026-12-09: Unsigned AI labels in metadata on `val` (issue #13)
 
 - **Hypothesis:** generation parameters and AI labels that tools write into metadata without a

@@ -8,7 +8,7 @@ _Last updated: 2026-12-09_
 
 - [x] Provenance pass: C2PA manifest validation (issue #12, pass `c2pa`) and the
       unsigned-metadata parser (issue #13, pass `unsigned_metadata`).
-- [ ] Open-watermark pass.
+- [x] Open-watermark pass: public DWT-DCT watermarks (issue #8, pass `dwt_dct_watermark`).
 - [ ] `reverse-SynthID` spectral detection pass.
 - [ ] The best one or two downloaded pixel detectors as passes.
 - [ ] First fusion with abstention handling, the quorum rule and calibration.
@@ -103,6 +103,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-09)
+
+- Phase 5, step 2: the `dwt_dct_watermark` pass (issue #8). It decodes the public
+  `invisible-watermark` dwtDct marks of SDXL, FLUX.1 (diffusers) and Stable Diffusion 1 and 2,
+  with a decoder vendored from `invisible-watermark` (MIT, decoding code only). A match scores
+  0.97; anything else is an abstention. On `val` it scores only 2 original files, both NTIRE
+  fakes with the SDXL mark: macro TPR 0.0% on every track, real FPR 0.0. A negative result, merged
+  as a cheap high-precision signal for unedited SDXL and FLUX outputs.
+
+## Earlier session (2026-12-09, unsigned metadata)
 
 - Phase 5, step 1 (second half): the `unsigned_metadata` pass (issue #13). It reads unsigned AI
   labels from metadata fields only: IPTC DigitalSourceType and AI fields in XMP, the GB 45438
@@ -452,9 +461,8 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: the open-watermark pass (next rank of `docs/survey/top15.md`), then
-   `reverse-SynthID`, the best pixel detectors and the first fusion. Each pass lands through the
-   Mac's detection check.
+1. Phase 5: the `reverse-SynthID` spectral detection pass, then the best pixel detectors and
+   the first fusion. Each pass lands through the Mac's detection check.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
