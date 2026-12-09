@@ -1,0 +1,116 @@
+# Licenses of the Python packages locked in uv.lock: every platform, extra and dependency group
+# (CLAUDE.md rule 8). Checked by `make test` (src/mpaid/licenses.py); update with
+# `uv run python scripts/dependency_licenses.py write`, then review.
+#
+# Required:
+#   name     the package's name on PyPI
+#   license  what the package's metadata declares: its License-Expression, else a one-line
+#            License field, else its License classifiers joined with OR
+# Optional:
+#   license_flags  any of: non-commercial, research-only, no-redistribution, copyleft, custom;
+#                  required when the license is not wholly permissive
+#   notes    free text; required when the metadata declares no license (say where it was read)
+schema_version: 1
+entries:
+- name: anyio
+  license: MIT
+- name: cfgv
+  license: MIT
+- name: click
+  license: BSD-3-Clause
+- name: colorama
+  license: BSD License
+  notes: Windows only (a dependency of click, pytest and tqdm there), so never installed on macOS
+    or in CI; license read from the PyPI metadata of the locked 0.4.6 on 2026-12-09.
+- name: distlib
+  license: PSF-2.0
+- name: filelock
+  license: MIT
+- name: fsspec
+  license: BSD-3-Clause
+- name: h11
+  license: MIT
+- name: hf-xet
+  license: Apache-2.0
+- name: httpcore2
+  license: BSD-3-Clause
+- name: httpx2
+  license: BSD-3-Clause
+- name: httpx2-jsfetch
+  license: BSD-3-Clause
+  notes: Emscripten only (a dependency of httpx2 there), so never installed on macOS or in CI;
+    license read from the PyPI metadata of the locked 1.0 on 2026-12-09.
+- name: huggingface_hub
+  license: Apache-2.0
+- name: identify
+  license: MIT
+- name: idna
+  license: BSD-3-Clause
+- name: iniconfig
+  license: MIT
+- name: Jinja2
+  license: BSD License
+- name: MarkupSafe
+  license: BSD-3-Clause
+- name: mpmath
+  license: BSD
+- name: networkx
+  license: BSD-3-Clause
+- name: nodeenv
+  license: BSD
+- name: nodejs-wheel-binaries
+  license: MIT License
+- name: numpy
+  license: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+- name: opencv-python-headless
+  license: Apache 2.0
+- name: packaging
+  license: Apache-2.0 OR BSD-2-Clause
+- name: pillow
+  license: MIT-CMU
+- name: platformdirs
+  license: MIT
+- name: pluggy
+  license: MIT
+- name: pre_commit
+  license: MIT
+- name: pyarrow
+  license: Apache-2.0
+- name: Pygments
+  license: BSD-2-Clause
+- name: pyright
+  license: MIT
+- name: pytest
+  license: MIT
+- name: python-discovery
+  license: MIT
+- name: PyYAML
+  license: MIT
+- name: ruff
+  license: MIT
+- name: safetensors
+  license: Apache Software License
+- name: setuptools
+  license: MIT
+- name: sympy
+  license: BSD
+- name: timm
+  license: Apache-2.0
+- name: torch
+  license: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0
+    AND ISC AND MIT AND Zlib
+- name: torchvision
+  license: BSD
+- name: tqdm
+  license: MPL-2.0 AND MIT
+  license_flags: [copyleft]
+  notes: MPL-2.0 is a weak, file-level copyleft. tqdm comes in through huggingface_hub and is used
+    unmodified, never vendored, so it puts no condition on MPAID's own code.
+- name: truststore
+  license: MIT
+- name: types-PyYAML
+  license: Apache-2.0
+- name: typing_extensions
+  license: PSF-2.0
+- name: virtualenv
+  license: MIT

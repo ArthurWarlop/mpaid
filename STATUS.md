@@ -4,9 +4,18 @@ _Last updated: 2026-12-09_
 
 ## Current phase
 
+**Phase 4 (CI/CD) is in progress.** Steps:
+
+- [x] License check of the locked Python dependencies (`mpaid.licenses`,
+      `registry/dependencies.yaml`, `scripts/dependency_licenses.py`, run by `make test`).
+- [ ] Evaluation and merge gate on the self-hosted Mac runner for detection PRs, with the PR
+      comment, and the runner's setup steps for me.
+- [ ] Leaderboard on merge to `main`.
+- [ ] Release workflow behind a protected GitHub Environment (`test_sealed` and `fresh`).
+- [ ] A dummy PR that shows the whole loop.
+
 **Phase 3 (evaluation harness, score cache and baselines) is done (2026-12-09).** The baseline
-leaderboard on `val`, all three tracks, is in the README: the number to beat. Phase 4 (CI/CD) is
-next. Phase 3 steps:
+leaderboard on `val`, all three tracks, is in the README: the number to beat. Phase 3 steps:
 
 - [x] Metrics and grouped bootstrap intervals (`mpaid.eval.metrics`, `mpaid.eval.bootstrap`).
 - [x] Slicing and the evaluation runner (`mpaid.eval.slices`, `mpaid.eval.runner`,
@@ -75,6 +84,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-09)
+
+- Phase 4, step 1: the license check of the locked Python dependencies. Each of the 47 packages
+  of `uv.lock` has an entry in `registry/dependencies.yaml` with the license its metadata
+  declares; `make test` fails when the lock, the registry and the installed metadata disagree, or
+  when a license that is not wholly permissive has no flag. Only tqdm (MPL-2.0 AND MIT, through
+  huggingface_hub) is flagged, as a weak copyleft used unmodified. Two packages that only install
+  on Windows or Emscripten were entered from their PyPI metadata.
+
+## Earlier session (2026-12-09)
 
 - `make eval` now writes the gate's inputs (`scripts/run_eval.py --scores`): per pass and track,
   `$MPAID_DATA_ROOT/scores/<split>/<pass>@<version>[+<variant>]/<track>.parquet` with `image_id`
