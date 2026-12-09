@@ -76,12 +76,24 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 
 ## Last session (2026-12-09)
 
+- DDA at the input's own size (issue #57) is rejected by the merge gate. Version 2 cropped
+  256 px images to 252 x 252 and ran the model on an 18 x 18 patch grid instead of padding them
+  with black. On `val`, robust track, macro TPR at 1% FPR is 4.9% for v1 against 4.7% for v2:
+  change -0.2 [-0.9, +0.9] points. Stable Diffusion loses 3.5 points, and ECE rises from 0.140 to
+  0.298. It helps only on the clean track, which is not gated (+1.8 [+0.5, +3.0]). `main` keeps
+  v1. The code is on branch `pass/dda-native` (PR #58, closed), the gate output is in
+  `results/experiments/`, and the lesson is in `EXPERIMENTS.md`. This is the first gate run on a
+  real change; its inputs were exported from the score cache by hand, since `make eval` does not
+  write them yet.
+
+## Earlier session (2026-12-09)
+
 - Phase 3 is done. DDA (DINOv2 ViT-L/14 with LoRA, Apache-2.0) runs as published: its LoRA is
   merged into the linear weights and it runs on timm's DINOv2, matching the upstream model within
   2.5e-5 in logit. On `val`: macro TPR at 1% FPR 4.9% [4.0, 5.7] on the robust track (Community
   Forensics 5.0%), 8.9% [7.8, 10.5] on the clean track (22.4%), 62.5% on the original files
   (`EXPERIMENTS.md`). Every clean and robust image is 256 x 256, which DDA's test transform pads to
-  336 x 336 with black; running it at 252 x 252 instead is a separate experiment.
+  336 x 336 with black; running it at 252 x 252 instead was the next experiment (issue #57).
 
 ## Earlier session (2026-12-08)
 
@@ -361,6 +373,8 @@ Earlier the same day (Phase 1):
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
    (`uv run python scripts/gen_checklist.py`) and the issue for the next rank of `top15.md`.
+5. `make eval` writes the scores of every `val` image as the parquet the gate reads, so a gate
+   run needs no hand-written export (infra).
 
 ## Blockers
 
