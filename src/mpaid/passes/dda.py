@@ -7,21 +7,26 @@ github.com/roy-ch/Dual-Data-Alignment (Apache-2.0, commit 08d6b41); weights: Hug
 ``Junwei-Xi/Dual-Data-Alignment`` (Apache-2.0, revision 4390d90, ``DDA_ckpt.pth``, a pickle
 loaded with ``weights_only=True`` after its SHA-256 check). Checklist rank 8, issue #14.
 
-Preprocessing is the upstream test transform: centre-crop 336 x 336 with no resize (an image
-smaller than that is padded with black, as torchvision's ``CenterCrop`` does), scale to [0, 1],
-normalize with the CLIP mean and standard deviation.
+Preprocessing follows the upstream test transform, centre-crop 336 x 336 with no resize, scale to
+[0, 1] and normalize with the CLIP mean and standard deviation, with one change (version 2,
+issue #57): an image whose short side is below 336 px is not padded with black, as torchvision's
+``CenterCrop`` would do, but centre-cropped to the largest square whose side is a multiple of the
+14 px patch (252 x 252 for a 256 px image), and the model runs on that smaller patch grid. Every
+image of the clean and robust tracks is 256 x 256, so version 1 saw each inside a 40 px black
+frame it never met in training. An image of at least 336 x 336 is scored as in version 1.
 
 The upstream model loads DINOv2 through ``torch.hub`` and wraps its linear layers with LoRA.
 Here the LoRA is merged into the linear weights (``W + (alpha / rank) B A``, exact up to
-rounding), DINOv2's 37 x 37 positional embedding is resized to 24 x 24 with DINOv2's own bicubic
-call, and the result runs on timm's ``vit_large_patch14_dinov2``: no code is fetched.
+rounding), DINOv2's 37 x 37 positional embedding is resized to the input's patch grid with
+DINOv2's own bicubic call, and the result runs on timm's ``vit_large_patch14_dinov2``: no code is
+fetched.
 """
 
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
-from typing import TYPE_CHECKING, Final
+from collections.abc import Callable, Mapping
+from typing import TYPE_CHECKING, Final, cast
 
 import numpy as np
 from numpy.typing import NDArray
@@ -61,18 +66,19 @@ _HEAD: Final = "base_model.fc."
 _LORA_TARGETS: Final = ("attn.qkv", "attn.proj", "mlp.fc1", "mlp.fc2")
 
 
+def crop_side(width: int, height: int) -> int:
+    """The side of the square crop: 336, or the largest multiple of 14 that fits a smaller image."""
+    short = min(width, height)
+    return CROP if short >= CROP else PATCH * (short // PATCH)
+
+
 def preprocess(rgb: NDArray[np.uint8]) -> NDArray[np.float32]:
-    """The upstream test transform: a ``(3, 336, 336)`` normalized array."""
+    """A ``(3, side, side)`` normalized centre crop, ``side`` from :func:`crop_side`."""
     height, width = int(rgb.shape[0]), int(rgb.shape[1])
-    if width < CROP or height < CROP:
-        # torchvision's CenterCrop pads a smaller image with zeros, the extra pixel at the end.
-        pad_w, pad_h = max(CROP - width, 0), max(CROP - height, 0)
-        padded = np.zeros((height + pad_h, width + pad_w, 3), dtype=np.uint8)
-        padded[pad_h // 2 : pad_h // 2 + height, pad_w // 2 : pad_w // 2 + width] = rgb
-        rgb, height, width = padded, height + pad_h, width + pad_w
-    top = round((height - CROP) / 2.0)
-    left = round((width - CROP) / 2.0)
-    pixels = rgb[top : top + CROP, left : left + CROP].astype(np.float32) / 255.0
+    side = crop_side(width, height)
+    top = round((height - side) / 2.0)  # torchvision's CenterCrop offsets
+    left = round((width - side) / 2.0)
+    pixels = rgb[top : top + side, left : left + side].astype(np.float32) / 255.0
     return ((pixels - MEAN) / STD).transpose(2, 0, 1).copy()
 
 
@@ -100,7 +106,11 @@ def resize_pos_embed(pos_embed: torch.Tensor, grid: int) -> torch.Tensor:
 
 
 def merge_state(checkpoint: Mapping[str, object]) -> dict[str, torch.Tensor]:
-    """The upstream checkpoint as a state dict for timm's DINOv2 ViT-L/14 at 336 px."""
+    """The upstream checkpoint as a timm DINOv2 ViT-L/14 state dict, LoRA merged.
+
+    The positional embedding keeps its trained 37 x 37 grid; :func:`build_model` and
+    :meth:`DDA.logit` resize it to the input's grid.
+    """
     import torch
 
     model = checkpoint.get("model")
@@ -135,8 +145,6 @@ def merge_state(checkpoint: Mapping[str, object]) -> dict[str, torch.Tensor]:
                 value = value.float() + scale * (b @ a)
             state[f"{layer}.{param}"] = value
             continue
-        if name == "pos_embed":
-            value = resize_pos_embed(value, CROP // PATCH)
         state[name] = value
     return state
 
@@ -148,8 +156,30 @@ def build_model(state: dict[str, torch.Tensor]) -> torch.nn.Module:
     model: torch.nn.Module = timm.create_model(
         ARCHITECTURE, pretrained=False, img_size=CROP, num_classes=1, global_pool="token"
     )
-    model.load_state_dict(state, strict=True)
+    model.load_state_dict(
+        {**state, "pos_embed": resize_pos_embed(state["pos_embed"], CROP // PATCH)}, strict=True
+    )
     return model.eval()
+
+
+def forward(model: torch.nn.Module, batch: torch.Tensor, pos_embed: torch.Tensor) -> torch.Tensor:
+    """The model's logit on ``batch`` with ``pos_embed`` resized to the batch's patch grid.
+
+    timm's ``VisionTransformer.forward`` without the patch embedding's fixed-size check and timm's
+    own position resampling: for a 336 px batch and the model's own positional embedding it is
+    ``model(batch)``.
+    """
+    import torch
+
+    def part(name: str) -> Callable[[torch.Tensor], torch.Tensor]:
+        return cast("Callable[[torch.Tensor], torch.Tensor]", getattr(model, name))
+
+    tokens = model.get_submodule("patch_embed.proj")(batch).flatten(2).transpose(1, 2)
+    cls = cast("torch.Tensor", model.cls_token).expand(tokens.shape[0], -1, -1)
+    x = torch.cat((cls, tokens), dim=1) + pos_embed
+    for name in ("patch_drop", "norm_pre", "blocks", "norm", "forward_head"):
+        x = part(name)(x)
+    return x
 
 
 class DDA:
@@ -157,7 +187,7 @@ class DDA:
 
     meta: Final = PassMeta(
         id="dda",
-        version="1",
+        version="2",
         family=Family.VFM,
         license="Apache-2.0",
         min_memory_gb=3.0,
@@ -166,28 +196,36 @@ class DDA:
     def __init__(self, *, device: str | None = None, weights: WeightFile = WEIGHTS[0]) -> None:
         self._device = device
         self._weights = weights
-        self._model: torch.nn.Module | None = None
+        self._model: tuple[torch.nn.Module, torch.Tensor] | None = None
+        self._pos: dict[int, torch.Tensor] = {}
 
-    def _loaded(self) -> torch.nn.Module:
+    def _loaded(self) -> tuple[torch.nn.Module, torch.Tensor]:
+        """The model, and its positional embedding at the trained 37 x 37 grid."""
         if self._model is None:
-            device = get_device(self._device)
-            self._model = build_model(merge_state(load_pickle(self._weights))).to(device)
+            state = merge_state(load_pickle(self._weights))
+            self._model = build_model(state).to(get_device(self._device)), state["pos_embed"]
         return self._model
+
+    def _pos_embed(self, grid: int, device: torch.device) -> torch.Tensor:
+        if grid not in self._pos:
+            self._pos[grid] = resize_pos_embed(self._loaded()[1], grid).to(device)
+        return self._pos[grid]
 
     def logit(self, image: LoadedImage) -> float:
         import torch
 
-        model = self._loaded()
+        model = self._loaded()[0]
         device = next(model.parameters()).device
         pixels = preprocess(image.rgb)
         batch = torch.from_numpy(pixels).unsqueeze(0).to(device)  # pyright: ignore[reportUnknownMemberType]
         with torch.inference_mode():
-            return float(model(batch).float().cpu().item())
+            logits = forward(model, batch, self._pos_embed(pixels.shape[-1] // PATCH, device))
+            return float(logits.float().cpu().item())
 
     def run(self, image: LoadedImage) -> PassResult:
         if min(image.width, image.height) < MIN_SIDE:
             return self.meta.abstain(f"short side below {MIN_SIDE} px")
         logit = self.logit(image)
         score = 1.0 / (1.0 + math.exp(-min(max(logit, -60.0), 60.0)))
-        padded = image.width < CROP or image.height < CROP
-        return self.meta.result(score, evidence={"logit": round(logit, 4), "padded": padded})
+        side = crop_side(image.width, image.height)
+        return self.meta.result(score, evidence={"logit": round(logit, 4), "side": side})
