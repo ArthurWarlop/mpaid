@@ -471,8 +471,12 @@ None.
 ## Open questions
 
 0. **Dataset downloads** (`docs/datasets/download-plan.md`, "Decisions for me" and batch C):
-   batches A and B are approved (2026-12-04) and downloaded. Still open: Wikimedia Commons phone photos; and,
-   for batch C, `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
+   batches A and B are approved (2026-12-04) and downloaded. Wikimedia Commons phone photos:
+   decided on 2026-12-09, yes (about 1,500 recent phone originals, a data checklist item after
+   the watermark pass). The images stay under the data root and are never committed or published
+   in the repository; the repository gets only the manifest, the download script, the datasheet
+   and per-file attribution (author and license, which CC BY and BY-SA require). Still open, for
+   batch C: `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
    the RAISE form and a Kaggle token.
 
 1. **Which track is primary?** Decided on 2026-12-07: robust gates merges and defines "best"; clean

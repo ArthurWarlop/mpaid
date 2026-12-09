@@ -106,6 +106,11 @@ Google Drive copy posted in an issue is not endorsed by the authors and is not u
    2023+ phone photos with full EXIF, and it would seed the `fresh` split. But it is not an
    established dataset (`CLAUDE.md` rule 9), so it needs a face filter and a check that no image
    is AI-generated.
+
+   Decided on 2026-12-09: yes. The images live only under the data root, never in the repository
+   or any release. The repository holds the manifest, the download script, the datasheet and the
+   attribution data (author and license per file). The face filter and the AI-image check run
+   before the files enter any split; the set becomes the phone-photo slice of benchmark 2.0.0.
 3. The open question on evaluation-only data (`STATUS.md`, question 5) decides whether NTIRE
    (research and educational use only) may ever feed `calib`. This plan uses it for evaluation
    only.
