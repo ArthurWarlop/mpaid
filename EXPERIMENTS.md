@@ -21,6 +21,75 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-09: Unsigned AI labels in metadata on `val` (issue #13)
+
+- **Hypothesis:** generation parameters and AI labels that tools write into metadata without a
+  signature mark fakes almost as precisely as a C2PA declaration, because real photos almost never
+  carry them. Recall is limited to the original files that keep them. Nothing in this design
+  helps on the clean and robust tracks.
+- **Technique / issue:** [#13](https://github.com/ArthurWarlop/mpaid/issues/13), checklist rank 7;
+  PR: the unsigned-metadata pass.
+- **Config:**
+  - Pass `unsigned_metadata` v1 (Pillow plus defusedxml, CPU). It reads only real metadata
+    fields, never raw bytes:
+    - the IPTC DigitalSourceType in XMP, as a URI or the bare term, plus the IPTC 2025.1 AI
+      fields;
+    - the GB 45438-2025 AIGC JSON label;
+    - A1111, ComfyUI, InvokeAI, Fooocus and NovelAI parameters, in PNG text or in EXIF
+      UserComment and ImageDescription;
+    - the EXIF Make "Black Forest Labs" or "Ideogram AI", and the FLUX Software tag.
+  - Scores were fixed in the design, below the c2pa pass: fully 0.95, partly 0.80, AIGC
+    "suspected" 0.65. No label is an abstention, scored 0.5 in the reports.
+  - Designed on `calib`: 1,324 fakes carry a label and no real image does. That scan led to two
+    choices:
+    - Read only metadata fields: the bytes "AIGC" also occur by chance inside compressed image
+      data, including on 3 real images.
+    - Accept ComfyUI graphs whose dict entries are at least half nodes, since Civitai adds
+      `extra` entries to them.
+  - NovelAI's Ed25519 signature is not checked: no NovelAI image in `calib` to test it on.
+  - Benchmark 1.0.0, `val`, all three tracks; no fusion. Median 0.015-0.03 ms per image.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Track | Slice | n | Value [95% CI] |
+  |---|---|---|---:|---|
+  | **Macro TPR at 1% FPR**, % | robust | main pool | 21,355 | 0.0 [0.0, 0.0] (abstains on all 31,726) |
+  | **Macro TPR at 1% FPR**, % | clean | main pool | 21,355 | 0.0 [0.0, 0.0] (abstains on all 31,726) |
+  | **Macro TPR at 1% FPR**, % | metadata | main pool | 22,114 | 11.9 [11.4, 12.4] |
+  | Macro TPR, seen families, % | metadata | main pool | 16,708 | 11.2 [10.6, 11.8] |
+  | Macro TPR, unseen families, % | metadata | main pool | 16,535 | 12.8 [12.1, 13.6] |
+  | TPR, % | metadata | illustrious | 250 | 83.2 [78.3, 87.6] |
+  | TPR, % | metadata | ernie-image | 467 | 76.0 [72.4, 79.7] |
+  | TPR, % | metadata | midjourney | 657 | 39.3 [35.7, 43.2] |
+  | TPR, % | metadata | z-image | 250 | 35.6 [29.7, 41.3] |
+  | TPR, % | metadata | seedream | 269 | 32.7 [27.0, 38.9] |
+  | TPR, % | metadata | gpt-image | 1,253 | 17.5 [15.4, 19.7] |
+  | FPR, % | metadata | real sources, hard negatives, references | 11,129 + 5,021 + 3,000 | 0.0 [0.0, 0.0] each |
+  | ROC-AUC | metadata | main pool | 22,255 | 0.557 [0.554, 0.561] |
+
+  It scores 1,277 original files, all fakes: 1,275 as fully generated, 2 as partly. The signals
+  were:
+  - A1111 parameters in EXIF UserComment (641) or in PNG text (142);
+  - the IPTC `trainedAlgorithmicMedia` in XMP (272);
+  - ComfyUI graphs (148 in PNG text, 69 in UserComment);
+  - the EXIF Make "Ideogram AI" (39);
+  - the AIGC label (2).
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as
+  a baseline (checked by the Mac's detection job).
+- **Lesson:**
+  - As with C2PA, precision held: no real image scored on any source, hard negative or reference
+    set.
+  - Recall on the original files is about twice the c2pa pass's (11.9% against 5.7% macro), and
+    it covers other families: local and community generators (Illustrious, Z-Image), Midjourney
+    and ERNIE. C2PA covers OpenAI, Adobe and BFL.
+  - The AIGC label is rare in this benchmark (2 files), despite being "probably the widest"
+    label in circulation. The benchmark's Chinese generators come mostly through datasets that
+    re-save the files.
+  - Both provenance passes are worth something only in the fusion's with-metadata profile.
+
+---
+
 ### 2026-12-09: C2PA manifest validation on `val` (issue #12)
 
 - **Hypothesis:** a C2PA manifest whose signer declares generative AI marks a fake with

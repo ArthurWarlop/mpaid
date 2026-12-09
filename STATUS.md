@@ -6,8 +6,8 @@ _Last updated: 2026-12-09_
 
 **Phase 5 (first detection passes) is in progress.** Steps (`docs/PLAN.md` §8):
 
-- [ ] Provenance pass: C2PA manifest validation (issue #12) done as pass `c2pa`; the
-      unsigned-metadata parser (issue #13) next.
+- [x] Provenance pass: C2PA manifest validation (issue #12, pass `c2pa`) and the
+      unsigned-metadata parser (issue #13, pass `unsigned_metadata`).
 - [ ] Open-watermark pass.
 - [ ] `reverse-SynthID` spectral detection pass.
 - [ ] The best one or two downloaded pixel detectors as passes.
@@ -103,6 +103,16 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-09)
+
+- Phase 5, step 1 (second half): the `unsigned_metadata` pass (issue #13). It reads unsigned AI
+  labels from metadata fields only: IPTC DigitalSourceType and AI fields in XMP, the GB 45438
+  AIGC label, generation parameters (A1111, ComfyUI, InvokeAI, Fooocus, NovelAI) and vendor EXIF.
+  It scores fully 0.95, partly 0.80 or suspected 0.65, and abstains on anything else. On `val` it
+  abstains on the clean and robust tracks. On the original files it scores 1,277 images, all
+  fakes: macro TPR 11.9% [11.4, 12.4], Illustrious 83%, ERNIE 76%, Midjourney 39%, real FPR 0.0.
+  NovelAI's signature check is deferred until a NovelAI image is in the benchmark.
+
+## Earlier session (2026-12-09, C2PA)
 
 - Phase 5, step 1 (first half): the `c2pa` pass (issue #12). It validates an embedded C2PA
   manifest offline against the vendored C2PA Trust List and scores only a signer's AI
@@ -442,9 +452,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: the unsigned-metadata parser (issue #13: IPTC DigitalSourceType, AIGC label, UI tags,
-   NovelAI), the second half of the provenance pass. Each pass lands through the Mac's detection
-   check.
+1. Phase 5: the open-watermark pass (next rank of `docs/survey/top15.md`), then
+   `reverse-SynthID`, the best pixel detectors and the first fusion. Each pass lands through the
+   Mac's detection check.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
