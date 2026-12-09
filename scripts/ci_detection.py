@@ -2,7 +2,8 @@
 
 Usage (from the repository root of the pull request's checkout):
 
-    uv run python scripts/ci_detection.py --base REF [--work DIR] [--runtime-justified]
+    uv run python scripts/ci_detection.py --base REF [--base-name NAME] [--work DIR]
+        [--runtime-justified]
     uv run python scripts/ci_detection.py --changes-only --base REF
 
 For every pass of ``mpaid.passes.registry.DEFAULT`` whose version differs from ``REF``'s:
@@ -182,6 +183,7 @@ def check_pass(change: ci.Change, work: Path, *, runtime_justified: bool) -> ci.
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("--base", required=True, help="the base branch's ref, e.g. origin/main")
+    parser.add_argument("--base-name", default=None, help="how the comment names the base")
     parser.add_argument("--work", type=Path, default=None)
     parser.add_argument("--runtime-justified", action="store_true")
     parser.add_argument("--changes-only", action="store_true")
@@ -196,7 +198,8 @@ def main(argv: list[str] | None = None) -> int:
     changes = ci.changed_passes(base_versions(args.base, work), head_versions())
     print("changed passes:", [f"{c.pass_id} {c.base} -> {c.head}" for c in changes], flush=True)
     outcomes = [check_pass(c, work, runtime_justified=args.runtime_justified) for c in changes]
-    text = ci.comment(outcomes, base_ref=args.base, commit=_git("rev-parse", "HEAD").strip())
+    base_name = args.base_name or args.base
+    text = ci.comment(outcomes, base_ref=base_name, commit=_git("rev-parse", "HEAD").strip())
     (work / "comment.md").write_text(text, encoding="utf-8")
     print(text)
     return 0 if all(o.passed for o in outcomes) else 1
