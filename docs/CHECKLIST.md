@@ -6,7 +6,7 @@ of their body (unranked ones last). See [`docs/survey/top15.md`](survey/top15.md
 and [`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on the
 [Project board](https://github.com/users/ArthurWarlop/projects/3)._
 
-22 techniques: 20 backlog, 2 merged.
+23 techniques: 20 backlog, 2 merged, 1 rejected.
 
 | Rank | Issue | Technique | Family | Status | License | Result |
 |---|---|---|---|---|---|---|
@@ -32,3 +32,4 @@ and [`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on 
 | 22 | [#26](https://github.com/ArthurWarlop/mpaid/issues/26) | ClipDet: linear probe on OpenCLIP ViT-L/14 | vfm | backlog | Apache-2.0 for the code and weights (LICENSE.md); the OpenCLIP weights are MIT. No flags. |  |
 | 3 | [#9](https://github.com/ArthurWarlop/mpaid/issues/9) | Community Forensics ViT-S/384 | artifact | merged | Code: MIT. Weights: MIT. The training set is "research purposes only": record it in the contamination ledger. | - PR: https://github.com/ArthurWarlop/mpaid/pull/53 (pass `community_forensics` v1, in `DEFAULT`). - Experiment: `EXPERIMENTS.md`, "2026-12-08: Community Forensics ViT-S/384 baseline on `val` (issue #9)". - Reports: `results/eval/community_forensics/val-{robust,clean,metadata}.md`; leaderboard in the README. - `val`, benchmark 1.0.0, macro TPR at 1% FPR: robust 5.0% [4.1, 5.8], clean 22.4% [20.7, 24.5], with metadata 73.3% [71.7, 74.7] (format shortcuts remain). |
 | 8 | [#14](https://github.com/ArthurWarlop/mpaid/issues/14) | DDA: DINOv2-L with LoRA, trained on VAE reconstructions | vfm | merged | Apache-2.0 for code and weights; DINOv2 Apache-2.0. No flags. | - PR: https://github.com/ArthurWarlop/mpaid/pull/55 (pass `dda` v1, in `DEFAULT`). - Experiment: `EXPERIMENTS.md`, "2026-12-09: DDA (DINOv2 ViT-L/14 + LoRA) baseline on `val` (issue #14)". - Reports: `results/eval/dda/val-{robust,clean,metadata}.md`; leaderboard in the README. - `val`, benchmark 1.0.0, macro TPR at 1% FPR: robust 4.9% [4.0, 5.7], clean 8.9% [7.8, 10.5], with metadata 62.5% [59.6, 64.5] (format shortcuts remain). |
+| - | [#57](https://github.com/ArthurWarlop/mpaid/issues/57) | DDA at the input's own size instead of zero padding | vfm | rejected | Apache-2.0 for code and weights; DINOv2 Apache-2.0. No flags. | - `EXPERIMENTS.md`: [2026-12-09: DDA at the input's own size (issue #57)](https://github.com/ArthurWarlop/mpaid/blob/main/EXPERIMENTS.md#2026-12-09-dda-at-the-inputs-own-size-issue-57) - PR: #58 (closed, not merged; code kept on branch `pass/dda-native`) - Gate: **rejected** (rules 1, 2 and 4) |

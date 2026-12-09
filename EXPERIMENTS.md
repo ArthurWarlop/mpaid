@@ -21,6 +21,72 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-09: DDA at the input's own size (issue #57)
+
+- **Hypothesis:** DDA v1 pads every 256 x 256 image of the clean and robust tracks to 336 x 336
+  with a 40-pixel black frame it never saw in training. Cropping such an image to 252 x 252 and
+  running the model on that 18 x 18 patch grid should raise macro TPR at 1% FPR on both tracks.
+  The metadata track should barely move, since about 90% of its images are at least 336 px. One
+  variant, decided before seeing its numbers.
+- **Technique / issue:** [#57](https://github.com/ArthurWarlop/mpaid/issues/57), a variant of
+  #14; PR [#58](https://github.com/ArthurWarlop/mpaid/pull/58), closed without merging. The code
+  stays on branch `pass/dda-native`.
+- **Config:**
+  - Pass `dda` v2 against v1 (`main`). Same weights.
+  - An image whose short side is below 336 px is centre-cropped to the largest square of whole
+    14 px patches, with no padding and no resampling. DINOv2's 37 x 37 positional embedding is
+    resized to that grid with DINOv2's own bicubic call (offset 0.1, no antialias). Images of at
+    least 336 px are scored as in v1.
+  - Port check: v2 matches the upstream DINOv2 + LoRA model within 2.9e-5 in logit on 10 `val`
+    images, including a 90 x 90 robust image and a 340 x 270 original.
+  - fp32 on MPS (variant `mps-fp32`), no abstentions, no fusion; benchmark 1.0.0, `val`, all
+    three tracks.
+  - Gate: `scripts/gate.py`, v1 against v2, robust track, with clean as the secondary track.
+    Output in `results/experiments/2026-12-09-dda-native-size-gate.json`.
+- **Results** (`val`, 95% intervals from 1,000 group resamples, paired for the changes; each
+  version at its own 1% FPR threshold on the main pool's real images):
+
+  | Metric | Track | Slice | n | Before (v1) [95% CI] | After (v2) [95% CI] | Change [paired 95% CI] |
+  |---|---|---|---:|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | main pool | 21,355 | 4.9 [4.0, 5.7] | 4.7 [4.0, 5.8] | -0.2 [-0.9, +0.9] |
+  | Macro TPR, seen families, % | robust | main pool | 15,951 | 6.7 [5.5, 7.7] | 6.7 [5.7, 8.2] | |
+  | Macro TPR, unseen families, % | robust | main pool | 15,959 | 2.4 [1.6, 3.3] | 1.9 [1.4, 2.5] | |
+  | TPR at 1% FPR, % | robust | stable-diffusion | 982 | 22.0 | 18.5 | -3.5 [-5.6, -0.5] |
+  | ROC-AUC | robust | main pool | 21,496 | 0.606 [0.598, 0.614] | 0.596 [0.588, 0.604] | |
+  | ECE | robust | main pool | 21,496 | 0.140 [0.134, 0.147] | 0.298 [0.293, 0.305] | +0.158 [+0.151, +0.165] |
+  | **Macro TPR at 1% FPR**, % | clean | main pool | 21,355 | 8.9 [7.8, 10.5] | 10.7 [9.3, 12.2] | +1.8 [+0.5, +3.0] |
+  | Macro TPR, seen families, % | clean | main pool | 15,951 | 11.8 [10.6, 14.0] | 14.8 [13.0, 16.8] | |
+  | Macro TPR, unseen families, % | clean | main pool | 15,959 | 4.7 [3.5, 5.9] | 4.9 [3.9, 6.2] | |
+  | ROC-AUC | clean | main pool | 21,496 | 0.664 [0.656, 0.673] | 0.673 [0.664, 0.681] | |
+  | ECE | clean | main pool | 21,496 | 0.208 [0.203, 0.214] | 0.269 [0.264, 0.274] | |
+  | **Macro TPR at 1% FPR**, % | metadata | main pool | 22,114 | 62.5 [59.6, 64.5] | 62.6 [59.8, 64.6] | |
+
+  Median runtime per image: 55 ms on the robust track and 78 ms on the clean track, against
+  134 ms for v1. On the robust track the median score falls from 0.40 to 0.14, and the two
+  versions' scores have a rank correlation of 0.81 (0.94 on the clean track).
+
+- **Gate:** **rejected** on three rules:
+  - Rule 1: no improvement in the primary metric (paired interval [-0.9, +0.9]).
+  - Rule 2: stable-diffusion loses 3.5 points with its interval below 0.
+  - Rule 4: ECE rises by 0.158.
+
+  Rule 3 (real-slice FPR) and rule 5 (runtime, x0.41) pass. `main` keeps v1.
+- **Lesson:**
+  - The black frame is not what holds DDA back on the robust track. Removing it helps on the clean
+    track, which is not gated (+1.8 points, interval above 0, mostly on seen families). It does
+    nothing for the primary metric, and on the robust track it loses on the slices where v1 was
+    strongest: Stable Diffusion, Synthbuster -2.2 [-3.9, +0.1], and the blur and noise
+    degradations.
+  - At 252 px the scores move toward "real" for real and fake images alike. Since most fakes are
+    missed, they get confident wrong scores, and calibration more than doubles in error. The 18 x
+    18 grid is further from the grids it was trained at (37 x 37 pretraining, 24 x 24
+    fine-tuning) than the padded 24 x 24 input.
+  - On the robust track DDA's limit is the degradations, not the frame. Getting its 256 px inputs
+    closer to its training resolution would mean resampling them, as in the multi-scale crops of
+    `docs/PLAN.md` §8 (Phase 6), not this fix.
+
+---
+
 ### 2026-12-09: DDA (DINOv2 ViT-L/14 + LoRA) baseline on `val` (issue #14)
 
 - **Hypothesis:** DDA, trained only on COCO photos and their VAE reconstructions, carries over to
