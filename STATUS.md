@@ -4,8 +4,17 @@ _Last updated: 2026-12-09_
 
 ## Current phase
 
-**Phase 4 (CI/CD) is done (2026-12-09).** Phase 5 (first detection passes) is next. Phase 4
-steps:
+**Phase 5 (first detection passes) is in progress.** Steps (`docs/PLAN.md` §8):
+
+- [ ] Provenance pass: C2PA manifest validation (issue #12) done as pass `c2pa`; the
+      unsigned-metadata parser (issue #13) next.
+- [ ] Open-watermark pass.
+- [ ] `reverse-SynthID` spectral detection pass.
+- [ ] The best one or two downloaded pixel detectors as passes.
+- [ ] First fusion with abstention handling, the quorum rule and calibration.
+- [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+
+**Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
 
 - [x] License check of the locked Python dependencies (`mpaid.licenses`,
       `registry/dependencies.yaml`, `scripts/dependency_licenses.py`, run by `make test`).
@@ -94,6 +103,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
 ## Last session (2026-12-09)
+
+- Phase 5, step 1 (first half): the `c2pa` pass (issue #12). It validates an embedded C2PA
+  manifest offline against the vendored C2PA Trust List and scores only a signer's AI
+  declaration (fully generated 0.95-0.99, partly 0.85-0.90); with no manifest, or one that declares
+  no AI, it abstains. On `val` it abstains on the clean and robust tracks. On the original files it
+  scores 1,040 images, all fakes: macro TPR 5.7% [5.4, 6.1], GPT Image 54%, Firefly 48%, real FPR
+  0.0. New optional extra `provenance` (c2pa-python), installed by CI and `make install-ml`.
+
+## Earlier session (2026-12-09)
 
 - Phase 4 is done. With my OK, the GitHub Actions runner `mpaid-mac` (v2.338.2, SHA-256
   checked against the release notes) is registered on the Mac and runs as a LaunchAgent, with
@@ -424,8 +442,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: first detection passes (`docs/PLAN.md` §8), starting with the provenance pass (C2PA,
-   EXIF/XMP/IPTC, vendor signatures). Each lands through the Mac's detection check.
+1. Phase 5: the unsigned-metadata parser (issue #13: IPTC DigitalSourceType, AIGC label, UI tags,
+   NovelAI), the second half of the provenance pass. Each pass lands through the Mac's detection
+   check.
 2. The `phone-photo` slice (batch C or Wikimedia Commons).
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split

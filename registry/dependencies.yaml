@@ -14,14 +14,28 @@ schema_version: 1
 entries:
 - name: anyio
   license: MIT
+- name: c2pa-python
+  license: MIT OR Apache-2.0
+- name: certifi
+  license: MPL-2.0
+  license_flags: [copyleft]
+  notes: MPL-2.0 is a weak, file-level copyleft. certifi comes in through c2pa-python (the
+    provenance extra) and is used unmodified, never vendored, so it puts no condition on MPAID's
+    own code.
+- name: cffi
+  license: MIT-0
 - name: cfgv
+  license: MIT
+- name: charset-normalizer
   license: MIT
 - name: click
   license: BSD-3-Clause
 - name: colorama
   license: BSD License
-  notes: Windows only (a dependency of click, pytest and tqdm there), so never installed on macOS
-    or in CI; license read from the PyPI metadata of the locked 0.4.6 on 2026-12-09.
+  notes: Windows only (a dependency of click, pytest and tqdm there), so never installed on macOS or in
+    CI; license read from the PyPI metadata of the locked 0.4.6 on 2026-12-09.
+- name: cryptography
+  license: Apache-2.0 OR BSD-3-Clause
 - name: distlib
   license: PSF-2.0
 - name: filelock
@@ -38,8 +52,8 @@ entries:
   license: BSD-3-Clause
 - name: httpx2-jsfetch
   license: BSD-3-Clause
-  notes: Emscripten only (a dependency of httpx2 there), so never installed on macOS or in CI;
-    license read from the PyPI metadata of the locked 1.0 on 2026-12-09.
+  notes: Emscripten only (a dependency of httpx2 there), so never installed on macOS or in CI; license
+    read from the PyPI metadata of the locked 1.0 on 2026-12-09.
 - name: huggingface_hub
   license: Apache-2.0
 - name: identify
@@ -76,6 +90,8 @@ entries:
   license: MIT
 - name: pyarrow
   license: Apache-2.0
+- name: pycparser
+  license: BSD-3-Clause
 - name: Pygments
   license: BSD-2-Clause
 - name: pyright
@@ -86,6 +102,8 @@ entries:
   license: MIT
 - name: PyYAML
   license: MIT
+- name: requests
+  license: Apache-2.0
 - name: ruff
   license: MIT
 - name: safetensors
@@ -96,6 +114,8 @@ entries:
   license: BSD
 - name: timm
   license: Apache-2.0
+- name: toml
+  license: MIT
 - name: torch
   license: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0
     AND ISC AND MIT AND Zlib
@@ -103,14 +123,17 @@ entries:
   license: BSD
 - name: tqdm
   license: MPL-2.0 AND MIT
-  license_flags: [copyleft]
-  notes: MPL-2.0 is a weak, file-level copyleft. tqdm comes in through huggingface_hub and is used
-    unmodified, never vendored, so it puts no condition on MPAID's own code.
+  license_flags:
+  - copyleft
+  notes: MPL-2.0 is a weak, file-level copyleft. tqdm comes in through huggingface_hub and is used unmodified,
+    never vendored, so it puts no condition on MPAID's own code.
 - name: truststore
   license: MIT
 - name: types-PyYAML
   license: Apache-2.0
 - name: typing_extensions
   license: PSF-2.0
+- name: urllib3
+  license: MIT
 - name: virtualenv
   license: MIT

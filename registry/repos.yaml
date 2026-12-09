@@ -22,9 +22,12 @@ entries:
     url: https://github.com/contentauth/c2pa-python
     commit: 26ef6359b41e6201a1097f1a23ac829058261ae0
     license: MIT OR Apache-2.0
-    usage: reference
+    usage: wrapped
     paper: c2pa-spec-2026
     notes: >-
+      Used by the c2pa pass (src/mpaid/passes/c2pa_manifest.py, issue #12) as PyPI c2pa-python
+      0.39.1, the provenance extra; settings: remote_manifest_fetch and ocsp_fetch off,
+      verify_trust on, trust_anchors from the vendored C2PA Trust List. Only its Reader is used.
       Checked 2026-12-03; last commit 2026-12-03 (PyPI 0.39.1 released 2026-12-02; Python >= 3.10;
       macOS arm64 wheels). Wraps c2pa-rs (native v0.92.4). Inference code: reader/validator, no
       weights. Defaults include verify.remote_manifest_fetch = true (network): set it and ocsp_fetch
@@ -61,9 +64,12 @@ entries:
     url: https://github.com/c2pa-org/conformance-public
     commit: dd91e6860a3328e400e9988bc6511915907ae43f
     license: CC-BY-4.0
-    usage: reference
+    usage: vendored
     paper: c2pa-spec-2026
     notes: >-
+      trust-list/C2PA-TRUST-LIST.pem and C2PA-TSA-TRUST-LIST.pem vendored in
+      third_party/c2pa-trust-list (with LICENSE and VENDORED.md) for the c2pa pass, which also
+      takes its GenAI digitalSourceType set from asset-rubrics/composables/globals-signals.yml.
       Checked 2026-12-03; last commit 2026-12-03. Holds the official C2PA Trust List and TSA Trust
       List (trust-list/*.json and *.pem), the Conforming Products List (385 records), Asset Rubrics
       v1.0 with signal definitions and Python evaluators, and program documents. CC-BY-4.0 allows

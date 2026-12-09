@@ -48,6 +48,9 @@ ml = [
 data = [
     "opencv-python-headless>=5.1.0.95",
 ]
+provenance = [
+    "c2pa-python>=0.39.1",
+]
 
 [project.scripts]
 mpaid = "mpaid.cli:main"
@@ -79,6 +82,10 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/mpaid"]
+
+# Data the passes read at run time, vendored under third_party/ (CLAUDE.md rule 8).
+[tool.hatch.build.targets.wheel.force-include]
+"third_party/c2pa-trust-list" = "mpaid/_third_party/c2pa-trust-list"
 
 # ---------------------------------------------------------------- ruff
 [tool.ruff]
