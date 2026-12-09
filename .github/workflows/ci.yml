@@ -36,8 +36,8 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
           enable-cache: true
-      - name: Install the environment, with CPU-only PyTorch (the ml extra) and c2pa-python
-        run: uv sync --extra ml --extra provenance
+      - name: Install the environment, with CPU-only PyTorch (the ml extra), c2pa-python and the watermark decoder
+        run: uv sync --extra ml --extra provenance --extra watermark
       - name: Lint, type checks, unit tests
         run: make test
 
@@ -94,8 +94,8 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Install the environment with the ml and provenance extras
-        run: uv sync --extra ml --extra provenance
+      - name: Install the environment with the ml, provenance and watermark extras
+        run: uv sync --extra ml --extra provenance --extra watermark
       - name: Evaluate, check the committed reports, run the merge gate
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

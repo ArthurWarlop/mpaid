@@ -107,8 +107,11 @@ entries:
     url: https://github.com/ShieldMnt/invisible-watermark
     commit: 68d0376d94a4701ed240af0841ec12e00676e325
     license: MIT
-    usage: reference
+    usage: vendored
     notes: >-
+      Decode path of imwatermark/maxDct.py vendored in third_party/invisible-watermark (no
+      embedding code); the dwt_dct_watermark pass (issue #8) runs a vectorized equivalent, tested
+      bit for bit against it.
       Checked 2026-12-03; last commit 2023-08-25 (unmaintained). DWT-DCT, DWT-DCT-SVD and RivaGAN
       watermarks; the library used by SDXL and the FLUX.1 reference code. Importing the package pulls
       in torch via rivaGan.py; the dwtDct decode path (maxDct.py, numpy + OpenCV + PyWavelets) is
