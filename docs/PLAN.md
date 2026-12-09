@@ -464,8 +464,9 @@ Do the phases in order. Each phase ends with a short summary in `STATUS.md` and 
 
 ### Phase 4: CI/CD
 
-- Set up the workflows in §6, the self-hosted Mac runner (with exact setup steps for me), the
-  leaderboard auto-update and the protected release environment.
+- Set up the workflows in §6, the self-hosted Mac runner (with exact setup steps for me) and the
+  leaderboard auto-update. The release workflow and its protected environment moved to the
+  v0.1.0 release at the end of Phase 5 (decision log, 2026-12-09).
 - **Exit:** a dummy PR shows the full loop working: evaluation, gate, PR comment, merge and README
   update.
 
@@ -480,6 +481,8 @@ Do the phases in order. Each phase ends with a short summary in `STATUS.md` and 
 5. First fusion with abstention handling, the quorum rule and calibration.
 
 - Each lands in its own PR through the gate.
+- Before the release: the release workflow behind a protected GitHub Environment (§6), with the
+  `test_sealed` tracks it builds and the first `fresh` set.
 - **Exit:** v0.1.0 release, scored once on `test_sealed` and `fresh`.
 
 ### Phase 6: Iteration loop (ongoing)
@@ -635,3 +638,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-08 | Phase 3 baselines are Community Forensics and DDA (Apache-2.0, the strongest independent record); AIDE, whose weights have no license and sit near chance on 2025-26 generators, stays a survey reference (open question 3) | me |
 | 2026-12-09 | The leaderboard is updated in the PR that changes it, not by a job on `main`: the PR commits its `val` reports and the leaderboard, `make test` checks the leaderboard against the reports and the Mac's detection job checks the reports against the score cache. No ruleset bypass actor or bot PR is needed (§6) | Phase 4 |
 | 2026-12-09 | The detection job runs on a self-hosted runner on my Mac only for branches of this repository; fork pull requests that change detection fail `ci-ok` and need a branch here, and fork workflows need my approval in the repository settings (§6, `docs/ci/mac-runner.md`) | Phase 4 |
+| 2026-12-09 | The release workflow moves from Phase 4 to the v0.1.0 release (end of Phase 5). It cannot run before then: `test_sealed` has no clean or robust track (they are built for `train`, `calib` and `val` only, and building them changes `manifests/tracks.parquet`, so a benchmark version), `fresh` does not exist yet and there is no fusion to score | Phase 4 |
