@@ -481,15 +481,17 @@ None.
 
 1. **Which track is primary?** Decided on 2026-12-07: robust gates merges and defines "best"; clean
    is the headline reference table (`docs/PLAN.md` decision log).
-2. **Reserve the PyPI name?** (optional) `mpaid` was free on 2026-12-03. Reserving it means
-   publishing a placeholder release from my PyPI account. Not needed before v0.1.0.
+2. **Reserve the PyPI name?** Deferred on 2026-12-09: reserve `mpaid` once the project works well,
+   not before. It means publishing a placeholder release from my own PyPI account. (`mpaid` was
+   free on 2026-12-03.)
 3. **AIDE as a Phase 3 baseline.** Decided on 2026-12-08: Community Forensics and DDA are the
    baselines; AIDE stays a survey reference (`docs/PLAN.md` decision log).
 4. **Clean-track normalization.** Decided on 2026-12-07: square crop, 256 x 256, sRGB, no metadata,
    one JPEG at quality 90 (`docs/PLAN.md` §4.4 and decision log).
-5. **Evaluation-only data for calibration.** Can the stacker or a calibrator be fitted on data
-   whose terms say "evaluation only" (Deepfake-Eval-2024) or "research and educational use, no
-   redistribution" (NTIRE 2026)?
+5. **Evaluation-only data for calibration.** Decided on 2026-12-09: yes, the fusion and
+   calibration models may be fitted on Deepfake-Eval-2024 and NTIRE 2026 data. Their images are
+   still never redistributed, and their terms stay flagged in `registry/` and in reports
+   (`docs/PLAN.md` decision log).
 
 7. **One image per prompt and generator in each split?** Decided on 2026-12-08: yes. A split takes
    at most one image of a group per stratum; the rest goes to `reserve` (`docs/PLAN.md` decision

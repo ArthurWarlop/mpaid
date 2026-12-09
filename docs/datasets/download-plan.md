@@ -115,6 +115,10 @@ Google Drive copy posted in an issue is not endorsed by the authors and is not u
    (research and educational use only) may ever feed `calib`. This plan uses it for evaluation
    only.
 
+   Decided on 2026-12-09: the fusion and calibration models may be fitted on Deepfake-Eval-2024
+   and NTIRE 2026 data. The images are never redistributed, and their terms stay flagged in
+   `registry/` and in reports.
+
 ## Not planned
 
 | Dataset | Reason |
