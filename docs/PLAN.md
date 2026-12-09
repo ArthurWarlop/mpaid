@@ -430,8 +430,8 @@ Do the phases in order. Each phase ends with a short summary in `STATUS.md` and 
 ### Phase 3: Evaluation harness, score cache and baselines
 
 - Implement metrics, bootstrap CIs, slicing, the gate script and the score cache.
-- Run downloaded baselines as-is, applying the contamination ledger: at least Community Forensics and
-  AIDE, plus any other strong open detector from Phase 1 with downloadable weights.
+- Run downloaded baselines as-is, applying the contamination ledger: Community Forensics and DDA
+  (AIDE stays a survey reference; decision log, 2026-12-08).
 - **Exit:** a baseline leaderboard on val (all tracks) is in the README. This is the number to beat.
 
 ### Phase 4: CI/CD
@@ -604,3 +604,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-08 | Reports (§5): one threshold at 1% FPR on the main pool's real images, used for every slice; macro-average over families with at least 100 images in the track; every image needs a score; contaminated datasets are left out whole | Phase 3 |
 | 2026-12-08 | Score cache: SQLite in the data root, keyed by pass id, pass version, SHA-256 of the bytes the pass saw and a preprocessing id (loader version and variant); an image the loader cannot decode is an abstention, and a report must state how abstentions are scored (§6) | Phase 3 |
 | 2026-12-08 | Merge gate as implemented (§5): rule 2 fails a slice that loses over 2 points with its paired interval below 0; rule 3 fails a real slice whose FPR rises significantly and ends above 1% (read literally, "stays <= 1%" would block every change, since hard negatives sit above 1% for most detectors) | Phase 3 |
+| 2026-12-08 | Phase 3 baselines are Community Forensics and DDA (Apache-2.0, the strongest independent record); AIDE, whose weights have no license and sit near chance on 2025-26 generators, stays a survey reference (open question 3) | me |

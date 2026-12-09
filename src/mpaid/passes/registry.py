@@ -17,10 +17,11 @@ from mpaid.weights import WeightFile
 
 PASSES: Final[Mapping[str, str]] = {
     "community_forensics": "mpaid.passes.community_forensics:CommunityForensics",
+    "dda": "mpaid.passes.dda:DDA",
 }
 """Pass id -> ``"module:Class"``."""
 
-DEFAULT: Final[tuple[str, ...]] = ("community_forensics",)
+DEFAULT: Final[tuple[str, ...]] = ("community_forensics", "dda")
 """The passes ``make eval`` scores and reports, in order."""
 
 
