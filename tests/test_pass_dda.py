@@ -1,4 +1,4 @@
-"""The DDA pass: upstream preprocessing, the LoRA merge, model loading and the pass contract."""
+"""The DDA pass: preprocessing, the LoRA merge, the native-size forward and the pass contract."""
 
 from __future__ import annotations
 
@@ -31,20 +31,23 @@ def _image(width: int, height: int, seed: int = 0) -> LoadedImage:
 
 
 @pytest.mark.parametrize(
-    ("width", "height"), [(512, 700), (901, 450), (336, 336), (256, 256), (300, 401), (335, 120)]
-)
-def test_preprocessing_matches_the_upstream_torchvision_transform(width: int, height: int) -> None:
+    ("width", "height", "side"),
+    [(512, 700, 336), (901, 450, 336), (336, 336, 336), (256, 256, 252), (300, 401, 294),
+     (335, 120, 112)],
+)  # fmt: skip
+def test_preprocessing_is_a_centre_crop_without_padding(width: int, height: int, side: int) -> None:
+    assert dda.crop_side(width, height) == side
     transforms = pytest.importorskip("torchvision.transforms")
     upstream = transforms.Compose(
         [
-            transforms.CenterCrop(dda.CROP),
+            transforms.CenterCrop(side),
             transforms.ToTensor(),
             transforms.Normalize(mean=dda.MEAN.tolist(), std=dda.STD.tolist()),
         ]
     )
     image = _image(width, height)
     got = dda.preprocess(image.rgb)
-    assert got.shape == (3, dda.CROP, dda.CROP)
+    assert got.shape == (3, side, side)
     np.testing.assert_allclose(got, upstream(image.pil()).numpy(), atol=1e-5)
 
 
@@ -85,8 +88,7 @@ def test_lora_is_merged_into_the_linear_weights() -> None:
     assert "mask_token" not in state
     assert not any(".lora." in k or "original_layer" in k for k in state)
     assert state["head.weight"] is model["base_model.fc.weight"]
-    grid = dda.CROP // dda.PATCH
-    assert state["pos_embed"].shape == (1, 1 + grid * grid, 384)
+    assert state["pos_embed"].shape == (1, 1 + 37 * 37, 384)  # resized per input, not here
 
 
 def test_the_positional_embedding_is_resized_as_dinov2_does() -> None:
@@ -100,6 +102,26 @@ def test_the_positional_embedding_is_resized_as_dinov2_does() -> None:
     )
     torch.testing.assert_close(resized[:, 1:], expected.permute(0, 2, 3, 1).reshape(1, 576, 8))
     torch.testing.assert_close(resized[:, :1], pos[:, :1])
+
+
+@pytest.mark.parametrize("grid", [24, 18, 7])
+def test_the_forward_runs_timm_at_the_inputs_own_grid(
+    grid: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """At any grid, ``forward`` is timm's ViT built for that size with the resized embedding."""
+    checkpoint, _ = _upstream_checkpoint()
+    state = dda.merge_state(checkpoint)
+    pos = dda.resize_pos_embed(state["pos_embed"], grid)
+    reference = timm.create_model(
+        SMALL, pretrained=False, img_size=grid * dda.PATCH, num_classes=1, global_pool="token"
+    )
+    reference.load_state_dict({**state, "pos_embed": pos}, strict=True)
+    reference.eval()
+    monkeypatch.setattr(dda, "ARCHITECTURE", SMALL)
+    model = dda.build_model(state)
+    batch = torch.randn(2, 3, grid * dda.PATCH, grid * dda.PATCH)
+    with torch.inference_mode():
+        torch.testing.assert_close(dda.forward(model, batch, pos), reference(batch))
 
 
 def test_unexpected_checkpoints_are_refused() -> None:
@@ -125,13 +147,15 @@ def small_weights(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> WeightFile
     return weights
 
 
-@pytest.mark.parametrize(("width", "height"), [(400, 380), (200, 260)])
-def test_the_pass_scores_and_explains(small_weights: WeightFile, width: int, height: int) -> None:
+@pytest.mark.parametrize(("width", "height", "side"), [(400, 380, 336), (200, 260, 196)])
+def test_the_pass_scores_and_explains(
+    small_weights: WeightFile, width: int, height: int, side: int
+) -> None:
     detector = dda.DDA(device="cpu", weights=small_weights)
     result = detector.run(_image(width, height))
     assert result.score is not None
     assert 0.0 <= result.score <= 1.0
-    assert result.evidence["padded"] is (width < dda.CROP or height < dda.CROP)
+    assert result.evidence["side"] == side
 
 
 def test_tiny_images_abstain_without_loading_weights() -> None:
