@@ -63,7 +63,8 @@ multi-pass AI-image detector with honest benchmarks.
 10. Treat downloaded files as untrusted. Prefer `safetensors`. If a checkpoint is a pickle, load it
     with `torch.load(..., weights_only=True)`, and only after recording its SHA-256 in the registry.
     Never run setup scripts from downloaded repos without reading them first. Vendor code into
-    `third_party/` at a pinned commit hash.
+    `third_party/` at a pinned commit hash. Never approve a workflow run for a pull request from a
+    fork: CI runs on my Mac (self-hosted runner `mpaid-mac`), and a fork can rewrite the workflow.
 11. **Ask me before you:** spend money (for example paid APIs or cloud compute), download more than
     ~20 GB in one go, create releases, change repo visibility, or delete data. Otherwise run every
     command yourself (git, `gh`, `uv`, downloads within these limits, issues and the Project
