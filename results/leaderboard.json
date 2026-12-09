@@ -163,6 +163,61 @@
       }
     },
     {
+      "detector": "unsigned_metadata",
+      "pass_version": "1",
+      "variant": "",
+      "benchmark_version": "1.0.0",
+      "split": "val",
+      "track": "robust",
+      "n": 21496,
+      "groups": 18533,
+      "families": 24,
+      "excluded_datasets": [],
+      "abstentions": {
+        "no AI label in the metadata": 31726
+      },
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/unsigned_metadata/val-robust.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "macro_tpr_seen": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "macro_tpr_unseen": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "roc_auc": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5
+        },
+        "balanced_accuracy": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5
+        },
+        "ece": {
+          "value": 0.0089784145887607,
+          "low": 0.002304292587490764,
+          "high": 0.015607908679525372
+        }
+      }
+    },
+    {
       "detector": "community_forensics",
       "pass_version": "1",
       "variant": "mps-fp32",
@@ -324,6 +379,61 @@
       }
     },
     {
+      "detector": "unsigned_metadata",
+      "pass_version": "1",
+      "variant": "",
+      "benchmark_version": "1.0.0",
+      "split": "val",
+      "track": "clean",
+      "n": 21496,
+      "groups": 18533,
+      "families": 24,
+      "excluded_datasets": [],
+      "abstentions": {
+        "no AI label in the metadata": 31726
+      },
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/unsigned_metadata/val-clean.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "macro_tpr_seen": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "macro_tpr_unseen": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.0,
+          "low": 0.0,
+          "high": 0.0
+        },
+        "roc_auc": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5
+        },
+        "balanced_accuracy": {
+          "value": 0.5,
+          "low": 0.5,
+          "high": 0.5
+        },
+        "ece": {
+          "value": 0.0089784145887607,
+          "low": 0.002304292587490764,
+          "high": 0.015607908679525372
+        }
+      }
+    },
+    {
       "detector": "community_forensics",
       "pass_version": "1",
       "variant": "mps-fp32",
@@ -426,6 +536,61 @@
           "value": 0.04192986336052754,
           "low": 0.037774867558354436,
           "high": 0.04627788566394374
+        }
+      }
+    },
+    {
+      "detector": "unsigned_metadata",
+      "pass_version": "1",
+      "variant": "",
+      "benchmark_version": "1.0.0",
+      "split": "val",
+      "track": "metadata",
+      "n": 22255,
+      "groups": 19109,
+      "families": 25,
+      "excluded_datasets": [],
+      "abstentions": {
+        "no AI label in the metadata": 31999
+      },
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/unsigned_metadata/val-metadata.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.11863604981233657,
+          "low": 0.1141769849709921,
+          "high": 0.12356194187846063
+        },
+        "macro_tpr_seen": {
+          "value": 0.11219245697789759,
+          "low": 0.1063734864962193,
+          "high": 0.11845051151680344
+        },
+        "macro_tpr_unseen": {
+          "value": 0.128301439063995,
+          "low": 0.12109697092385178,
+          "high": 0.13616622289754413
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.11863604981233657,
+          "low": 0.1141769849709921,
+          "high": 0.12356194187846063
+        },
+        "roc_auc": {
+          "value": 0.5572083408232967,
+          "low": 0.5542031909663685,
+          "high": 0.5605521330278356
+        },
+        "balanced_accuracy": {
+          "value": 0.5572083408232967,
+          "low": 0.5542031909663685,
+          "high": 0.5605521330278356
+        },
+        "ece": {
+          "value": 0.03154122669063125,
+          "low": 0.024258403803679145,
+          "high": 0.038303551059472425
         }
       }
     },

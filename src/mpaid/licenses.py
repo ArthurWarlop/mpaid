@@ -43,6 +43,7 @@ PERMISSIVE: Final = frozenset(
         "MIT-0",
         "MIT-CMU",
         "PSF-2.0",
+        "PSFL",
         "Unlicense",
         "Zlib",
         # names used by legacy License fields and trove classifiers

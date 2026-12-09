@@ -19,10 +19,11 @@ PASSES: Final[Mapping[str, str]] = {
     "c2pa": "mpaid.passes.c2pa_manifest:C2PA",
     "community_forensics": "mpaid.passes.community_forensics:CommunityForensics",
     "dda": "mpaid.passes.dda:DDA",
+    "unsigned_metadata": "mpaid.passes.unsigned_metadata:UnsignedMetadata",
 }
 """Pass id -> ``"module:Class"``."""
 
-DEFAULT: Final[tuple[str, ...]] = ("c2pa", "community_forensics", "dda")
+DEFAULT: Final[tuple[str, ...]] = ("c2pa", "community_forensics", "dda", "unsigned_metadata")
 """The passes ``make eval`` scores and reports, in order."""
 
 

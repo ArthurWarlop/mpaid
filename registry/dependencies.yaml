@@ -36,6 +36,8 @@ entries:
     CI; license read from the PyPI metadata of the locked 0.4.6 on 2026-12-09.
 - name: cryptography
   license: Apache-2.0 OR BSD-3-Clause
+- name: defusedxml
+  license: PSFL
 - name: distlib
   license: PSF-2.0
 - name: filelock

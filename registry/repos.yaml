@@ -284,7 +284,9 @@ entries:
       Checked 2026-12-03; last commit 2026-08-20. Reads NovelAI PNG text (Title, Description,
       Software "NovelAI", Source, Comment JSON), alpha-channel LSB metadata ("stealth_pngcomp") and
       WebP EXIF; Comment carries an Ed25519 signed_hash over RGB bytes plus comment, verifiable with
-      the public key in the repo. Any re-encode breaks the signature.
+      the public key in the repo. Any re-encode breaks the signature. The unsigned_metadata pass
+      v1 (issue #13) reads only the Software key; checking the signature waits for a NovelAI
+      image in the benchmark to test it on (none in calib).
 
   - id: gh-automatic1111-stable-diffusion-webui
     name: Stable Diffusion WebUI (AUTOMATIC1111)
