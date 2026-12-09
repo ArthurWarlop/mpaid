@@ -6,11 +6,10 @@ of their body (unranked ones last). See [`docs/survey/top15.md`](survey/top15.md
 and [`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on the
 [Project board](https://github.com/users/ArthurWarlop/projects/3)._
 
-22 techniques: 1 in-progress, 20 backlog, 1 merged.
+22 techniques: 20 backlog, 2 merged.
 
 | Rank | Issue | Technique | Family | Status | License | Result |
 |---|---|---|---|---|---|---|
-| 8 | [#14](https://github.com/ArthurWarlop/mpaid/issues/14) | DDA: DINOv2-L with LoRA, trained on VAE reconstructions | vfm | in-progress | Apache-2.0 for code and weights; DINOv2 Apache-2.0. No flags. |  |
 | 1 | [#7](https://github.com/ArthurWarlop/mpaid/issues/7) | Forensic Self-Descriptions (FSD) | zero_shot | backlog | Code: CC BY-NC-SA 4.0 (non-commercial, share-alike). Weights: no separate statement, presumably the same. Flagged non-commercial: the pass fetches code and weights from upstream at install time. |  |
 | 2 | [#8](https://github.com/ArthurWarlop/mpaid/issues/8) | DWT-DCT watermark decoder for SD, SDXL and FLUX.1 | watermark | backlog | MIT (invisible-watermark; vendor only the decode path). Dependencies: OpenCV Apache-2.0, PyWavelets MIT AND BSD-3-Clause. No weights. |  |
 | 4 | [#10](https://github.com/ArthurWarlop/mpaid/issues/10) | CuRe: PE-Core L/14 with a LoRA adapter | vfm | backlog | Apache-2.0 for the code, the adapter and the PE-Core weights. No flags. |  |
@@ -32,3 +31,4 @@ and [`docs/PLAN.md`](PLAN.md) section 7 for the process. The same issues are on 
 | 21 | [#25](https://github.com/ArthurWarlop/mpaid/issues/25) | RINE: CLIP ViT-L/14 intermediate blocks | vfm | backlog | Apache-2.0 for the code and the in-repo weights; the OpenAI CLIP backbone is MIT. No flags. |  |
 | 22 | [#26](https://github.com/ArthurWarlop/mpaid/issues/26) | ClipDet: linear probe on OpenCLIP ViT-L/14 | vfm | backlog | Apache-2.0 for the code and weights (LICENSE.md); the OpenCLIP weights are MIT. No flags. |  |
 | 3 | [#9](https://github.com/ArthurWarlop/mpaid/issues/9) | Community Forensics ViT-S/384 | artifact | merged | Code: MIT. Weights: MIT. The training set is "research purposes only": record it in the contamination ledger. | - PR: https://github.com/ArthurWarlop/mpaid/pull/53 (pass `community_forensics` v1, in `DEFAULT`). - Experiment: `EXPERIMENTS.md`, "2026-12-08: Community Forensics ViT-S/384 baseline on `val` (issue #9)". - Reports: `results/eval/community_forensics/val-{robust,clean,metadata}.md`; leaderboard in the README. - `val`, benchmark 1.0.0, macro TPR at 1% FPR: robust 5.0% [4.1, 5.8], clean 22.4% [20.7, 24.5], with metadata 73.3% [71.7, 74.7] (format shortcuts remain). |
+| 8 | [#14](https://github.com/ArthurWarlop/mpaid/issues/14) | DDA: DINOv2-L with LoRA, trained on VAE reconstructions | vfm | merged | Apache-2.0 for code and weights; DINOv2 Apache-2.0. No flags. | - PR: https://github.com/ArthurWarlop/mpaid/pull/55 (pass `dda` v1, in `DEFAULT`). - Experiment: `EXPERIMENTS.md`, "2026-12-09: DDA (DINOv2 ViT-L/14 + LoRA) baseline on `val` (issue #14)". - Reports: `results/eval/dda/val-{robust,clean,metadata}.md`; leaderboard in the README. - `val`, benchmark 1.0.0, macro TPR at 1% FPR: robust 4.9% [4.0, 5.7], clean 8.9% [7.8, 10.5], with metadata 62.5% [59.6, 64.5] (format shortcuts remain). |
