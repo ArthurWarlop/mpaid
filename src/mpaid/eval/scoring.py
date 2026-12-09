@@ -9,6 +9,10 @@ is checked against its expected SHA-256 before a pass sees it.
 An image the loader cannot decode (``mpaid.image.ImageLoadError``, for example a 16-bit TIFF on
 the with-metadata track) becomes an abstention with the reason ``load error: ...``; a report
 then needs an explicit policy for abstentions (:func:`report_scores`).
+
+:func:`cached_results` reads an older version of a pass, which the current code can no longer
+run, from the cache alone; :func:`write_scores` writes the ``image_id``/``score`` parquet that
+the merge gate reads (``scripts/gate.py``).
 """
 
 from __future__ import annotations
@@ -165,3 +169,53 @@ def report_scores(
             " them, and say so in the report"
         )
     return scores, dict(reasons)
+
+
+def cached_results(
+    pass_id: str, version: str, table: Table, cache: ScoreCache, *, variant: str = ""
+) -> list[PassResult]:
+    """The cached results of one pass version for every image of ``table``, in table order.
+
+    Nothing is run, so this serves a version the current code no longer is (the baseline side
+    of a gate run); a single missing image is an error.
+    """
+    cached = cache.get(pass_id, version, preprocessing_id(variant), table.sha256)
+    missing = sum(1 for sha in table.sha256 if sha not in cached)
+    if missing:
+        raise LookupError(
+            f"{pass_id} version {version} (variant {variant!r}) has no cached result for"
+            f" {missing:,} of {table.n:,} images of {table.split}-{table.track}: only the"
+            " current version of a pass can be run, so score the rest from a checkout where"
+            f" {pass_id} is at version {version}"
+        )
+    return [cached[sha] for sha in table.sha256]
+
+
+def write_scores(
+    path: Path,
+    table: Table,
+    scores: Mapping[str, float],
+    metadata: Mapping[str, str] | None = None,
+) -> Path:
+    """Write ``image_id`` and ``score`` for every image of ``table``, in table order.
+
+    ``scores`` comes from :func:`report_scores` (abstentions already replaced); ``metadata``
+    goes into the Parquet schema, under ``mpaid.<key>``. The file is replaced atomically.
+    """
+    missing = [image_id for image_id in table.image_id if image_id not in scores]
+    if missing:
+        raise ValueError(f"{len(missing):,} images have no score, for example {missing[0]}")
+    pa, pq = mf.arrow()
+    data = pa.table(
+        {
+            "image_id": pa.array(table.image_id, type=pa.string()),
+            "score": pa.array([float(scores[i]) for i in table.image_id], type=pa.float64()),
+        }
+    )
+    info = {"split": table.split, "track": table.track, **(metadata or {})}
+    data = data.replace_schema_metadata({f"mpaid.{k}": str(v) for k, v in info.items()})
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(path.name + ".partial")
+    pq.write_table(data, partial)
+    partial.replace(path)
+    return path
