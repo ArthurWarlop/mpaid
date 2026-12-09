@@ -52,6 +52,10 @@ provenance = [
     "c2pa-python>=0.39.1",
     "defusedxml>=0.7.1",
 ]
+watermark = [
+    "opencv-python-headless>=4.10",
+    "pywavelets>=1.7",
+]
 
 [project.scripts]
 mpaid = "mpaid.cli:main"

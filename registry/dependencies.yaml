@@ -102,6 +102,8 @@ entries:
   license: MIT
 - name: python-discovery
   license: MIT
+- name: PyWavelets
+  license: MIT AND BSD-3-Clause
 - name: PyYAML
   license: MIT
 - name: requests

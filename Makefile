@@ -11,8 +11,8 @@ install: ## Create or refresh the dev environment and install the git hooks
 	$(UV) sync
 	$(UV) run pre-commit install
 
-install-ml: ## Same as install, plus the `ml` (PyTorch, timm) and `provenance` (c2pa-python) extras
-	$(UV) sync --extra ml --extra provenance
+install-ml: ## Same as install, plus the `ml`, `provenance` and `watermark` extras
+	$(UV) sync --extra ml --extra provenance --extra watermark
 	$(UV) run pre-commit install
 
 lint: ## Ruff lint and format check

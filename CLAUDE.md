@@ -104,7 +104,7 @@ multi-pass AI-image detector with honest benchmarks.
 | Command | What it does |
 |---|---|
 | `make install` | Create or refresh the dev environment (`uv sync`) and install the pre-commit hooks |
-| `make install-ml` | Same, plus PyTorch, timm and safetensors (the `ml` extra) and c2pa-python (the `provenance` extra): needed for the passes and the MPS check |
+| `make install-ml` | Same, plus PyTorch, timm and safetensors (the `ml` extra), c2pa-python (`provenance`) and OpenCV with PyWavelets (`watermark`): needed for the passes and the MPS check |
 | `make test` | Lint, type checks and unit tests, i.e. everything CI runs on a PR. Must pass before you finish |
 | `make unit` | Unit tests only |
 | `make fmt` | Apply safe lint fixes and format |
