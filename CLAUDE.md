@@ -178,7 +178,9 @@ the numbers.
 
 - Every model, dataset, paper and vendored repo gets an entry in `registry/*.yaml` (fields are
   documented at the top of each file and validated by `make test`). Datasets also get a datasheet in
-  `docs/datasets/<name>.md`.
+  `docs/datasets/<name>.md`. Every package of `uv.lock` gets one in `registry/dependencies.yaml`:
+  after a `uv add` or `uv lock`, run `uv run python scripts/dependency_licenses.py write` with
+  every extra installed, then flag any license that is not wholly permissive.
 - Downloaders are resumable and verify SHA-256.
 - Contamination ledger: a model's `trained_on` lists the datasets it saw; its numbers on those images
   are excluded or flagged.

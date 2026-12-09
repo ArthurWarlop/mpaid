@@ -354,8 +354,11 @@ The gate script prints a table that is posted as a PR comment. "Better on valida
 - CI installs the `ml` extra, with PyTorch's CPU-only wheels on Linux (from PyTorch's own index,
   pinned in `uv.lock`), so passes are type-checked and unit-tested with random weights; no weights
   are downloaded in CI.
-- Planned addition (Phase 4): an automatic license check of the locked Python dependencies (rule 8
-  of `CLAUDE.md`).
+- License check of the locked Python dependencies (rule 8 of `CLAUDE.md`; Phase 4,
+  `mpaid.licenses`): every package of `uv.lock`, on every platform and in every extra and group,
+  has an entry in `registry/dependencies.yaml` with the license its metadata declares, and a flag
+  when that license is not wholly permissive. `make test` fails when the lock, the registry and the
+  installed packages' metadata disagree; `scripts/dependency_licenses.py write` updates it.
 
 ## 7. Experiments and the technique checklist
 
