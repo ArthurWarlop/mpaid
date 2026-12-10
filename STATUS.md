@@ -126,6 +126,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 
   Its calibration is poor (ECE 0.25-0.29), and its weakest families are Nano Banana, Ideogram,
   Recraft and FLUX. It enters ungated as a new baseline. Details in `EXPERIMENTS.md`.
+- Issue #84 opened for the next rank of `top15.md` (24, SPAI).
 - The README leaderboard's track header quotes the top row's image count, which is now CuRe's
   (genimage excluded). A harness PR should state the count per row or for the full pool.
 
