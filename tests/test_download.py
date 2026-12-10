@@ -143,6 +143,7 @@ def test_a_missing_file_fails_without_retrying(tmp_path: Path) -> None:
 def test_remote_files_must_be_https_and_stay_inside_the_dataset() -> None:
     with pytest.raises(ValueError, match="https"):
         dl.RemoteFile(url="http://example.org/x", path="x")
+    assert dl.RemoteFile(url="http://example.org/x", path="x", plain_http=True).plain_http
     with pytest.raises(ValueError, match="relative"):
         dl.RemoteFile(url=URL, path="../escape")
     with pytest.raises(ValueError, match="relative"):
@@ -213,3 +214,116 @@ def test_the_curl_command_resumes_keeps_https_and_reads_headers_from_stdin(tmp_p
     assert cmd[cmd.index("--proto-redir") + 1] == "=https"
     assert cmd[cmd.index("--header") + 1] == "@-"
     assert "Authorization" not in " ".join(cmd)
+    assert cmd[cmd.index("--proto") + 1] == "=https"
+    plain = dl.RemoteFile(url="http://example.org/x", path="x", plain_http=True)
+    plain_cmd = dl.curl_command("/usr/bin/curl", plain, tmp_path / "x.part", 5)
+    assert plain_cmd[plain_cmd.index("--proto") + 1] == "=http,https"
+    assert plain_cmd[plain_cmd.index("--proto-redir") + 1] == "=https"
+
+
+def test_the_kaggle_token_is_read_from_the_environment_or_its_file(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.delenv(dl.KAGGLE_TOKEN_ENV, raising=False)
+    monkeypatch.setenv("KAGGLE_CONFIG_DIR", str(tmp_path))
+    assert dl.kaggle_token() is None
+    (tmp_path / "access_token").write_text("from-file\n", encoding="utf-8")
+    assert dl.kaggle_token() == "from-file"
+    monkeypatch.setenv(dl.KAGGLE_TOKEN_ENV, "from-env")
+    assert dl.kaggle_token() == "from-env"
+    headers = dl._auth_headers(f"{dl.KAGGLE_API}/list/a/b")
+    assert headers == {"Authorization": "Bearer from-env"}
+    assert dl._auth_headers("https://storage.googleapis.com/x") == {}
+
+
+KAGGLE_LIST = f"{dl.KAGGLE_API}/list/owner/set?datasetVersionNumber=2&pageSize=1000"
+SIGNED = "https://storage.example.org/signed/a.jpg.zip?sig=1"
+
+
+class _KaggleServer(FakeServer):
+    """Answers the download API with a redirect to a signed URL, which serves a zip."""
+
+    def __call__(self, request: urllib.request.Request, timeout: float) -> io.BufferedIOBase:
+        if request.full_url.startswith(f"{dl.KAGGLE_API}/download/"):
+            self.requests.append((request.full_url, request.get_header("Authorization")))
+            headers = Message()
+            headers["Location"] = SIGNED
+            raise urllib.error.HTTPError(request.full_url, 302, "found", headers, None)
+        return super().__call__(request, timeout)
+
+
+def _zip(members: dict[str, bytes]) -> bytes:
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, body in members.items():
+            archive.writestr(name, body)
+    return buffer.getvalue()
+
+
+def test_kaggle_files_follow_pages_and_pin_the_version() -> None:
+    first = {
+        "datasetFiles": [{"name": "Set/Random/P1/a.jpg", "totalBytes": 10}],
+        "nextPageTokenNullable": "tok",
+    }
+    second = {"datasetFiles": [{"name": "Set/b c.csv", "totalBytes": 3}]}
+    server = FakeServer(
+        {
+            KAGGLE_LIST: json.dumps(first).encode(),
+            f"{KAGGLE_LIST}&pageToken=tok": json.dumps(second).encode(),
+        }
+    )
+    files = dl.kaggle_files("owner/set", 2, opener=server)
+    assert [(f.path, f.size) for f in files] == [("Set/Random/P1/a.jpg", 10), ("Set/b c.csv", 3)]
+    assert (
+        files[1].url == f"{dl.KAGGLE_API}/download/owner/set/Set%2Fb%20c.csv?datasetVersionNumber=2"
+    )
+    empty = FakeServer({KAGGLE_LIST: json.dumps({"errorMessage": "Not found"}).encode()})
+    with pytest.raises(dl.DownloadError, match="Not found"):
+        dl.kaggle_files("owner/set", 2, opener=empty)
+
+
+def test_fetch_kaggle_follows_the_redirect_without_the_token_and_unzips(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv(dl.KAGGLE_TOKEN_ENV, "secret")
+    body = b"JPEG" * 300
+    item = dl.RemoteFile(
+        url=f"{dl.KAGGLE_API}/download/owner/set/P1%2Fa.jpg?datasetVersionNumber=2",
+        path="P1/a.jpg",
+        size=len(body),
+    )
+    server = _KaggleServer({SIGNED: _zip({"a.jpg": body})})
+    sha = dl.fetch_kaggle(item, tmp_path, opener=server, redirect_opener=server)
+    assert sha == hashlib.sha256(body).hexdigest()
+    assert (tmp_path / "P1/a.jpg").read_bytes() == body
+    assert not (tmp_path / "P1/a.jpg.download").exists()
+    assert server.requests[0] == (item.url, "Bearer secret")
+    assert server.requests[1] == (SIGNED, None)  # the signed URL is fetched without the token
+
+
+def test_fetch_kaggle_rejects_an_archive_with_other_members(tmp_path: Path) -> None:
+    item = dl.RemoteFile(url=f"{dl.KAGGLE_API}/download/o/s/a.jpg", path="a.jpg", size=4)
+    server = _KaggleServer({SIGNED: _zip({"a.jpg": b"JPEG", "../evil": b"x"})})
+    with pytest.raises(dl.DownloadError, match="unexpected archive members"):
+        dl.fetch_kaggle(item, tmp_path, opener=server, redirect_opener=server)
+    assert list(tmp_path.rglob("*")) == []
+
+
+def test_a_redirect_is_required(tmp_path: Path) -> None:
+    server = FakeServer({"https://example.org/plain": b"x"})
+    with pytest.raises(dl.DownloadError, match="expected a redirect"):
+        dl.redirect_target("https://example.org/plain", opener=server)
+
+
+def test_kaggle_calls_wait_and_retry_when_rate_limited() -> None:
+    calls: list[str] = []
+    listing = json.dumps({"datasetFiles": [{"name": "a.jpg", "totalBytes": 1}]}).encode()
+
+    def opener(request: urllib.request.Request, timeout: float) -> io.BufferedIOBase:
+        calls.append(request.full_url)
+        if len(calls) < 3:
+            raise urllib.error.HTTPError(request.full_url, 429, "busy", Message(), None)
+        return _Response(listing, 200, {})
+
+    assert [f.path for f in dl.kaggle_files("owner/set", 2, opener=opener)] == ["a.jpg"]
+    assert len(calls) == 3

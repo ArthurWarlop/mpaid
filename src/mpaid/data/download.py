@@ -28,8 +28,9 @@ import zipfile
 from collections.abc import Callable, Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
+from email.message import Message as HTTPMessage
 from pathlib import Path
-from typing import Final, cast
+from typing import IO, Final, TypeVar, cast
 
 from mpaid import paths
 
@@ -38,6 +39,8 @@ CHUNK: Final = 8 << 20
 SUMS_NAME: Final = "SHA256SUMS"
 _CACHE_NAME: Final = ".sha256-cache.json"
 HF_TOKEN_ENV: Final = "HF_TOKEN"
+KAGGLE_TOKEN_ENV: Final = "KAGGLE_API_TOKEN"
+KAGGLE_API: Final = "https://www.kaggle.com/api/v1/datasets"
 
 Opener = Callable[[urllib.request.Request, float], io.BufferedIOBase]
 
@@ -59,9 +62,11 @@ class RemoteFile:
     size: int | None = None
     sha256: str | None = None
     md5: str | None = None
+    plain_http: bool = False  # the server offers no HTTPS (RAISE); pin the SHA-256 on first fetch
 
     def __post_init__(self) -> None:
-        if not self.url.startswith("https://"):
+        scheme = "http://" if self.plain_http else "https://"
+        if not self.url.startswith(scheme):
             raise ValueError(f"only https:// URLs are downloaded: {self.url}")
         rel = Path(self.path)
         if rel.is_absolute() or ".." in rel.parts or not self.path:
@@ -84,6 +89,18 @@ def hf_token() -> str | None:
     return None
 
 
+def kaggle_token() -> str | None:
+    """A Kaggle API token from ``$KAGGLE_API_TOKEN`` or ``~/.kaggle/access_token``, if any."""
+    token = os.environ.get(KAGGLE_TOKEN_ENV, "").strip()
+    if token:
+        return token
+    config = Path(os.environ.get("KAGGLE_CONFIG_DIR", "~/.kaggle")).expanduser()
+    stored = config / "access_token"
+    if stored.is_file():
+        return stored.read_text(encoding="utf-8").strip() or None
+    return None
+
+
 def _request(url: str, headers: Mapping[str, str] | None = None) -> urllib.request.Request:
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})  # noqa: S310
     for key, value in (headers or {}).items():
@@ -93,11 +110,10 @@ def _request(url: str, headers: Mapping[str, str] | None = None) -> urllib.reque
 
 def _auth_headers(url: str) -> dict[str, str]:
     host = urllib.parse.urlsplit(url).hostname or ""
-    if host == "huggingface.co":
-        token = hf_token()
-        if token:
-            return {"Authorization": f"Bearer {token}"}
-    return {}
+    token = hf_token() if host == "huggingface.co" else None
+    if host == "www.kaggle.com":
+        token = kaggle_token()
+    return {"Authorization": f"Bearer {token}"} if token else {}
 
 
 def get_json(url: str, *, opener: Opener = _default_opener, timeout: float = 60.0) -> object:
@@ -207,7 +223,7 @@ def curl_command(curl: str, item: RemoteFile, part: Path, retries: int) -> list[
         "--silent",
         "--show-error",
         "--proto",
-        "=https",
+        "=http,https" if item.plain_http else "=https",
         "--proto-redir",
         "=https",
         "--retry",
@@ -495,3 +511,129 @@ def extract_member(archive: zipfile.ZipFile, member: str, dest: Path) -> str:
             out.write(block)
     part.replace(dest)
     return sha.hexdigest()
+
+
+# --------------------------------------------------------------------------- kaggle
+
+
+_T = TypeVar("_T")
+_BUSY: Final = frozenset({429, 500, 502, 503, 504})
+
+
+def _patiently(call: Callable[[], _T], *, retries: int = 8) -> _T:
+    """Run an API call again after "429 Too Many Requests" or a 5xx, waiting longer each time."""
+    for attempt in range(retries):
+        try:
+            return call()
+        except urllib.error.HTTPError as exc:
+            if exc.code not in _BUSY:
+                raise
+            headers = cast("Mapping[str, str] | None", exc.headers)
+            after = (headers.get("Retry-After") or "") if headers is not None else ""
+            time.sleep(min(600.0, float(after) if after.isdigit() else 5.0 * 2**attempt))
+    return call()
+
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        return None
+
+
+def _no_redirect_opener(request: urllib.request.Request, timeout: float) -> io.BufferedIOBase:
+    opener = urllib.request.build_opener(_NoRedirect)
+    return cast(io.BufferedIOBase, opener.open(request, timeout=timeout))
+
+
+def redirect_target(
+    url: str, *, opener: Opener = _no_redirect_opener, timeout: float = 60.0
+) -> str:
+    """Where ``url`` redirects to. Only this request carries the host's credentials: the target (a
+    signed storage URL) is then fetched without them."""
+
+    def ask() -> int:
+        with opener(_request(url, _auth_headers(url)), timeout) as response:
+            return cast(int, getattr(response, "status", 200))
+
+    try:
+        status = _patiently(ask)
+    except urllib.error.HTTPError as exc:
+        headers = cast("Mapping[str, str] | None", exc.headers)
+        location = headers.get("Location") if headers is not None else None
+        if exc.code in (301, 302, 303, 307, 308) and location:
+            return urllib.parse.urljoin(url, location)
+        raise DownloadError(f"{url}: HTTP {exc.code}") from exc
+    raise DownloadError(f"{url}: expected a redirect, got HTTP {status}")
+
+
+def kaggle_files(ref: str, version: int, *, opener: Opener = _default_opener) -> list[RemoteFile]:
+    """Every file of one version of the Kaggle dataset ``owner/slug``, with its size. Each URL is
+    the API's download link for that file at that version (it needs a token, ``kaggle_token``)."""
+    files: list[RemoteFile] = []
+    page = ""
+    while True:
+        query = {"datasetVersionNumber": str(version), "pageSize": "1000"}
+        if page:
+            query["pageToken"] = page
+        url = f"{KAGGLE_API}/list/{ref}?{urllib.parse.urlencode(query)}"
+        listing = cast(dict[str, object], _patiently(lambda: get_json(url, opener=opener)))  # noqa: B023
+        entries = cast(list[dict[str, object]] | None, listing.get("datasetFiles"))
+        if not entries and not files:
+            raise DownloadError(
+                f"{ref} version {version}: {listing.get('errorMessage') or 'empty'}"
+            )
+        for entry in entries or []:
+            name = cast(str, entry["name"])
+            download = (
+                f"{KAGGLE_API}/download/{ref}/{urllib.parse.quote(name, safe='')}"
+                f"?datasetVersionNumber={version}"
+            )
+            files.append(RemoteFile(url=download, path=name, size=cast(int, entry["totalBytes"])))
+        page = cast(str, listing.get("nextPageTokenNullable") or "")
+        if not page:
+            return files
+
+
+def fetch_kaggle(
+    item: RemoteFile,
+    root: Path,
+    *,
+    opener: Opener = _default_opener,
+    redirect_opener: Opener = _no_redirect_opener,
+) -> str:
+    """Fetch one file of a Kaggle dataset (from ``kaggle_files``) and return its SHA-256.
+
+    The API answers with a redirect to a signed storage URL that serves the file inside a one-member
+    zip. The zip is fetched (resumably, without the token), its single member is extracted and
+    checked against the listed size, and the zip is deleted.
+    """
+    dest = root / item.path
+    if dest.is_file():
+        return _verify(item, dest)
+    signed = redirect_target(item.url, opener=redirect_opener)
+    packed = RemoteFile(url=signed, path=f"{item.path}.download")
+    fetch(packed, root, opener=opener)
+    archive_path = root / packed.path
+    try:
+        if zipfile.is_zipfile(archive_path):
+            with zipfile.ZipFile(archive_path) as archive:
+                names = archive.namelist()
+                if names != [dest.name]:
+                    raise DownloadError(f"{item.path}: unexpected archive members {names[:3]}")
+                extract_member(archive, names[0], dest)
+        else:
+            archive_path.replace(dest)
+    finally:
+        archive_path.unlink(missing_ok=True)
+    try:
+        return _verify(item, dest)
+    except DownloadError:
+        dest.unlink(missing_ok=True)
+        raise

@@ -7,7 +7,8 @@ repos:
     hooks:
       - id: check-added-large-files
         args: ["--maxkb=1024"]
-        exclude: ^manifests/[^/]+\.parquet$  # dataset manifests (docs/PLAN.md 4.2), a few MB each
+        # dataset manifests (docs/PLAN.md 4.2) and SHA256SUMS lists, a few MB each
+        exclude: ^(manifests/[^/]+\.parquet|registry/checksums/[^/]+\.sha256)$
       - id: check-merge-conflict
       - id: check-toml
       - id: check-yaml
