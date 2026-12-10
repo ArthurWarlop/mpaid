@@ -11,8 +11,8 @@ install: ## Create or refresh the dev environment and install the git hooks
 	$(UV) sync
 	$(UV) run pre-commit install
 
-install-ml: ## Same as install, plus the `ml`, `provenance` and `watermark` extras
-	$(UV) sync --extra ml --extra provenance --extra watermark
+install-ml: ## Same as install, plus the `ml`, `provenance`, `watermark` and `synthid` extras
+	$(UV) sync --extra ml --extra provenance --extra watermark --extra synthid
 	$(UV) run pre-commit install
 
 lint: ## Ruff lint and format check

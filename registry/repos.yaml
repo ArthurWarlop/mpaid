@@ -251,7 +251,7 @@ entries:
     commit: b11083676fd3ee3ff97ce9d03c0e409e46905902
     license: reverse-SynthID Research License v1.0
     license_flags: [non-commercial, research-only, custom, copyleft]
-    usage: reference
+    usage: wrapped
     notes: >-
       Checked 2026-12-03; last commit 2026-07-17; about 5.1k stars. Custom license: non-commercial
       only, attribution and citation, commercial use only under a license with at least 7.5% revenue
@@ -261,7 +261,8 @@ entries:
       (12.6 and 9.4 MB, loaded with pickle.load) and .npz (22.9, 47.4, 24.3 MB), same license.
       Self-reported "90% detection" only. The repository is mainly a watermark-removal project.
       Decided 2026-12-04: only its detection files and .npz codebooks, fetched from upstream at
-      install time; never its pickles or removal code.
+      install time; never its pickles or removal code. Wrapped since 2026-12-10 by the pass
+      reverse_synthid (models: reverse-synthid-v4-b110836).
 
   - id: gh-wiltodelta-remove-ai-watermarks
     name: remove-ai-watermarks

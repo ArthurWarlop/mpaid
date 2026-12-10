@@ -41,6 +41,7 @@ confident they are.
 | [dda](results/eval/dda/val-robust.md) | **4.9 [4.0, 5.7]** | 6.7 [5.5, 7.7] | 2.4 [1.6, 3.3] | 1.3 [0.6, 1.8] | 0.606 [0.598, 0.614] | 0.520 [0.516, 0.524] | 0.140 [0.134, 0.147] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT OR Apache-2.0 |
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
+| [reverse_synthid](results/eval/reverse_synthid/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | reverse-SynthID Research License v1.0 (non-commercial, research-only, custom, copyleft) |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | Apache-2.0 |
 
 **Clean-normalized track**: benchmark 1.0.0, `val`, 21,496 images in 18,533 groups, 24 families.
@@ -51,6 +52,7 @@ confident they are.
 | [dda](results/eval/dda/val-clean.md) | **8.9 [7.8, 10.5]** | 11.8 [10.6, 14.0] | 4.7 [3.5, 5.9] | 2.6 [1.6, 3.5] | 0.664 [0.656, 0.673] | 0.538 [0.533, 0.545] | 0.208 [0.203, 0.214] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT OR Apache-2.0 |
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
+| [reverse_synthid](results/eval/reverse_synthid/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | reverse-SynthID Research License v1.0 (non-commercial, research-only, custom, copyleft) |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | Apache-2.0 |
 
 **With-metadata track (original files)**: benchmark 1.0.0, `val`, 22,255 images in 19,109 groups, 25 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
@@ -59,6 +61,7 @@ confident they are.
 |---|---|---|---|---|---|---|---|---|
 | [community_forensics](results/eval/community_forensics/val-metadata.md) | **73.3 [71.7, 74.7]** | 86.0 [84.7, 87.1] | 54.1 [51.7, 56.8] | 54.8 [50.7, 58.3] | 0.957 [0.954, 0.960] | 0.827 [0.818, 0.837] | 0.220 [0.216, 0.225] | MIT |
 | [dda](results/eval/dda/val-metadata.md) | **62.5 [59.6, 64.5]** | 70.2 [67.6, 72.4] | 50.8 [47.4, 53.0] | 41.6 [38.1, 45.3] | 0.928 [0.924, 0.932] | 0.792 [0.778, 0.802] | 0.042 [0.038, 0.046] | Apache-2.0 |
+| [reverse_synthid](results/eval/reverse_synthid/val-metadata.md) | **15.3 [14.4, 16.2]** | 20.7 [19.2, 22.0] | 7.2 [6.6, 7.8] | 15.3 [14.4, 16.2] | 0.573 [0.569, 0.577] | 0.573 [0.569, 0.577] | 0.045 [0.038, 0.052] | reverse-SynthID Research License v1.0 (non-commercial, research-only, custom, copyleft) |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-metadata.md) | **11.9 [11.4, 12.4]** | 11.2 [10.6, 11.8] | 12.8 [12.1, 13.6] | 11.9 [11.4, 12.4] | 0.557 [0.554, 0.561] | 0.557 [0.554, 0.561] | 0.032 [0.024, 0.038] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-metadata.md) | **5.7 [5.4, 6.1]** | 3.8 [3.4, 4.1] | 8.6 [8.0, 9.3] | 5.7 [5.4, 6.1] | 0.547 [0.544, 0.549] | 0.547 [0.544, 0.549] | 0.026 [0.018, 0.032] | MIT OR Apache-2.0 |
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-metadata.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.000 [0.000, 0.008] | MIT |

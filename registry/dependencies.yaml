@@ -30,6 +30,8 @@ entries:
   license: MIT
 - name: click
   license: BSD-3-Clause
+- name: cloudpickle
+  license: BSD-3-Clause
 - name: colorama
   license: BSD License
   notes: Windows only (a dependency of click, pytest and tqdm there), so never installed on macOS or in
@@ -66,10 +68,14 @@ entries:
   license: MIT
 - name: Jinja2
   license: BSD License
+- name: joblib
+  license: BSD-3-Clause
 - name: MarkupSafe
   license: BSD-3-Clause
 - name: mpmath
   license: BSD
+- name: narwhals
+  license: MIT
 - name: networkx
   license: BSD-3-Clause
 - name: nodeenv
@@ -112,10 +118,16 @@ entries:
   license: MIT
 - name: safetensors
   license: Apache Software License
+- name: scikit-learn
+  license: BSD-3-Clause
+- name: scipy
+  license: BSD License
 - name: setuptools
   license: MIT
 - name: sympy
   license: BSD
+- name: threadpoolctl
+  license: BSD-3-Clause
 - name: timm
   license: Apache-2.0
 - name: toml

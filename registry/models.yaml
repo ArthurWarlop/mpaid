@@ -63,6 +63,30 @@ entries:
       real-image pipeline (LAION reals), and OpenFake's ImageNet reals may overlap its ImageNet
       reals. Checked 2026-12-08: the pass reproduces the five scores of the upstream notebook
       (eval_using_huggingface.ipynb) to four decimals on CPU and MPS.
+  - id: reverse-synthid-v4-b110836
+    name: reverse-SynthID v4 spectral codebook and detection file
+    url: https://github.com/aloshdenny/reverse-SynthID
+    version: b11083676fd3ee3ff97ce9d03c0e409e46905902
+    license: reverse-SynthID Research License v1.0
+    license_flags: [non-commercial, research-only, custom, copyleft]
+    gating: none
+    size: 24.4 MB
+    sha256: {robust_extractor.py: cd294938e2c23162da34e133b7e62dc237a4febd154e1b22bd5fa09de154ad4f,
+      spectral_codebook_v4.npz: f105de83ae3aca85330793bf8780d4bcd364a1df009685c1abf24af26dbe5366}
+    format: other
+    family: watermark
+    trained_on: [Gemini outputs on solid colours (reverse-SynthID's own collection; not in MPAID)]
+    repo: gh-aloshdenny-reverse-synthid
+    notes: >-
+      Pass reverse_synthid (rank 29, issue #79). Two files fetched at install time, never copied
+      into the repository (CLAUDE.md rule 8): src/extraction/robust_extractor.py, whose
+      detect_from_v4_codebook the pass calls (read before pinning: importing it runs only imports
+      and definitions; its pickle loader is never called), and artifacts/spectral_codebook_v4.npz,
+      read member by member with allow_pickle=False (its object arrays are never loaded). 14
+      profiles: gemini-3.1-flash-image-preview (Nano Banana 2) and nano-banana-pro-preview at
+      1024x1024, 1365x768, 1440x720, 720x1440, 768x1365, 843x1264 and 896x1195 (height x width).
+      None of the removal code or pickles is fetched (rule 6). Attribution required:
+      "reverse-SynthID by Alosh Denny - github.com/aloshdenny/reverse-SynthID".
   - id: dda-dinov2-vitl14
     name: DDA (Dual Data Alignment), DINOv2 ViT-L/14 with LoRA
     url: https://huggingface.co/Junwei-Xi/Dual-Data-Alignment

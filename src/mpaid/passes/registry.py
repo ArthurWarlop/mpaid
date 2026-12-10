@@ -20,6 +20,7 @@ PASSES: Final[Mapping[str, str]] = {
     "community_forensics": "mpaid.passes.community_forensics:CommunityForensics",
     "dda": "mpaid.passes.dda:DDA",
     "dwt_dct_watermark": "mpaid.passes.dwt_dct_watermark:DwtDctWatermark",
+    "reverse_synthid": "mpaid.passes.reverse_synthid:ReverseSynthID",
     "unsigned_metadata": "mpaid.passes.unsigned_metadata:UnsignedMetadata",
 }
 """Pass id -> ``"module:Class"``."""
@@ -29,6 +30,7 @@ DEFAULT: Final[tuple[str, ...]] = (
     "community_forensics",
     "dda",
     "dwt_dct_watermark",
+    "reverse_synthid",
     "unsigned_metadata",
 )
 """The passes ``make eval`` scores and reports, in order."""
