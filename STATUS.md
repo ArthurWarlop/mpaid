@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-09_
+_Last updated: 2026-12-10_
 
 ## Current phase
 
@@ -9,7 +9,9 @@ _Last updated: 2026-12-09_
 - [x] Provenance pass: C2PA manifest validation (issue #12, pass `c2pa`) and the
       unsigned-metadata parser (issue #13, pass `unsigned_metadata`).
 - [x] Open-watermark pass: public DWT-DCT watermarks (issue #8, pass `dwt_dct_watermark`).
-- [ ] `reverse-SynthID` spectral detection pass.
+- [x] `reverse-SynthID` spectral detection pass (issue #79): built, measured and **rejected**
+      (2026-12-10). No SynthID signal at the codebook's carriers on Gemini images; the code stays
+      on `pass/reverse-synthid` (#80, closed).
 - [ ] The best one or two downloaded pixel detectors as passes.
 - [ ] First fusion with abstention handling, the quorum rule and calibration.
 - [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
@@ -106,7 +108,17 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-09/10)
+## Last session (2026-12-10, reverse-SynthID)
+
+- Phase 5, step 3: the `reverse_synthid` pass (issue #79, PR #80 closed). It calls
+  reverse-SynthID's `detect_from_v4_codebook` with the v4 codebook. Both are fetched at install
+  time and pinned; the codebook is read without unpickling anything. Rejected: real photos cropped
+  to 1024 x 1024 match as often as Nano Banana images (34% against 44-45%). Averaged over 100
+  Gemini images, the carrier phase is at chance. The 15.3% macro TPR on the `val` metadata track
+  is an image-size shortcut. Details in `EXPERIMENTS.md`.
+- Issue #81 opened for the next rank of `top15.md` (23, BusterX++).
+
+## Earlier session (2026-12-09/10)
 
 - Batch C, first part: download recipes for RAISE-1k (the 1,000 TIFFs listed in the form's
   `RAISE_1k.csv`, over plain HTTP, since the server has no HTTPS) and scmi30-iitrpr (50 'Random'
@@ -487,8 +499,8 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: the `reverse-SynthID` spectral detection pass, then the best pixel detectors and
-   the first fusion. Each pass lands through the Mac's detection check.
+1. Phase 5: the best one or two pixel detectors as passes, then the first fusion. Each pass
+   lands through the Mac's detection check.
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
