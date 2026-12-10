@@ -85,4 +85,10 @@ checked against the publisher's checksum where one exists, and `--record` pins e
 `sources/`. Batch C recipes need my logins: a Hugging Face token (`hf auth login`), a Kaggle API
 token (`~/.kaggle/access_token` or `$KAGGLE_API_TOKEN`) and, for RAISE-1k, the `RAISE_1k.csv` the
 RAISE form gives, saved into `raw/raise-1k/`. It only fetches what the plan lists; anything over ~20 GB needs my go-ahead first
-(`CLAUDE.md` rule 11). The library behind it is `mpaid.data.download`.
+(`CLAUDE.md` rule 11). The library behind it is `mpaid.data.download`. The Wikimedia Commons phone
+photos are selected by `mpaid.data.commons` (`select commons-phone-photos` asks the Commons API at
+most once a second) and fetched from the list it wrote, checked against each file's SHA-1.
+
+`ai_label_check.py <id>` runs the `c2pa` and `unsigned_metadata` passes on every image of a
+downloaded dataset and lists those whose metadata declares AI in `sources/<id>-ai-labels.txt`, so
+they stay out of every split.

@@ -29,6 +29,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
+from mpaid.data import commons
 from mpaid.data import download as dl
 
 REPO = Path(__file__).resolve().parent.parent
@@ -285,6 +286,27 @@ def treasure() -> list[dl.RemoteFile]:
     return files + docs
 
 
+COMMONS = "commons-phone-photos"
+
+
+def commons_photos() -> list[dl.RemoteFile]:
+    """The fixed list of scripts/sources (the Commons rule is not a pin: categories change)."""
+    rows = (SOURCES / f"{COMMONS}.txt").read_text(encoding="utf-8").splitlines()
+    files: list[dl.RemoteFile] = []
+    for line in rows:
+        if not line or line.startswith("#"):
+            continue
+        cells = dict(zip(commons.COLUMNS, line.split("\t"), strict=True))
+        if not cells["url"].startswith("https://upload.wikimedia.org/"):
+            raise dl.DownloadError(f"{cells['path']}: not a Commons upload URL")
+        files.append(
+            dl.RemoteFile(
+                url=cells["url"], path=cells["path"], size=int(cells["size"]), sha1=cells["sha1"]
+            )
+        )
+    return files
+
+
 @dataclass(frozen=True)
 class Recipe:
     batch: str
@@ -316,6 +338,7 @@ RECIPES: dict[str, Recipe] = {
         "B+C", raise1k, "1,000 TIFFs from the form's RAISE_1k.csv (plain HTTP)", local=(RAISE_CSV,)
     ),
     "treasure-2026": Recipe("C", treasure, "800 PNGs from each of 12 generators (scripts/sources)"),
+    COMMONS: Recipe("D", commons_photos, "1,500 phone photos of 2023-26 (scripts/sources)"),
     "scmi30-iitrpr": Recipe(
         "C", None, "1,500 'Random' photos, 50 per phone (scripts/sources)", fetcher=fetch_scmi30
     ),
@@ -372,6 +395,9 @@ def select(dataset_id: str) -> list[str]:
             rng.shuffle(pngs)  # shuffled even when its count is 0, to keep the others fixed
             chosen += pngs[: TREASURE_TAKE[name]]
         return sorted(chosen)
+    if dataset_id == COMMONS:
+        photos = commons.select(commons.Api(), per_brand=500, per_user=10, seed=0)
+        return ["# " + "\t".join(commons.COLUMNS), *sorted(p.row() for p in photos)]
     raise SystemExit(f"no selection rule for {dataset_id}")
 
 

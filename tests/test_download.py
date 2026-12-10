@@ -128,6 +128,13 @@ def test_fetch_checks_the_published_md5(tmp_path: Path) -> None:
         dl.fetch(_item(path="other.bin", md5="0" * 32), tmp_path, opener=FakeServer({URL: BODY}))
 
 
+def test_fetch_checks_the_published_sha1(tmp_path: Path) -> None:
+    good = hashlib.sha1(BODY, usedforsecurity=False).hexdigest()
+    dl.fetch(_item(sha1=good), tmp_path, opener=FakeServer({URL: BODY}))
+    with pytest.raises(dl.DownloadError, match="SHA-1"):
+        dl.fetch(_item(path="other.bin", sha1="0" * 40), tmp_path, opener=FakeServer({URL: BODY}))
+
+
 def test_fetch_rejects_a_wrong_size(tmp_path: Path) -> None:
     with pytest.raises(dl.DownloadError, match="bytes"):
         dl.fetch(_item(size=len(BODY) + 1), tmp_path, opener=FakeServer({URL: BODY}))

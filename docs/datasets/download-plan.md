@@ -117,6 +117,8 @@ Google Drive copy posted in an issue is not endorsed by the authors and is not u
    or any release. The repository holds the manifest, the download script, the datasheet and the
    attribution data (author and license per file). The face filter and the AI-image check run
    before the files enter any split; the set becomes the phone-photo slice of benchmark 2.0.0.
+   Downloaded on 2026-12-10: 1,500 photos, 500 per brand, 7.46 GB
+   (`docs/datasets/commons-phone-photos.md`).
 3. The open question on evaluation-only data (`STATUS.md`, question 5) decides whether NTIRE
    (research and educational use only) may ever feed `calib`. This plan uses it for evaluation
    only.
