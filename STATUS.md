@@ -68,6 +68,9 @@ Phase 2 steps:
 - [ ] Batch C, after my logins and access requests (see "Open questions"); it will make
       benchmark 2.0.0. RAISE-1k, scmi30-iitrpr and 9,600 Treasure images (12 generators) are on
       disk (2026-12-09/10); AIGI-26 waits for access.
+- [x] Wikimedia Commons phone photos (decided 2026-12-09): 1,500 camera JPEGs of 2023-26 phones on
+      disk, with author and license per file in `scripts/sources/` (2026-12-10). With scmi30-iitrpr
+      they make the `phone-photo` slice of benchmark 2.0.0.
 - [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
 - [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
@@ -116,6 +119,14 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   download is about twice the planned 13 GB (open question 6, approved).
 - Datasheets for RAISE-1k, scmi30-iitrpr and Treasure; their numbers are generated with the 2.0.0
   manifest.
+- Wikimedia Commons phone photos (`mpaid.data.commons`, `docs/datasets/commons-phone-photos.md`):
+  500 camera originals each from Apple, Google and Samsung phones of 2023-26, 7.46 GB, kept only
+  when the EXIF `Software` tag is the phone's firmware (about 3,100 edited files left out), the
+  license is CC0, CC BY or CC BY-SA, and no category suggests AI or people; at most 10 per
+  uploader. The list in `scripts/sources/` pins each file by SHA-1 and holds its attribution.
+  `scripts/ai_label_check.py` runs the `c2pa` and `unsigned_metadata` passes on every file: 8
+  declare an AI edit (4 iPhone XMP, 4 Pixel C2PA) and 10 photos of 200 megapixels cannot be read,
+  so 18 are left out of every split and 1,482 remain.
 
 ## Earlier session (2026-12-09, watermark)
 
@@ -478,7 +489,9 @@ Earlier the same day (Phase 1):
 
 1. Phase 5: the `reverse-SynthID` spectral detection pass, then the best pixel detectors and
    the first fusion. Each pass lands through the Mac's detection check.
-2. The `phone-photo` slice (batch C or Wikimedia Commons).
+2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
+   benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
+   `scripts/sources/commons-phone-photos-ai-labels.txt`.
 3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
    HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
    statistics, and record benchmark 2.0.0.
@@ -498,7 +511,8 @@ None.
    decided on 2026-12-09, yes (about 1,500 recent phone originals, a data checklist item after
    the watermark pass). The images stay under the data root and are never committed or published
    in the repository; the repository gets only the manifest, the download script, the datasheet
-   and per-file attribution (author and license, which CC BY and BY-SA require). Batch C, as of
+   and per-file attribution (author and license, which CC BY and BY-SA require). Downloaded on
+   2026-12-10: 1,500 photos (`docs/datasets/commons-phone-photos.md`). Batch C, as of
    2026-12-10: `hf auth login` done; the RAISE form filled in and RAISE-1k downloaded (1,000
    TIFFs); a Kaggle token in place (being replaced) and the 1,500 scmi30-iitrpr phone photos
    downloaded; Treasure access granted on 2026-12-10 and its 9,600 images downloaded (see

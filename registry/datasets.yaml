@@ -414,3 +414,27 @@ entries:
       (scripts/sources/scmi30-iitrpr.txt, seed 0) is 50 'Random' photos from each of the 30 phones,
       fetched one by one through the Kaggle API at version 2.
     datasheet: docs/datasets/scmi30-iitrpr.md
+
+  - id: commons-phone-photos
+    name: Wikimedia Commons phone photos (2023-26 phones)
+    url: https://commons.wikimedia.org/wiki/Category:Photographs_by_camera
+    version: selection of 2026-12-10 (scripts/sources/commons-phone-photos.txt, with each SHA-1)
+    license: CC0-1.0, CC-BY (2.0, 4.0) or CC-BY-SA (2.0-4.0), per file; attribution in the list
+    license_flags: [copyleft]
+    gating: none
+    size: 1,500 JPEG camera originals, 7.46 GB
+    sha256: {registry/checksums/commons-phone-photos.sha256: f6d451fb247e0e7644a23d5da30d24d6794520fdacb620bda1b04c577fd04023}
+    generators: []
+    real_sources: ["2023-26 phones: iPhone 15-17, Pixel 8-10, Galaxy S23-S26 and Z (camera JPEG)"]
+    contamination: []
+    notes: >-
+      Not an established dataset (CLAUDE.md rule 9), decided on 2026-12-09: 500 photos per brand
+      (Apple, Google, Samsung) from the "Taken with <phone>" categories, kept only when their EXIF
+      Software tag is the phone's firmware, their license is CC0, CC BY or CC BY-SA, they name an
+      author and no category suggests AI or people (mpaid.data.commons); at most 10 per uploader.
+      The images stay in the data root and are never redistributed; the repository keeps only the
+      list with author and license per file. Files whose metadata declares AI (8) or that cannot
+      be read (10 of 200 megapixels) are listed in
+      scripts/sources/commons-phone-photos-ai-labels.txt and left out; the face filter runs
+      before any split. Fetched through the API at most once a second.
+    datasheet: docs/datasets/commons-phone-photos.md

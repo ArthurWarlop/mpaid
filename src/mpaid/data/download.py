@@ -62,6 +62,7 @@ class RemoteFile:
     size: int | None = None
     sha256: str | None = None
     md5: str | None = None
+    sha1: str | None = None  # Wikimedia Commons publishes SHA-1 only
     plain_http: bool = False  # the server offers no HTTPS (RAISE); pin the SHA-256 on first fetch
 
     def __post_init__(self) -> None:
@@ -128,15 +129,21 @@ def get_text(url: str, *, opener: Opener = _default_opener, timeout: float = 60.
         return response.read().decode("utf-8", errors="replace")
 
 
-def _hash_file(path: Path, *, md5: bool) -> tuple[str, str | None]:
+def _hash_file(path: Path, *, md5: bool, sha1: bool = False) -> tuple[str, str | None, str | None]:
+    """SHA-256, plus MD5 and SHA-1 when asked (publishers' checksums, not used for security)."""
     sha = hashlib.sha256()
-    digest_md5 = hashlib.md5(usedforsecurity=False) if md5 else None
+    extra = {
+        name: hashlib.new(name, usedforsecurity=False)
+        for name, wanted in (("md5", md5), ("sha1", sha1))
+        if wanted
+    }
     with path.open("rb") as handle:
         while block := handle.read(CHUNK):
             sha.update(block)
-            if digest_md5 is not None:
-                digest_md5.update(block)
-    return sha.hexdigest(), None if digest_md5 is None else digest_md5.hexdigest()
+            for digest in extra.values():
+                digest.update(block)
+    found = {name: digest.hexdigest() for name, digest in extra.items()}
+    return sha.hexdigest(), found.get("md5"), found.get("sha1")
 
 
 def _verify(item: RemoteFile, path: Path) -> str:
@@ -144,13 +151,15 @@ def _verify(item: RemoteFile, path: Path) -> str:
     actual_size = path.stat().st_size
     if item.size is not None and actual_size != item.size:
         raise DownloadError(f"{item.path}: {actual_size} bytes, expected {item.size}")
-    sha, md5 = _hash_file(path, md5=item.md5 is not None)
+    sha, md5, sha1 = _hash_file(path, md5=item.md5 is not None, sha1=item.sha1 is not None)
     if item.sha256 is not None and sha != item.sha256.lower():
         raise DownloadError(
             f"{item.path}: SHA-256 {sha} does not match the published {item.sha256}"
         )
     if item.md5 is not None and md5 != item.md5.lower():
         raise DownloadError(f"{item.path}: MD5 {md5} does not match the published {item.md5}")
+    if item.sha1 is not None and sha1 != item.sha1.lower():
+        raise DownloadError(f"{item.path}: SHA-1 {sha1} does not match the published {item.sha1}")
     return sha
 
 
