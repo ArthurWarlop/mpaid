@@ -82,5 +82,7 @@ score that stands in for it; the report records how many there were and why.
 `$MPAID_DATA_ROOT/raw/<id>/`: `list`, `fetch <id> [--record]`, `select <id>`. Downloads resume, are
 checked against the publisher's checksum where one exists, and `--record` pins each dataset's
 `SHA256SUMS` in `registry/checksums/` and `registry/datasets.yaml`. Fixed file selections live in
-`sources/`. It only fetches what the plan lists; anything over ~20 GB needs my go-ahead first
+`sources/`. Batch C recipes need my logins: a Hugging Face token (`hf auth login`), a Kaggle API
+token (`~/.kaggle/access_token` or `$KAGGLE_API_TOKEN`) and, for RAISE-1k, the `RAISE_1k.csv` the
+RAISE form gives, saved into `raw/raise-1k/`. It only fetches what the plan lists; anything over ~20 GB needs my go-ahead first
 (`CLAUDE.md` rule 11). The library behind it is `mpaid.data.download`.

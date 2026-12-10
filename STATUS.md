@@ -66,7 +66,8 @@ Phase 2 steps:
 - [x] Batches A and B on disk, their SHA256SUMS pinned in `registry/checksums/` (approved
       2026-12-04, downloaded 2026-12-04/05).
 - [ ] Batch C, after my logins and access requests (see "Open questions"); it will make
-      benchmark 2.0.0.
+      benchmark 2.0.0. RAISE-1k, scmi30-iitrpr and 9,600 Treasure images (12 generators) are on
+      disk (2026-12-09/10); AIGI-26 waits for access.
 - [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
 - [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
@@ -78,7 +79,7 @@ Phase 2 steps:
       track; `make test` checks the committed result.
 - [x] Datasheets for the 15 downloaded datasets (`docs/datasets/<id>.md`); the numbers in them are
       generated (`scripts/datasheets.py`) and checked by `make test`. Batch C gets its datasheets
-      when it lands.
+      when it lands (RAISE-1k, scmi30-iitrpr and Treasure have theirs; numbers come with 2.0.0).
 - [x] Split statistics (`scripts/split_stats.py`, `docs/datasets/split-stats.md`), checked by
       `make test`.
 - [x] One image per group and stratum in each split (open question 7; benchmark 0.6.0).
@@ -102,7 +103,21 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-09)
+## Last session (2026-12-09/10)
+
+- Batch C, first part: download recipes for RAISE-1k (the 1,000 TIFFs listed in the form's
+  `RAISE_1k.csv`, over plain HTTP, since the server has no HTTPS) and scmi30-iitrpr (50 'Random'
+  photos from each of 30 phones, through the Kaggle API at version 2, with retries when it is
+  rate-limited). Both are on disk with their SHA256SUMS pinned. They join the benchmark with
+  batch C's other sets in benchmark 2.0.0.
+- Treasure access was granted on 2026-12-10: 800 PNGs from each of 12 generators (9,600 images,
+  25.6 GB, seed 0, `scripts/sources/treasure-2026.txt`) are on disk with their SHA256SUMS pinned.
+  Nano-Banana-Pro and Seedream 4.0 files are 3-5 times larger than the plan assumed, so the
+  download is about twice the planned 13 GB (open question 6, approved).
+- Datasheets for RAISE-1k, scmi30-iitrpr and Treasure; their numbers are generated with the 2.0.0
+  manifest.
+
+## Earlier session (2026-12-09, watermark)
 
 - Phase 5, step 2: the `dwt_dct_watermark` pass (issue #8). It decodes the public
   `invisible-watermark` dwtDct marks of SDXL, FLUX.1 (diffusers) and Stable Diffusion 1 and 2,
@@ -483,9 +498,11 @@ None.
    decided on 2026-12-09, yes (about 1,500 recent phone originals, a data checklist item after
    the watermark pass). The images stay under the data root and are never committed or published
    in the repository; the repository gets only the manifest, the download script, the datasheet
-   and per-file attribution (author and license, which CC BY and BY-SA require). Still open, for
-   batch C: `hf auth login`, access requests for Treasure and (after 2026-12-10) AIGI-26,
-   the RAISE form and a Kaggle token.
+   and per-file attribution (author and license, which CC BY and BY-SA require). Batch C, as of
+   2026-12-10: `hf auth login` done; the RAISE form filled in and RAISE-1k downloaded (1,000
+   TIFFs); a Kaggle token in place (being replaced) and the 1,500 scmi30-iitrpr phone photos
+   downloaded; Treasure access granted on 2026-12-10 and its 9,600 images downloaded (see
+   question 6). Still open: the AIGI-26 access request, possible after 2026-12-10.
 
 1. **Which track is primary?** Decided on 2026-12-07: robust gates merges and defines "best"; clean
    is the headline reference table (`docs/PLAN.md` decision log).
@@ -500,6 +517,11 @@ None.
    calibration models may be fitted on Deepfake-Eval-2024 and NTIRE 2026 data. Their images are
    still never redistributed, and their terms stay flagged in `registry/` and in reports
    (`docs/PLAN.md` decision log).
+
+6. **Treasure's Nano-Banana-Pro and Seedream 4.0.** Decided on 2026-12-10: 800 of each, like the
+   other 10 generators. Their files average 5.6 and 8.5 MB (the others 1.4-3.8 MB), so Treasure is
+   25.6 GB instead of the planned 13 GB, over the 20 GB that needs my approval (`CLAUDE.md`
+   rule 11).
 
 7. **One image per prompt and generator in each split?** Decided on 2026-12-08: yes. A split takes
    at most one image of a group per stratum; the rest goes to `reserve` (`docs/PLAN.md` decision

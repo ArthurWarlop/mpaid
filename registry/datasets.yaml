@@ -77,8 +77,9 @@ entries:
     gating: approval
     size: >-
       311.0 GB, 185,623 PNG in 37 generator folders (about 7-8 GB each; Nano-Banana-Pro 28 GB,
-      Seedream 4.0 42.7 GB, Imagen 4 19.1 GB)
-    sha256: {}
+      Seedream 4.0 42.7 GB, Imagen 4 19.1 GB); fetched 9,600 PNG (800 from each of 12 generators)
+      and 4 documentation files, about 25.6 GB
+    sha256: {registry/checksums/treasure-2026.sha256: c4b3ae80cfc06248a9513fecdb1764be471d1f3f5602af1bed1b03e2c1b72bfe}
     generators: [Nano Banana, Nano-Banana-Pro, gpt-image-1.5, sora-image, Midjourney V7,
       Midjourney V6.1, Seedream 4.0, Seedream 3.0, Qwen-Image, HunyuanImage-3.0, FLUX.2, Imagen 4,
       Kolors, Z-Image-Turbo, LongCat-Image, BAGEL-7B, BRIA 3.2, Lumina, Wan 2.2 and 2.5,
@@ -90,7 +91,11 @@ entries:
       Fakes only: the real folder is a placeholder. The generator is the folder name; images are
       single PNG files, so a per-generator sample can be fetched file by file. The other 27 folders
       of the 64-generator benchmark point upstream and are not released here. Access form asks for
-      country, affiliation, field and intended use.
+      country, affiliation, field and intended use; access granted on 2026-12-10. The selection
+      (scripts/sources/treasure-2026.txt, seed 0) is 800 PNGs from each of 12 generator folders.
+      Nano-Banana-Pro and Seedream 4.0 (5.6 and 8.5 MB a file) bring it to 25.6 GB instead of the
+      planned 13 GB, which I approved on 2026-12-10 (CLAUDE.md rule 11).
+    datasheet: docs/datasets/treasure-2026.md
 
   - id: aigi-26
     name: AIGI-26
@@ -203,13 +208,17 @@ entries:
     license_flags: [non-commercial, research-only, custom]
     gating: click-through
     size: 22.87 GB as TIFF (17.4 GB as NEF), 1,000 images
-    sha256: {}
+    sha256: {registry/checksums/raise-1k.sha256: 007af0ef501dd6c579ddb02a61bb90c681bede655adaee8cd5ee6b6ef3d7eca2}
     generators: []
     real_sources: ["Nikon DSLR camera originals, 2011-14"]
     contamination: [Community Forensics evaluation set uses RAISE reals]
     notes: >-
-      The download form asks for name, affiliation, e-mail and project, so I fill it in myself. A
+      The download form asks for name, affiliation, e-mail and project, so I fill it in myself; it
+      gives RAISE_1k.csv, which I save into raw/raise-1k/ (its rows hold photographers' names, so it
+      is not committed; its SHA-256 is in the pinned SHA256SUMS). The server offers no HTTPS, so the
+      TIFFs come over plain HTTP: the only such recipe, pinned by SHA-256 after the first fetch. A
       1.6 GB PNG copy hosted by GRIP-UNINA is not the authors' release and is not used.
+    datasheet: docs/datasets/raise-1k.md
 
   - id: genimage-sd14-test
     name: GenImage, SD v1.4 test subset (Arrow mirror)
@@ -394,11 +403,14 @@ entries:
     license: CC-BY-NC-ND-4.0
     license_flags: [non-commercial, custom]
     gating: click-through
-    size: 35.6 GB in total; planned 1,500 'Random' images (about 5 GB)
-    sha256: {}
+    size: 35.6 GB in total; fetched 1,500 'Random' images, 6.11 GB
+    sha256: {registry/checksums/scmi30-iitrpr.sha256: e81f89f858c0f653084379eccee064ee82d01c43dbf7b6288a81e90aea998cda}
     generators: []
     real_sources: ["2020-23 smartphones incl. iPhone 15, Poco F5, Moto G73 (camera JPEG)"]
     contamination: []
     notes: >-
       Recent phone photos (category g), objects and landscapes. ND: degraded copies stay local and
-      are never redistributed. Needs a Kaggle account and API token.
+      are never redistributed. Needs a Kaggle account and API token. The selection
+      (scripts/sources/scmi30-iitrpr.txt, seed 0) is 50 'Random' photos from each of the 30 phones,
+      fetched one by one through the Kaggle API at version 2.
+    datasheet: docs/datasets/scmi30-iitrpr.md

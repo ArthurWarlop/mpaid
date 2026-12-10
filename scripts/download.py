@@ -16,6 +16,7 @@ when the plan says they are approved (CLAUDE.md rule 11).
 from __future__ import annotations
 
 import argparse
+import csv
 import dataclasses
 import hashlib
 import html
@@ -74,6 +75,9 @@ HDRPLUS_BUCKET, HDRPLUS_PREFIX = "hdrplusdata", "20171106/results_20171023/"
 RICO_BUCKET, RICO_PREFIX = "crowdstf-rico-uiuc-4540", "rico_dataset_v0.1/"
 FIVEK = "https://data.csail.mit.edu/graphics/fivek/"
 DOMAINNET = "https://csr.bu.edu/ftp/visda/2019/multi-source/groundtruth/"
+RAISE_TIFF = "http://193.205.194.113/RAISE/TIFF/"  # the RAISE server has no HTTPS
+RAISE_CSV = "RAISE_1k.csv"  # from the RAISE download form, saved into raw/raise-1k/ by hand
+SCMI30, SCMI30_VERSION = "goyalpuneet/sci30iitrpr", 2
 HYPERSIM_LIST = (
     "https://raw.githubusercontent.com/apple/ml-hypersim/"
     "3463c5c4a75f3cbfc65ed31cfd6e87204b3a2254/contrib/99991/download.py"
@@ -154,32 +158,6 @@ def domainnet() -> list[dl.RemoteFile]:
     ]
 
 
-@dataclass(frozen=True)
-class Recipe:
-    batch: str
-    files: Callable[[], list[dl.RemoteFile]] | None  # None: zip members (Hypersim)
-    note: str
-
-
-RECIPES: dict[str, Recipe] = {
-    "ntire-2026-robust-aigi": Recipe("A", ntire, "val, val-hard, test-public"),
-    "openfake-core-v2": Recipe("A+B", openfake, "core/test, all 13 shards"),
-    "so-fake-ood-v3": Recipe("A", sofake, "3 of 46 shards and the manifests"),
-    "t2i-corebench-images": Recipe("A", t2i, "Nano-Banana-2 and Nano-Banana-Pro"),
-    "evalgen": Recipe("A", evalgen, "the zip"),
-    "synthbuster": Recipe("A", zenodo(10066460, {"synthbuster.zip"}), "the zip"),
-    "genimage-sd14-test": Recipe("A", genimage, "data/test/stable_diffusion_v_1_4"),
-    "hdrplus-final": Recipe("A", hdrplus, "2,000 final.jpg (scripts/sources)"),
-    "domainnet-art": Recipe("A", domainnet, "clipart and painting zips"),
-    "rico": Recipe("A", rico, "unique_uis.tar.gz and ui_details.csv"),
-    "hypersim": Recipe("A", None, "1,500 preview JPEGs by range read (scripts/sources)"),
-    "rvl-cdip-redact": Recipe("A", rvlcdip, "one test shard"),
-    "community-forensics-eval": Recipe("B", commfor, "11 commercial generators (scripts/sources)"),
-    "rrdataset": Recipe("B", zenodo(14963880, {"RRDataset_test.tar.gz"}), "the test archive"),
-    "mit-adobe-fivek": Recipe("B", fivek, "2,000 expert-C TIFFs without people (scripts/sources)"),
-}
-
-
 # --------------------------------------------------------------------------- hypersim
 
 
@@ -221,6 +199,129 @@ def fetch_hypersim(root: Path, workers: int) -> dict[str, str]:
     return done
 
 
+def raise1k() -> list[dl.RemoteFile]:
+    """The 1,000 TIFFs listed in the CSV that the RAISE form gives (it is not in the repository)."""
+    listing = dl.raw_dir("raise-1k") / RAISE_CSV
+    if not listing.is_file():
+        raise SystemExit(f"fill in the RAISE form and save {RAISE_CSV} as {listing}")
+    with listing.open(newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    files: list[dl.RemoteFile] = []
+    for row in rows:
+        name, url = row["File"], row["TIFF"]
+        if not re.fullmatch(r"r[0-9a-f]{8}t", name) or url != f"{RAISE_TIFF}{name}.TIF":
+            raise dl.DownloadError(f"{RAISE_CSV}: unexpected row {name!r} -> {url!r}")
+        files.append(dl.RemoteFile(url=url, path=f"TIFF/{name}.TIF", plain_http=True))
+    if len(files) != 1000:
+        raise dl.DownloadError(f"{RAISE_CSV}: {len(files)} rows, expected 1,000")
+    return files
+
+
+def scmi30_files() -> list[dl.RemoteFile]:
+    wanted = set(_selection("scmi30-iitrpr"))
+    files = [f for f in dl.kaggle_files(SCMI30, SCMI30_VERSION) if f.path in wanted]
+    if len(files) != len(wanted):
+        raise dl.DownloadError(f"expected {len(wanted)} files, the dataset lists {len(files)}")
+    return files
+
+
+def fetch_scmi30(root: Path, workers: int) -> dict[str, str]:
+    from concurrent.futures import ThreadPoolExecutor
+
+    items = scmi30_files()
+    print(f"  {len(items)} files, {sum(f.size or 0 for f in items) / 1e9:.2f} GB listed")
+    root.mkdir(parents=True, exist_ok=True)
+    sums = dl.Checksums(root)
+    done: dict[str, str] = {}
+
+    def one(item: dl.RemoteFile) -> None:
+        sha = sums.known(item.path)
+        if sha is None:
+            sha = dl.fetch_kaggle(item, root)
+            sums.add(item.path, sha)
+        done[item.path] = sha
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        for i, future in enumerate([pool.submit(one, item) for item in items], 1):
+            future.result()
+            if i % 100 == 0 or i == len(items):
+                print(f"  scmi30-iitrpr: {i}/{len(items)} files verified")
+    return done
+
+
+TREASURE, TREASURE_REV = "ThreeLiu/Treasure", "99a2cc53b314c72791b4dbb3eda2903630d16539"
+# Images per generator folder of fake/. Nano-Banana-Pro and Seedream 4.0 (5.6 and 8.5 MB a file)
+# bring the dataset to 25.6 GB, which I approved on 2026-12-10 (CLAUDE.md rule 11). Every folder
+# is shuffled whatever its count, so a larger count only extends the list.
+TREASURE_TAKE: dict[str, int] = {
+    "FLUX.2": 800,
+    "HunyuanImage-3.0": 800,
+    "Imagen4": 800,
+    "LongCat-Image": 800,
+    "Midjourney V7": 800,
+    "Nano Banana": 800,
+    "Nano-Banana-Pro": 800,
+    "Qwen-Image": 800,
+    "Z-Image-Turbo": 800,
+    "doubao-seedream-4.0": 800,
+    "gpt-image-1.5": 800,
+    "sora-image": 800,
+}
+TREASURE_DOCS = ("LICENSE", "README.md", "metadata.csv", "dataset_index.json")
+
+
+def treasure() -> list[dl.RemoteFile]:
+    wanted = set(_selection("treasure-2026"))
+    files = [
+        f
+        for name, take in TREASURE_TAKE.items()
+        if take
+        for f in dl.hf_files(TREASURE, TREASURE_REV, f"fake/{name}")
+        if f.path in wanted
+    ]
+    if len(files) != len(wanted):
+        raise dl.DownloadError(f"expected {len(wanted)} files, the repository lists {len(files)}")
+    docs = [f for f in dl.hf_files(TREASURE, TREASURE_REV) if f.path in TREASURE_DOCS]
+    return files + docs
+
+
+@dataclass(frozen=True)
+class Recipe:
+    batch: str
+    files: Callable[[], list[dl.RemoteFile]] | None  # None: the recipe has its own fetcher
+    note: str
+    fetcher: Callable[[Path, int], dict[str, str]] | None = None
+    local: tuple[str, ...] = ()  # files placed in the raw directory by hand, checksummed too
+
+
+RECIPES: dict[str, Recipe] = {
+    "ntire-2026-robust-aigi": Recipe("A", ntire, "val, val-hard, test-public"),
+    "openfake-core-v2": Recipe("A+B", openfake, "core/test, all 13 shards"),
+    "so-fake-ood-v3": Recipe("A", sofake, "3 of 46 shards and the manifests"),
+    "t2i-corebench-images": Recipe("A", t2i, "Nano-Banana-2 and Nano-Banana-Pro"),
+    "evalgen": Recipe("A", evalgen, "the zip"),
+    "synthbuster": Recipe("A", zenodo(10066460, {"synthbuster.zip"}), "the zip"),
+    "genimage-sd14-test": Recipe("A", genimage, "data/test/stable_diffusion_v_1_4"),
+    "hdrplus-final": Recipe("A", hdrplus, "2,000 final.jpg (scripts/sources)"),
+    "domainnet-art": Recipe("A", domainnet, "clipart and painting zips"),
+    "rico": Recipe("A", rico, "unique_uis.tar.gz and ui_details.csv"),
+    "hypersim": Recipe(
+        "A", None, "1,500 preview JPEGs by range read (scripts/sources)", fetcher=fetch_hypersim
+    ),
+    "rvl-cdip-redact": Recipe("A", rvlcdip, "one test shard"),
+    "community-forensics-eval": Recipe("B", commfor, "11 commercial generators (scripts/sources)"),
+    "rrdataset": Recipe("B", zenodo(14963880, {"RRDataset_test.tar.gz"}), "the test archive"),
+    "mit-adobe-fivek": Recipe("B", fivek, "2,000 expert-C TIFFs without people (scripts/sources)"),
+    "raise-1k": Recipe(
+        "B+C", raise1k, "1,000 TIFFs from the form's RAISE_1k.csv (plain HTTP)", local=(RAISE_CSV,)
+    ),
+    "treasure-2026": Recipe("C", treasure, "800 PNGs from each of 12 generators (scripts/sources)"),
+    "scmi30-iitrpr": Recipe(
+        "C", None, "1,500 'Random' photos, 50 per phone (scripts/sources)", fetcher=fetch_scmi30
+    ),
+}
+
+
 # --------------------------------------------------------------------------- selections
 
 
@@ -254,6 +355,22 @@ def select(dataset_id: str) -> list[str]:
             take = rng.sample(names, min(10, len(names), 1500 - len(chosen)))
             chosen += [f"{zip_name}:{n}" for n in sorted(take)]
             print(f"  {zip_name}: {len(take)} of {len(names)} ({len(chosen)} total)")
+        return sorted(chosen)
+    if dataset_id == "scmi30-iitrpr":
+        by_phone: dict[str, list[str]] = {}
+        for f in dl.kaggle_files(SCMI30, SCMI30_VERSION):
+            parts = f.path.split("/")
+            if len(parts) == 4 and parts[1] == "Random" and parts[3].lower().endswith(".jpg"):
+                by_phone.setdefault(parts[2], []).append(f.path)
+        chosen = [p for phone in sorted(by_phone) for p in rng.sample(sorted(by_phone[phone]), 50)]
+        return sorted(chosen)  # 30 phones x 50 'Random' photos
+    if dataset_id == "treasure-2026":
+        chosen = []
+        for name in sorted(TREASURE_TAKE):
+            folder = f"fake/{name}"
+            pngs = sorted(f.path for f in dl.hf_files(TREASURE, TREASURE_REV, folder))
+            rng.shuffle(pngs)  # shuffled even when its count is 0, to keep the others fixed
+            chosen += pngs[: TREASURE_TAKE[name]]
         return sorted(chosen)
     raise SystemExit(f"no selection rule for {dataset_id}")
 
@@ -314,13 +431,20 @@ def main(argv: list[str] | None = None) -> int:
         recipe = RECIPES[dataset_id]
         root = dl.raw_dir(dataset_id)
         print(f"{dataset_id} -> {root}")
-        if recipe.files is None:
-            sums = fetch_hypersim(root, args.workers)
+        if recipe.fetcher is not None:
+            sums = recipe.fetcher(root, args.workers)
+        elif recipe.files is None:
+            raise SystemExit(f"{dataset_id}: the recipe has no files")
         else:
             items = recipe.files()
             total = sum(f.size or 0 for f in items)
             print(f"  {len(items)} files, {total / 1e9:.2f} GB listed")
             sums = dl.fetch_all(items, root, workers=args.workers)
+        checksums = dl.Checksums(root)
+        for rel in recipe.local:
+            sha = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+            checksums.add(rel, sha)
+            sums[rel] = sha
         sums_file = dl.Checksums(root).write_sums(sums)
         print(f"  wrote {sums_file}")
         if args.record:

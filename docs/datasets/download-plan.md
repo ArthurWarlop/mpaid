@@ -86,6 +86,12 @@ approved on 2026-12-04.
 | `raise-1k` | Fill in the RAISE form (name, affiliation, e-mail, project) | the 1,000 TIFFs, the real half of Synthbuster | 22.9 GB (over 20 GB: also a batch B item) |
 | `scmi30-iitrpr` | A Kaggle API token | 1,500 "Random" phone photos | about 5 GB |
 
+Status on 2026-12-10: `hf auth login` is done. RAISE-1k (22.9 GB) and scmi30-iitrpr (1,500 photos,
+6.1 GB) are on disk. Treasure access was granted on 2026-12-10: its Nano-Banana-Pro and Seedream 4.0
+files average 5.6 and 8.5 MB, so the 12 generators above are 25.6 GB, not 13 GB; I approved that on
+2026-12-10 (`CLAUDE.md` rule 11), and the 9,600 PNGs are on disk. AIGI-26 waits for its access
+request, possible after 2026-12-10.
+
 Optional: Chameleon (AIDE) is available only by e-mail to its authors ("academic research only").
 It is a common benchmark, so it would make MPAID's numbers comparable with published ones. The
 Google Drive copy posted in an issue is not endorsed by the authors and is not used.
