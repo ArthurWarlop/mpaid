@@ -21,6 +21,96 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-10: CuRe (PE-Core L/14 + LoRA) on `val` (issue #10)
+
+- **Hypothesis:** CuRe, a LoRA and a 128-dimensional subspace head on Meta's Perception Encoder
+  (PE-Core L/14, 336 px), trained on GenImage SD v1.4 and its blends, carries over to MPAID's
+  2025-26 generators far better than the two baselines (about 5% macro TPR on the robust track),
+  unseen families included: its paper reports strong cross-generator results, and its backbone is
+  a contrastive vision-language encoder (DDA uses DINOv2 at the same L/14 size, Community
+  Forensics a ViT-S).
+- **Technique / issue:** [#10](https://github.com/ArthurWarlop/mpaid/issues/10), checklist rank 4
+  (PLAN Phase 5, step 4); PR: the CuRe pass. CuRe, "Learning Continuous Source Responses For
+  Generalizable AI-Generated Image Detection" (arXiv 2609.14316),
+  <https://github.com/manic-cui/CuRe> (Apache-2.0).
+- **Config:**
+  - Pass `cure` v1, fp32 on MPS (variant `mps-fp32`), median 139 ms per image. It is a local
+    port of the model, with the LoRA merged into the q and v rows of each block's fused
+    projection (scale 2.0). No code is fetched. Upstream's model and preprocessing code at commit
+    `5d87c92` is vendored unchanged in `third_party/cure/`, for the equivalence test only.
+  - Weights:
+    - the adapter `cure_adapter.pt` from `mannicui0/CuRe` at revision `4a60341`, 25.7 MB;
+    - Meta's `PE-Core-L14-336.pt` from `facebook/PE-Core-L14-336` at revision `bafb0f7`, 2.68 GB.
+
+    Both are pickles, pinned by SHA-256 and loaded with `weights_only=True`. Only the vision
+    tower is used.
+  - Preprocessing as upstream's test transform, reproduced without albumentations:
+    1. a PNG is first re-encoded as JPEG q96;
+    2. the short side is resized to 390 (bicubic), then the image is centre-cropped and resized
+       to 336;
+    3. the image is JPEG-encoded at q70 and decoded;
+    4. pixels are normalized to [-1, 1].
+
+    On 300 `calib` images the port's input matches albumentations 2.0.8 within 6e-8. On 40
+    `calib` images with the real weights, P(AI) matches upstream's model within 3.3e-5 on CPU and
+    7.1e-5 on MPS. A slow unit test checks the full-size port against the vendored model on
+    random weights.
+  - Score: the softmax probability of the fake class. It abstains below 32 px on the short side
+    (no `val` image).
+  - Contamination: CuRe was trained on GenImage SD v1.4 (`genimage-sd14-test`), so that dataset
+    is excluded from every `val` number below. Its real class is ImageNet, flagged in
+    `registry/models.yaml`. To compare like with like, I re-scored DDA and Community Forensics
+    from the score cache on the same images (same exclusion). Their committed reports are
+    unchanged.
+  - Benchmark 1.0.0, `val`, all three tracks; no fusion; no design choice made on `val`.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track; macro TPR over the 20,365 main-pool images of the robust and
+  clean tracks and the 21,096 original files of the metadata track; ROC-AUC over 20,506 and
+  21,237):
+
+  | Metric | Track | CuRe [95% CI] | DDA [95% CI] | Community Forensics [95% CI] |
+  |---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | **48.5 [46.7, 50.4]** | 4.9 [4.0, 5.7] | 4.9 [4.0, 5.7] |
+  | Macro TPR, unseen families, % | robust | 39.7 [37.5, 42.1] | 2.3 [1.5, 3.2] | 1.6 [1.1, 2.2] |
+  | ROC-AUC | robust | 0.835 [0.829, 0.841] | 0.601 [0.593, 0.609] | 0.556 [0.547, 0.564] |
+  | **Macro TPR at 1% FPR**, % | clean | **60.6 [58.3, 62.3]** | 8.9 [7.9, 10.3] | 22.3 [20.5, 24.4] |
+  | Macro TPR, unseen families, % | clean | 49.5 [46.4, 52.2] | 4.3 [3.4, 5.7] | 8.1 [6.7, 9.7] |
+  | ROC-AUC | clean | 0.863 [0.857, 0.869] | 0.653 [0.645, 0.662] | 0.725 [0.717, 0.733] |
+  | **Macro TPR at 1% FPR**, % | metadata | 63.7 [59.9, 66.1] | 61.9 [58.9, 63.9] | **73.0 [71.2, 74.5]** |
+  | Macro TPR, unseen families, % | metadata | 53.6 [48.9, 56.6] | 50.0 [46.7, 52.4] | 53.7 [50.7, 56.3] |
+  | ROC-AUC | metadata | 0.929 [0.925, 0.933] | 0.923 [0.919, 0.927] | 0.954 [0.951, 0.957] |
+
+  More CuRe numbers (full tables in `results/eval/cure/`):
+  - Robust track:
+    - seen families 54.8% [52.7, 56.9]; macro TPR at 0.1% FPR 28.1% [20.6, 35.8];
+    - ECE 0.293 [0.287, 0.298]: the threshold at 1% FPR is 0.43, so many fakes score below 0.5;
+    - weakest families: Nano Banana 20.8% (n = 1,310), Ideogram 25.8%, Z-Image 28.4%, Recraft
+      31.1% and FLUX 32.2%;
+    - strongest families: OmniGen 88.6% and Nova 81.9% (n = 105 each), and Stable Diffusion
+      70.1% (n = 732, partly in its training family).
+  - Real images:
+    - FPR is higher on DOCCI, the unseen real source: 1.3% robust, 1.8% clean and 2.0% metadata,
+      against 0.1-0.7% on ImageNet and LAION;
+    - hard negatives stay at or below 3.0% FPR (human art, robust track).
+  - Degradations (robust track) cost little: TPR 34.6% (sharpen) to 49.0% (last JPEG q80-95).
+  - Reference sets, ROC-AUC on the robust track: NTIRE 2026 0.757 and RRDataset 0.836.
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters
+  as a baseline (checked by the Mac's detection job). Merged.
+- **Lesson:**
+  - The first downloaded detector that works on this benchmark once metadata and format are
+    stripped: about ten times the baselines on the robust track, with intervals far apart. Six
+    times on unseen families.
+  - On the original files it is below Community Forensics (63.7% against 73.0%). There the
+    baselines also profit from format shortcuts, which CuRe's JPEG re-encoding of every input
+    removes by design. Its metadata-track threshold (0.986) shows that real originals score high.
+  - Its calibration is poor (ECE 0.25-0.29 on the stripped tracks), and its errors fall on the
+    newest closed generators (Nano Banana, Ideogram, Recraft, FLUX). So it is a strong input for
+    the fusion, which calibrates on `calib`, not a detector to threshold at 0.5.
+  - Next: a second pixel detector from the backlog (B-Free, rank 9, or Smaug, rank 10) and the
+    first fusion.
+
+---
+
 ### 2026-12-10: reverse-SynthID v4 spectral detection (issue #79)
 
 - **Hypothesis:** Gemini's SynthID leaves carriers at fixed, resolution-dependent FFT bins with a
