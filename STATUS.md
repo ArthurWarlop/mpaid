@@ -12,7 +12,9 @@ _Last updated: 2026-12-10_
 - [x] `reverse-SynthID` spectral detection pass (issue #79): built, measured and **rejected**
       (2026-12-10). No SynthID signal at the codebook's carriers on Gemini images; the code stays
       on `pass/reverse-synthid` (#80, closed).
-- [ ] The best one or two downloaded pixel detectors as passes.
+- [ ] The best one or two downloaded pixel detectors as passes. First: CuRe (issue #10, pass
+      `cure`, 2026-12-10), 48.5% macro TPR at 1% FPR on the robust track, about ten times the
+      baselines. A second one (B-Free or Smaug) is next.
 - [ ] First fusion with abstention handling, the quorum rule and calibration.
 - [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
@@ -108,7 +110,26 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-10, reverse-SynthID)
+## Last session (2026-12-10, CuRe)
+
+- Phase 5, step 4 (first detector): the `cure` pass (issue #10). It is a local port of CuRe: Meta's
+  PE-Core L/14 at 336 px with CuRe's LoRA merged into the q and v projections, plus its
+  128-dimensional subspace head. Upstream's test preprocessing (PNG to JPEG q96, resize, crop,
+  JPEG q70) is reproduced without albumentations. Upstream's code is vendored unchanged in
+  `third_party/cure/` for the equivalence test. Its P(AI) matches upstream within 7e-5 on MPS;
+  139 ms per image.
+- On `val`, with GenImage SD v1.4 excluded (CuRe's training set), macro TPR at 1% FPR:
+  - robust track: 48.5% [46.7, 50.4], against 4.9% for DDA and Community Forensics on the same
+    images;
+  - clean track: 60.6%;
+  - metadata track: 63.7%, below Community Forensics' 73.0%.
+
+  Its calibration is poor (ECE 0.25-0.29), and its weakest families are Nano Banana, Ideogram,
+  Recraft and FLUX. It enters ungated as a new baseline. Details in `EXPERIMENTS.md`.
+- The README leaderboard's track header quotes the top row's image count, which is now CuRe's
+  (genimage excluded). A harness PR should state the count per row or for the full pool.
+
+## Earlier session (2026-12-10, reverse-SynthID)
 
 - Phase 5, step 3: the `reverse_synthid` pass (issue #79, PR #80 closed). It calls
   reverse-SynthID's `detect_from_v4_codebook` with the v4 codebook. Both are fetched at install
@@ -499,8 +520,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: the best one or two pixel detectors as passes, then the first fusion. Each pass
-   lands through the Mac's detection check.
+1. Phase 5: a second pixel detector (B-Free, rank 9, or Smaug, rank 10) as a pass, then the
+   first fusion, with CuRe as its strongest input. Each pass lands through the Mac's detection
+   check.
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.

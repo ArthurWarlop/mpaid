@@ -18,6 +18,7 @@ from mpaid.weights import WeightFile
 PASSES: Final[Mapping[str, str]] = {
     "c2pa": "mpaid.passes.c2pa_manifest:C2PA",
     "community_forensics": "mpaid.passes.community_forensics:CommunityForensics",
+    "cure": "mpaid.passes.cure:CuRe",
     "dda": "mpaid.passes.dda:DDA",
     "dwt_dct_watermark": "mpaid.passes.dwt_dct_watermark:DwtDctWatermark",
     "unsigned_metadata": "mpaid.passes.unsigned_metadata:UnsignedMetadata",
@@ -27,6 +28,7 @@ PASSES: Final[Mapping[str, str]] = {
 DEFAULT: Final[tuple[str, ...]] = (
     "c2pa",
     "community_forensics",
+    "cure",
     "dda",
     "dwt_dct_watermark",
     "unsigned_metadata",

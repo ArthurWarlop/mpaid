@@ -33,20 +33,22 @@ confident they are.
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-**Robust track (primary)**: benchmark 1.0.0, `val`, 21,496 images in 18,533 groups, 24 families.
+**Robust track (primary)**: benchmark 1.0.0, `val`, 20,506 images in 17,543 groups, 24 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
+| [cure](results/eval/cure/val-robust.md) (excl. genimage-sd14-test) | **48.5 [46.7, 50.4]** | 54.8 [52.7, 56.9] | 39.7 [37.5, 42.1] | 28.1 [20.6, 35.8] | 0.835 [0.829, 0.841] | 0.714 [0.704, 0.722] | 0.293 [0.287, 0.298] | Apache-2.0 |
 | [community_forensics](results/eval/community_forensics/val-robust.md) | **5.0 [4.1, 5.8]** | 7.5 [6.1, 8.6] | 1.6 [1.1, 2.2] | 2.2 [1.4, 2.7] | 0.563 [0.555, 0.571] | 0.513 [0.510, 0.515] | 0.482 [0.476, 0.488] | MIT |
 | [dda](results/eval/dda/val-robust.md) | **4.9 [4.0, 5.7]** | 6.7 [5.5, 7.7] | 2.4 [1.6, 3.3] | 1.3 [0.6, 1.8] | 0.606 [0.598, 0.614] | 0.520 [0.516, 0.524] | 0.140 [0.134, 0.147] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT OR Apache-2.0 |
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | Apache-2.0 |
 
-**Clean-normalized track**: benchmark 1.0.0, `val`, 21,496 images in 18,533 groups, 24 families.
+**Clean-normalized track**: benchmark 1.0.0, `val`, 20,506 images in 17,543 groups, 24 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
+| [cure](results/eval/cure/val-clean.md) (excl. genimage-sd14-test) | **60.6 [58.3, 62.3]** | 68.6 [66.4, 70.2] | 49.5 [46.4, 52.2] | 35.0 [21.6, 40.7] | 0.863 [0.857, 0.869] | 0.761 [0.748, 0.770] | 0.249 [0.244, 0.255] | Apache-2.0 |
 | [community_forensics](results/eval/community_forensics/val-clean.md) | **22.4 [20.7, 24.5]** | 32.7 [30.3, 35.4] | 8.0 [6.7, 9.6] | 10.8 [8.7, 12.3] | 0.734 [0.727, 0.742] | 0.578 [0.572, 0.585] | 0.382 [0.377, 0.387] | MIT |
 | [dda](results/eval/dda/val-clean.md) | **8.9 [7.8, 10.5]** | 11.8 [10.6, 14.0] | 4.7 [3.5, 5.9] | 2.6 [1.6, 3.5] | 0.664 [0.656, 0.673] | 0.538 [0.533, 0.545] | 0.208 [0.203, 0.214] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT OR Apache-2.0 |
@@ -58,6 +60,7 @@ confident they are.
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
 | [community_forensics](results/eval/community_forensics/val-metadata.md) | **73.3 [71.7, 74.7]** | 86.0 [84.7, 87.1] | 54.1 [51.7, 56.8] | 54.8 [50.7, 58.3] | 0.957 [0.954, 0.960] | 0.827 [0.818, 0.837] | 0.220 [0.216, 0.225] | MIT |
+| [cure](results/eval/cure/val-metadata.md) (excl. genimage-sd14-test) | **63.7 [59.9, 66.1]** | 70.4 [67.0, 72.8] | 53.6 [48.9, 56.6] | 26.0 [15.0, 34.6] | 0.929 [0.925, 0.933] | 0.779 [0.761, 0.791] | 0.134 [0.129, 0.139] | Apache-2.0 |
 | [dda](results/eval/dda/val-metadata.md) | **62.5 [59.6, 64.5]** | 70.2 [67.6, 72.4] | 50.8 [47.4, 53.0] | 41.6 [38.1, 45.3] | 0.928 [0.924, 0.932] | 0.792 [0.778, 0.802] | 0.042 [0.038, 0.046] | Apache-2.0 |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-metadata.md) | **11.9 [11.4, 12.4]** | 11.2 [10.6, 11.8] | 12.8 [12.1, 13.6] | 11.9 [11.4, 12.4] | 0.557 [0.554, 0.561] | 0.557 [0.554, 0.561] | 0.032 [0.024, 0.038] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-metadata.md) | **5.7 [5.4, 6.1]** | 3.8 [3.4, 4.1] | 8.6 [8.0, 9.3] | 5.7 [5.4, 6.1] | 0.547 [0.544, 0.549] | 0.547 [0.544, 0.549] | 0.026 [0.018, 0.032] | MIT OR Apache-2.0 |

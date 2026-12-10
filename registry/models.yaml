@@ -63,6 +63,44 @@ entries:
       real-image pipeline (LAION reals), and OpenFake's ImageNet reals may overlap its ImageNet
       reals. Checked 2026-12-08: the pass reproduces the five scores of the upstream notebook
       (eval_using_huggingface.ipynb) to four decimals on CPU and MPS.
+  - id: cure-adapter-pe-core-l14
+    name: CuRe adapter (LoRA, source-response subspace and head) for PE-Core L/14 336 px
+    url: https://huggingface.co/mannicui0/CuRe
+    version: 4a6034187ef3fa643fc179eb894dc82a62710f4a
+    license: Apache-2.0
+    gating: none
+    size: 25.7 MB
+    sha256: {cure_adapter.pt: 17cabb334563c15abc8827db87dc272a4aef10f4279025faee1ef8d32c444ae1}
+    format: pickle
+    family: vfm
+    trained_on: [genimage-sd14-test (GenImage SD v1.4 train subset; ImageNet reals), blends of its
+      real and generated images]
+    backbone: PE-Core L/14 at 336 px (pe-core-l14-336), frozen, rank-64 LoRA on q and v
+    paper: cure-2026
+    repo: gh-manic-cui-cure
+    notes: >-
+      Pass cure (checklist rank 4, issue #10), with pe-core-l14-336. The file is
+      weights/cure_adapter.pt of the HF repo, identical to the GitHub copy and its published
+      .sha256. Contamination: trained on GenImage SD v1.4's train subset; the benchmark holds its
+      test subset (different images, same generator and ImageNet reals), so genimage-sd14-test is
+      excluded from its reports. Flagged, not excluded: ImageNet reals elsewhere in the benchmark.
+  - id: pe-core-l14-336
+    name: Perception Encoder PE-Core L/14, 336 px (visual tower used)
+    url: https://huggingface.co/facebook/PE-Core-L14-336
+    version: bafb0f76541d399057e980a25947f67acec76575
+    license: Apache-2.0
+    gating: none
+    size: 2.68 GB
+    sha256: {PE-Core-L14-336.pt: 0cdab5b338cbaa1e7a5dcd1b2fb4c9f4d5df1abd289564658edbab64a650e7e8}
+    format: pickle
+    family: vfm
+    trained_on: [Meta's PE pretraining image-text and video data (MetaCLIP-style web crawl; not
+      released)]
+    backbone: ViT-L/14 with 2D RoPE, 336 px
+    notes: >-
+      Frozen backbone of the cure pass (with cure-adapter-pe-core-l14). Only the visual.* weights
+      are loaded; the text tower and visual.proj are dropped. Web-scale pretraining: overlap with
+      the benchmark's LAION or web reals cannot be ruled out; flagged, not excluded.
   - id: dda-dinov2-vitl14
     name: DDA (Dual Data Alignment), DINOv2 ViT-L/14 with LoRA
     url: https://huggingface.co/Junwei-Xi/Dual-Data-Alignment

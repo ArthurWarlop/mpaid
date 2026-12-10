@@ -701,9 +701,12 @@ entries:
     url: https://github.com/manic-cui/CuRe
     commit: 5d87c92e7c2f5997f0f528a6971c23fbf59a95ee
     license: Apache-2.0
-    usage: reference
+    usage: vendored
     paper: cure-2026
     notes: >-
+      cure/backbone.py, model.py, preprocess.py and __init__.py vendored unchanged in
+      third_party/cure (with LICENSE, NOTICE and VENDORED.md) as the reference for the cure pass
+      (issue #10), which re-implements them with the LoRA merged and without albumentations.
       Checked 2026-12-04; last commit 2026-10-20. Inference code: yes (infer.py; CUDA fp16
       autocast by default, CPU fp32 supported, no mps path). Adapter weights/cure_adapter.pt,
       pickle, 25,728,649 bytes, with a .sha256 file; mirrored on HF mannicui0/CuRe (revision
