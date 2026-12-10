@@ -21,6 +21,83 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-10: reverse-SynthID v4 spectral detection (issue #79)
+
+- **Hypothesis:** Gemini's SynthID leaves carriers at fixed, resolution-dependent FFT bins with a
+  fixed phase. reverse-SynthID's v4 codebook holds those bins and phases for Nano Banana 2
+  (`gemini-3.1-flash-image-preview`) and Nano Banana Pro at 7 resolutions each. Its detector
+  should identify unedited Gemini images at those sizes, the only offline signal for them once
+  metadata is stripped. The clean and robust tracks resize, so it should gain only on the metadata
+  track.
+- **Technique / issue:** [#79](https://github.com/ArthurWarlop/mpaid/issues/79), checklist rank 29
+  (PLAN Phase 5, step 3); PR [#80](https://github.com/ArthurWarlop/mpaid/pull/80), closed without
+  merging. reverse-SynthID by Alosh Denny, <https://github.com/aloshdenny/reverse-SynthID>
+  (reverse-SynthID Research License v1.0: non-commercial, attribution required).
+- **Config:**
+  - Pass `reverse_synthid` v1 (branch `pass/reverse-synthid`, commit `e26dccf`; CPU, about 0.3 s
+    per image). It calls upstream's `RobustSynthIDExtractor.detect_from_v4_codebook`: the top 128
+    carrier bins per channel by consensus, a weighted phase match, and upstream's sigmoid, with a
+    match above 0.5 confidence (phase match above 0.52).
+  - It uses `robust_extractor.py` and `spectral_codebook_v4.npz` at commit `b110836`, fetched at
+    install time and pinned by SHA-256. No removal code and no pickles: the codebook is read with
+    `allow_pickle=False`, and the full spectrum is rebuilt by conjugate symmetry, which is tested
+    against `np.fft.fft2`.
+  - It scores every model's profile at the image's exact size and keeps the best. It abstains on
+    any other size, and on no match.
+  - Benchmark 1.0.0. The design checks used only `reserve` and `calib`; `val` was scored once,
+    after the decision.
+- **Results:**
+  - Design check: share of images with a match (confidence above 0.5), 95% Wilson intervals.
+
+    | Split | Images | n | Match rate [95% CI] |
+    |---|---|---:|---|
+    | `reserve` | T2I-CoReBench Nano Banana 2, 1024 x 1024 | 100 | 44.0% [34.7, 53.8] |
+    | `reserve` | T2I-CoReBench Nano Banana Pro, 1024 x 1024 | 100 | 45.0% [35.6, 54.8] |
+    | `calib` | Imagen 3 and 4 at a profiled size | 263 | 32.7% [27.3, 38.6] |
+    | `calib` | other generators at a profiled size (DALL-E, FLUX.2, Ideogram, ...) | 600 | 35.8% [32.1, 39.7] |
+    | `calib` | real photos, centre crop to 1024 x 1024 (PNG) | 222 | 33.8% [27.9, 40.2] |
+
+    The phase-match distributions overlap almost entirely: median 0.517 on Gemini images, 0.512 to
+    0.513 on the others. Real photos match about as often as Gemini images.
+  - Carrier check (`reserve` and `calib`, 1024 x 1024, green channel, top 128 bins): averaging
+    `exp(i (image phase - codebook phase))` over 100 images gives a mean resultant length of
+    0.092 to 0.103 on Nano Banana 2 and Pro images, the same as on other fakes (0.083 to 0.097)
+    and as chance (0.100). No bin is above 0.5. In these images the carriers are not at the phase
+    the codebook records.
+  - `val`, abstentions as 0.5, 95% intervals from 1,000 group resamples:
+
+    | Metric | Track | Slice | n | Value [95% CI] |
+    |---|---|---|---:|---|
+    | Macro TPR at 1% FPR | metadata | all | 22,114 | 15.3% [14.4, 16.2] |
+    | TPR | metadata | nano-banana | 1,310 | 36.2% [33.8, 39.0] |
+    | TPR | metadata | dall-e | 726 | 32.8% [29.2, 36.1] |
+    | TPR | metadata | imagen | 142 | 30.3% [22.4, 38.5] |
+    | FPR | metadata | seen and unseen real | 11,129 | 0.0% [0.0, 0.1] |
+    | ROC-AUC | metadata | main pool | 22,255 | 0.573 [0.569, 0.577] |
+    | Macro TPR at 1% FPR | clean | all | 31,698 | 0.0% [0.0, 0.0] |
+    | Macro TPR at 1% FPR | robust | all | 31,726 | 0.0% [0.0, 0.0] |
+
+    The metadata-track TPR is a size shortcut. The pass scores only images at a profiled size, and
+    almost no real photo in `val` is 1024 x 1024 while many fakes are. A match is about as likely
+    on DALL-E (32.8%) as on Nano Banana (36.2%). The clean and robust tracks resize every image
+    off the profiled sizes, so the pass abstains on all of them.
+- **Gate:** **rejected**, before the gate: the score does not measure SynthID. A real photo
+  cropped to a profiled size matches as often as a Gemini image (33.8% against 44-45%). Its `val`
+  number would reward image size, which the clean track exists to remove. Closed without merging;
+  the code stays on `pass/reverse-synthid`.
+- **Lesson:** a published codebook with no false-positive rate on real images needs a real-image
+  check at the exact sizes it profiles, here a centre crop of large real photos. That check
+  decided this result before `val`. I could not tell why the carriers are absent:
+  - T2I-CoReBench's PNGs may not be the API's original files.
+  - The v4 codebook may not transfer from solid-colour outputs to images with content.
+  - Google may have changed the watermark after the codebook was built.
+
+  A Gemini image known to be original would separate these, but rule 7 forbids generating one
+  through the API for this purpose. I'll revisit only if reverse-SynthID publishes a
+  false-positive rate on real photos, or a newer codebook.
+
+---
+
 ### 2026-12-09: Public DWT-DCT watermarks on `val` (issue #8)
 
 - **Hypothesis:** the public `invisible-watermark` dwtDct marks that diffusers writes by default
