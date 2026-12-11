@@ -38,6 +38,7 @@ confident they are.
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
 | [cure](results/eval/cure/val-robust.md) (excl. genimage-sd14-test) | **48.5 [46.7, 50.4]** | 54.8 [52.7, 56.9] | 39.7 [37.5, 42.1] | 28.1 [20.6, 35.8] | 0.835 [0.829, 0.841] | 0.714 [0.704, 0.722] | 0.293 [0.287, 0.298] | Apache-2.0 |
+| [bfree](results/eval/bfree/val-robust.md) | **6.8 [6.0, 7.6]** | 9.6 [8.4, 10.9] | 2.8 [2.1, 3.4] | 2.3 [1.5, 3.0] | 0.561 [0.552, 0.569] | 0.519 [0.516, 0.522] | 0.333 [0.326, 0.339] | GRIP-UNINA custom license (non-profit use only) (non-commercial, custom) |
 | [community_forensics](results/eval/community_forensics/val-robust.md) | **5.0 [4.1, 5.8]** | 7.5 [6.1, 8.6] | 1.6 [1.1, 2.2] | 2.2 [1.4, 2.7] | 0.563 [0.555, 0.571] | 0.513 [0.510, 0.515] | 0.482 [0.476, 0.488] | MIT |
 | [dda](results/eval/dda/val-robust.md) | **4.9 [4.0, 5.7]** | 6.7 [5.5, 7.7] | 2.4 [1.6, 3.3] | 1.3 [0.6, 1.8] | 0.606 [0.598, 0.614] | 0.520 [0.516, 0.524] | 0.140 [0.134, 0.147] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT OR Apache-2.0 |
@@ -50,6 +51,7 @@ confident they are.
 |---|---|---|---|---|---|---|---|---|
 | [cure](results/eval/cure/val-clean.md) (excl. genimage-sd14-test) | **60.6 [58.3, 62.3]** | 68.6 [66.4, 70.2] | 49.5 [46.4, 52.2] | 35.0 [21.6, 40.7] | 0.863 [0.857, 0.869] | 0.761 [0.748, 0.770] | 0.249 [0.244, 0.255] | Apache-2.0 |
 | [community_forensics](results/eval/community_forensics/val-clean.md) | **22.4 [20.7, 24.5]** | 32.7 [30.3, 35.4] | 8.0 [6.7, 9.6] | 10.8 [8.7, 12.3] | 0.734 [0.727, 0.742] | 0.578 [0.572, 0.585] | 0.382 [0.377, 0.387] | MIT |
+| [bfree](results/eval/bfree/val-clean.md) | **12.4 [11.0, 13.4]** | 17.8 [15.9, 19.4] | 4.7 [3.8, 5.6] | 4.5 [3.3, 6.4] | 0.621 [0.612, 0.629] | 0.544 [0.538, 0.549] | 0.343 [0.338, 0.350] | GRIP-UNINA custom license (non-profit use only) (non-commercial, custom) |
 | [dda](results/eval/dda/val-clean.md) | **8.9 [7.8, 10.5]** | 11.8 [10.6, 14.0] | 4.7 [3.5, 5.9] | 2.6 [1.6, 3.5] | 0.664 [0.656, 0.673] | 0.538 [0.533, 0.545] | 0.208 [0.203, 0.214] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT OR Apache-2.0 |
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
@@ -62,6 +64,7 @@ confident they are.
 | [community_forensics](results/eval/community_forensics/val-metadata.md) | **73.3 [71.7, 74.7]** | 86.0 [84.7, 87.1] | 54.1 [51.7, 56.8] | 54.8 [50.7, 58.3] | 0.957 [0.954, 0.960] | 0.827 [0.818, 0.837] | 0.220 [0.216, 0.225] | MIT |
 | [cure](results/eval/cure/val-metadata.md) (excl. genimage-sd14-test) | **63.7 [59.9, 66.1]** | 70.4 [67.0, 72.8] | 53.6 [48.9, 56.6] | 26.0 [15.0, 34.6] | 0.929 [0.925, 0.933] | 0.779 [0.761, 0.791] | 0.134 [0.129, 0.139] | Apache-2.0 |
 | [dda](results/eval/dda/val-metadata.md) | **62.5 [59.6, 64.5]** | 70.2 [67.6, 72.4] | 50.8 [47.4, 53.0] | 41.6 [38.1, 45.3] | 0.928 [0.924, 0.932] | 0.792 [0.778, 0.802] | 0.042 [0.038, 0.046] | Apache-2.0 |
+| [bfree](results/eval/bfree/val-metadata.md) | **56.7 [55.3, 58.3]** | 73.1 [71.7, 74.6] | 32.0 [30.1, 34.2] | 44.1 [40.6, 46.3] | 0.850 [0.843, 0.856] | 0.742 [0.733, 0.751] | 0.122 [0.117, 0.128] | GRIP-UNINA custom license (non-profit use only) (non-commercial, custom) |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-metadata.md) | **11.9 [11.4, 12.4]** | 11.2 [10.6, 11.8] | 12.8 [12.1, 13.6] | 11.9 [11.4, 12.4] | 0.557 [0.554, 0.561] | 0.557 [0.554, 0.561] | 0.032 [0.024, 0.038] | Apache-2.0 |
 | [c2pa](results/eval/c2pa/val-metadata.md) | **5.7 [5.4, 6.1]** | 3.8 [3.4, 4.1] | 8.6 [8.0, 9.3] | 5.7 [5.4, 6.1] | 0.547 [0.544, 0.549] | 0.547 [0.544, 0.549] | 0.026 [0.018, 0.032] | MIT OR Apache-2.0 |
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-metadata.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.000 [0.000, 0.008] | MIT |

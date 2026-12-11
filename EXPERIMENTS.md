@@ -21,6 +21,97 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-11: B-Free (DINOv2 ViT-B/14, native-resolution crops) on `val` (issue #15)
+
+- **Hypothesis:** B-Free carries over to MPAID's generators better than the two baselines, mostly
+  on the stripped tracks. It is trained on "bias-free" fakes: COCO photos reconstructed and
+  inpainted by Stable Diffusion 2.1, with heavy augmentation. Independent benchmarks put it among
+  the best released checkpoints in the wild (So-Fake, SynthScope). Its native-resolution crops
+  differ from every other pass. The risk is overlap with DDA: the same backbone family (DINOv2)
+  and COCO-derived training data.
+- **Technique / issue:** [#15](https://github.com/ArthurWarlop/mpaid/issues/15), checklist rank 9
+  (PLAN Phase 5, step 4); PR: the B-Free pass. B-Free, "A Bias-Free Training Paradigm for More
+  General AI-generated Image Detection" (CVPR 2025), <https://github.com/grip-unina/B-Free> at
+  `c6a9f89` (GRIP-UNINA license: non-profit use only).
+- **Config:**
+  - Pass `bfree` v1, fp32 on MPS (variant `mps-fp32`), median 99 ms per image on the 256 px
+    tracks and 478 ms on the original files.
+  - Inference is my own reimplementation of upstream's `Wrapper5crops`: timm's
+    `vit_base_patch14_reg4_dinov2` at 504 px with one logit, ImageNet normalization, no resize.
+    The image is cut to whole 14 px patches. If it has fewer than 36 patches on either side, it
+    is tiled to 504 x 504 and scored once; otherwise five 504 px crops (centre and four corners)
+    are scored. The score is the sigmoid of the mean logit. It abstains below 32 px on the short
+    side (no `val` image).
+  - Nothing of upstream is copied: the license forbids it. The weights archive
+    (`BFREE_dino2reg4.zip`, 321.7 MB, MD5 as published) is fetched at install time and pinned by
+    SHA-256. Its checkpoint is read from inside the zip with `weights_only=True`
+    (`mpaid.weights.load_pickle_member`, new).
+  - Equivalence with upstream's own code at `c6a9f89`:
+    - on upstream's demo images it reproduces their published logits (`results.csv`);
+    - on 80 `calib` images (40 originals and 40 resized copies; 35 five-crop, 45 tiled) the
+      logit matches within 4.8e-7 on CPU and 4.5e-5 on MPS;
+    - a unit test checks that my pixel crops equal upstream's crops of the token grid.
+  - Contamination: trained on COCO train2017 reals and their SD 2.1 reconstructions and
+    inpaintings. No COCO image is in the benchmark, so nothing is excluded; the
+    `stable-diffusion` family is flagged in `registry/models.yaml`.
+  - Every clean- and robust-track image is 256 x 256, so B-Free tiles all of them. On the original
+    files, 24.5% are tiled.
+  - Benchmark 1.0.0, `val`, all three tracks; no fusion; no design choice made on `val`.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track; macro TPR over the 21,355 main-pool images of the robust and
+  clean tracks and the 22,114 original files of the metadata track; ROC-AUC over 21,496 and
+  22,255; DDA and Community Forensics from their committed reports, on the same images):
+
+  | Metric | Track | B-Free [95% CI] | DDA [95% CI] | Community Forensics [95% CI] |
+  |---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | **6.8 [6.0, 7.6]** | 4.9 [4.0, 5.7] | 5.0 [4.1, 5.8] |
+  | Macro TPR, unseen families, % | robust | 2.8 [2.1, 3.4] | 2.4 [1.6, 3.3] | 1.6 [1.1, 2.2] |
+  | ROC-AUC | robust | 0.561 [0.552, 0.569] | 0.606 [0.598, 0.614] | 0.563 [0.555, 0.571] |
+  | **Macro TPR at 1% FPR**, % | clean | 12.4 [11.0, 13.4] | 8.9 [7.8, 10.5] | **22.4 [20.7, 24.5]** |
+  | Macro TPR, unseen families, % | clean | 4.7 [3.8, 5.6] | 4.7 [3.5, 5.9] | 8.0 [6.7, 9.6] |
+  | ROC-AUC | clean | 0.621 [0.612, 0.629] | 0.664 [0.656, 0.673] | 0.734 [0.727, 0.742] |
+  | **Macro TPR at 1% FPR**, % | metadata | 56.7 [55.3, 58.3] | 62.5 [59.6, 64.5] | **73.3 [71.7, 74.7]** |
+  | Macro TPR, unseen families, % | metadata | 32.0 [30.1, 34.2] | 50.8 [47.4, 53.0] | 54.1 [51.7, 56.8] |
+  | ROC-AUC | metadata | 0.850 [0.843, 0.856] | 0.928 [0.924, 0.932] | 0.957 [0.954, 0.960] |
+
+  - CuRe, on its own pool (GenImage SD v1.4 excluded): 48.5% robust, 60.6% clean and 63.7%
+    metadata. B-Free on that pool: 6.7% [5.9, 7.5], 12.3% [10.8, 13.4] and 56.1% [55.1, 57.8].
+  - Metadata track:
+    - seen families 73.1% [71.7, 74.6]; macro TPR at 0.1% FPR 44.1% [40.6, 46.3]; ECE 0.122;
+    - strongest families: Stable Diffusion 99.4% (n = 982, its training family), Nova and GoT
+      100% and OmniGen 99.0% (n = 105 each);
+    - weakest families: GPT Image 9.2% (n = 1,253), Frames 14.4%, Sora 19.2%, Imagen 21.8%, FLUX
+      21.9% and Nano Banana 23.7%;
+    - real images: FPR 2.5% on LAION and 8.3% [6.4, 9.9] on human art, the highest hard-negative
+      rate of any pixel pass so far.
+  - Robust track: every degradation leaves TPR between 2.9% (sharpen) and 5.4% (one JPEG).
+  - Rank correlation (Spearman) of the scores with the other pixel passes, every image of the
+    track:
+
+    | Track | B-Free / DDA | B-Free / Community Forensics | B-Free / CuRe | DDA / Community Forensics |
+    |---|---|---|---|---|
+    | robust | 0.34 | 0.23 | 0.12 | 0.11 |
+    | clean | 0.42 | 0.28 | 0.19 | 0.33 |
+    | metadata | 0.70 | 0.60 | 0.50 | 0.68 |
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters
+  as a baseline (checked by the Mac's detection job). Merged.
+- **Lesson:**
+  - B-Free does not carry over to this benchmark. On the stripped tracks it is near chance (ROC-AUC
+    0.56-0.62), like DDA and Community Forensics. Its macro TPR at 1% FPR is a little above DDA's,
+    but its ROC-AUC is lower. On the original files it is below both baselines, and far below
+    them on unseen families (32.0% against 50.8-54.1%).
+  - The 256 px tracks are outside its design: it is built for large images at native
+    resolution, and here every input is tiled. This run cannot separate that from the loss of
+    format shortcuts, which costs the two baselines as much.
+  - The issue's risk is confirmed: of the pixel passes, its scores correlate most with DDA's on
+    every track (0.70 on the original files). With its high FPR on human art, it is unlikely to
+    add much to a fusion that already has DDA and CuRe. The fusion's ablation will say.
+  - Next: the first fusion (PLAN Phase 5) over the passes on `main`. Smaug (rank 10) stays in the
+    backlog.
+
+---
+
 ### 2026-12-10: CuRe (PE-Core L/14 + LoRA) on `val` (issue #10)
 
 - **Hypothesis:** CuRe, a LoRA and a 128-dimensional subspace head on Meta's Perception Encoder
