@@ -16,6 +16,24 @@ every harness change (``CLAUDE.md`` rule 2), in its own PR:
 (``scripts/freeze.py``); ``make test`` fails when they change without a new version.
 """
 
+import json
+from pathlib import Path
 from typing import Final
 
-VERSION: Final = "1.0.0"
+VERSION: Final = "1.1.0"
+RECORD: Final = Path(__file__).resolve().parents[2] / "manifests" / "benchmark.json"
+
+
+def same_data(version: str, record: Path = RECORD) -> bool:
+    """Whether ``version`` is defined by the same files as :data:`VERSION`.
+
+    Files built for one version (the splits, the tracks, the leakage result) record that
+    version; a minor or patch release keeps them, so they stay valid when their recorded SHA-256
+    is the current version's.
+    """
+    if version == VERSION:
+        return True
+    versions = json.loads(record.read_text())["versions"]
+    if version not in versions or VERSION not in versions:
+        return False
+    return bool(versions[version]["sha256"] == versions[VERSION]["sha256"])

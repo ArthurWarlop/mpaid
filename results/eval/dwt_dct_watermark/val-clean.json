@@ -1,5 +1,5 @@
 {
- "benchmark_version": "1.0.0",
+ "benchmark_version": "1.1.0",
  "split": "val",
  "track": "clean",
  "detector": "dwt_dct_watermark",
@@ -812,5 +812,5 @@
   "no public watermark": 31726
  },
  "abstain_as": 0.5,
- "runtime_ms_median": 3.5254159884061664
+ "runtime_ms_median": 3.5253750102128834
 }

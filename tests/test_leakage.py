@@ -109,7 +109,7 @@ def test_the_committed_result_passes_and_matches_the_tracks() -> None:
     if not path.exists():
         pytest.skip("no leakage result committed")
     result = json.loads(path.read_text())
-    assert result["benchmark_version"] == benchmark.VERSION
+    assert benchmark.same_data(result["benchmark_version"])
     assert result["parameters"] == json.loads(json.dumps(lk.parameters()))
     tracks = REPO / "manifests" / "tracks.parquet"
     assert mf.sha256_file(tracks) == result["tracks_sha256"], "tracks changed: rerun leakage.py"
