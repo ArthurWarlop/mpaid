@@ -136,7 +136,8 @@ def to_markdown(table: Sequence[Mapping[str, Any]], licenses: Mapping[str, str])
         lines.append("")
     resamples = table[0]["resamples"]
     lines += [
-        "Every pass is a published detector run as released, on its own (no fusion yet). Each"
+        "Every pass is a published detector run as released, on its own; a fusion combines the"
+        " passes its report lists, fitted on `calib` and scored from their cached results. Each"
         " number is a point estimate with its 95% interval from"
         f" {resamples:,} resamples of whole groups (prompt siblings and near-duplicates). The"
         " threshold is set per detector and track at 1% FPR on the main pool's real photos;"

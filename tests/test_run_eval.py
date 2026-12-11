@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import io
+import json
+from collections.abc import Mapping
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -16,6 +18,7 @@ from PIL import Image
 from mpaid.cache import ScoreCache
 from mpaid.data import manifest as mf
 from mpaid.eval import scoring, slices
+from mpaid.fusion.base import Component, FusionMeta, Verdict
 from mpaid.image import LoadedImage
 from mpaid.passes.base import Family, PassMeta, PassResult
 from mpaid.paths import DATA_ROOT_ENV_VAR
@@ -166,3 +169,70 @@ def test_an_older_version_missing_from_the_cache_is_an_error(world: dict[str, An
         world["module"].main(
             ["--pass", "brightness@0", "--abstain-as", "0", "--out", str(world["tmp"] / "e")]
         )
+
+
+class Echo:
+    """A toy fusion of ``brightness``: its score, AI above 0.6, real below 0.3."""
+
+    def __init__(self, version: str = "1") -> None:
+        self.meta = FusionMeta(
+            id="echo",
+            version=version,
+            license="x",
+            components=(Component("brightness", "1", "cpu fp32"),),
+        )
+        self.calls = 0
+
+    def fuse(self, results: Mapping[str, PassResult]) -> PassResult:
+        self.calls += 1
+        score = results["brightness"].score
+        if score is None:
+            return self.meta.inconclusive("no component scored")
+        verdict = (
+            Verdict.AI if score > 0.6 else Verdict.REAL if score < 0.3 else Verdict.INCONCLUSIVE
+        )
+        return self.meta.result(score, verdict)
+
+
+def test_a_fusion_is_evaluated_from_its_components_cached_results(
+    world: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tmp: Path = world["tmp"]
+    module = world["module"]
+    fusion = {"current": Echo()}
+    monkeypatch.setattr(module.fusions, "is_fusion", lambda i: i == "echo")
+    monkeypatch.setattr(module.fusions, "load_fusion", lambda _i: fusion["current"])
+    common = ["--abstain-as", "0.5", "--out", str(tmp / "eval"), "--scores"]
+    common += ["--scores-dir", str(tmp / "scores"), "--variant", "cpu fp32"]
+    with pytest.raises(LookupError, match="component brightness version 1"):
+        module.main(["--pass", "echo", *common])
+    assert module.main(["--pass", "brightness", *common]) == 0
+    calls = world["current"]["pass"].calls
+    assert module.main(["--pass", "echo", *common]) == 0
+    assert world["current"]["pass"].calls == calls  # no pass ran
+    assert fusion["current"].calls == 13  # the tiny image is one file on both tracks
+    report = json.loads((tmp / "eval" / "echo" / "val-robust.json").read_text())
+    assert report["components"] == [
+        {"pass_id": "brightness", "version": "1", "variant": "cpu fp32"}
+    ]
+    assert report["abstentions"] == {"no component scored": 1}
+    assert set(report["tri_state"]) == {
+        "coverage", "accuracy_decided", "ai_rate_fake", "ai_rate_real", "real_rate_fake"
+    }  # fmt: skip
+    with ScoreCache() as cache:
+        table = world["tables"]["robust"]
+        fused = scoring.cached_results("echo", "1", table, cache, variant="cpu fp32")
+        parts = scoring.cached_results("brightness", "1", table, cache, variant="cpu fp32")
+    assert [f.score for f in fused[:-1]] == [p.score for p in parts[:-1]]
+    assert all(f.runtime_ms >= p.runtime_ms for f, p in zip(fused, parts, strict=True))
+
+    # a new fusion version gates against the old one, read back from the cache
+    old_calls = fusion["current"].calls
+    fusion["current"] = Echo(version="2")
+    assert module.main(["--pass", "echo", "echo@1", *common]) == 0
+    assert fusion["current"].calls == 13
+    assert old_calls == 13
+    old = json.loads((tmp / "eval" / "echo@1" / "val-clean.json").read_text())
+    assert "tri_state" in old
+    assert "components" not in old
+    assert (tmp / "scores" / "val" / "echo@1+cpu_fp32" / "robust.parquet").exists()

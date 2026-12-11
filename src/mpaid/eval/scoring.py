@@ -10,14 +10,16 @@ An image the loader cannot decode (``mpaid.image.ImageLoadError``, for example a
 the with-metadata track) becomes an abstention with the reason ``load error: ...``; a report
 then needs an explicit policy for abstentions (:func:`report_scores`).
 
-:func:`cached_results` reads an older version of a pass, which the current code can no longer
-run, from the cache alone; :func:`write_scores` writes the ``image_id``/``score`` parquet that
+:func:`fuse` evaluates a fusion from its components' cached results, without running any pass.
+:func:`cached_results` reads an older version of a pass or fusion, which the current code can no
+longer run, from the cache alone; :func:`write_scores` writes the ``image_id``/``score`` parquet that
 the merge gate reads (``scripts/gate.py``).
 """
 
 from __future__ import annotations
 
 import collections
+import dataclasses
 import hashlib
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -27,6 +29,7 @@ from typing import Any, Final
 from mpaid.cache.store import ScoreCache, preprocessing_id
 from mpaid.data import manifest as mf
 from mpaid.eval.slices import Table
+from mpaid.fusion.base import Fusion, verdict_of
 from mpaid.image import ImageLoadError, load_image
 from mpaid.passes.base import Pass, PassResult
 from mpaid.paths import data_root
@@ -143,6 +146,74 @@ def score_pass(
     if len(out) != table.n:
         raise RuntimeError("some images were neither cached nor scored")
     return out
+
+
+def fuse(
+    fusion: Fusion,
+    table: Table,
+    cache: ScoreCache,
+    *,
+    variant: str = "",
+    progress: Callable[[int, int], None] | None = None,
+) -> list[PassResult]:
+    """The fusion's result for every image of ``table``, in table order, from cached pass results.
+
+    No pass is run: every component's result must already be in the cache, at the version and
+    variant the fusion pins (score it with ``scripts/run_eval.py --pass ID`` first). The fused
+    results are cached too, under the fusion's id and version and ``variant``, so that an older
+    fusion version can be read back as the baseline side of a gate run. A fused result's runtime
+    is its components' runtimes plus the fusion's own.
+    """
+    meta = fusion.meta
+    prep = preprocessing_id(variant)
+    cached = cache.get(meta.id, meta.version, prep, table.sha256)
+    results: list[PassResult | None] = [cached.get(sha) for sha in table.sha256]
+    missing = [i for i, r in enumerate(results) if r is None]
+    if not missing:
+        return [r for r in results if r is not None]
+    shas = [table.sha256[i] for i in missing]
+    inputs: dict[str, dict[str, PassResult]] = {}
+    for c in meta.components:
+        found = cache.get(c.pass_id, c.version, preprocessing_id(c.variant), shas)
+        absent = sum(1 for sha in shas if sha not in found)
+        if absent:
+            raise LookupError(
+                f"{meta.id}: component {c.pass_id} version {c.version} (variant {c.variant!r})"
+                f" has no cached result for {absent:,} of {len(shas):,} images of"
+                f" {table.split}-{table.track}: score it first (scripts/run_eval.py --pass"
+                f" {c.pass_id} --split {table.split} --track {table.track})"
+            )
+        inputs[c.pass_id] = found
+    pending: list[tuple[str, PassResult]] = []
+    for done, (i, sha) in enumerate(zip(missing, shas, strict=True), start=1):
+        parts = {pass_id: found[sha] for pass_id, found in inputs.items()}
+        start = time.perf_counter()
+        result = fusion.fuse(parts)
+        own = (
+            (time.perf_counter() - start) * 1000 if result.runtime_ms == 0.0 else result.runtime_ms
+        )
+        if result.pass_id != meta.id or result.version != meta.version:
+            raise ValueError(f"{meta.id}: result carries {result.pass_id} {result.version}")
+        verdict_of(result)  # every fused result carries a valid verdict
+        result = dataclasses.replace(
+            result, runtime_ms=own + sum(r.runtime_ms for r in parts.values())
+        )
+        results[i] = result
+        pending.append((sha, result))
+        if len(pending) >= WRITE_EVERY:
+            cache.put(prep, pending)
+            pending = []
+        if progress is not None:
+            progress(done, len(missing))
+    cache.put(prep, pending)
+    return [r for r in results if r is not None]
+
+
+def verdicts(table: Table, results: Sequence[PassResult]) -> dict[str, str]:
+    """The verdict of every fused result, by image id, for :func:`mpaid.eval.runner.evaluate`."""
+    return {
+        image_id: verdict_of(r).value for image_id, r in zip(table.image_id, results, strict=True)
+    }
 
 
 def report_scores(

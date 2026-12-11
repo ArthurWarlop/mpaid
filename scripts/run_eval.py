@@ -6,9 +6,12 @@ Usage (from the repository root):
         [--track robust clean metadata] [--variant TEXT] [--abstain-as SCORE]
         [--exclude DATASET ...] [--out results/eval] [--scores] [--scores-dir DIR]
 
-Without ``--pass`` it evaluates ``mpaid.passes.registry.DEFAULT``. Each pass is scored on every
-image of the split and track (cached results are reused, misses are run and cached), then
-reported with ``mpaid.eval.runner``: ``<out>/<pass>/<split>-<track>.json`` and ``.md``.
+Without ``--pass`` it evaluates ``mpaid.passes.registry.DEFAULT``, then
+``mpaid.fusion.registry.DEFAULT``. Each pass is scored on every image of the split and track
+(cached results are reused, misses are run and cached), then reported with ``mpaid.eval.runner``:
+``<out>/<pass>/<split>-<track>.json`` and ``.md``. A fusion id is evaluated from its components'
+cached results (``mpaid.eval.scoring.fuse``): score its passes first. Its report adds the
+tri-state verdicts and the components it read.
 ``--variant`` names what the cache key must tell apart besides the pass version (for example
 ``mps-bf16``); ``--abstain-as`` is the score that stands in for an abstention, recorded in the
 report. ``test_sealed`` is refused outside the release workflow.
@@ -35,8 +38,10 @@ from pathlib import Path
 from mpaid import benchmark
 from mpaid.cache import ScoreCache
 from mpaid.eval import runner, scoring, slices
+from mpaid.fusion import registry as fusions
+from mpaid.fusion.base import Fusion
 from mpaid.passes import registry
-from mpaid.passes.base import PassResult
+from mpaid.passes.base import Pass, PassResult
 from mpaid.paths import data_root
 
 REPO = Path(__file__).resolve().parent.parent
@@ -80,7 +85,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--scores-dir", type=Path, default=None)
     args = parser.parse_args(argv)
 
-    passes = list(args.passes) if args.passes is not None else list(registry.DEFAULT)
+    default = [*registry.DEFAULT, *fusions.DEFAULT]
+    passes = list(args.passes) if args.passes is not None else default
     if not passes:
         print("no passes to evaluate: mpaid.passes.registry.DEFAULT is empty (Phase 3 baselines)")
         return 0
@@ -88,14 +94,29 @@ def main(argv: list[str] | None = None) -> int:
     with ScoreCache() as cache:
         for spec in passes:
             pass_id, _, wanted = str(spec).partition("@")
-            detector = registry.load_pass(pass_id)
-            version = wanted or detector.meta.version
-            run = version == detector.meta.version
+            fusion: Fusion | None = None
+            detector: Pass | None = None
+            if fusions.is_fusion(pass_id):
+                fusion = fusions.load_fusion(pass_id)
+                current = fusion.meta.version
+            else:
+                detector = registry.load_pass(pass_id)
+                current = detector.meta.version
+            version = wanted or current
+            run = version == current
             label = pass_id if run else f"{pass_id}@{version}"
             for track in args.track:
                 table = slices.load(REPO / "manifests", args.split, track)
                 results: list[PassResult]
-                if run:
+                if run and fusion is not None:
+                    results = scoring.fuse(
+                        fusion,
+                        table,
+                        cache,
+                        variant=args.variant,
+                        progress=_progress(f"{pass_id} {track}"),
+                    )
+                elif run and detector is not None:
                     results = scoring.score_pass(
                         detector,
                         table,
@@ -108,8 +129,13 @@ def main(argv: list[str] | None = None) -> int:
                         pass_id, version, table, cache, variant=args.variant
                     )
                 scores, abstained = scoring.report_scores(table, results, args.abstain_as)
+                verdicts = scoring.verdicts(table, results) if fusion is not None else None
                 result = runner.evaluate(
-                    table, scores, detector=label, exclude_datasets=args.exclude
+                    table,
+                    scores,
+                    detector=label,
+                    exclude_datasets=args.exclude,
+                    verdicts=verdicts,
                 )
                 runtime = sorted(r.runtime_ms for r in results)[len(results) // 2]
                 result.update(
@@ -119,6 +145,11 @@ def main(argv: list[str] | None = None) -> int:
                     abstain_as=args.abstain_as,
                     runtime_ms_median=runtime,
                 )
+                if fusion is not None and run:
+                    result["components"] = [
+                        {"pass_id": c.pass_id, "version": c.version, "variant": c.variant}
+                        for c in fusion.meta.components
+                    ]
                 path = runner.write_report(result, args.out)
                 primary = result["summary"]["macro_tpr_at_1pct_fpr"]
                 print(

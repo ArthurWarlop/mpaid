@@ -47,6 +47,7 @@ def test_family_identifiers_are_stable() -> None:
         "vfm",
         "zero_shot",
         "mllm",
+        "fusion",
     ]
 
 
