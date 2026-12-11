@@ -63,6 +63,34 @@ entries:
       real-image pipeline (LAION reals), and OpenFake's ImageNet reals may overlap its ImageNet
       reals. Checked 2026-12-08: the pass reproduces the five scores of the upstream notebook
       (eval_using_huggingface.ipynb) to four decimals on CPU and MPS.
+  - id: bfree-dinov2-vitb14-reg4
+    name: B-Free (BFREE_dino2reg4), ViT-B/14 with registers, five 504 px crops
+    url: https://www.grip.unina.it/download/prog/B-Free/weights/BFREE_dino2reg4.zip
+    version: BFREE_dino2reg4.zip as linked from github.com/grip-unina/B-Free at c6a9f89 (MD5
+      f3f53fa647848b16cf81c913f148a198, as published)
+    license: GRIP-UNINA custom license (informational and non-profit use only)
+    license_flags: [non-commercial, custom]
+    gating: none
+    size: 321.7 MB
+    sha256: {BFREE_dino2reg4.zip: 8230fd3f0f3a64a6403acb692ce1663718ed16f36a5a4de4a68c0d273781769f}
+    format: pickle
+    family: vfm
+    trained_on: [COCO train2017 reals, their Stable Diffusion 2.1 reconstructions and
+      inpaintings (B-Free training set)]
+    backbone: DINOv2 ViT-B/14 with four registers (timm vit_base_patch14_reg4_dinov2), fully
+      fine-tuned
+    paper: b-free-2025
+    repo: gh-grip-unina-b-free
+    notes: >-
+      Pass bfree (checklist rank 9, issue #15). A zip archive holding config.yaml (arch
+      timm_c5i504_vit_base_patch14_reg4_dinov2.lvd142m, norm_type resnet) and the pickle
+      model_epoch_best.pth ({'model': state dict}, 177 float32 tensors), read from the archive
+      with weights_only=True after the archive's SHA-256 check (mpaid.weights.load_pickle_member).
+      Non-commercial: fetched from GRIP's server at install time, never re-hosted. Contamination:
+      COCO reals are not in the benchmark's files (community-forensics-eval's COCO reals are left
+      out), so nothing is excluded. Its fakes come from Stable Diffusion 2.1, a generator of the
+      benchmark's stable-diffusion family; the images differ, so that family is flagged, not
+      excluded.
   - id: cure-adapter-pe-core-l14
     name: CuRe adapter (LoRA, source-response subspace and head) for PE-Core L/14 336 px
     url: https://huggingface.co/mannicui0/CuRe

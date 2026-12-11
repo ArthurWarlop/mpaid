@@ -787,7 +787,11 @@ entries:
       code/main_bfree_single.py; timm). Weights: BFREE_dino2reg4.zip on www.grip.unina.it,
       321,653,488 bytes, MD5 f3f53fa647848b16cf81c913f148a198 (config.yaml plus pickle
       model_epoch_best.pth), same non-commercial license. ViT-B/14 with registers (~86M, inferred
-      from the size). Five 504x504 crops at native resolution. No CUDA-only parts seen.
+      from the size). Five 504x504 crops at native resolution. No CUDA-only parts seen. Used by
+      pass bfree (issue #15) as a reference only: the license allows no copy into third_party/,
+      so the pass reimplements the five-crop inference on timm and fetches the weights at install
+      time (bfree-dinov2-vitb14-reg4). Checked 2026-12-10: the pass matches this code's logits
+      within 5e-7 on CPU and reproduces demo_images/results.csv.
 
   - id: gh-hzlsaber-fgts
     name: FGTS (DINOv3 cross-generator detection)
