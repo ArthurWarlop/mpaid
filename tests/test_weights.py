@@ -11,6 +11,7 @@ from mpaid.weights import (
     WeightFile,
     WeightsError,
     load_pickle,
+    load_pickle_member,
     load_safetensors,
     verified_path,
 )
@@ -100,6 +101,43 @@ def test_pickles_load_tensors_only(tmp_path: Path) -> None:
     torch.save({"object": NotATensor()}, hostile)
     with pytest.raises(Exception, match="Weights only load failed"):
         load_pickle(_weights_for(hostile.read_bytes(), "hostile.pth"))
+
+
+def test_pickles_inside_a_zip_load_tensors_only(tmp_path: Path) -> None:
+    import io
+    import zipfile
+
+    torch = pytest.importorskip("torch")
+
+    def pickled(obj: object) -> bytes:
+        buffer = io.BytesIO()
+        torch.save(obj, buffer)
+        return buffer.getvalue()
+
+    archive = tmp_path / "w.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr("dir/config.yaml", "arch: x\n")
+        z.writestr("dir/plain.pth", pickled({"model": {"w": torch.ones(2)}}))
+        z.writestr("dir/hostile.pth", pickled({"object": NotATensor()}))
+    weights = _weights_for(archive.read_bytes(), "w.zip")
+
+    loaded = load_pickle_member(weights, "dir/plain.pth")
+    model = loaded["model"]
+    assert isinstance(model, dict)
+    assert model["w"].tolist() == [1.0, 1.0]
+    with pytest.raises(Exception, match="Weights only load failed"):
+        load_pickle_member(weights, "dir/hostile.pth")
+    with pytest.raises(WeightsError, match="no member"):
+        load_pickle_member(weights, "dir/missing.pth")
+
+
+def test_a_zip_member_needs_the_archive_checksum(tmp_path: Path) -> None:
+    weights = _weights_for(b"not a zip", "w.zip")
+    with pytest.raises(WeightsError, match="not a zip archive"):
+        load_pickle_member(weights, "x.pth")
+    weights.path.write_bytes(b"changed")
+    with pytest.raises(WeightsError, match="SHA-256"):
+        load_pickle_member(weights, "x.pth")
 
 
 def test_every_pass_declares_the_weights_the_registry_records() -> None:

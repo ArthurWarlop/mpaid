@@ -6,8 +6,9 @@ missing says which command to run. Every load recomputes the file's SHA-256 agai
 pass declares, which ``make test`` checks against ``registry/models.yaml``.
 
 Safetensors files load as plain tensors. A pickle checkpoint loads only through
-:func:`load_pickle`, the one audited ``torch.load`` call in MPAID: ``weights_only=True``, after
-the SHA-256 check, on the CPU (``CLAUDE.md`` rule 10).
+:func:`load_pickle`, or :func:`load_pickle_member` for one published inside a zip archive. Both
+go through ``_unpickle``, the one audited ``torch.load`` call in MPAID: ``weights_only=True``,
+after the SHA-256 check, on the CPU (``CLAUDE.md`` rule 10).
 
 PyTorch and safetensors are imported inside the functions that need them, so this module
 imports without the ``ml`` extra.
@@ -16,7 +17,9 @@ imports without the ``ml`` extra.
 from __future__ import annotations
 
 import hashlib
+import io
 import urllib.parse
+import zipfile
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -124,11 +127,31 @@ def load_pickle(weights: WeightFile) -> Mapping[str, object]:
     ``weights_only=True`` restricts unpickling to tensors and plain containers, so a checkpoint
     cannot run code; the SHA-256 check makes sure it is the file recorded in the registry.
     """
+    path = verified_path(weights)
+    return _unpickle(weights, path, str(path))
+
+
+def load_pickle_member(weights: WeightFile, member: str) -> Mapping[str, object]:
+    """A pickle checkpoint stored as ``member`` of a verified zip archive, loaded as above.
+
+    The archive's SHA-256 covers the member, which is read into memory, never extracted.
+    """
+    path = verified_path(weights)
+    try:
+        with zipfile.ZipFile(path) as archive:
+            data = archive.read(member)
+    except KeyError:
+        raise WeightsError(f"{weights.model_id}: {path} has no member {member!r}") from None
+    except zipfile.BadZipFile as error:
+        raise WeightsError(f"{weights.model_id}: {path} is not a zip archive") from error
+    return _unpickle(weights, io.BytesIO(data), f"{path}:{member}")
+
+
+def _unpickle(weights: WeightFile, source: Path | io.BytesIO, name: str) -> Mapping[str, object]:
     import torch
 
-    path = verified_path(weights)
-    loaded: object = torch.load(path, map_location="cpu", weights_only=True)  # noqa: TID251
+    loaded: object = torch.load(source, map_location="cpu", weights_only=True)  # noqa: TID251
     if not isinstance(loaded, Mapping):
-        raise WeightsError(f"{weights.model_id}: {path} is not a mapping of names to values")
+        raise WeightsError(f"{weights.model_id}: {name} is not a mapping of names to values")
     items: list[tuple[object, object]] = list(loaded.items())  # pyright: ignore[reportUnknownArgumentType]
     return {str(k): v for k, v in items}
