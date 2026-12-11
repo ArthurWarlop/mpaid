@@ -127,6 +127,8 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   original files (32.0%). Its scores correlate most with DDA's (Spearman 0.70 on the original
   files), and it flags 8.3% of human art. It enters ungated as a new baseline. Details in
   `EXPERIMENTS.md`.
+- Issue #87 opened for the next rank of `top15.md` (25, PatchCraft); `docs/CHECKLIST.md`
+  regenerated with B-Free merged.
 
 ## Earlier session (2026-12-10, CuRe)
 
