@@ -12,6 +12,10 @@ that gives :data:`FPR_BUDGET` false positives on the real images of the main poo
 - **Slices:** TPR of every fake slice and FPR of every real slice (families, seen/unseen,
   datasets, real sources, hard-negative categories, reference sets, degradations of the robust
   track). Slices with at least :data:`GATE_MIN` images are the ones the merge gate checks.
+- **Tri-state verdicts** (a fusion's report only, since passes give no verdict), on the main
+  pool: coverage (the share of images given a verdict other than inconclusive), accuracy on the
+  decided images, the share of fakes called AI and of real images called AI, and the share of
+  fakes called real. They are read from the fusion's own verdicts, not from the threshold above.
 
 Every image of the table needs a score: a missing one is an error, never a silent drop, since
 dropping the hard cases would flatter a detector. ``exclude_datasets`` removes whole datasets,
@@ -55,6 +59,15 @@ SUMMARY: Final = (
     "threshold",
 )
 
+TRI_STATE: Final = (
+    "coverage",
+    "accuracy_decided",
+    "ai_rate_fake",
+    "ai_rate_real",
+    "real_rate_fake",
+)
+VERDICTS: Final = frozenset({"ai", "real", "inconclusive"})
+
 
 def aligned(table: Table, scores: Mapping[str, float]) -> NDArray[np.float64]:
     """The scores in the table's order; every image must have one."""
@@ -91,9 +104,15 @@ def evaluate(
     detector: str,
     exclude_datasets: Iterable[str] = (),
     resamples: int = bs.RESAMPLES,
+    verdicts: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
-    """Every number of one report, as a JSON-serializable dict."""
+    """Every number of one report, as a JSON-serializable dict.
+
+    ``verdicts`` (image id -> ``"ai"``, ``"real"`` or ``"inconclusive"``, one per image) adds
+    the tri-state section of a fusion's report.
+    """
     s = aligned(table, scores)
+    tri = _verdict_codes(table, verdicts) if verdicts is not None else None
     excluded = sorted(set(exclude_datasets))
     base = (~np.isin(table.datasets, excluded)).astype(np.float64)
     sc = mt.Scored(s, table.labels)
@@ -133,7 +152,8 @@ def evaluate(
             t1,
         ]
         refs = [sc.roc_auc(w * m) for m in ref_masks]
-        return np.array([*summary, *refs, *rate1.tolist()], dtype=np.float64)
+        extra = _tri_state(tri, wm, fake) if tri is not None else []
+        return np.array([*summary, *refs, *rate1.tolist(), *extra], dtype=np.float64)
 
     estimates = bs.interval(statistic, rs, resamples, base=base)
 
@@ -177,7 +197,18 @@ def evaluate(
         },
         "slices": [],
     }
-    for sl, est in zip(table.slices, estimates[len(SUMMARY) + len(references) :], strict=True):
+    first_tri = len(SUMMARY) + len(references) + len(table.slices)
+    if tri is not None:
+        ai, real = tri
+        decided = ai | real
+        tri_masks = [main_b, main_b & decided, main_b & fake, reals, main_b & fake]
+        out["tri_state"] = {
+            name: counted(est, m).to_dict()
+            for name, est, m in zip(TRI_STATE, estimates[first_tri:], tri_masks, strict=True)
+        }
+    for sl, est in zip(
+        table.slices, estimates[len(SUMMARY) + len(references) : first_tri], strict=True
+    ):
         e = counted(est, sl.mask)
         if e.n == 0:
             continue
@@ -193,6 +224,46 @@ def evaluate(
             }
         )
     return out
+
+
+def _verdict_codes(
+    table: Table, verdicts: Mapping[str, str]
+) -> tuple[NDArray[np.bool_], NDArray[np.bool_]]:
+    """(called AI, called real) per image, in table order; every image needs a valid verdict."""
+    missing = [i for i in table.image_id if i not in verdicts]
+    if missing:
+        raise ValueError(
+            f"{len(missing):,} of {table.n:,} images have no verdict (first: {missing[0]})"
+        )
+    codes = np.array([verdicts[i] for i in table.image_id], dtype=object)
+    unknown = sorted({str(c) for c in codes} - VERDICTS)
+    if unknown:
+        raise ValueError(f"unknown verdicts {unknown}; expected one of {sorted(VERDICTS)}")
+    return codes == "ai", codes == "real"
+
+
+def _tri_state(
+    tri: tuple[NDArray[np.bool_], NDArray[np.bool_]],
+    wm: NDArray[np.float64],
+    fake: NDArray[np.bool_],
+) -> list[float]:
+    """The :data:`TRI_STATE` rates under the main-pool weights ``wm`` (NaN when empty)."""
+    ai, real = tri
+    decided = ai | real
+    correct = (ai & fake) | (real & ~fake)
+
+    def share(num: NDArray[np.bool_], den: NDArray[np.bool_]) -> float:
+        total = float((wm * den).sum())
+        return float((wm * (num & den)).sum()) / total if total > 0 else np.nan
+
+    every = np.ones_like(fake)
+    return [
+        share(decided, every),
+        share(correct, decided),
+        share(ai, fake),
+        share(ai, ~fake),
+        share(real, fake),
+    ]
 
 
 def _pct(e: Mapping[str, Any]) -> str:
@@ -242,6 +313,25 @@ def to_markdown(result: Mapping[str, Any]) -> str:
         lines.append(f"| {label} | {cell} | {e['n']:,} | {e['groups']:,} |")
     for d, e in result["reference_auc"].items():
         lines.append(f"| ROC-AUC, {d} | {_num(e)} | {e['n']:,} | {e['groups']:,} |")
+    tri = result.get("tri_state")
+    if tri:
+        names = {
+            "coverage": "Coverage (not inconclusive), %",
+            "accuracy_decided": "Accuracy on decided images, %",
+            "ai_rate_fake": "Fakes called AI, %",
+            "ai_rate_real": "Real images called AI, %",
+            "real_rate_fake": "Fakes called real, %",
+        }
+        lines += [
+            "",
+            "Tri-state verdicts on the main pool, from the fusion's own thresholds:",
+            "",
+            "| Verdict metric | Value [95% CI] | n | Groups |",
+            "|---|---|---:|---:|",
+        ]
+        for key, label in names.items():
+            e = tri[key]
+            lines.append(f"| {label} | {_pct(e)} | {e['n']:,} | {e['groups']:,} |")
     lines += [
         "",
         f"Families in the macro-average (at least {result['min_family']} images): "

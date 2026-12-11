@@ -6,7 +6,9 @@ Usage (from the repository root of the pull request's checkout):
         [--runtime-justified]
     uv run python scripts/ci_detection.py --changes-only --base REF
 
-For every pass of ``mpaid.passes.registry.DEFAULT`` whose version differs from ``REF``'s:
+For every pass of ``mpaid.passes.registry.DEFAULT`` and every fusion of
+``mpaid.fusion.registry.DEFAULT`` whose version differs from ``REF``'s (a fusion is evaluated
+from its components' cached results, so they must be in the score cache):
 
 1. Score it on ``val`` (robust, clean and metadata tracks) through the score cache, with the
    variant and abstention score its committed robust report names; images not yet cached are
@@ -37,6 +39,7 @@ from pathlib import Path
 from types import ModuleType
 
 from mpaid.eval import ci
+from mpaid.fusion import registry as fusions
 from mpaid.passes import registry
 
 REPO = Path(__file__).resolve().parent.parent
@@ -47,7 +50,14 @@ TRACKS = ("robust", "clean", "metadata")
 _VERSIONS = (
     "import json\n"
     "from mpaid.passes import registry\n"
-    "print(json.dumps({p: registry.load_pass(p).meta.version for p in registry.DEFAULT}))\n"
+    "out = {p: registry.load_pass(p).meta.version for p in registry.DEFAULT}\n"
+    "try:\n"
+    "    from mpaid.fusion import registry as fusions\n"
+    "except ImportError:  # a base branch from before fusions\n"
+    "    fusions = None\n"
+    "if fusions is not None:\n"
+    "    out.update({f: fusions.load_fusion(f).meta.version for f in fusions.DEFAULT})\n"
+    "print(json.dumps(out))\n"
 )
 
 
@@ -62,11 +72,13 @@ def changed_files(base: str) -> list[str]:
 
 
 def head_versions() -> dict[str, str]:
-    return {p: registry.load_pass(p).meta.version for p in registry.DEFAULT}
+    versions = {p: registry.load_pass(p).meta.version for p in registry.DEFAULT}
+    versions.update({f: fusions.load_fusion(f).meta.version for f in fusions.DEFAULT})
+    return versions
 
 
 def base_versions(base: str, work: Path) -> dict[str, str]:
-    """The default passes and their versions at ``base``, read from its own ``src/``."""
+    """The default passes and fusions and their versions at ``base``, from its own ``src/``."""
     archive = work / "base-src.tar"
     with archive.open("wb") as handle:
         subprocess.run([GIT, "archive", base, "src"], cwd=REPO, check=True, stdout=handle)  # noqa: S603

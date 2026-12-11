@@ -6,7 +6,8 @@ Usage (from the repository root):
 
 ``write`` rewrites ``results/leaderboard.json`` and the README section between the leaderboard
 markers; ``check`` (run by ``make test``) fails when either is out of date with the reports.
-The license column comes from each pass and the registry entries of the weights it loads.
+The license column comes from each pass and the registry entries of the weights it loads (for a
+fusion, its own license and the flags of its components' weights).
 """
 
 from __future__ import annotations
@@ -16,6 +17,7 @@ import sys
 from pathlib import Path
 
 from mpaid.eval import leaderboard as lb
+from mpaid.fusion import registry as fusions
 from mpaid.passes import registry as passes
 from mpaid.registry import load_registry
 
@@ -25,18 +27,32 @@ JSON = REPO / "results" / "leaderboard.json"
 
 
 def licenses(detectors: set[str]) -> dict[str, str]:
-    """Each pass's license, with the flags its weights carry in ``registry/models.yaml``."""
+    """Each pass's license, with the flags its weights carry in ``registry/models.yaml``.
+
+    A fusion's row gives the fusion's own license and the flags of every component's weights.
+    """
     models = {str(e["id"]): e for e in load_registry(REPO / "registry")["models"]}
-    out: dict[str, str] = {}
-    for detector in sorted(detectors):
-        if detector not in passes.PASSES:
-            out[detector] = "?"
-            continue
-        flags: list[str] = []
-        for w in passes.weights_of(detector):
+
+    def flags_of(pass_id: str, flags: list[str]) -> None:
+        for w in passes.weights_of(pass_id):
             raw = models.get(w.model_id, {}).get("license_flags", [])
             flags += [str(f) for f in raw if str(f) not in flags] if isinstance(raw, list) else []
-        license_ = passes.load_pass(detector).meta.license
+
+    out: dict[str, str] = {}
+    for detector in sorted(detectors):
+        flags: list[str] = []
+        if fusions.is_fusion(detector):
+            fusion = fusions.load_fusion(detector)
+            for c in fusion.meta.components:
+                if c.pass_id in passes.PASSES:
+                    flags_of(c.pass_id, flags)
+            license_ = fusion.meta.license
+        elif detector in passes.PASSES:
+            flags_of(detector, flags)
+            license_ = passes.load_pass(detector).meta.license
+        else:
+            out[detector] = "?"
+            continue
         out[detector] = license_ + (f" ({', '.join(flags)})" if flags else "")
     return out
 

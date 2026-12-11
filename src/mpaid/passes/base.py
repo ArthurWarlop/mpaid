@@ -41,6 +41,8 @@ class Family(StrEnum):
     VFM = "vfm"
     ZERO_SHOT = "zero_shot"
     MLLM = "mllm"
+    FUSION = "fusion"
+    """Not a pass: the combined result of several passes (:mod:`mpaid.fusion`)."""
 
 
 class Input(StrEnum):

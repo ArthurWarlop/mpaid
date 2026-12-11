@@ -25,7 +25,7 @@ DETECTION_PATHS: Final = ("src/mpaid/passes/", "src/mpaid/fusion/", "src/mpaid/i
 
 @dataclass(frozen=True)
 class Change:
-    """A pass whose version differs between the base branch and the pull request."""
+    """A pass or fusion whose version differs between the base branch and the pull request."""
 
     pass_id: str
     base: str | None
@@ -103,9 +103,9 @@ def comment(outcomes: Sequence[Outcome], *, base_ref: str, commit: str) -> str:
     if not outcomes:
         lines += [
             "",
-            f"No pass of `{base_ref}`'s default list changed version, so there is nothing to "
-            "evaluate. A change to a pass's weights, logic or preprocessing must bump its "
-            "`version` (`CLAUDE.md`, Code).",
+            f"No pass or fusion of `{base_ref}`'s default lists changed version, so there is "
+            "nothing to evaluate. A change to a pass's weights, logic or preprocessing, or to a "
+            "fusion's parameters or components, must bump its `version` (`CLAUDE.md`, Code).",
         ]
     for outcome in outcomes:
         change = outcome.change

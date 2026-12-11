@@ -134,3 +134,57 @@ def test_the_committed_val_table_loads() -> None:
     metadata = slices.load(REPO / "manifests", "val", "metadata")
     assert metadata.n > table.n
     assert not any(sl.kind == "degradation" for sl in metadata.slices)
+
+
+def test_tri_state_verdicts_are_reported_only_when_given() -> None:
+    table = slices._table("val", "robust", _rows())
+    scores = _scores(table, 0.7)
+    plain = runner.evaluate(table, scores, detector="p", resamples=20)
+    assert "tri_state" not in plain
+    # fakes: called AI; real images: half called real, half inconclusive; one real called AI
+    verdicts: dict[str, str] = {}
+    first_real = True
+    for i, (image_id, label) in enumerate(zip(table.image_id, table.labels, strict=True)):
+        if label == 1:
+            verdicts[image_id] = "ai"
+        elif first_real and table.main[i]:
+            verdicts[image_id] = "ai"
+            first_real = False
+        else:
+            verdicts[image_id] = "real" if i % 2 else "inconclusive"
+    fused = runner.evaluate(table, scores, detector="f", resamples=20, verdicts=verdicts)
+    tri = fused["tri_state"]
+    main = table.main.astype(bool)
+    fake = (table.labels == 1) & main
+    real = ~(table.labels == 1) & main
+    assert tri["ai_rate_fake"]["value"] == 1.0
+    assert tri["real_rate_fake"]["value"] == 0.0
+    assert tri["ai_rate_real"]["value"] == pytest.approx(1 / real.sum())
+    assert tri["ai_rate_real"]["n"] == real.sum()
+    decided = sum(
+        verdicts[i] != "inconclusive" for i, m in zip(table.image_id, main, strict=True) if m
+    )
+    assert tri["coverage"]["value"] == pytest.approx(decided / main.sum())
+    assert tri["accuracy_decided"]["value"] == pytest.approx((decided - 1) / decided)
+    assert tri["accuracy_decided"]["n"] == decided
+    assert fake.sum() == tri["ai_rate_fake"]["n"]
+    assert "Tri-state verdicts" in runner.to_markdown(fused)
+    # the scores' numbers are the same with or without verdicts
+    assert fused["summary"] == plain["summary"]
+
+
+def test_every_image_needs_a_valid_verdict() -> None:
+    table = slices._table("val", "robust", _rows())
+    scores = _scores(table, 0.7)
+    verdicts = dict.fromkeys(table.image_id, "ai")
+    with pytest.raises(ValueError, match="unknown verdicts"):
+        runner.evaluate(
+            table,
+            scores,
+            detector="f",
+            resamples=0,
+            verdicts={**verdicts, table.image_id[0]: "maybe"},
+        )
+    del verdicts[table.image_id[0]]
+    with pytest.raises(ValueError, match="have no verdict"):
+        runner.evaluate(table, scores, detector="f", resamples=0, verdicts=verdicts)
