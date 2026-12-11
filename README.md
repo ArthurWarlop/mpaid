@@ -33,7 +33,7 @@ confident they are.
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-**Robust track (primary)**: benchmark 1.0.0, `val`, 20,506 images in 17,543 groups, 24 families.
+**Robust track (primary)**: benchmark 1.1.0, `val`, 20,506 images in 17,543 groups, 24 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ confident they are.
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | Apache-2.0 |
 
-**Clean-normalized track**: benchmark 1.0.0, `val`, 20,506 images in 17,543 groups, 24 families.
+**Clean-normalized track**: benchmark 1.1.0, `val`, 20,506 images in 17,543 groups, 24 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
@@ -57,7 +57,7 @@ confident they are.
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | Apache-2.0 |
 
-**With-metadata track (original files)**: benchmark 1.0.0, `val`, 22,255 images in 19,109 groups, 25 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
+**With-metadata track (original files)**: benchmark 1.1.0, `val`, 22,255 images in 19,109 groups, 25 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
@@ -69,7 +69,7 @@ confident they are.
 | [c2pa](results/eval/c2pa/val-metadata.md) | **5.7 [5.4, 6.1]** | 3.8 [3.4, 4.1] | 8.6 [8.0, 9.3] | 5.7 [5.4, 6.1] | 0.547 [0.544, 0.549] | 0.547 [0.544, 0.549] | 0.026 [0.018, 0.032] | MIT OR Apache-2.0 |
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-metadata.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.000 [0.000, 0.008] | MIT |
 
-Every pass is a published detector run as released, on its own (no fusion yet). Each number is a point estimate with its 95% interval from 1,000 resamples of whole groups (prompt siblings and near-duplicates). The threshold is set per detector and track at 1% FPR on the main pool's real photos; macro TPR averages the generator families with at least 100 images, and seen and unseen are relative to MPAID's `train` split, not to each detector's training data. A detector's datasets in `registry/models.yaml` (`trained_on`) are excluded from its row when they are in the benchmark; possible overlaps are flagged there. Each detector name links to its full report, with every slice.
+Every pass is a published detector run as released, on its own; a fusion combines the passes its report lists, fitted on `calib` and scored from their cached results. Each number is a point estimate with its 95% interval from 1,000 resamples of whole groups (prompt siblings and near-duplicates). The threshold is set per detector and track at 1% FPR on the main pool's real photos; macro TPR averages the generator families with at least 100 images, and seen and unseen are relative to MPAID's `train` split, not to each detector's training data. A detector's datasets in `registry/models.yaml` (`trained_on`) are excluded from its row when they are in the benchmark; possible overlaps are flagged there. Each detector name links to its full report, with every slice.
 <!-- LEADERBOARD:END -->
 
 ## Quickstart (development)

@@ -154,7 +154,7 @@ def test_the_committed_tracks_match_the_splits() -> None:
     if not path.exists():
         pytest.skip("no track result committed")
     meta = mf.manifest_metadata(path)
-    assert meta["mpaid_benchmark_version"] == benchmark.VERSION
+    assert benchmark.same_data(meta["mpaid_benchmark_version"])
     assert json.loads(meta["parameters"]) == json.loads(json.dumps(tr.parameters()))
     splits = REPO / "manifests" / "splits.parquet"
     assert mf.sha256_file(splits) == meta["splits_sha256"], "splits changed: rebuild the tracks"

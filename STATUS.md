@@ -17,7 +17,9 @@ _Last updated: 2026-12-11_
       B-Free (issue #15, pass `bfree`, 2026-12-11): 6.8% on the robust track and 56.7% on the
       original files, below the baselines there and the most correlated with DDA. It enters as a
       baseline; the fusion's ablation decides whether it is used.
-- [ ] First fusion with abstention handling, the quorum rule and calibration.
+- [ ] First fusion with abstention handling, the quorum rule and calibration. The harness for it
+      is in place (benchmark 1.1.0, 2026-12-11): `mpaid.fusion.base` and `registry`, fusions
+      scored and gated from the passes' cached results, tri-state metrics in their reports.
 - [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -112,7 +114,22 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-11, B-Free)
+## Last session (2026-12-11, fusion harness)
+
+- Harness for Phase 5 step 5, benchmark 1.1.0 (minor). A fusion (`mpaid.fusion.base`) pins its
+  component passes by id, version and cache variant, and turns their results on one image into a
+  P(AI) and a tri-state verdict (AI, real, inconclusive). `scripts/run_eval.py --pass <fusion
+  id>` scores it from the passes' cached results without running any pass
+  (`mpaid.eval.scoring.fuse`), caches the fused results under its own id and version, and adds
+  tri-state metrics to its report (coverage, accuracy on decided images, fakes and real images
+  called AI, fakes called real). The Mac's detection check covers default fusions like passes,
+  and the leaderboard gives a fusion's license with its components' flags.
+- Every committed report was re-scored from the cache at 1.1.0: no number changed. Files built
+  for 1.0.0 (splits, tracks, leakage result) stay valid, since their SHA-256 is unchanged
+  (`mpaid.benchmark.same_data`).
+- Scoring of every pass on `calib` (all three tracks) is running, for fitting the fusion.
+
+## Earlier session (2026-12-11, B-Free)
 
 - Phase 5, step 4 (second detector): the `bfree` pass (issue #15). It is my own reimplementation
   of B-Free's inference: timm's DINOv2 ViT-B/14 with registers at 504 px, five native-resolution

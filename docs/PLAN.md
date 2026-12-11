@@ -365,7 +365,11 @@ survey supports.
   checks that the reports committed in the PR are the ones the cache gives (runtime aside), and
   gates it against the base branch's version, read from the cache; a new pass enters ungated, as
   a new baseline. The label `runtime-justified` passes rule 5. `ci-ok` requires the job only
-  for such PRs, and only branches of this repository reach the Mac: a fork's detection PR fails.*
+  for such PRs, and only branches of this repository reach the Mac: a fork's detection PR fails.
+  Since benchmark 1.1.0 the default fusions (`mpaid.fusion.registry`) are checked the same way:
+  a fusion is scored from its components' cached results at the versions and variants it pins
+  (`mpaid.eval.scoring.fuse`, `scripts/run_eval.py --pass <fusion id>`), its results are cached
+  under its own id and version, and its report adds the tri-state verdicts.*
 - **On merge to `main`:** update `results/leaderboard.json` and regenerate the README section
   between `<!-- LEADERBOARD:START -->` and `<!-- LEADERBOARD:END -->` (val metrics, benchmark
   version, active pass list and fusion version). *Decided in Phase 4: no job writes to `main`.
@@ -669,3 +673,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-09 | The fusion and calibration models may be fitted on evaluation-only data (Deepfake-Eval-2024, "evaluation only"; NTIRE 2026, "research and educational use, no redistribution"). Their images are never redistributed, and their terms stay flagged in `registry/` and in reports | me |
 | 2026-12-09 | Reserving the `mpaid` name on PyPI waits until the project works well; it needs my own PyPI account | me |
 | 2026-12-09 | Each release, from v0.1.0 on, also scores MPAID on public benchmarks' official test sets under each benchmark's own protocol and metric. The results sit next to the best published numbers, with sources, intervals and contamination flags, and with generated graphs in the README, `results/releases/` and the release notes. These reports are never run per PR or on `val` and never tune anything; the robust TPR at 1% FPR stays the merge gate and "best" (§5, §6) | me |
+| 2026-12-11 | Benchmark 1.1.0 (minor): fusion reports add tri-state metrics (coverage, accuracy on decided images, the shares of fakes and real images called AI and of fakes called real), and a fusion is evaluated and gated from its components' cached results. No published number changes; the splits, tracks and leakage result built for 1.0.0 stay valid, since a minor version keeps their files | Phase 5 |
