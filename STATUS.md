@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-10_
+_Last updated: 2026-12-11_
 
 ## Current phase
 
@@ -12,9 +12,11 @@ _Last updated: 2026-12-10_
 - [x] `reverse-SynthID` spectral detection pass (issue #79): built, measured and **rejected**
       (2026-12-10). No SynthID signal at the codebook's carriers on Gemini images; the code stays
       on `pass/reverse-synthid` (#80, closed).
-- [ ] The best one or two downloaded pixel detectors as passes. First: CuRe (issue #10, pass
-      `cure`, 2026-12-10), 48.5% macro TPR at 1% FPR on the robust track, about ten times the
-      baselines. A second one (B-Free or Smaug) is next.
+- [x] The best one or two downloaded pixel detectors as passes. CuRe (issue #10, pass `cure`,
+      2026-12-10): 48.5% macro TPR at 1% FPR on the robust track, about ten times the baselines.
+      B-Free (issue #15, pass `bfree`, 2026-12-11): 6.8% on the robust track and 56.7% on the
+      original files, below the baselines there and the most correlated with DDA. It enters as a
+      baseline; the fusion's ablation decides whether it is used.
 - [ ] First fusion with abstention handling, the quorum rule and calibration.
 - [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
@@ -110,7 +112,23 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-10, CuRe)
+## Last session (2026-12-11, B-Free)
+
+- Phase 5, step 4 (second detector): the `bfree` pass (issue #15). It is my own reimplementation
+  of B-Free's inference: timm's DINOv2 ViT-B/14 with registers at 504 px, five native-resolution
+  crops, small images tiled. The GRIP license forbids copying, so the weights archive is fetched
+  at install time, pinned by SHA-256, and its checkpoint is read from inside the zip with
+  `weights_only=True` (new `mpaid.weights.load_pickle_member`). It reproduces upstream's demo
+  logits and matches upstream's code within 4.5e-5 on MPS; 99 ms per 256 px image, 478 ms per
+  original file.
+- On `val`, macro TPR at 1% FPR: robust 6.8% [6.0, 7.6], clean 12.4% [11.0, 13.4], metadata
+  56.7% [55.3, 58.3] (DDA 62.5%, Community Forensics 73.3%). Near chance on the 256 px tracks
+  (ROC-AUC 0.56-0.62), every one of whose images it tiles; weak on unseen families of the
+  original files (32.0%). Its scores correlate most with DDA's (Spearman 0.70 on the original
+  files), and it flags 8.3% of human art. It enters ungated as a new baseline. Details in
+  `EXPERIMENTS.md`.
+
+## Earlier session (2026-12-10, CuRe)
 
 - Phase 5, step 4 (first detector): the `cure` pass (issue #10). It is a local port of CuRe: Meta's
   PE-Core L/14 at 336 px with CuRe's LoRA merged into the q and v projections, plus its
@@ -521,9 +539,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: a second pixel detector (B-Free, rank 9, or Smaug, rank 10) as a pass, then the
-   first fusion, with CuRe as its strongest input. Each pass lands through the Mac's detection
-   check.
+1. Phase 5: the first fusion with abstention handling, the quorum rule and calibration, fitted
+   on `calib`, with CuRe as its strongest input and an ablation of each pass (B-Free's overlap
+   with DDA in particular). Smaug (rank 10) stays in the backlog.
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
