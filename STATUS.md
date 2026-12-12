@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-11_
+_Last updated: 2026-12-12_
 
 ## Current phase
 
@@ -118,7 +118,24 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-12, first fusion)
+## Last session (2026-12-12, PatchCraft)
+
+- The `patchcraft` pass (issue #87, rank 25), the first technique after the fusion. It is my own
+  reimplementation of PatchCraft's inference: the 64 least and 64 most textured of 192 random
+  32 px crops, SRM filters and a 0.1M-parameter CNN. No license is stated upstream, so the
+  checkpoint is fetched from ModelScope at install time, pinned by SHA-256. It matches upstream's
+  code exactly on CPU and within 2.3e-5 on MPS; crops are seeded per image; about 10 ms per image.
+- On `val`, macro TPR at 1% FPR: robust 1.0% [0.7, 1.3], clean 0.6% [0.4, 0.9], metadata 32.0%
+  [29.7, 34.3]. At chance on the 256 px tracks (ROC-AUC 0.50 and 0.53) and the weakest pixel pass
+  on the original files. It enters ungated as a new baseline and is not in the fusion. Details in
+  `EXPERIMENTS.md`.
+- Next:
+  - Stacker v3: verdict thresholds with a margin for unseen sources, by a rule fixed on `calib`
+    (below), and an ablation of PatchCraft on large inputs, also on `calib`.
+  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+  - The next technique by expected value: rank 26, LOTA.
+
+## Earlier session (2026-12-12, first fusion)
 
 - Phase 5 step 5 done: the `stacker` fusion. Version 1 was a
   logistic regression per subset of the four pixel passes with Platt scaling, short-circuits
@@ -591,9 +608,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: the first fusion with abstention handling, the quorum rule and calibration, fitted
-   on `calib`, with CuRe as its strongest input and an ablation of each pass (B-Free's overlap
-   with DDA in particular). Smaug (rank 10) stays in the backlog.
+1. Phase 5: stacker v3 (verdict thresholds with a margin for unseen sources, and an ablation of
+   PatchCraft on large inputs, both on `calib`), then the release workflow, the `test_sealed`
+   tracks and the first `fresh` set. The next technique by expected value is rank 26, LOTA.
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
