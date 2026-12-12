@@ -80,6 +80,12 @@ SIDE: Final = 1024
 RIDGE: Final = 1e-5
 BAND: Final = 4
 """Image rows per block of the Gram sums: speed only, any value gives the same sums."""
+STRIP: Final = 64
+"""Image rows filtered at once: memory and speed only, any value gives the same residuals.
+
+PyTorch's float64 convolution holds a copy of the whole filter window for every pixel: 1.8 kB per
+pixel, or 77 GB for a 43-megapixel image filtered in one go.
+"""
 TRAIN_MEAN: Final = -42.25325127289017
 TRAIN_STD: Final = 706.0556010649537
 """Mean and standard deviation of upstream's log-likelihood on its real images (config.json)."""
@@ -163,13 +169,22 @@ def residuals(grey: NDArray[np.uint8], filters: torch.Tensor) -> torch.Tensor:
 
     x = torch.from_numpy(np.array(grey)).double()[None, None]  # pyright: ignore[reportUnknownMemberType]
     border = FILTER_SIZE // 2
-    r = (x - f.conv2d(x, filters, padding=border))[:, :, border:-border, border:-border]
-    height, width = int(r.shape[-2]), int(r.shape[-1])
+    height, width = grey.shape[0] - 2 * border, grey.shape[1] - 2 * border
+    r = torch.empty(FILTERS, height, width, dtype=torch.float64)
+    for start in range(0, height, STRIP):
+        stop = min(start + STRIP, height)
+        strip = x[:, :, start : stop + 2 * border]
+        r[:, start:stop] = (strip[:, :, border:-border, border:-border] - f.conv2d(strip, filters))[
+            0
+        ]
     scale = SIDE / min(height, width)
     size = (round(height * scale), round(width * scale))
-    r = f.interpolate(r, size=size, mode="bilinear", align_corners=False)[0]
     top, left = (size[0] - SIDE) // 2, (size[1] - SIDE) // 2
-    return r[:, top : top + SIDE, left : left + SIDE]
+    out = torch.empty(FILTERS, SIDE, SIDE, dtype=torch.float64)
+    for k in range(FILTERS):  # one at a time: a long, thin image is resized to a very large one
+        resized = f.interpolate(r[k : k + 1, None], size=size, mode="bilinear", align_corners=False)
+        out[k] = resized[0, 0, top : top + SIDE, left : left + SIDE]
+    return out
 
 
 def describe(r: torch.Tensor) -> torch.Tensor:
@@ -297,7 +312,7 @@ class FSD:
         version="1",
         family=Family.ZERO_SHOT,
         license="CC BY-NC-SA 4.0",
-        min_memory_gb=2.0,
+        min_memory_gb=8.0,
     )
 
     def __init__(self, *, weights: tuple[WeightFile, WeightFile, WeightFile] = WEIGHTS) -> None:
