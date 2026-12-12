@@ -91,6 +91,30 @@ entries:
       out), so nothing is excluded. Its fakes come from Stable Diffusion 2.1, a generator of the
       benchmark's stable-diffusion family; the images differ, so that family is flagged, not
       excluded.
+  - id: patchcraft-rptc-progan
+    name: PatchCraft (RPTC.pth), rich- and poor-texture contrast CNN trained on ProGAN
+    url: https://modelscope.cn/datasets/aemilia/AIGCDetectionBenchmark/files
+    version: PatchCraft/weights/RPTC.pth of the ModelScope dataset aemilia/AIGCDetectionBenchmark,
+      revision master as of 2026-12-12 (SHA-256 as listed by ModelScope)
+    license: unknown
+    license_flags: [no-redistribution]
+    gating: none
+    size: 512.7 kB
+    sha256: {RPTC.pth: c1c9612cc47215d7c4cbdc5ddff52a4312519d697fd0830ce478f63f58e733fd}
+    format: pickle
+    family: artifact
+    trained_on: [ProGAN fakes and LSUN reals (the CNNSpot training set, 20 classes)]
+    paper: patchcraft-2023
+    repo: gh-ekko-zn-aigcdetectbenchmark
+    notes: >-
+      Pass patchcraft (checklist rank 25, issue #87). A pickle {'netC': state dict} of 80 tensors
+      with DataParallel's 'module.' prefix, the 30 SRM high-pass filters included
+      (group1.hpf.weight); read with weights_only=True after the SHA-256 check. No license is
+      stated for the code or the weights: the GitHub companion has no license file, and the
+      ModelScope dataset's Apache-2.0 tag is not shown to be the authors' grant for them. So the
+      file is fetched from ModelScope at install time, never re-hosted, and the pass is my own
+      reimplementation; flagged unlicensed in reports. Contamination: no ProGAN or LSUN image is
+      in the benchmark, so nothing is excluded.
   - id: cure-adapter-pe-core-l14
     name: CuRe adapter (LoRA, source-response subspace and head) for PE-Core L/14 336 px
     url: https://huggingface.co/mannicui0/CuRe
