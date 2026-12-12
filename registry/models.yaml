@@ -176,3 +176,50 @@ entries:
       excluded. Flagged, not excluded: EvalGEN was built by the DDA authors to evaluate DDA. Checked
       2026-12-08: with the LoRA merged and run on timm's DINOv2, the pass matches the upstream model
       (DINOv2's own code with DDA's LoRA wrappers) within 2.5e-5 in logit on four images.
+  - id: simlbr-heads
+    name: SimLBR heads (MLP on DINOv3 ViT-L/16's CLS token), aigc and genimage
+    url: https://huggingface.co/MVRL/SimLBR
+    version: d92b9a5c34c39ed2ea05ce164f85716bf7fa82c9
+    license: MIT
+    gating: none
+    size: 2.6 MB each
+    sha256:
+      aigc.safetensors: 0fc5cf6d30cb324ef651bdea4461ddd567569a16a89fca038b8ec839d8f21494
+      genimage.safetensors: d829f60e91a8c8b7d1acbb99c59bb8271001401705d8cf73ce229fd91f46226b
+    format: safetensors
+    family: vfm
+    trained_on: [genimage-sd14-test (GenImage SD v1.4 train subset; ImageNet reals; genimage head),
+      ProGAN training set of CNNDetection (LSUN reals; aigc head)]
+    backbone: DINOv3 ViT-L/16 (dinov3-vitl16-lvd1689m), frozen
+    paper: simlbr-2026
+    repo: gh-mvrl-simlbr
+    notes: >-
+      Pass simlbr (checklist rank 5, issue #11), with dinov3-vitl16-lvd1689m. The files are
+      aigc/model.safetensors and genimage/model.safetensors of the HF repo. The code has no
+      license, so the pass is my own implementation. Checked 2026-12-12 on 40 calib images against
+      upstream's torchvision transform, transformers' DINOv3 port and the released heads: logits
+      within 2e-5 on the robust track and 0.03 on original files (a resized pixel rounded
+      differently by one level of 255). The pass uses the genimage head, chosen on calib (robust
+      track, macro TPR at 1% FPR 40.7% against 16.8%). Contamination: that head was trained on
+      GenImage SD v1.4's train subset; the benchmark holds its test subset (different images, same
+      generator and ImageNet reals), so genimage-sd14-test is excluded from its reports. Flagged,
+      not excluded: ImageNet reals elsewhere in the benchmark.
+  - id: dinov3-vitl16-lvd1689m
+    name: DINOv3 ViT-L/16, LVD-1689M
+    url: https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m
+    version: ea8dc2863c51be0a264bab82070e3e8836b02d51
+    license: DINOv3 License
+    license_flags: [custom]
+    gating: approval
+    size: 1.21 GB
+    sha256: {model.safetensors: dcb2e45127cccbf1601e5f42fef165eea275c8e5213197e8dcf3f48822718179}
+    format: safetensors
+    family: vfm
+    trained_on: [LVD-1689M (1.7 billion web images; not released)]
+    backbone: ViT-L/16 with 2D RoPE and 4 register tokens
+    notes: >-
+      Frozen backbone of the simlbr pass (with simlbr-heads). Gated: each user requests access from
+      Meta on the model page and downloads it with their own Hugging Face login (access granted to
+      me on 2026-12-04). The license is custom (trade-control clauses; its terms flow down to
+      derivatives). Web-scale pretraining: overlap with the benchmark's LAION or web reals cannot
+      be ruled out; flagged, not excluded.
