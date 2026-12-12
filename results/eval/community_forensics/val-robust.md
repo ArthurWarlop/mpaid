@@ -1,6 +1,6 @@
 ## community_forensics: val, robust track
 
-Benchmark 1.1.0; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main pool's real images.
+Benchmark 1.2.0; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main pool's real images.
 
 | Metric | Value [95% CI] | n | Groups |
 |---|---|---:|---:|

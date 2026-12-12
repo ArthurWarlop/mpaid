@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 import yaml
@@ -91,3 +92,33 @@ def test_ci_ok_requires_the_mac_job_only_for_detection_changes() -> None:
     assert "github.event.pull_request.head.repo.full_name == github.repository" in detection["if"]
     assert detection["permissions"] == {"contents": "read", "pull-requests": "write"}
     assert workflow["permissions"] == {"contents": "read"}
+
+
+def _ci_detection() -> ModuleType:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "ci_detection", REPO / "scripts" / "ci_detection.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_a_new_fusion_is_gated_against_the_best_unchanged_pass(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    script = _ci_detection()
+    for pass_id, version, macro in (("a", "1", 0.2), ("b", "2", 0.5), ("c", "1", 0.9)):
+        folder = tmp_path / "results" / "eval" / pass_id
+        folder.mkdir(parents=True)
+        report = {"pass_version": version, "summary": {"macro_tpr_at_1pct_fpr": {"value": macro}}}
+        (folder / "val-robust.json").write_text(json.dumps(report))
+    monkeypatch.setattr(script, "REPO", tmp_path)
+    assert script.best_pass({"a": "1", "b": "2"}) == ("b", "2")
+    assert script.best_pass({"a": "1", "b": "2", "c": "2"}) == ("b", "2")  # c's report is v1
+    assert script.best_pass({}) is None

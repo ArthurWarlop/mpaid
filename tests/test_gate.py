@@ -9,7 +9,7 @@ import numpy as np
 from mpaid.eval import gate, slices
 
 
-def _world() -> slices.Table:
+def _world(track: str = "robust") -> slices.Table:
     rng = np.random.default_rng(0)
     spec = [
         ("fake", "seen", "flux", None, None, 900),
@@ -29,13 +29,13 @@ def _world() -> slices.Table:
                     "family": family,
                     "source": source,
                     "hard_negative": hard,
-                    "dataset": "ds",
+                    "dataset": "gen" if family == "veo" else "ds",
                     "group": len(rows),
                     "ops": [],
                 }
             )
     rows.sort(key=lambda r: r["image_id"])
-    return slices._table("val", "robust", rows)
+    return slices._table("val", track, rows)
 
 
 def _scores(table: slices.Table, shift: dict[str, float], seed: int = 1) -> dict[str, float]:
@@ -82,7 +82,7 @@ def test_a_slice_that_loses_fails_rule_2() -> None:
     base = _scores(table, {})
     cand = _scores(table, {"flux": 0.2, "veo": -0.15})
     res = gate.compare(table, base, cand, resamples=200)
-    assert set(_rule(res, 2)["failed"]) == {"veo", "unseen fake"}
+    assert set(_rule(res, 2)["failed"]) == {"veo", "unseen fake", "gen fake"}
     assert not res["passed"]
 
 
@@ -112,3 +112,46 @@ def test_worse_calibration_fails_rule_4() -> None:
     res = gate.compare(table, base, squeezed, resamples=50)
     assert not _rule(res, 4)["passed"]
     assert abs(_rule(res, 1)["change"]["value"]) < 1e-9  # ranking unchanged
+
+
+def test_a_margin_makes_rule_1_a_non_inferiority_check() -> None:
+    table = _world()
+    base = _scores(table, {})
+    same = gate.compare(table, base, base, resamples=100, margin=0.005)
+    assert _rule(same, 1)["passed"]
+    assert "loses at most 0.5 points" in _rule(same, 1)["check"]
+    worse = _scores(table, {"flux": -0.1, "veo": -0.1})
+    lost = gate.compare(table, base, worse, resamples=100, margin=0.005)
+    assert not _rule(lost, 1)["passed"]
+
+
+def test_excluded_datasets_count_for_neither_side() -> None:
+    table = _world()
+    base = _scores(table, {})
+    cand = _scores(table, {"veo": -0.3})  # veo is the only family of dataset "gen"
+    kept = gate.compare(table, base, cand, resamples=100)
+    assert "veo" in _rule(kept, 2)["failed"]
+    left = gate.compare(table, base, cand, resamples=100, exclude_datasets=["gen"])
+    assert left["n"] == table.n - 700
+    assert left["excluded_datasets"] == ["gen"]
+    assert "veo" not in {x["name"] for x in left["slices"]}
+    assert _rule(left, 2)["passed"]
+    assert "Left out (contamination): gen." in gate.to_markdown(left)
+
+
+def test_the_fusion_rule_needs_parity_on_256_px_and_a_gain_on_the_originals() -> None:
+    tables = {t: _world(t) for t in gate.FUSION_TRACKS}
+    base = {t: _scores(tables[t], {}) for t in gate.FUSION_TRACKS}
+    gain = {**base, "metadata": _scores(tables["metadata"], BETTER)}
+    ok = gate.compare_fusion(tables, base, gain, resamples=100)
+    assert ok["kind"] == "fusion"
+    assert ok["passed"], {t: ok["tracks"][t]["rules"] for t in gate.FUSION_TRACKS}
+    assert [r["rule"] for r in ok["tracks"]["metadata"]["rules"]] == [1]
+    assert "## Merge gate, fusion rule: **PASSED**" in gate.fusion_markdown(ok)
+    flat = gate.compare_fusion(tables, base, base, resamples=100)
+    assert not flat["passed"]  # no gain on the original files
+    assert flat["tracks"]["robust"]["passed"]
+    worse = {**gain, "robust": _scores(tables["robust"], {"flux": -0.1, "veo": -0.1})}
+    lost = gate.compare_fusion(tables, base, worse, resamples=100)
+    assert not lost["tracks"]["robust"]["passed"]
+    assert not lost["passed"]

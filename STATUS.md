@@ -21,8 +21,8 @@ _Last updated: 2026-12-11_
       is in place (benchmark 1.1.0, 2026-12-11): `mpaid.fusion.base` and `registry`, fusions
       scored and gated from the passes' cached results, tri-state metrics in their reports.
       The first fusion, `stacker` (2026-12-12), **fails the gate** against CuRe: -2.0 points on
-      the robust track, +17.3 on the original files. It stays on branch `fusion/stacker`,
-      waiting on open question 9.
+      the robust track, +17.3 on the original files. It stays on branch `fusion/stacker`. A
+      fusion is now gated by the fusion rule (benchmark 1.2.0, open question 9).
 - [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -127,10 +127,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - On `val` it fails the gate against CuRe on the robust track (-2.0 points [-3.5, -0.8]) and
   gains 17.3 points [15.2, 19.7] on the original files; ECE falls from 0.29 to 0.04. B-Free adds
   nothing (`EXPERIMENTS.md`, 2026-12-12).
-- Blocked on open question 9: how fusions are gated.
-- Gap found: the Mac's detection check treats a new default fusion like a new pass, as a
-  baseline with nothing to compare. A fusion's first version should be gated against the best
-  pass on `main`. To fix in a harness PR, with question 9.
+- Open question 9 decided (option b). Harness PR, benchmark 1.2.0: the fusion rule
+  (`mpaid.eval.gate.compare_fusion`, `scripts/gate.py --fusion`): non-inferiority within 0.5
+  points on the robust and clean tracks, rules 2-4 on both, and a significant gain on the
+  original files. The Mac's detection check now gates a new fusion against the best default
+  pass on `main` (it used to enter ungated, as a baseline), and every gate leaves out the
+  datasets either side trained on. Every committed report re-scored at 1.2.0: no number
+  changed.
+- Next: stacker v2 on `fusion/stacker`, using DDA's `padded` and B-Free's `tiled` evidence,
+  fitted on `calib` and evaluated once on `val` under the fusion rule.
 
 ## Earlier session (2026-12-11, fusion harness)
 
@@ -634,8 +639,9 @@ None.
 8. **The self-hosted runner on my Mac.** Done on 2026-12-09: the runner `mpaid-mac` is set up
    and fork workflows need my approval. To remove it, see `docs/ci/mac-runner.md`.
 
-9. **How is a fusion gated?** Open (2026-12-12). The gate scores only the robust track (question
-   1). On it, no fusion of the current passes can beat CuRe by a significant margin: CuRe is
+9. **How is a fusion gated?** Decided on 2026-12-12: option (b), benchmark 1.2.0 (`docs/PLAN.md`
+   §5 and decision log). The question as asked: the gate scores only the robust track
+   (question 1). On it, no fusion of the current passes can beat CuRe by a significant margin: CuRe is
    the only pass well above chance on 256 px images, and even a regression fitted on that track
    alone gains 0.2 points on `calib`. On the original files the stacker gains 17 points.
    Options:

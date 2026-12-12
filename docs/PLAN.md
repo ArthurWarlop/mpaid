@@ -297,6 +297,20 @@ when its FPR rises significantly *and* ends above the budget: a slice may not cr
 slice already above it, as hard negatives often are, may not get worse. Rule 4 compares point
 estimates. Rule 5 is checked when both runtimes are given.
 
+**Fusions** (decided on 2026-12-12, benchmark 1.2.0, before any fusion was refitted;
+`mpaid.eval.gate.compare_fusion`, `scripts/gate.py --fusion`). On the 256 px tracks a fusion
+cannot be expected to beat the best pass when only one pass is well above chance there; its gain
+is on the original files. So a fusion is gated against the system on `main` (its own previous
+version, or, for a new fusion, the default pass with the best primary metric) on all three
+tracks:
+
+- robust and clean: rule 1 becomes **non-inferiority**: the paired 95% CI of the change lies
+  above -0.5 points. Rules 2-4 hold on both; rule 5 on the robust track;
+- metadata (the original files): rule 1 as above, the change is significantly above 0.
+
+In every gate, the datasets that either side's reports leave out (contamination, §4.3) are left
+out of the comparison (`--exclude`).
+
 The gate's inputs come from `make eval` (`scripts/run_eval.py --scores`): per pass and track, the
 scores its report used, abstentions replaced by `--abstain-as`, as
 `$MPAID_DATA_ROOT/scores/<split>/<pass>@<version>[+<variant>]/<track>.parquet` (`image_id`,
@@ -369,7 +383,9 @@ survey supports.
   Since benchmark 1.1.0 the default fusions (`mpaid.fusion.registry`) are checked the same way:
   a fusion is scored from its components' cached results at the versions and variants it pins
   (`mpaid.eval.scoring.fuse`, `scripts/run_eval.py --pass <fusion id>`), its results are cached
-  under its own id and version, and its report adds the tri-state verdicts.*
+  under its own id and version, and its report adds the tri-state verdicts. Since 1.2.0 a fusion
+  gets the fusion rule (§5) on all three tracks; a new fusion is gated against the base
+  branch's best default pass instead of entering as a baseline.*
 - **On merge to `main`:** update `results/leaderboard.json` and regenerate the README section
   between `<!-- LEADERBOARD:START -->` and `<!-- LEADERBOARD:END -->` (val metrics, benchmark
   version, active pass list and fusion version). *Decided in Phase 4: no job writes to `main`.
@@ -674,3 +690,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-09 | Reserving the `mpaid` name on PyPI waits until the project works well; it needs my own PyPI account | me |
 | 2026-12-09 | Each release, from v0.1.0 on, also scores MPAID on public benchmarks' official test sets under each benchmark's own protocol and metric. The results sit next to the best published numbers, with sources, intervals and contamination flags, and with generated graphs in the README, `results/releases/` and the release notes. These reports are never run per PR or on `val` and never tune anything; the robust TPR at 1% FPR stays the merge gate and "best" (§5, §6) | me |
 | 2026-12-11 | Benchmark 1.1.0 (minor): fusion reports add tri-state metrics (coverage, accuracy on decided images, the shares of fakes and real images called AI and of fakes called real), and a fusion is evaluated and gated from its components' cached results. No published number changes; the splits, tracks and leakage result built for 1.0.0 stay valid, since a minor version keeps their files | Phase 5 |
+| 2026-12-12 | Benchmark 1.2.0 (minor): a fusion is gated on all three tracks, against its previous version or, if new, the best pass on `main`: non-inferiority on the robust and clean tracks (paired 95% CI of the change above -0.5 points, rules 2-4 on both) and a significant gain on the original files. Every gate leaves out the datasets either side trained on. Decided after the first fusion lost 2.0 points to CuRe on the robust track and gained 17.3 on the original files, and before any refit (open question 9) | me |
