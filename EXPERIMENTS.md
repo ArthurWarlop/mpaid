@@ -21,6 +21,88 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-12: First fusion, the stacker, on `val` (PLAN Phase 5, step 5)
+
+- **Hypothesis:** a calibrated fusion of the four pixel passes and the three provenance and
+  watermark passes beats the best single pass, CuRe, on the robust track. The pixel passes'
+  scores are weakly correlated there (Spearman 0.11-0.34), so a fusion should gain from them.
+  It should also be far better calibrated than CuRe (ECE 0.29), and say "inconclusive" when it
+  lacks independent support.
+- **Technique / issue:** roadmap step, no technique issue. Code on branch `fusion/stacker`
+  (`5497372`, not merged): `mpaid.fusion.stacker`, `mpaid.fusion.fit`, `scripts/fit_fusion.py`.
+- **Config:**
+  - Fusion `stacker` v1 over `cure`, `dda`, `community_forensics` and `bfree` (v1, variant
+    `mps-fp32`), and `c2pa`, `unsigned_metadata` and `dwt_dct_watermark` (v1).
+  - Score: a logistic regression on the clipped logits of the pixel passes that scored the image.
+    There is one regression per subset of the four (15), so an abstention uses the model of the
+    passes left. Each has Platt scaling fitted on out-of-fold scores (five folds by group). The
+    score is the largest of that P(AI), a signed C2PA declaration or watermark match, and an
+    unsigned AI label.
+  - Verdict: AI when a signed declaration or watermark fired, or when the score is above the
+    threshold for 1% FPR on `calib`'s real images (out of fold) and at least two independent
+    groups vote AI. A pixel pass votes at its own 5% FPR on `calib`. DDA and B-Free are one group
+    (both DINOv2); an unsigned label is one vote. Real when the score is below the 1% quantile
+    of `calib`'s fakes and no label is present; inconclusive otherwise, or when nothing scored.
+  - Fitted on `calib` only (`scripts/fit_fusion.py`, about 10 s): 61,111 images of the three
+    tracks pooled, each track's real and fake images weighted equally. GenImage SD v1.4 is
+    left out of the fit and of the reports (CuRe trained on it). No pixel pass abstained on any
+    `calib` image. Thresholds: AI above 0.845, real below 0.071.
+  - Benchmark 1.1.0, `val`, all three tracks; one evaluation, no design choice made on `val`.
+    Gate: `scripts/gate.py`, CuRe v1 against the stacker, robust track, clean secondary. Ablations
+    drop one pass at a time from the same fitted fusion. Output in
+    `results/experiments/2026-12-12-stacker-v1.json`.
+- **Results** (`val`, GenImage SD v1.4 excluded; 95% intervals from 1,000 group resamples, 300
+  for the ablation rows; paired for the changes; each at its own 1% FPR threshold on the main
+  pool's real images; n = 30,736 images on the robust and clean tracks and 32,258 on the
+  original files):
+
+  | Metric | Track | CuRe [95% CI] | Stacker [95% CI] | Change [paired 95% CI] |
+  |---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 48.5 [46.5, 50.5] | 46.5 [44.3, 48.3] | **-2.0 [-3.5, -0.8]** |
+  | Macro TPR at 1% FPR, % | clean | 60.6 [58.2, 62.0] | 59.8 [57.8, 61.4] | -0.8 [-2.1, +0.9] |
+  | Macro TPR at 1% FPR, % | metadata | 63.7 [60.4, 66.3] | 81.0 [79.0, 82.5] | **+17.3 [+15.2, +19.7]** |
+  | Macro TPR, unseen families, % | robust | 39.7 | 37.0 | |
+  | Macro TPR, unseen families, % | metadata | 53.6 | 71.6 | |
+  | ECE | robust | 0.293 | 0.044 | |
+  | ECE | metadata | 0.134 | 0.067 | |
+
+  - Tri-state verdicts (main pool; n = 20,506 on the 256 px tracks, 21,237 originals):
+
+    | Track | Coverage, % | Accuracy decided, % | Fakes called AI, % | Reals called AI, % | Fakes called real, % |
+    |---|---|---|---|---|---|
+    | robust | 13.2 [12.6, 13.8] | 94.1 [93.1, 94.9] | 21.8 | 1.2 [1.0, 1.4] | 0.4 |
+    | clean | 24.9 [24.1, 25.6] | 94.0 [93.3, 94.7] | 37.0 | 1.0 [0.8, 1.2] | 2.0 |
+    | metadata | 59.7 [58.9, 60.4] | 98.2 [98.0, 98.4] | 86.1 | 1.9 [1.7, 2.2] | 0.2 |
+
+  - Ablations, macro TPR at 1% FPR (robust / clean / metadata): full stacker 46.5 / 59.8 /
+    81.0; without B-Free 46.8 / 60.0 / 81.0; without Community Forensics 47.2 / 58.8 / 76.5;
+    without DDA 45.1 / 60.2 / 77.7; without CuRe 7.7 / 25.9 / 84.5; pixel passes only 46.5 /
+    59.8 / 79.9. Dropping B-Free changes nothing significantly on any track.
+  - Out-of-fold check on `calib` (TPR at 1% FPR over all fakes, not macro): on the robust track
+    CuRe alone gets 49.3%, the pooled regression 47.1%, and a regression fitted on the robust
+    track alone 49.5%. Even knowing the track, a linear fusion of these passes gains almost
+    nothing there.
+- **Gate:** **failed** (rule 1: -2.0 [-3.3, -0.5] points on the robust track; rule 2: 26 fake
+  slices lose more than 2 points, GPT Image most, -9.9; rule 3: blur and crop reals go above 1%).
+  The gate's table counts GenImage SD v1.4 on both sides (`gate.compare` has no exclusion); the
+  excluded paired change above agrees. Not merged.
+- **Lesson:**
+  - On the 256 px tracks, CuRe carries the fusion. DDA, Community Forensics and B-Free are near
+    chance there, and fitting one model on all three tracks gives them weights earned on the
+    original files, where they are strong. That costs 2 points on the robust track.
+  - On the original files the fusion is much better than any pass: +17 points over CuRe and +8
+    over Community Forensics, the best pass there. The gain comes from the pixel passes, not
+    provenance (+1.1 points). There the pooled weights underuse the others: without CuRe it gets
+    84.5%.
+  - B-Free adds nothing measurable and can leave the fusion.
+  - The AI verdict's threshold, set on pooled `calib` scores, overshoots its 1% budget on the
+    original files (1.9% of reals called AI).
+  - Whether a fusion should be judged on more than the robust track is open question 9 in
+    `STATUS.md`. DDA's `padded` and B-Free's `tiled` evidence mark inputs smaller than their
+    crop; a fusion can use them to weigh those passes by input size without knowing the track.
+
+---
+
 ### 2026-12-11: B-Free (DINOv2 ViT-B/14, native-resolution crops) on `val` (issue #15)
 
 - **Hypothesis:** B-Free carries over to MPAID's generators better than the two baselines, mostly
