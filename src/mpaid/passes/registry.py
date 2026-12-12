@@ -25,6 +25,7 @@ PASSES: Final[Mapping[str, str]] = {
     "fsd": "mpaid.passes.fsd:FSD",
     "patchcraft": "mpaid.passes.patchcraft:PatchCraft",
     "simlbr": "mpaid.passes.simlbr:SimLBR",
+    "smaug": "mpaid.passes.smaug:Smaug",
     "unsigned_metadata": "mpaid.passes.unsigned_metadata:UnsignedMetadata",
 }
 """Pass id -> ``"module:Class"``."""
@@ -39,6 +40,7 @@ DEFAULT: Final[tuple[str, ...]] = (
     "fsd",
     "patchcraft",
     "simlbr",
+    "smaug",
     "unsigned_metadata",
 )
 """The passes ``make eval`` scores and reports, in order."""
