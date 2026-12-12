@@ -20,6 +20,9 @@ _Last updated: 2026-12-11_
 - [ ] First fusion with abstention handling, the quorum rule and calibration. The harness for it
       is in place (benchmark 1.1.0, 2026-12-11): `mpaid.fusion.base` and `registry`, fusions
       scored and gated from the passes' cached results, tri-state metrics in their reports.
+      The first fusion, `stacker` (2026-12-12), **fails the gate** against CuRe: -2.0 points on
+      the robust track, +17.3 on the original files. It stays on branch `fusion/stacker`,
+      waiting on open question 9.
 - [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -114,7 +117,22 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-11, fusion harness)
+## Last session (2026-12-12, first fusion)
+
+- Phase 5 step 5: the `stacker` fusion, on branch `fusion/stacker` (not merged). It is a
+  logistic regression per subset of the four pixel passes with Platt scaling, short-circuits
+  for signed declarations and watermarks, and a quorum of two independent votes for an AI
+  verdict. It is fitted on `calib` in about 10 s (`scripts/fit_fusion.py`), after scoring every
+  pass on `calib` (about 10 hours).
+- On `val` it fails the gate against CuRe on the robust track (-2.0 points [-3.5, -0.8]) and
+  gains 17.3 points [15.2, 19.7] on the original files; ECE falls from 0.29 to 0.04. B-Free adds
+  nothing (`EXPERIMENTS.md`, 2026-12-12).
+- Blocked on open question 9: how fusions are gated.
+- Gap found: the Mac's detection check treats a new default fusion like a new pass, as a
+  baseline with nothing to compare. A fusion's first version should be gated against the best
+  pass on `main`. To fix in a harness PR, with question 9.
+
+## Earlier session (2026-12-11, fusion harness)
 
 - Harness for Phase 5 step 5, benchmark 1.1.0 (minor). A fusion (`mpaid.fusion.base`) pins its
   component passes by id, version and cache variant, and turns their results on one image into a
@@ -127,7 +145,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - Every committed report was re-scored from the cache at 1.1.0: no number changed. Files built
   for 1.0.0 (splits, tracks, leakage result) stay valid, since their SHA-256 is unchanged
   (`mpaid.benchmark.same_data`).
-- Scoring of every pass on `calib` (all three tracks) is running, for fitting the fusion.
+- Every pass was scored on `calib` (all three tracks), for fitting the fusion.
 
 ## Earlier session (2026-12-11, B-Free)
 
@@ -615,6 +633,20 @@ None.
 
 8. **The self-hosted runner on my Mac.** Done on 2026-12-09: the runner `mpaid-mac` is set up
    and fork workflows need my approval. To remove it, see `docs/ci/mac-runner.md`.
+
+9. **How is a fusion gated?** Open (2026-12-12). The gate scores only the robust track (question
+   1). On it, no fusion of the current passes can beat CuRe by a significant margin: CuRe is
+   the only pass well above chance on 256 px images, and even a regression fitted on that track
+   alone gains 0.2 points on `calib`. On the original files the stacker gains 17 points.
+   Options:
+   - (a) Keep the gate as it is. The fusion waits until a pass improves the robust track; the
+     system's best detector stays CuRe alone.
+   - (b) A rule for fusions, fixed before any refit, in a harness PR (benchmark 1.2.0): the
+     paired change is above -0.5 points (non-inferiority) on the robust and clean tracks, rules
+     2-4 hold on both, and the metadata track improves significantly. A second version then uses
+     the passes' input-size evidence (DDA's `padded`, B-Free's `tiled`), so that it does not
+     lose on small images, and is evaluated once.
+   - (c) Make the original files the primary track. That would undo question 1.
 
 ## Environment (verified 2026-12-03)
 
