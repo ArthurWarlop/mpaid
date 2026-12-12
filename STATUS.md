@@ -127,13 +127,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   code exactly on CPU and within 2.3e-5 on MPS; crops are seeded per image; about 10 ms per image.
 - On `val`, macro TPR at 1% FPR: robust 1.0% [0.7, 1.3], clean 0.6% [0.4, 0.9], metadata 32.0%
   [29.7, 34.3]. At chance on the 256 px tracks (ROC-AUC 0.50 and 0.53) and the weakest pixel pass
-  on the original files. It enters ungated as a new baseline and is not in the fusion. Details in
-  `EXPERIMENTS.md`.
+  on the original files. It enters ungated as a new baseline. Details in `EXPERIMENTS.md`.
+- It stays out of the fusion: on `calib`, out of fold, adding it to stacker v2 gains 0.25 points
+  [-0.12, +0.48] on the original files and nothing on the 256 px tracks, below the rules fixed
+  beforehand (0.5 points and 1 point).
 - Next:
   - Stacker v3: verdict thresholds with a margin for unseen sources, by a rule fixed on `calib`
-    (below), and an ablation of PatchCraft on large inputs, also on `calib`.
+    (below).
   - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
-  - The next technique by expected value: rank 26, LOTA.
+  - The next technique by expected value: the lowest rank still in the backlog of
+    `docs/CHECKLIST.md`, which is FSD (rank 1, issue #7), then SimLBR (rank 5, #11) and Smaug
+    (rank 10, #16). PatchCraft (rank 25) was run out of order.
+  - Issue #95 opened for rank 26, LOTA. Its weights need a Google or Baidu sign-in (checked
+    2026-12-12), so it waits behind the others.
 
 ## Earlier session (2026-12-12, first fusion)
 
@@ -608,9 +614,9 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: stacker v3 (verdict thresholds with a margin for unseen sources, and an ablation of
-   PatchCraft on large inputs, both on `calib`), then the release workflow, the `test_sealed`
-   tracks and the first `fresh` set. The next technique by expected value is rank 26, LOTA.
+1. Phase 5: stacker v3 (verdict thresholds with a margin for unseen sources, by a rule fixed on
+   `calib`), then the release workflow, the `test_sealed` tracks and the first `fresh` set. The
+   next technique by expected value is FSD (rank 1, issue #7).
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
