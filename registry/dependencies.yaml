@@ -12,16 +12,20 @@
 #   notes    free text; required when the metadata declares no license (say where it was read)
 schema_version: 1
 entries:
+- name: annotated-doc
+  license: MIT
+- name: annotated-types
+  license: MIT
 - name: anyio
   license: MIT
 - name: c2pa-python
   license: MIT OR Apache-2.0
 - name: certifi
   license: MPL-2.0
-  license_flags: [copyleft]
-  notes: MPL-2.0 is a weak, file-level copyleft. certifi comes in through c2pa-python (the
-    provenance extra) and is used unmodified, never vendored, so it puts no condition on MPAID's
-    own code.
+  license_flags:
+  - copyleft
+  notes: MPL-2.0 is a weak, file-level copyleft. certifi comes in through c2pa-python (the provenance
+    extra) and is used unmodified, never vendored, so it puts no condition on MPAID's own code.
 - name: cffi
   license: MIT-0
 - name: cfgv
@@ -66,8 +70,14 @@ entries:
   license: MIT
 - name: Jinja2
   license: BSD License
+- name: kernels
+  license: Apache-2.0
+- name: markdown-it-py
+  license: MIT License
 - name: MarkupSafe
   license: BSD-3-Clause
+- name: mdurl
+  license: MIT License
 - name: mpmath
   license: BSD
 - name: networkx
@@ -94,6 +104,10 @@ entries:
   license: Apache-2.0
 - name: pycparser
   license: BSD-3-Clause
+- name: pydantic
+  license: MIT
+- name: pydantic_core
+  license: MIT
 - name: Pygments
   license: BSD-2-Clause
 - name: pyright
@@ -106,19 +120,29 @@ entries:
   license: MIT AND BSD-3-Clause
 - name: PyYAML
   license: MIT
+- name: regex
+  license: Apache-2.0 AND CNRI-Python
 - name: requests
   license: Apache-2.0
+- name: rich
+  license: MIT
 - name: ruff
   license: MIT
 - name: safetensors
   license: Apache Software License
 - name: setuptools
   license: MIT
+- name: shellingham
+  license: ISC License
 - name: sympy
   license: BSD
 - name: timm
   license: Apache-2.0
+- name: tokenizers
+  license: Apache Software License
 - name: toml
+  license: MIT
+- name: tomlkit
   license: MIT
 - name: torch
   license: Apache-2.0 AND Apache-2.0 WITH LLVM-exception AND BSD-2-Clause AND BSD-3-Clause AND BSL-1.0
@@ -131,12 +155,18 @@ entries:
   - copyleft
   notes: MPL-2.0 is a weak, file-level copyleft. tqdm comes in through huggingface_hub and is used unmodified,
     never vendored, so it puts no condition on MPAID's own code.
+- name: transformers
+  license: Apache 2.0 License
 - name: truststore
+  license: MIT
+- name: typer
   license: MIT
 - name: types-PyYAML
   license: Apache-2.0
 - name: typing_extensions
   license: PSF-2.0
+- name: typing-inspection
+  license: MIT
 - name: urllib3
   license: MIT
 - name: virtualenv

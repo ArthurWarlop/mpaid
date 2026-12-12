@@ -250,3 +250,29 @@ entries:
       me on 2026-12-04). The license is custom (trade-control clauses; its terms flow down to
       derivatives). Web-scale pretraining: overlap with the benchmark's LAION or web reals cannot
       be ruled out; flagged, not excluded.
+  - id: smaug-ai-image-detector
+    name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)
+    url: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
+    version: c7c95951e04a87b884a4ad479401b1128c3903bd
+    license: Apache-2.0
+    gating: none
+    size: 877.6 MB
+    sha256:
+      model.safetensors: c5ae3fac7470126f25d2dca2386d8728f7c828fae53e8ac9eb006937821ea006
+      head.safetensors: b09918c3838ef3b9dbd7057b0a8d382eced8fa06363ed62a5f60abe65cc65809
+    format: safetensors
+    family: vfm
+    trained_on: [not disclosed]
+    backbone: google/embeddinggemma-2 image encoder (vision tower and 24-layer text transformer),
+      fully fine-tuned; audio tower removed; 439M parameters
+    notes: >-
+      Pass smaug (checklist rank 10, issue #16). head.safetensors is 3_Dense/model.safetensors of
+      the repo. No paper. Checked 2026-12-13 on 40 calib images: every crop's logit matches
+      upstream's own script (sentence-transformers 6.1.0, transformers 5.20.0, CPU fp32) within
+      5.6e-5 on CPU and MPS. Contamination cannot be ruled out, so every number is flagged. The card
+      says only that training used resizing, recompression, blur and hard negatives from
+      professional photography. Two hints point to OpenFake: OpenFake's training split adds Pexels
+      photos, and the generators the card names include those OpenFake holds out for its test split,
+      which is openfake-core-v2 here (GPT-Image 2, Nano Banana Pro, Midjourney 7, Z-Image, Recraft).
+      The card also reports test numbers on OpenFake Core and Community Forensics. Nothing is
+      excluded, since nothing is stated; "unseen" families are not unseen to this model.
