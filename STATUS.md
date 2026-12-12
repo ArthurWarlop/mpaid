@@ -132,7 +132,10 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
     a new fusion version through the gate.
   - Stacker v3's verdict thresholds, with a margin for unseen sources (below).
   - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
-  - The next technique by expected value: Smaug (rank 10, issue #16).
+  - The next technique by expected value: Smaug (rank 10, issue #16), in progress. Its training data
+    is not disclosed, so its overlap with the benchmark has to be checked first.
+- Issue #100 opened for the next rank of `top15.md` (27, AIDE); `docs/CHECKLIST.md` regenerated with
+  FSD and SimLBR merged.
 
 ## Earlier session (2026-12-12, SimLBR)
 
