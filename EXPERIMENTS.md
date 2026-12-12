@@ -21,6 +21,94 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-12: Stacker v2, small inputs ranked by CuRe alone, on `val` (PLAN Phase 5, step 5)
+
+- **Hypothesis:** version 1 lost on the 256 px tracks because one regression served images of
+  every size, giving DDA, Community Forensics and B-Free weight they only earn on large images.
+  Fitting separate parameters for small and large inputs keeps CuRe's ranking on small images
+  (so the robust and clean tracks stay level) and keeps the gain on the original files. Judged by
+  the fusion rule of benchmark 1.2.0 (`docs/PLAN.md` §5), fixed before this version was fitted.
+- **Technique / issue:** roadmap step, no technique issue; PR: the stacker fusion. Version 1 is
+  the entry below.
+- **Config:**
+  - Fusion `stacker` v2 over `cure`, `community_forensics` and `dda` (v1, variant `mps-fp32`),
+    and `c2pa`, `unsigned_metadata` and `dwt_dct_watermark` (v1). B-Free is no longer a
+    component.
+  - Regimes: an image is small when DDA padded it (short side below its 336 px crop), or when
+    DDA did not score it (it abstains only below its minimum size). Every image of the robust
+    and clean tracks is small (99.6% and 100% on `calib`), and 18% of the original files.
+  - Small regime: the regression uses CuRe alone whenever CuRe scored, so it ranks exactly like
+    CuRe, calibrated; the regressions of the other subsets cover CuRe's abstentions. Large
+    regime: one regression per subset of the three passes. Each regime has its own votes (5%
+    FPR), AI threshold (1% FPR out of fold) and real threshold (1% of fakes out of fold). The
+    rest is as in version 1.
+  - Design choices, all on `calib` out-of-fold scores (TPR at 1% FPR over all fakes, per
+    track), with the rule for each written down before its numbers were read:
+    - Small regime: add a pass to CuRe only if it gains at least 1 point on both 256 px tracks.
+      CuRe alone: 49.4% robust, 65.7% clean; adding Community Forensics: 48.5% and 67.3%
+      (-0.9 and +1.6); adding DDA and B-Free too: 48.5% and 67.3-67.6%. So CuRe alone.
+    - Large regime: drop B-Free if removing it costs less than 0.5 points on the original
+      files. With it 92.7%, without it 92.7%. So dropped.
+    - The routed fusion on `calib`: 49.4% robust, 65.7% clean, 92.7% original files; CuRe
+      alone 49.3%, 65.8% and 82.5%.
+  - Fitted on `calib` only (61,111 images; small regime 22,017 real and 21,608 fake, large
+    6,810 and 10,676), GenImage SD v1.4 left out. Thresholds: small AI above 0.835, real
+    below 0.136; large AI above 0.786, real below 0.049.
+  - Benchmark 1.2.0, `val`, all three tracks, evaluated once. Gate: `scripts/gate.py --fusion`,
+    CuRe v1 against stacker v2, GenImage SD v1.4 left out on both sides. Output in
+    `results/experiments/2026-12-12-stacker-v2-gate.json`.
+- **Results** (`val`, GenImage SD v1.4 excluded; 95% intervals from 1,000 group resamples,
+  paired for the changes; each at its own 1% FPR threshold on the main pool's real images;
+  n = 30,736 images on the robust and clean tracks and 32,258 on the original files, macro TPR
+  over 20,506 and 21,237 main-pool images):
+
+  | Metric | Track | CuRe [95% CI] | Stacker v2 [95% CI] | Change [paired 95% CI] |
+  |---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 48.5 [46.7, 50.4] | 48.5 [46.7, 50.4] | **+0.0 [-0.1, +0.1]** |
+  | Macro TPR at 1% FPR, % | clean | 60.6 [58.3, 62.3] | 60.6 [58.3, 62.3] | +0.0 [+0.0, +0.0] |
+  | **Macro TPR at 1% FPR**, % | metadata | 63.7 [60.4, 66.3] | 85.4 [84.1, 86.9] | **+21.7 [+19.6, +25.3]** |
+  | Macro TPR, unseen families, % | metadata | 53.6 | 78.5 [76.7, 81.1] | |
+  | Macro TPR at 0.1% FPR, % | metadata | | 67.4 [65.9, 72.2] | |
+  | ROC-AUC | metadata | 0.929 | 0.982 | |
+  | ECE | robust | 0.293 | 0.041 | -0.252 [-0.254, -0.249] |
+  | ECE | clean | 0.249 | 0.050 | -0.199 [-0.202, -0.196] |
+  | ECE | metadata | 0.134 | 0.065 | |
+
+  - Version 1 on the same images: 46.5%, 59.8% and 81.0%.
+  - Original files: weakest families Sora 53.7% (n = 255), Z-Image 63.6%, FLUX 66.1% (n = 817),
+    GPT Image 70.3% (n = 1,253) and Recraft 70.5%. Real-image FPR at the report's threshold:
+    2.0% on DOCCI (unseen), 2.7% on human art, 5.0% on NTIRE's reals, 0.4% on LAION.
+  - Tri-state verdicts (main pool):
+
+    | Track | Coverage, % | Accuracy decided, % | Fakes called AI, % | Reals called AI, % | Fakes called real, % |
+    |---|---|---|---|---|---|
+    | robust | 8.1 [7.6, 8.5] | 97.2 [96.4, 98.0] | 15.0 | 0.4 [0.3, 0.6] | 0.0 |
+    | clean | 16.7 [16.0, 17.4] | 98.8 [98.5, 99.2] | 31.7 | 0.4 [0.3, 0.5] | 0.0 |
+    | metadata | 63.7 [63.0, 64.4] | 97.0 [96.7, 97.3] | 91.6 | **3.5 [3.1, 3.9]** | 0.4 |
+
+  - The 3.5% of real originals called AI are all pixel verdicts in the large regime (no label or
+    watermark fired), 330 of them OpenFake reals. Above the large regime's AI threshold are 0.3%
+    of OpenFake's `calib` reals but 4.6% of its `val` reals; other `val` real sets range from 0%
+    (RVL-CDIP) to 19.5% (Hypersim renders). `calib` holds only the seen real sources, so a
+    threshold set on it does not hold its budget on unseen ones.
+  - Median runtime from the cache: 292 ms per 256 px image (CuRe alone 139 ms), 356 ms per
+    original file; the fusion's own step is negligible.
+- **Gate:** **passed** the fusion rule: robust and clean within the margin with no slice or real
+  source failing rules 2-3 and ECE far lower (rule 4), and +21.7 points on the original files.
+  Rule 5 (runtime) needs the `runtime-justified` label: a fusion runs its passes, about twice
+  CuRe's time. Merged as the first default fusion.
+- **Lesson:**
+  - On small inputs the other pixel passes carry nothing a linear fusion can use, so the fusion
+    should not touch CuRe's ranking there. Routing by the input's size, read from a pass's own
+    evidence, keeps the robust track level and lets the fusion gain 21.7 points on originals.
+  - B-Free adds nothing on any track and is out of the fusion; it stays a pass, as a baseline.
+  - The tri-state "AI" verdict misses its 1% budget on real originals from sources `calib` does
+    not have (3.5%). The scores are fine (the gated numbers use `val`'s own threshold); the
+    verdict threshold is not. Next for the fusion: set verdict thresholds with a margin for
+    unseen sources, by a rule fixed on `calib` before the next `val` run.
+
+---
+
 ### 2026-12-12: First fusion, the stacker, on `val` (PLAN Phase 5, step 5)
 
 - **Hypothesis:** a calibrated fusion of the four pixel passes and the three provenance and

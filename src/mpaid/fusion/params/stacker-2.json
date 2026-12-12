@@ -1,0 +1,224 @@
+{
+ "components": [
+  {
+   "pass_id": "community_forensics",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "cure",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "dda",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "c2pa",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "dwt_dct_watermark",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "unsigned_metadata",
+   "variant": "",
+   "version": "1"
+  }
+ ],
+ "fitted_on": {
+  "benchmark_version": "1.2.0",
+  "excluded_datasets": [
+   "genimage-sd14-test"
+  ],
+  "images": {
+   "clean": {
+    "fake": 10641,
+    "real": 9299
+   },
+   "metadata": {
+    "fake": 11002,
+    "real": 10229
+   },
+   "robust": {
+    "fake": 10641,
+    "real": 9299
+   }
+  },
+  "split": "calib",
+  "tracks": [
+   "robust",
+   "clean",
+   "metadata"
+  ]
+ },
+ "regimes": {
+  "large": {
+   "images": {
+    "fake": 10676,
+    "real": 6810
+   },
+   "models": {
+    "community_forensics": {
+     "bias": 4.11635111901353,
+     "images": 17486,
+     "platt": [
+      1.0014600477223594,
+      0.0015879991005455867
+     ],
+     "weights": {
+      "community_forensics": 0.6989848962997539
+     }
+    },
+    "community_forensics+cure": {
+     "bias": 4.818781176483309,
+     "images": 17486,
+     "platt": [
+      1.0015863809606407,
+      0.0023488273173437484
+     ],
+     "weights": {
+      "community_forensics": 0.5215717809533548,
+      "cure": 0.310272214299421
+     }
+    },
+    "community_forensics+cure+dda": {
+     "bias": 4.05448807368768,
+     "images": 17486,
+     "platt": [
+      1.0015465472808702,
+      0.0025134166049931854
+     ],
+     "weights": {
+      "community_forensics": 0.3641237630255654,
+      "cure": 0.26700167396138025,
+      "dda": 0.49345574056532093
+     }
+    },
+    "community_forensics+dda": {
+     "bias": 3.3126824485878656,
+     "images": 17486,
+     "platt": [
+      1.0026529368663564,
+      0.00322613363543753
+     ],
+     "weights": {
+      "community_forensics": 0.48283346211491485,
+      "dda": 0.6087720568758663
+     }
+    },
+    "cure": {
+     "bias": 2.5953585517602358,
+     "images": 17486,
+     "platt": [
+      1.0001829635256898,
+      9.72500840838102e-05
+     ],
+     "weights": {
+      "cure": 0.4860336894544205
+     }
+    },
+    "cure+dda": {
+     "bias": 2.3881702921416523,
+     "images": 17486,
+     "platt": [
+      1.0034611159185762,
+      0.0034685056236827953
+     ],
+     "weights": {
+      "cure": 0.3412958401850161,
+      "dda": 0.7974558007235929
+     }
+    },
+    "dda": {
+     "bias": 0.7612901074476945,
+     "images": 17486,
+     "platt": [
+      1.005295996675046,
+      0.003953582190964102
+     ],
+     "weights": {
+      "dda": 1.0964946971369514
+     }
+    }
+   },
+   "thresholds": {
+    "ai": 0.7863516542474964,
+    "real": 0.04898508725725256
+   },
+   "votes": {
+    "community_forensics": 0.004200306793472682,
+    "cure": 0.004765840674404443,
+    "dda": 0.404547588350412
+   }
+  },
+  "small": {
+   "images": {
+    "fake": 21608,
+    "real": 22017
+   },
+   "models": {
+    "community_forensics": {
+     "bias": 1.3737967431948928,
+     "images": 43625,
+     "platt": [
+      0.9999469614299302,
+      1.29497176402185e-05
+     ],
+     "weights": {
+      "community_forensics": 0.22552476891179446
+     }
+    },
+    "community_forensics+dda": {
+     "bias": 1.5493457063512066,
+     "images": 43625,
+     "platt": [
+      1.00125249762904,
+      0.0003156309690269893
+     ],
+     "weights": {
+      "community_forensics": 0.1943621594642106,
+      "dda": 0.5362534540090891
+     }
+    },
+    "cure": {
+     "bias": 2.1675857207009694,
+     "images": 43625,
+     "platt": [
+      1.0003402134845283,
+      0.0002080676546698898
+     ],
+     "weights": {
+      "cure": 0.39909543761290345
+     }
+    },
+    "dda": {
+     "bias": 0.24587775403698428,
+     "images": 43625,
+     "platt": [
+      1.0017939997018097,
+      0.0002950644537933801
+     ],
+     "weights": {
+      "dda": 0.6109416944051121
+     }
+    }
+   },
+   "thresholds": {
+    "ai": 0.8349095502142085,
+    "real": 0.13589373528114007
+   },
+   "votes": {
+    "community_forensics": 0.06421296612152332,
+    "cure": 0.006639976355001396,
+    "dda": 0.7354119271433349
+   }
+  }
+ },
+ "version": "2"
+}
