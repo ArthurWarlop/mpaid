@@ -264,3 +264,26 @@ def test_read_images_gets_bytes_back_from_every_kind_of_container(tmp_path: Path
         None,
         None,
     ]
+
+
+def test_iter_images_reads_one_image_at_a_time(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    with zipfile.ZipFile(tmp_path / "z.zip", "w") as archive:
+        for n in range(3):
+            archive.writestr(f"{n}.png", f"zip-{n}".encode())
+    rows = [{"container": "z.zip", "member": f"{n}.png", "row": None} for n in (2, 0, 0, 1)]
+    read: list[str] = []
+    original = zipfile.ZipFile.read
+
+    def spy(self: zipfile.ZipFile, name: zipfile.ZipInfo, pwd: bytes | None = None) -> bytes:
+        read.append(name.filename)
+        return original(self, name, pwd)
+
+    monkeypatch.setattr(zipfile.ZipFile, "read", spy)
+    images = mf.iter_images(tmp_path, rows)
+    assert read == []
+    # In the archive's order, and once for each row that names the same member.
+    assert [next(images), next(images)] == [(1, b"zip-0"), (2, b"zip-0")]
+    assert read == ["0.png"]
+    assert list(images) == [(3, b"zip-1"), (0, b"zip-2")]

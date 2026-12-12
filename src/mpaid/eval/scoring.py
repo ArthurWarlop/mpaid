@@ -3,7 +3,7 @@
 The table (:mod:`mpaid.eval.slices`) knows the SHA-256 of the bytes each image has on its
 track, so cached results are found without reading any image. Only the misses are read:
 pixels-only tracks from ``$MPAID_DATA_ROOT/derived/<track>/<split>/<dataset>.parquet``, the
-with-metadata track from the raw downloads (``mpaid.data.manifest.read_images``). Every file read
+with-metadata track from the raw downloads (``mpaid.data.manifest.iter_images``). Every file read
 is checked against its expected SHA-256 before a pass sees it.
 
 An image the loader cannot decode (``mpaid.image.ImageLoadError``, for example a 16-bit TIFF on
@@ -74,7 +74,9 @@ def _metadata_bytes(table: Table, root: Path, wanted: Sequence[int]) -> Iterator
             }
             for i in indices
         ]
-        for i, data in zip(indices, mf.read_images(root / "raw" / dataset, rows), strict=True):
+        # One image at a time: some datasets hold hundreds of originals of over 50 MB each.
+        for position, data in mf.iter_images(root / "raw" / dataset, rows):
+            i = indices[position]
             if data is None:
                 raise FileNotFoundError(f"image {table.image_id[i]} of {dataset} is missing")
             yield i, data
