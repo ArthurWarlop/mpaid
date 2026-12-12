@@ -1417,6 +1417,10 @@ entries:
       loaded with weights_only=True. No separate weights license; repo license presumably applies.
       Per-image constrained least squares in float64; device "auto" picks CUDA or CPU (no MPS).
       Training data of the released transforms not stated.
+      Used by pass fsd (issue #7) as a reference only, on 2026-12-12: the pass reimplements
+      FSDDetector.score, with the least-squares matrix computed from its shift structure (about 20
+      times faster on my Mac). On 40 calib images (20 original files, 20 robust-track files) its
+      z-scores match this code's within a relative 3.2e-7. The attribution code is not used.
 
   # --- mllm: docs/survey/mllm.md ---
 

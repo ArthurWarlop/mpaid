@@ -91,6 +91,33 @@ entries:
       out), so nothing is excluded. Its fakes come from Stable Diffusion 2.1, a generator of the
       benchmark's stable-diffusion family; the images differ, so that family is flagged, not
       excluded.
+  - id: fsd-v1.2.0
+    name: Forensic Self-Descriptions (FSD), release v1.2.0
+    url: https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25/releases/tag/v1.2.0
+    version: v1.2.0 (2026-03-15), for the code at 50f2eae
+    license: CC-BY-NC-SA-4.0
+    license_flags: [non-commercial, copyleft]
+    gating: none
+    size: 57.0 MB
+    sha256:
+      fre.pt: d95b9c50837dbf7b660bbefa20cdaa5db5e59601a9d6544573c10e78e04906bb
+      fsd_transforms.pt: 1e87d792b413101e58d9de71551182a1fab8b879ca6f6ba9780b6adcb9a5a699
+      gmm.pt: 0f9fa030a3d5816266d0329fd0fb614b65e322d4bda6d083613c713bfe9bc829
+    format: pickle
+    family: zero_shot
+    trained_on: [real images only; the paper's are COCO 2017, ImageNet-1k, ImageNet-22k and MIDB,
+      the release does not state its own]
+    paper: forensic-self-descriptions-2025
+    repo: gh-ductai199x-forensic-self-descriptions-cvpr25
+    notes: >-
+      Pass fsd (checklist rank 1, issue #7). Three pickles read with weights_only=True after the
+      SHA-256 check (as GitHub lists them): eight 15x15 filters, twenty residual MLPs and a
+      five-component Gaussian mixture with one shared covariance. The weights have no license
+      statement of their own; the repository's CC BY-NC-SA 4.0 presumably applies. Non-commercial:
+      fetched from the release at install time, never re-hosted. Contamination: the release may
+      have seen ImageNet photos, and ImageNet is one of the benchmark's real sources (seen real).
+      Which images is not stated, so nothing is excluded; its false positive rate on ImageNet is
+      flagged as possibly optimistic. No generated image was used.
   - id: patchcraft-rptc-progan
     name: PatchCraft (RPTC.pth), rich- and poor-texture contrast CNN trained on ProGAN
     url: https://modelscope.cn/datasets/aemilia/AIGCDetectionBenchmark/files
