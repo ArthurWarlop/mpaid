@@ -131,6 +131,9 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - It stays out of the fusion: on `calib`, out of fold, adding it to stacker v2 gains 0.25 points
   [-0.12, +0.48] on the original files and nothing on the 256 px tracks, below the rules fixed
   beforehand (0.5 points and 1 point).
+- Harness fix: evaluations on the with-metadata track now read original files one at a time.
+  They used to load every missing file of a dataset first (30.9 GB for FiveK), and macOS stopped
+  FSD's `val` run at 77 GB. Same bytes, checked by SHA-256, so the benchmark stays at 1.2.0.
 - Next:
   - Stacker v3: verdict thresholds with a margin for unseen sources, by a rule fixed on `calib`
     (below).

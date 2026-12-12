@@ -324,9 +324,11 @@ def _image_column(schema: Any) -> str:
     raise ValueError("no image column in table")
 
 
-def _table_rows(path: Path, wanted: set[int]) -> dict[int, bytes | None]:
+def _table_rows(path: Path, wanted: set[int]) -> Iterator[tuple[int, bytes | None]]:
+    """``(row, image bytes)`` of the wanted rows of a Parquet or Arrow file, in file order, one
+    row group or batch in memory at a time."""
     pa, pq = arrow()
-    out: dict[int, bytes | None] = {}
+    rows = sorted(wanted)
     if path.suffix == ".arrow":
         offset = 0
         with pa.memory_map(str(path)) as source:
@@ -334,52 +336,69 @@ def _table_rows(path: Path, wanted: set[int]) -> dict[int, bytes | None]:
             column = _image_column(reader.schema)
             for batch in reader:
                 images = batch.column(column)
-                for row in wanted:
+                for row in rows:
                     if offset <= row < offset + batch.num_rows:
-                        out[row] = _image_bytes(images[row - offset].as_py())
+                        yield row, _image_bytes(images[row - offset].as_py())
                 offset += batch.num_rows
-        return out
+        return
     parquet = pq.ParquetFile(path)
     column = _image_column(parquet.schema_arrow)
     start = 0
     for group in range(parquet.num_row_groups):
         size = int(parquet.metadata.row_group(group).num_rows)
-        rows = [r for r in wanted if start <= r < start + size]
-        if rows:
+        here = [r for r in rows if start <= r < start + size]
+        if here:
             images = parquet.read_row_group(group, columns=[column]).column(column)
-            for row in rows:
-                out[row] = _image_bytes(images[row - start].as_py())
+            for row in here:
+                yield row, _image_bytes(images[row - start].as_py())
         start += size
-    return out
 
 
-def read_images(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[bytes | None]:
-    """The encoded bytes of manifest ``rows`` of one dataset, read from ``root`` (its raw dir).
+def iter_images(
+    root: Path, rows: Sequence[Mapping[str, Any]]
+) -> Iterator[tuple[int, bytes | None]]:
+    """``(index in rows, encoded bytes)`` of manifest ``rows`` of one dataset, read from ``root``
+    (its raw dir) one image at a time.
 
-    Rows are grouped by container, so each archive is opened once; a tar is read as one stream.
-    ``None`` where an image is missing.
+    Rows are grouped by container, so each archive is opened once and a tar is read as one stream:
+    the images come in the containers' order, not in that of ``rows``. The bytes are ``None`` where
+    an image is missing.
     """
     by_container: dict[str, list[int]] = {}
     for index, row in enumerate(rows):
         by_container.setdefault(str(row["container"]), []).append(index)
-    out: list[bytes | None] = [None] * len(rows)
     for container, indices in by_container.items():
         path = root / container
         first = rows[indices[0]]
+        found: Iterator[tuple[int | str, bytes | None]]
+        waiting: dict[int | str, list[int]] = {}
         if first["row"] is not None:
-            found_rows = _table_rows(path, {int(rows[i]["row"]) for i in indices})
             for i in indices:
-                out[i] = found_rows.get(int(rows[i]["row"]))
+                waiting.setdefault(int(rows[i]["row"]), []).append(i)
+            found = iter(_table_rows(path, {int(rows[i]["row"]) for i in indices}))
         elif first["member"] is not None:
-            members = {str(rows[i]["member"]) for i in indices}
+            for i in indices:
+                waiting.setdefault(str(rows[i]["member"]), []).append(i)
+            members = frozenset(waiting)
             reader = iter_zip if zipfile.is_zipfile(path) else iter_tar
-            found = dict(reader(path, keep=members.__contains__))
-            for i in indices:
-                out[i] = found.get(str(rows[i]["member"]))
+            found = iter(reader(path, keep=members.__contains__))
         else:
-            data = path.read_bytes() if path.is_file() else None
-            for i in indices:
-                out[i] = data
+            waiting[""] = indices
+            found = iter([("", path.read_bytes())] if path.is_file() else [])
+        for key, data in found:
+            for i in waiting.pop(key, ()):
+                yield i, data
+        for missing in waiting.values():
+            for i in missing:
+                yield i, None
+
+
+def read_images(root: Path, rows: Sequence[Mapping[str, Any]]) -> list[bytes | None]:
+    """:func:`iter_images` as a list in the order of ``rows``, with every image in memory: for a
+    few rows at a time."""
+    out: list[bytes | None] = [None] * len(rows)
+    for index, data in iter_images(root, rows):
+        out[index] = data
     return out
 
 
