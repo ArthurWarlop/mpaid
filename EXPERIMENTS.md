@@ -21,6 +21,98 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-12: Forensic Self-Descriptions (FSD) on `val` (issue #7)
+
+- **Hypothesis:** a detector fitted on real photos only needs no knowledge of any generator, so it
+  should lose less than the others on unseen families, and it should add a signal no other pass
+  has (how an image's filter residuals follow from their neighbours). Its own paper reports an
+  average AUC of 0.960 over 24 generators; the one independent re-run gives 0.683. Such residuals
+  are fragile, so I expected much less on the 256 px tracks than on the original files.
+- **Technique / issue:** [#7](https://github.com/ArthurWarlop/mpaid/issues/7), checklist rank 1;
+  PR: the FSD pass. "Forensic Self-Descriptions Are All You Need for Zero-Shot Detection, Open-Set
+  Source Attribution, and Clustering of AI-generated Images" (CVPR 2025),
+  <https://github.com/ductai199x/Forensic-Self-Descriptions-CVPR25> at `50f2eae`, release v1.2.0
+  (CC BY-NC-SA 4.0; flagged non-commercial).
+- **Config:**
+  - Pass `fsd` v1, float64 on the CPU (variant `cpu-fp64`; MPS has no float64), median 219 ms per
+    robust image, 224 ms per clean image and 335 ms per original file.
+  - My own reimplementation of upstream's scoring: eight 15 x 15 prediction-error filters; their
+    residuals resized so that the short side is 1,024 px and cropped to 1,024 x 1,024; one
+    least-squares problem per image and scale (960 numbers in all); a Gaussian mixture fitted on
+    real photos. P(AI) is a monotone function of upstream's z-score, 0.5 at its threshold. It
+    abstains below a minimum size (no `val` image).
+  - Nothing of upstream is copied. The three weight files (57 MB, pickles) are fetched at install
+    time, pinned by SHA-256 and read with `weights_only=True`.
+  - Equivalence with upstream's own code on 40 `calib` images: z-scores within a relative 3.2e-7.
+    The least-squares sums are computed from their shift structure, about 0.3 s instead of 4.5 s.
+  - The first run was stopped by macOS at 77 GB, 7,500 images into the original files. Two causes:
+    PyTorch unrolls a float64 convolution in memory (now done in strips of 64 rows, which re-scored
+    135 cached images exactly the same), and the harness loaded a dataset's missing originals all
+    at once (#97). The run resumed from the score cache.
+  - Contamination: no generated image was used in training. The release does not say which real
+    photos it was fitted on; the paper's include ImageNet and COCO. Nothing is excluded, and the
+    FPR on ImageNet is flagged as possibly optimistic.
+  - Benchmark 1.2.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track; macro TPR over the 21,355 main-pool images of the robust and
+  clean tracks and the 22,114 original files of the metadata track; ROC-AUC and ECE over 21,496
+  and 22,255; the other passes from their committed reports, on the same images):
+
+  | Metric | Track | FSD [95% CI] | PatchCraft [95% CI] | DDA [95% CI] | Community Forensics [95% CI] |
+  |---|---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | **1.0 [0.8, 1.4]** | 1.0 [0.7, 1.3] | 4.9 [4.0, 5.7] | 5.0 [4.1, 5.8] |
+  | Macro TPR, unseen families, % | robust | 1.0 [0.6, 1.6] | 0.8 [0.6, 1.1] | 2.4 [1.6, 3.3] | 1.6 [1.1, 2.2] |
+  | ROC-AUC | robust | 0.500 [0.492, 0.507] | 0.495 [0.487, 0.503] | 0.606 [0.598, 0.614] | 0.563 [0.555, 0.571] |
+  | **Macro TPR at 1% FPR**, % | clean | **1.2 [0.9, 1.8]** | 0.6 [0.4, 0.9] | 8.9 [7.8, 10.5] | 22.4 [20.7, 24.5] |
+  | ROC-AUC | clean | 0.516 [0.508, 0.523] | 0.529 [0.521, 0.538] | 0.664 [0.656, 0.673] | 0.734 [0.727, 0.742] |
+  | **Macro TPR at 1% FPR**, % | metadata | **50.1 [46.8, 53.9]** | 32.0 [29.7, 34.3] | 62.5 [59.6, 64.5] | 73.3 [71.7, 74.7] |
+  | Macro TPR, unseen families, % | metadata | 32.9 [29.7, 35.9] | 21.3 [19.4, 23.1] | 50.8 [47.4, 53.0] | 54.1 [51.7, 56.8] |
+  | ROC-AUC | metadata | 0.918 [0.914, 0.922] | 0.804 [0.798, 0.809] | 0.928 [0.924, 0.932] | 0.957 [0.954, 0.960] |
+
+  - ECE: robust 0.300, clean 0.392, metadata 0.108. Macro TPR at 0.1% FPR on the metadata track:
+    12.4% [3.4, 15.2].
+  - Metadata track:
+    - seen families 61.5% [58.0, 65.7]. Strongest: GLIDE 97.8% (n = 183), Frames 95.5% (n = 132),
+      OmniGen 87.6% and GoT 86.7% (n = 105 each). Weakest: Wan 11.1% (n = 261), Recraft 12.1%
+      (n = 752), Veo 12.7% (n = 560) and Seedream 13.4% (n = 269);
+    - real images: it calls **51.5% [47.0, 57.0] of screenshots** AI, and 9.9% [7.9, 12.4] of
+      scanned documents, 6.3% [4.5, 8.8] of renders and 3.7% [2.9, 4.1] of LAION's photos. It
+      calls 0.5% of computational photos and no retouched photo AI;
+    - ImageNet 0.2% against 0.8% on DOCCI. The order is the same for CuRe and SimLBR, so this does
+      not show that ImageNet was in its fit, nor rule it out;
+    - the reference sets: ROC-AUC 0.539 on NTIRE 2026 and 0.711 on RRDataset.
+  - Robust and clean tracks: no family above 4.8%, and the same FPR on ImageNet and DOCCI
+    (0.9-1.0%).
+  - Rank correlation (Spearman) with the other pixel passes, every image of the track (n = 31,726
+    robust and clean, 33,276 metadata):
+
+    | Track | CuRe | DDA | Community Forensics | B-Free | PatchCraft | SimLBR |
+    |---|---|---|---|---|---|---|
+    | robust | -0.04 | -0.32 | 0.19 | -0.13 | -0.06 | 0.01 |
+    | clean | 0.04 | 0.03 | -0.02 | -0.02 | -0.01 | 0.00 |
+    | metadata | 0.45 | 0.55 | 0.53 | 0.45 | 0.37 | 0.53 |
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters
+  as a baseline (checked by the Mac's detection job) and is not in the fusion. Merged.
+- **Lesson:**
+  - Its top rank did not hold. On the 256 px tracks it is at chance, like PatchCraft, the other
+    pass that reads only local pixel statistics. The equivalence check rules out the port as the
+    cause. Two such passes failing the same way suggest that those tracks' resizing and
+    re-compression remove what they read; neither run tests that on its own.
+  - On the original files it ranks well (ROC-AUC 0.918, close to DDA's), but below DDA and
+    Community Forensics at 1% FPR. Having seen no generator did not help on unseen families: its
+    gap between seen and unseen is 29 points, more than CuRe's.
+  - Fitted on photos, it takes whatever is not a photo for AI: half the screenshots. "Unusual"
+    is not "generated", so on its own it is not usable on such images.
+  - The survey's score counted difference from the other passes heavily. Difference without
+    strength on degraded images has now bought nothing twice; that should count when ranking the
+    remaining candidates.
+  - Next: whether the stacker gains from it on large inputs, on `calib`, with a rule fixed
+    beforehand, as for PatchCraft.
+
+---
+
 ### 2026-12-12: SimLBR (MLP head on frozen DINOv3 ViT-L/16) on `val` (issue #11)
 
 - **Hypothesis:** a head trained with latent blending, which is meant to fit real images closely
