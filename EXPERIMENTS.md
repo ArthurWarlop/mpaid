@@ -21,6 +21,94 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-12: SimLBR (MLP head on frozen DINOv3 ViT-L/16) on `val` (issue #11)
+
+- **Hypothesis:** a head trained with latent blending, which is meant to fit real images closely
+  instead of one generator's traces, carries over to unseen generators, and a frozen DINOv3
+  backbone makes errors unlike those of CuRe (PE-Core), DDA (DINOv2) and Community Forensics
+  (ViT-S). SimLBR's own numbers are self-reported, and a frozen-DINOv3 probe does poorly in
+  SynthScope's tests, so I expected a useful but not a leading detector.
+- **Technique / issue:** [#11](https://github.com/ArthurWarlop/mpaid/issues/11), checklist rank 5;
+  PR: the SimLBR pass. "SimLBR: Learning to Detect Fake Images by Learning to Detect Real Images"
+  (CVPR 2026, arXiv 2602.20412), <https://github.com/mvrl/SimLBR> at `ac90f86` (no license),
+  heads on Hugging Face `MVRL/SimLBR` (MIT).
+- **Config:**
+  - Pass `simlbr` v1, fp32 on MPS (variant `mps-fp32`), median 73 ms per 256 px image and 75 ms
+    per original file, measured while FSD's evaluation ran on the CPU.
+  - The whole image is squashed to 256 x 256 (bilinear) and normalized as upstream does; a frozen
+    DINOv3 ViT-L/16 gives its CLS token, and a three-layer MLP gives one logit. The score is its
+    sigmoid. It abstains below 32 px on the short side (no `val` image).
+  - Nothing of upstream is copied. The heads (2.6 MB each) and Meta's gated backbone (1.21 GB,
+    DINOv3 License) are safetensors fetched at install time, pinned by SHA-256. The backbone runs
+    on timm, so no code is fetched.
+  - Equivalence on 40 `calib` images with upstream's transform and heads on transformers' DINOv3
+    port: robust-track logits within 1.7e-5; original files within 0.027, because the resized
+    pixels differ by at most one level of 255; MPS within 4.1e-5 of the CPU.
+  - Choice of the head, on `calib`'s robust track (n = 19,844, GenImage SD v1.4 left out), by a
+    rule fixed before scoring: take the higher macro TPR at 1% FPR. `genimage` (trained on
+    GenImage SD v1.4) gives 40.7% [38.0, 42.6], ROC-AUC 0.858; `aigc` (trained on ProGAN) gives
+    16.8% [14.9, 18.4], ROC-AUC 0.700.
+  - Contamination: GenImage SD v1.4 is the head's training set, so `genimage-sd14-test` is
+    excluded from every number below, as for CuRe. DDA's and Community Forensics' numbers are
+    those on the same images, from the CuRe entry (2026-12-10).
+  - Benchmark 1.2.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track; macro TPR over the 20,365 main-pool images of the robust and
+  clean tracks and the 21,096 original files of the metadata track; ROC-AUC and ECE over 20,506
+  and 21,237):
+
+  | Metric | Track | SimLBR [95% CI] | CuRe [95% CI] | DDA [95% CI] | Community Forensics [95% CI] |
+  |---|---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 32.1 [30.6, 33.9] | **48.5 [46.7, 50.4]** | 4.9 [4.0, 5.7] | 4.9 [4.0, 5.7] |
+  | Macro TPR, unseen families, % | robust | 29.7 [28.0, 31.6] | 39.7 [37.5, 42.1] | 2.3 [1.5, 3.2] | 1.6 [1.1, 2.2] |
+  | ROC-AUC | robust | 0.779 [0.773, 0.786] | 0.835 [0.829, 0.841] | 0.601 [0.593, 0.609] | 0.556 [0.547, 0.564] |
+  | **Macro TPR at 1% FPR**, % | clean | 59.3 [57.7, 60.8] | **60.6 [58.3, 62.3]** | 8.9 [7.9, 10.3] | 22.3 [20.5, 24.4] |
+  | Macro TPR, unseen families, % | clean | 55.4 [53.5, 57.3] | 49.5 [46.4, 52.2] | 4.3 [3.4, 5.7] | 8.1 [6.7, 9.7] |
+  | ROC-AUC | clean | 0.863 [0.857, 0.868] | 0.863 [0.857, 0.869] | 0.653 [0.645, 0.662] | 0.725 [0.717, 0.733] |
+  | **Macro TPR at 1% FPR**, % | metadata | 69.5 [68.1, 70.8] | 63.7 [59.9, 66.1] | 61.9 [58.9, 63.9] | **73.0 [71.2, 74.5]** |
+  | Macro TPR, unseen families, % | metadata | 61.5 [59.6, 63.5] | 53.6 [48.9, 56.6] | 50.0 [46.7, 52.4] | 53.7 [50.7, 56.3] |
+  | ROC-AUC | metadata | 0.912 [0.908, 0.916] | 0.929 [0.925, 0.933] | 0.923 [0.919, 0.927] | 0.954 [0.951, 0.957] |
+
+  - Paired change against CuRe on the same images: robust -16.4 points [-18.4, -14.3], clean -1.3
+    [-3.4, +1.3], metadata +5.8 [+3.4, +9.7].
+  - ECE: robust 0.185, clean 0.089, metadata 0.064 (CuRe 0.293, 0.249 and 0.134).
+  - At 0.1% FPR it holds up better than CuRe away from the robust track: macro TPR 24.7% [21.7,
+    27.1] robust, 46.0% [38.6, 51.8] clean and 61.5% [59.8, 63.9] metadata, against 28.1%, 35.0%
+    and 26.0%.
+  - Robust track: weakest on Ideogram 11.3% (n = 574), Frames 12.9% (n = 132), Nano Banana 16.2%
+    (n = 1,310), Infinity 16.2% (n = 105), Recraft 18.1% (n = 752) and FLUX 19.1% (n = 817). The
+    degradations cost it most on screenshots (22.7%), last JPEG q50-64 (24.7%), blur (25.3%) and
+    resize (25.6%).
+  - Real images: FPR is higher on DOCCI, the unseen real source (1.6% robust and clean, 1.8%
+    metadata), than on ImageNet and LAION (0.1-0.9%). It is highest on computational photos: 3.0%
+    robust, 4.0% clean and 5.6% [3.6, 7.6] on the original files.
+  - Rank correlation (Spearman) with the other pixel passes, every image of the track (n = 31,726
+    robust and clean, 33,276 metadata):
+
+    | Track | CuRe | DDA | Community Forensics | B-Free | PatchCraft |
+    |---|---|---|---|---|---|
+    | robust | 0.44 | 0.17 | 0.18 | 0.16 | -0.03 |
+    | clean | 0.56 | 0.33 | 0.42 | 0.23 | 0.01 |
+    | metadata | 0.64 | 0.62 | 0.68 | 0.56 | 0.34 |
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters
+  as a baseline (checked by the Mac's detection job) and is not in the fusion yet. Merged.
+- **Lesson:**
+  - The second pixel detector that works on the 256 px tracks, after CuRe. It is well behind CuRe
+    on degraded images, level with it on clean ones, and ahead of it on the original files.
+  - It has the smallest gap between seen and unseen families of the detectors that work, and the
+    highest unseen-family TPR of the four on the clean and metadata tracks. That fits the claim
+    behind latent blending, but this run cannot separate the head's training from the backbone.
+  - Both detectors that work on the 256 px tracks learned from GenImage SD v1.4 alone, on a large
+    backbone that is frozen or lightly adapted. Community Forensics saw far more generators and
+    does not work there, so many training generators are not enough on their own.
+  - Its correlation with CuRe on the robust track is 0.44, so the two make partly different
+    errors there. Next: an ablation in the stacker on `calib`, with rules fixed beforehand. On
+    small inputs the fusion uses CuRe alone today.
+
+---
+
 ### 2026-12-12: PatchCraft in the stacker, an ablation on `calib` (issue #87)
 
 - **Hypothesis:** PatchCraft's scores correlate only moderately with the other pixel passes on
