@@ -21,6 +21,37 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-12: PatchCraft in the stacker, an ablation on `calib` (issue #87)
+
+- **Hypothesis:** PatchCraft's scores correlate only moderately with the other pixel passes on
+  the original files (Spearman 0.31-0.46 on `val`), so the stacker could gain from it on large
+  inputs, although it is the weakest pass alone.
+- **Technique / issue:** [#87](https://github.com/ArthurWarlop/mpaid/issues/87), checklist rank 25.
+- **Config:**
+  - `stacker` v2's setup (benchmark 1.2.0, GenImage SD v1.4 left out, same folds, weights and
+    regimes), with `patchcraft` v1 added to one regime at a time. Out-of-fold scores on `calib`
+    only; `val` was not read.
+  - Rules fixed before the numbers were read. Large inputs: add PatchCraft if it gains at least
+    0.5 points on the original files (the rule that dropped B-Free, mirrored). Small inputs: add
+    it to CuRe if it gains at least 1 point on both 256 px tracks (version 2's rule).
+- **Results** (`calib`, out of fold; TPR at 1% FPR over all fakes, not the macro-average; change
+  with its paired 95% interval from 500 group resamples; a dash where the ranking cannot change):
+
+  | Fusion | robust, % (n = 19,940) | clean, % (n = 19,940) | metadata, % (n = 21,231) |
+  |---|---|---|---|
+  | stacker v2 | 49.4 | 65.7 | 92.7 |
+  | PatchCraft added on large inputs | - | - | 93.0 (+0.25 [-0.12, +0.48]) |
+  | PatchCraft added on small inputs | 49.3 (-0.07 [-0.32, +0.18]) | 65.8 (+0.04 [-0.16, +0.10]) | 92.7 |
+
+- **Gate:** not run: both rules say no, so there is no new fusion version. PatchCraft stays a
+  baseline, out of the fusion, like B-Free.
+- **Lesson:** a moderate correlation is not enough. What PatchCraft catches on the original files,
+  CuRe, Community Forensics and DDA together already catch. `calib` also leaves little room there
+  (92.7%), since it holds only the seen families and sources, so it cannot show a gain on unseen
+  ones.
+
+---
+
 ### 2026-12-12: PatchCraft (rich and poor texture contrast) on `val` (issue #87)
 
 - **Hypothesis:** PatchCraft adds a pixel signal unlike the other passes: a tiny CNN on the
