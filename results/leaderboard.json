@@ -326,6 +326,59 @@
       }
     },
     {
+      "detector": "fsd",
+      "pass_version": "1",
+      "variant": "cpu-fp64",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "robust",
+      "n": 21496,
+      "groups": 18533,
+      "families": 24,
+      "excluded_datasets": [],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/fsd/val-robust.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.010480563763799064,
+          "low": 0.007922149459736648,
+          "high": 0.01418901071289941
+        },
+        "macro_tpr_seen": {
+          "value": 0.01082043501284812,
+          "low": 0.0075810726476939275,
+          "high": 0.015247074791008093
+        },
+        "macro_tpr_unseen": {
+          "value": 0.01000474401513039,
+          "low": 0.006187574200379532,
+          "high": 0.01568499151758805
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.00021486975626518125,
+          "low": 0.0,
+          "high": 0.0005287144114226737
+        },
+        "roc_auc": {
+          "value": 0.4997850102598014,
+          "low": 0.4918006092586104,
+          "high": 0.5074401212742023
+        },
+        "balanced_accuracy": {
+          "value": 0.49950462086144753,
+          "low": 0.49854904905540576,
+          "high": 0.5013120296539633
+        },
+        "ece": {
+          "value": 0.299830422034661,
+          "low": 0.2931786878955667,
+          "high": 0.3065183081433117
+        }
+      }
+    },
+    {
       "detector": "patchcraft",
       "pass_version": "1",
       "variant": "mps-fp32",
@@ -869,6 +922,59 @@
       }
     },
     {
+      "detector": "fsd",
+      "pass_version": "1",
+      "variant": "cpu-fp64",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "clean",
+      "n": 21496,
+      "groups": 18533,
+      "families": 24,
+      "excluded_datasets": [],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/fsd/val-clean.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.011962681566036436,
+          "low": 0.008730540638734968,
+          "high": 0.017622910898349196
+        },
+        "macro_tpr_seen": {
+          "value": 0.01425652464778614,
+          "low": 0.009721457676411789,
+          "high": 0.021934092367567187
+        },
+        "macro_tpr_unseen": {
+          "value": 0.008751301251586843,
+          "low": 0.005597231658951005,
+          "high": 0.013562313005496037
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.0007961675871768567,
+          "low": 0.00024355360533228102,
+          "high": 0.0018048082831638613
+        },
+        "roc_auc": {
+          "value": 0.5159748309383116,
+          "low": 0.508444067354203,
+          "high": 0.5234747844260538
+        },
+        "balanced_accuracy": {
+          "value": 0.49982451849420506,
+          "low": 0.4984905305960857,
+          "high": 0.5018860462351838
+        },
+        "ece": {
+          "value": 0.3924920314362615,
+          "low": 0.38615785498169425,
+          "high": 0.39919976558272313
+        }
+      }
+    },
+    {
       "detector": "patchcraft",
       "pass_version": "1",
       "variant": "mps-fp32",
@@ -1407,6 +1513,59 @@
           "value": 0.12188361346982261,
           "low": 0.11674488503849158,
           "high": 0.12805146467680117
+        }
+      }
+    },
+    {
+      "detector": "fsd",
+      "pass_version": "1",
+      "variant": "cpu-fp64",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "metadata",
+      "n": 22255,
+      "groups": 19109,
+      "families": 25,
+      "excluded_datasets": [],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/fsd/val-metadata.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.5007571540134194,
+          "low": 0.4678311770281879,
+          "high": 0.5388152012381753
+        },
+        "macro_tpr_seen": {
+          "value": 0.6153055461079825,
+          "low": 0.5804060934523867,
+          "high": 0.6572887628874078
+        },
+        "macro_tpr_unseen": {
+          "value": 0.3289345658715748,
+          "low": 0.2973415348339363,
+          "high": 0.3585753879561871
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.12378460243299066,
+          "low": 0.033813026654152804,
+          "high": 0.1517785649396558
+        },
+        "roc_auc": {
+          "value": 0.9181671508511777,
+          "low": 0.9138805070138252,
+          "high": 0.922196847925661
+        },
+        "balanced_accuracy": {
+          "value": 0.7221386806500926,
+          "low": 0.7040959892657733,
+          "high": 0.7407870514900214
+        },
+        "ece": {
+          "value": 0.10837436005489894,
+          "low": 0.10446726482081299,
+          "high": 0.11239629368117732
         }
       }
     },

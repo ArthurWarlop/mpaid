@@ -118,7 +118,23 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-12, SimLBR)
+## Last session (2026-12-12, FSD)
+
+- The `fsd` pass (issue #7, rank 1): Forensic Self-Descriptions, a zero-shot detector fitted on real
+  photos only. Its license is non-commercial and share-alike, so it is my own reimplementation and
+  the weights are fetched at install time. It runs in float64 on the CPU, 219 ms per 256 px image
+  and 335 ms per original file, and matches upstream's z-scores within a relative 3.2e-7.
+- On `val`, macro TPR at 1% FPR: robust 1.0% [0.8, 1.4] and clean 1.2% [0.9, 1.8], both at chance;
+  metadata 50.1% [46.8, 53.9] (ROC-AUC 0.918), below DDA and Community Forensics. It calls 51.5%
+  of real screenshots AI. It enters ungated as a new baseline. Details in `EXPERIMENTS.md`.
+- Next:
+  - FSD and SimLBR in the stacker: ablations on `calib`, with rules fixed beforehand; if one helps,
+    a new fusion version through the gate.
+  - Stacker v3's verdict thresholds, with a margin for unseen sources (below).
+  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+  - The next technique by expected value: Smaug (rank 10, issue #16).
+
+## Earlier session (2026-12-12, SimLBR)
 
 - The `simlbr` pass (issue #11, rank 5): a three-layer MLP on the CLS token of a frozen DINOv3
   ViT-L/16, on the whole image squashed to 256 px. Upstream's code has no license, so this is my
@@ -128,13 +144,6 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   [57.7, 60.8], metadata 69.5% [68.1, 70.8]. Second to CuRe on the robust track, level with it on
   the clean one, and 5.8 points ahead of it on the original files. It enters ungated as a new
   baseline. Details in `EXPERIMENTS.md`.
-- Next:
-  - SimLBR in the stacker: an ablation on `calib`, with rules fixed beforehand; if it helps, a new
-    fusion version through the gate.
-  - FSD (issue #7, rank 1): its robust and clean tracks are scored; the original files are running.
-  - Stacker v3's verdict thresholds, with a margin for unseen sources (below).
-  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
-  - The next technique by expected value: Smaug (rank 10, issue #16).
 
 ## Earlier session (2026-12-12, PatchCraft)
 
