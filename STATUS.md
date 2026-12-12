@@ -118,7 +118,25 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-12, PatchCraft)
+## Last session (2026-12-12, SimLBR)
+
+- The `simlbr` pass (issue #11, rank 5): a three-layer MLP on the CLS token of a frozen DINOv3
+  ViT-L/16, on the whole image squashed to 256 px. Upstream's code has no license, so this is my
+  own implementation; its MIT heads and Meta's gated backbone are fetched at install time, pinned
+  by SHA-256. Of the two released heads it uses `genimage`, chosen on `calib`; 73 ms per image.
+- On `val`, GenImage SD v1.4 excluded, macro TPR at 1% FPR: robust 32.1% [30.6, 33.9], clean 59.3%
+  [57.7, 60.8], metadata 69.5% [68.1, 70.8]. Second to CuRe on the robust track, level with it on
+  the clean one, and 5.8 points ahead of it on the original files. It enters ungated as a new
+  baseline. Details in `EXPERIMENTS.md`.
+- Next:
+  - SimLBR in the stacker: an ablation on `calib`, with rules fixed beforehand; if it helps, a new
+    fusion version through the gate.
+  - FSD (issue #7, rank 1): its robust and clean tracks are scored; the original files are running.
+  - Stacker v3's verdict thresholds, with a margin for unseen sources (below).
+  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+  - The next technique by expected value: Smaug (rank 10, issue #16).
+
+## Earlier session (2026-12-12, PatchCraft)
 
 - The `patchcraft` pass (issue #87, rank 25), the first technique after the fusion. It is my own
   reimplementation of PatchCraft's inference: the 64 least and 64 most textured of 192 random
