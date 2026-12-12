@@ -23,6 +23,7 @@ PASSES: Final[Mapping[str, str]] = {
     "dda": "mpaid.passes.dda:DDA",
     "dwt_dct_watermark": "mpaid.passes.dwt_dct_watermark:DwtDctWatermark",
     "patchcraft": "mpaid.passes.patchcraft:PatchCraft",
+    "simlbr": "mpaid.passes.simlbr:SimLBR",
     "unsigned_metadata": "mpaid.passes.unsigned_metadata:UnsignedMetadata",
 }
 """Pass id -> ``"module:Class"``."""
@@ -35,6 +36,7 @@ DEFAULT: Final[tuple[str, ...]] = (
     "dda",
     "dwt_dct_watermark",
     "patchcraft",
+    "simlbr",
     "unsigned_metadata",
 )
 """The passes ``make eval`` scores and reports, in order."""
