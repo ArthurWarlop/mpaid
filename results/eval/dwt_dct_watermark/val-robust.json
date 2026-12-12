@@ -1,5 +1,5 @@
 {
- "benchmark_version": "1.1.0",
+ "benchmark_version": "1.2.0",
  "split": "val",
  "track": "robust",
  "detector": "dwt_dct_watermark",

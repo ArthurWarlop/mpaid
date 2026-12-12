@@ -17,7 +17,11 @@ from its components' cached results, so they must be in the score cache):
    the ones this gives: so that the leaderboard, built from them, is reproducible.
 3. Run the merge gate (``scripts/gate.py``) against the version ``REF`` evaluates, read from the
    score cache only (its scores have to be there already, as they are once ``REF``'s reports were
-   made on this machine). A pass ``REF`` does not evaluate enters as a new baseline, ungated.
+   made on this machine). A pass ``REF`` does not evaluate enters as a new baseline, ungated. A
+   fusion gets the fusion rule (``--fusion``, all three tracks); a fusion ``REF`` does not
+   evaluate is gated against the best pass of ``REF`` (highest macro TPR at 1% FPR in its
+   committed robust report, among the default passes whose version is unchanged). Datasets that
+   either side's reports leave out (contamination) are left out of the gate.
 
 Writes ``<work>/comment.md``, the comment CI posts on the pull request, and exits 1 when a
 report differs or a gate fails. ``--changes-only`` prints ``true`` or ``false``: whether the
@@ -35,8 +39,10 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from collections.abc import Mapping
 from pathlib import Path
 from types import ModuleType
+from typing import cast
 
 from mpaid.eval import ci
 from mpaid.fusion import registry as fusions
@@ -116,7 +122,57 @@ def _evaluate(
         return False
 
 
-def check_pass(change: ci.Change, work: Path, *, runtime_justified: bool) -> ci.Outcome:
+def _excluded(report: dict[str, object]) -> list[str]:
+    excluded = report.get("excluded_datasets") or []
+    return [str(d) for d in excluded] if isinstance(excluded, list) else []
+
+
+def _common(report: dict[str, object], work: Path) -> list[str]:
+    """``run_eval`` arguments that reproduce a committed report's configuration."""
+    common = [
+        "--split",
+        SPLIT,
+        "--variant",
+        str(report.get("variant", "")),
+        "--scores",
+        "--scores-dir",
+        str(work / "scores"),
+    ]
+    abstain = report.get("abstain_as")
+    if abstain is not None:
+        common += ["--abstain-as", str(abstain)]
+    if excluded := _excluded(report):
+        common += ["--exclude", *excluded]
+    return common
+
+
+def best_pass(unchanged: Mapping[str, str]) -> tuple[str, str] | None:
+    """The default pass (id, version) with the best committed primary metric, or None."""
+    best: tuple[float, str, str] | None = None
+    for pass_id, version in unchanged.items():
+        if fusions.is_fusion(pass_id):
+            continue
+        path = REPO / "results" / "eval" / pass_id / f"{SPLIT}-robust.json"
+        if not path.is_file():
+            continue
+        report = _report(path)
+        summary = report.get("summary")
+        if not isinstance(summary, dict) or str(report.get("pass_version")) != version:
+            continue
+        macro = cast(dict[str, dict[str, float]], summary)["macro_tpr_at_1pct_fpr"]["value"]
+        if best is None or macro > best[0]:
+            best = (float(macro), pass_id, version)
+    return None if best is None else (best[1], best[2])
+
+
+def check_pass(
+    change: ci.Change,
+    work: Path,
+    *,
+    runtime_justified: bool,
+    unchanged: Mapping[str, str] | None = None,
+) -> ci.Outcome:
+    """``unchanged``: the default passes whose version the pull request keeps (id -> version)."""
     run_eval = _run_eval()
     committed_dir = REPO / "results" / "eval" / change.pass_id
     robust = committed_dir / f"{SPLIT}-robust.json"
@@ -124,21 +180,8 @@ def check_pass(change: ci.Change, work: Path, *, runtime_justified: bool) -> ci.
         return ci.Outcome(change, (f"{robust.relative_to(REPO)}: not committed",), None, False)
     committed = _report(robust)
     variant = str(committed.get("variant", ""))
-    abstain = committed.get("abstain_as")
-    common = [
-        "--split",
-        SPLIT,
-        "--variant",
-        variant,
-        "--scores",
-        "--scores-dir",
-        str(work / "scores"),
-    ]
-    if abstain is not None:
-        common += ["--abstain-as", str(abstain)]
-    excluded = committed.get("excluded_datasets") or []
-    if isinstance(excluded, list) and excluded:
-        common += ["--exclude", *(str(d) for d in excluded)]
+    common = _common(committed, work)
+    is_fusion = fusions.is_fusion(change.pass_id)
 
     fresh_dir = work / "eval"
     if not _evaluate(run_eval, change.pass_id, TRACKS, fresh_dir, common):
@@ -154,32 +197,67 @@ def check_pass(change: ci.Change, work: Path, *, runtime_justified: bool) -> ci.
         )
         differences += [f"{track}: {d}" for d in found]
 
-    if change.base is None:
+    # The baseline: this detector's version on the base branch, or for a new fusion the best pass.
+    note = ""
+    if change.base is not None:
+        base_id, base_version, base_common = change.pass_id, change.base, common
+        base_variant = variant
+    elif is_fusion and (best := best_pass(unchanged or {})) is not None:
+        base_id, base_version = best
+        report = _report(REPO / "results" / "eval" / base_id / f"{SPLIT}-robust.json")
+        base_common = _common(report, work)
+        base_variant = str(report.get("variant", ""))
+        note = (
+            f"A new fusion: gated against `{base_id}` version `{base_version}`, the best pass of"
+            " the base branch on the primary metric."
+        )
+    else:
         return ci.Outcome(change, tuple(differences), None, None)
 
-    old = f"{change.pass_id}@{change.base}"
+    old = f"{base_id}@{base_version}"
     base_dir = work / "eval-base"
-    if not _evaluate(run_eval, old, ("robust", "clean"), base_dir, common):
+    gate_tracks = TRACKS if is_fusion else ("robust", "clean")
+    if not _evaluate(run_eval, old, gate_tracks, base_dir, base_common):
         return ci.Outcome(change, (*differences, f"{old}: not in the score cache"), None, False)
+    excluded = sorted(
+        set(_excluded(committed))
+        | set(_excluded(_report(base_dir / base_id / f"{SPLIT}-robust.json")))
+    )
 
-    def scores(version: str, track: str) -> str:
-        path = run_eval.scores_path(work / "scores", SPLIT, change.pass_id, version, variant, track)
+    def scores(detector: str, version: str, variant_: str, track: str) -> str:
+        path = run_eval.scores_path(work / "scores", SPLIT, detector, version, variant_, track)
         return str(path)
 
+    def pair(track: str) -> list[str]:
+        return [
+            scores(base_id, base_version, base_variant, track),
+            scores(change.pass_id, change.head, variant, track),
+        ]
+
     runtime = [
-        str(_report(base_dir / old / f"{SPLIT}-robust.json").get("runtime_ms_median")),
+        str(_report(base_dir / base_id / f"{SPLIT}-robust.json").get("runtime_ms_median")),
         str(_report(fresh_dir / change.pass_id / f"{SPLIT}-robust.json").get("runtime_ms_median")),
     ]
     gate_out = work / "gate" / change.pass_id
+    robust_pair, clean_pair = pair("robust"), pair("clean")
     command = [
         sys.executable,
         str(REPO / "scripts" / "gate.py"),
-        "--baseline", scores(change.base, "robust"),
-        "--candidate", scores(change.head, "robust"),
-        "--clean-baseline", scores(change.base, "clean"),
-        "--clean-candidate", scores(change.head, "clean"),
+        "--baseline", robust_pair[0],
+        "--candidate", robust_pair[1],
+        "--clean-baseline", clean_pair[0],
+        "--clean-candidate", clean_pair[1],
         "--out", str(gate_out),
     ]  # fmt: skip
+    if is_fusion:
+        metadata_pair = pair("metadata")
+        command += [
+            "--fusion",
+            "--metadata-baseline", metadata_pair[0],
+            "--metadata-candidate", metadata_pair[1],
+        ]  # fmt: skip
+    if excluded:
+        command += ["--exclude", *excluded]
     if "None" not in runtime:
         command += ["--runtime", *runtime]
     if runtime_justified:
@@ -189,6 +267,8 @@ def check_pass(change: ci.Change, work: Path, *, runtime_justified: bool) -> ci.
         print(result.stdout, result.stderr, file=sys.stderr)
         return ci.Outcome(change, (*differences, "the gate script crashed"), None, False)
     markdown = (gate_out / "gate.md").read_text(encoding="utf-8")
+    if note:
+        markdown = f"{note}\n\n{markdown}"
     return ci.Outcome(change, tuple(differences), markdown, result.returncode == 0)
 
 
@@ -207,9 +287,14 @@ def main(argv: list[str] | None = None) -> int:
 
     work: Path = args.work or Path(tempfile.mkdtemp(prefix="mpaid-ci-"))
     work.mkdir(parents=True, exist_ok=True)
-    changes = ci.changed_passes(base_versions(args.base, work), head_versions())
+    base, head = base_versions(args.base, work), head_versions()
+    changes = ci.changed_passes(base, head)
+    unchanged = {p: v for p, v in head.items() if base.get(p) == v}
     print("changed passes:", [f"{c.pass_id} {c.base} -> {c.head}" for c in changes], flush=True)
-    outcomes = [check_pass(c, work, runtime_justified=args.runtime_justified) for c in changes]
+    outcomes = [
+        check_pass(c, work, runtime_justified=args.runtime_justified, unchanged=unchanged)
+        for c in changes
+    ]
     base_name = args.base_name or args.base
     text = ci.comment(outcomes, base_ref=base_name, commit=_git("rev-parse", "HEAD").strip())
     (work / "comment.md").write_text(text, encoding="utf-8")

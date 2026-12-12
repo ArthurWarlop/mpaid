@@ -33,7 +33,7 @@ confident they are.
 ## Leaderboard
 
 <!-- LEADERBOARD:START -->
-**Robust track (primary)**: benchmark 1.1.0, `val`, 20,506 images in 17,543 groups, 24 families.
+**Robust track (primary)**: benchmark 1.2.0, `val`, 20,506 images in 17,543 groups, 24 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
@@ -45,7 +45,7 @@ confident they are.
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | Apache-2.0 |
 
-**Clean-normalized track**: benchmark 1.1.0, `val`, 20,506 images in 17,543 groups, 24 families.
+**Clean-normalized track**: benchmark 1.2.0, `val`, 20,506 images in 17,543 groups, 24 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
@@ -57,7 +57,7 @@ confident they are.
 | [dwt_dct_watermark](results/eval/dwt_dct_watermark/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | MIT |
 | [unsigned_metadata](results/eval/unsigned_metadata/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.009 [0.002, 0.016] | Apache-2.0 |
 
-**With-metadata track (original files)**: benchmark 1.1.0, `val`, 22,255 images in 19,109 groups, 25 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
+**With-metadata track (original files)**: benchmark 1.2.0, `val`, 22,255 images in 19,109 groups, 25 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|

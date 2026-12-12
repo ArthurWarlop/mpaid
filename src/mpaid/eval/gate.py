@@ -21,6 +21,19 @@ pool's real images, as in its report (``mpaid.eval.runner``). The rules, as impl
    baseline's, unless the pull request justifies it. Checked only when both runtimes are given.
 
 The secondary metric (the same on the clean track) is reported, not gated.
+
+A **fusion** is gated by :func:`compare_fusion` (decided on 2026-12-12, before any fusion was
+refitted; ``docs/PLAN.md`` decision log). On the 256 px tracks, where CuRe is the only pass well
+above chance, a fusion cannot be expected to beat the best pass; its gain is on the original
+files. So, against the system on ``main`` (the fusion's previous version, or the best pass):
+
+- robust and clean tracks: rule 1 becomes **non-inferiority**, the interval of the change lies
+  above ``-NON_INFERIORITY_MARGIN``; rules 2-4 hold as above;
+- metadata track (the original files): rule 1 as above, the change is significantly above 0;
+- rule 5 on the robust track.
+
+Datasets a detector on either side was trained on are left out of every comparison
+(``exclude_datasets``; the contamination ledger, ``docs/PLAN.md`` section 4.3).
 """
 
 # NumPy's stubs leave several overloads partially unknown, which strict mode reports.
@@ -29,7 +42,7 @@ The secondary metric (the same on the clean track) is reported, not gated.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from typing import Any, Final
 
 import numpy as np
@@ -44,6 +57,10 @@ from mpaid.eval.slices import Table
 MAX_SLICE_LOSS: Final = 0.02
 MAX_ECE_INCREASE: Final = 0.01
 MAX_RUNTIME_RATIO: Final = 1.25
+NON_INFERIORITY_MARGIN: Final = 0.005
+"""A fusion may lose at most this much macro TPR (lower bound of the paired interval) on the
+robust and clean tracks: half a point."""
+FUSION_TRACKS: Final = ("robust", "clean", "metadata")
 
 
 def compare(
@@ -54,19 +71,25 @@ def compare(
     runtime: tuple[float, float] | None = None,
     runtime_justified: bool = False,
     resamples: int = bs.RESAMPLES,
+    exclude_datasets: Iterable[str] = (),
+    margin: float = 0.0,
 ) -> dict[str, Any]:
     """The gate's verdict and every number behind it, as a JSON-serializable dict.
 
     ``runtime`` is (baseline, candidate), in any one unit, for the ``standard`` profile.
+    ``margin`` > 0 makes rule 1 a non-inferiority check: the change's interval lies above
+    ``-margin``. Images of ``exclude_datasets`` count for neither side.
     """
     s_base = runner.aligned(table, baseline)
     s_cand = runner.aligned(table, candidate)
     base_sc = mt.Scored(s_base, table.labels)
     cand_sc = mt.Scored(s_cand, table.labels)
     rs = bs.GroupResampler(table.groups, table.labels)
-    main = table.main.astype(np.float64)
+    excluded = sorted(set(exclude_datasets))
+    keep = (~np.isin(table.datasets, excluded)).astype(np.float64)
+    main = table.main.astype(np.float64) * keep
     masks = runner.slice_masks(table)
-    sizes = masks.sum(axis=1)
+    sizes = masks @ keep
     families = runner.macro_families(table, sizes)
     k = len(table.slices)
 
@@ -74,9 +97,10 @@ def compare(
         sc: mt.Scored, s: NDArray[np.float64], w: NDArray[np.float64]
     ) -> tuple[float, float, NDArray[np.float64]]:
         wm = w * main
+        wk = w * keep
         t = sc.threshold_at_fpr(runner.FPR_BUDGET, wm)
         with np.errstate(invalid="ignore", divide="ignore"):
-            rates = (masks @ (w * (s > t))) / (masks @ w)
+            rates = (masks @ (wk * (s > t))) / (masks @ wk)
         return runner.nanmean(rates[families]), sc.ece(wm), rates
 
     def statistic(w: NDArray[np.float64]) -> NDArray[np.float64]:
@@ -92,14 +116,20 @@ def compare(
     rates_b, rates_c, rates_d = est[6 : 6 + k], est[6 + k : 6 + 2 * k], est[6 + 2 * k :]
 
     rules: list[dict[str, Any]] = []
+    check = (
+        f"macro TPR at 1% FPR loses at most {100 * margin:.1f} points"
+        f" (paired 95% CI above -{100 * margin:.1f})"
+        if margin > 0
+        else "macro TPR at 1% FPR improves (paired 95% CI above 0)"
+    )
     rules.append(
         {
             "rule": 1,
-            "check": "macro TPR at 1% FPR improves (paired 95% CI above 0)",
+            "check": check,
             "baseline": macro_b.value,
             "candidate": macro_c.value,
             "change": macro_d.to_dict(),
-            "passed": macro_d.low > 0,
+            "passed": macro_d.low > -margin,
         }
     )
     slices: list[dict[str, Any]] = []
@@ -174,10 +204,59 @@ def compare(
         "track": table.track,
         "resamples": resamples,
         "seed": bs.SEED,
-        "n": table.n,
+        "n": int(keep.sum()),
+        "excluded_datasets": excluded,
         "passed": all(r["passed"] for r in rules),
         "rules": rules,
         "slices": slices,
+    }
+
+
+def compare_fusion(
+    tables: Mapping[str, Table],
+    baseline: Mapping[str, Mapping[str, float]],
+    candidate: Mapping[str, Mapping[str, float]],
+    *,
+    runtime: tuple[float, float] | None = None,
+    runtime_justified: bool = False,
+    resamples: int = bs.RESAMPLES,
+    exclude_datasets: Iterable[str] = (),
+) -> dict[str, Any]:
+    """The gate of a fusion: per track of :data:`FUSION_TRACKS`, scores by image id."""
+    out: dict[str, Any] = {}
+    for track in FUSION_TRACKS:
+        if tables[track].track != track:
+            raise ValueError(f"the {track} table is of the {tables[track].track} track")
+        result = compare(
+            tables[track],
+            baseline[track],
+            candidate[track],
+            runtime=runtime if track == "robust" else None,
+            runtime_justified=runtime_justified,
+            resamples=resamples,
+            exclude_datasets=exclude_datasets,
+            margin=NON_INFERIORITY_MARGIN if track != "metadata" else 0.0,
+        )
+        if track == "metadata":
+            first = result["rules"][0]
+            result = {
+                **result,
+                "rules": [first],
+                "slices": [],
+                "passed": first["passed"],
+                "not_gated": {"rules": result["rules"][1:], "slices": result["slices"]},
+            }
+        out[track] = result
+    robust = out["robust"]
+    return {
+        "kind": "fusion",
+        "benchmark_version": robust["benchmark_version"],
+        "split": robust["split"],
+        "resamples": resamples,
+        "seed": bs.SEED,
+        "excluded_datasets": robust["excluded_datasets"],
+        "passed": all(out[t]["passed"] for t in FUSION_TRACKS),
+        "tracks": out,
     }
 
 
@@ -185,15 +264,22 @@ def _pts(x: float) -> str:
     return f"{100 * x:+.1f}" if x == x else "-"
 
 
-def to_markdown(result: Mapping[str, Any], secondary: Mapping[str, Any] | None = None) -> str:
+def to_markdown(
+    result: Mapping[str, Any],
+    secondary: Mapping[str, Any] | None = None,
+    *,
+    title: str = "## Merge gate",
+) -> str:
     """The gate table, as posted on a pull request."""
     verdict = "**PASSED**" if result["passed"] else "**FAILED**"
+    excluded = result.get("excluded_datasets") or []
+    left_out = f" Left out (contamination): {', '.join(excluded)}." if excluded else ""
     lines = [
-        f"## Merge gate: {verdict}",
+        f"{title}: {verdict}",
         "",
         f"Benchmark {result['benchmark_version']}, {result['split']}, {result['track']} track,"
         f" {result['n']:,} images; paired 95% intervals from {result['resamples']:,} group"
-        " resamples.",
+        f" resamples.{left_out}",
         "",
         "| Rule | Check | Baseline | Candidate | Change [95% CI] | Result |",
         "|---:|---|---:|---:|---|:---:|",
@@ -234,6 +320,8 @@ def to_markdown(result: Mapping[str, Any], secondary: Mapping[str, Any] | None =
             f" {100 * secondary['rules'][0]['candidate']:.1f}%,"
             f" change {_pts(c['value'])} [{_pts(c['low'])}, {_pts(c['high'])}] pts.",
         ]
+    if not result["slices"]:
+        return "\n".join(lines) + "\n"
     lines += [
         "",
         "| Slice | Rate | n | Baseline, % | Candidate, % | Change [95% CI], pts | Result |",
@@ -248,3 +336,23 @@ def to_markdown(result: Mapping[str, Any], secondary: Mapping[str, Any] | None =
             f" {_pts(c['high'])}] | {ok} |"
         )
     return "\n".join(lines) + "\n"
+
+
+def fusion_markdown(result: Mapping[str, Any]) -> str:
+    """The gate table of a fusion: one section per track."""
+    verdict = "**PASSED**" if result["passed"] else "**FAILED**"
+    names = {
+        "robust": "Robust track (non-inferiority)",
+        "clean": "Clean track (non-inferiority)",
+        "metadata": "Original files (must improve; only rule 1 is gated)",
+    }
+    parts = [
+        f"## Merge gate, fusion rule: {verdict}",
+        "",
+        f"A fusion may lose at most {100 * NON_INFERIORITY_MARGIN:.1f} points of macro TPR at 1%"
+        " FPR on the robust and clean tracks (paired 95% CI), with rules 2-4 on both, and must"
+        " improve on the original files (`docs/PLAN.md` section 5).",
+    ]
+    for track in FUSION_TRACKS:
+        parts += ["", to_markdown(result["tracks"][track], title=f"### {names[track]}").strip()]
+    return "\n".join(parts) + "\n"
