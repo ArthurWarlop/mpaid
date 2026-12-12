@@ -21,6 +21,88 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-12: PatchCraft (rich and poor texture contrast) on `val` (issue #87)
+
+- **Hypothesis:** PatchCraft adds a pixel signal unlike the other passes: a tiny CNN on the
+  contrast between an image's richest and poorest textures, with no backbone and no resize. It is
+  trained on ProGAN, so I expected weak numbers on 2025-26 generators, and weaker ones on the
+  256 px tracks; the question was whether it has a signal at all, and how far it overlaps with the
+  other passes.
+- **Technique / issue:** [#87](https://github.com/ArthurWarlop/mpaid/issues/87), checklist rank 25;
+  PR: the PatchCraft pass. "PatchCraft: Exploring Texture Patch for Efficient AI-generated Image
+  Detection" (2023), code and weights in the `PatchCraft/` folder of the ModelScope dataset
+  `aemilia/AIGCDetectionBenchmark` (no license stated for them; flagged unlicensed).
+- **Config:**
+  - Pass `patchcraft` v1, fp32 on MPS (variant `mps-fp32`), median 9 ms per image on the 256 px
+    tracks and 12 ms on the original files: the fastest pixel pass so far.
+  - My own reimplementation of upstream's test path: 192 random 32 px crops at native resolution;
+    the 64 with the least texture and the 64 with the most fill two 256 px mosaics; 30 fixed SRM
+    filters per colour channel; a CNN of about 0.1M parameters on their difference. The score is
+    the sigmoid of its logit. It abstains below 32 px on the short side (no `val` image).
+  - Upstream draws the crops from one seed per run. The pass seeds every image (42), so that a
+    cached score is reproducible. One draw per image; averaging several was not tried.
+  - Nothing of upstream is copied. The checkpoint (`RPTC.pth`, 512.7 kB) is fetched from
+    ModelScope at install time, pinned by SHA-256 and read with `weights_only=True`.
+  - Equivalence with upstream's own code on 40 `calib` images (20 original files, 20 robust-track
+    files), seeded alike: equal mosaics, and equal logits on CPU, within 2.3e-5 on MPS.
+  - Contamination: trained on ProGAN fakes and LSUN reals. Neither is in the benchmark's
+    manifests, so nothing is excluded.
+  - Benchmark 1.2.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`.
+- **Results** (`val`, 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track; macro TPR over the 21,355 main-pool images of the robust and
+  clean tracks and the 22,114 original files of the metadata track; ROC-AUC and ECE over 21,496
+  and 22,255; the other passes from their committed reports, on the same images):
+
+  | Metric | Track | PatchCraft [95% CI] | B-Free [95% CI] | DDA [95% CI] | Community Forensics [95% CI] |
+  |---|---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | **1.0 [0.7, 1.3]** | 6.8 [6.0, 7.6] | 4.9 [4.0, 5.7] | 5.0 [4.1, 5.8] |
+  | Macro TPR, unseen families, % | robust | 0.8 [0.6, 1.1] | 2.8 [2.1, 3.4] | 2.4 [1.6, 3.3] | 1.6 [1.1, 2.2] |
+  | ROC-AUC | robust | 0.495 [0.487, 0.503] | 0.561 [0.552, 0.569] | 0.606 [0.598, 0.614] | 0.563 [0.555, 0.571] |
+  | **Macro TPR at 1% FPR**, % | clean | **0.6 [0.4, 0.9]** | 12.4 [11.0, 13.4] | 8.9 [7.8, 10.5] | 22.4 [20.7, 24.5] |
+  | ROC-AUC | clean | 0.529 [0.521, 0.538] | 0.621 [0.612, 0.629] | 0.664 [0.656, 0.673] | 0.734 [0.727, 0.742] |
+  | **Macro TPR at 1% FPR**, % | metadata | **32.0 [29.7, 34.3]** | 56.7 [55.3, 58.3] | 62.5 [59.6, 64.5] | 73.3 [71.7, 74.7] |
+  | Macro TPR, unseen families, % | metadata | 21.3 [19.4, 23.1] | 32.0 [30.1, 34.2] | 50.8 [47.4, 53.0] | 54.1 [51.7, 56.8] |
+  | ROC-AUC | metadata | 0.804 [0.798, 0.809] | 0.850 [0.843, 0.856] | 0.928 [0.924, 0.932] | 0.957 [0.954, 0.960] |
+
+  - CuRe, on its own pool (GenImage SD v1.4 excluded): 48.5% robust, 60.6% clean and 63.7%
+    metadata.
+  - Metadata track:
+    - seen families 39.2% [36.3, 42.0]; macro TPR at 0.1% FPR 12.7% [7.5, 19.1]; ECE 0.160;
+    - very uneven: Frames 94.7% (n = 132), Ideogram 90.4% (n = 574), Stable Diffusion 85.4%
+      (n = 982) and Imagen 71.8% (n = 142), but Recraft (n = 752) and OmniGen (n = 105) 0.0%,
+      Veo 0.2% (n = 560), Wan 0.4% (n = 261) and GoT 1.0% (n = 105);
+    - real images: FPR 10.3% [7.3, 14.8] on computational photos, 9.8% [7.1, 12.5] on retouched
+      photos and 6.6% [4.5, 8.8] on renders;
+    - the reference sets: ROC-AUC 0.535 on NTIRE 2026 and 0.693 on RRDataset.
+  - Robust track: every degradation leaves TPR between 0.1% (blur) and 3.3% (sharpen, where the
+    FPR is 3.4% too).
+  - Rank correlation (Spearman) of PatchCraft's scores with the other pixel passes, every image
+    of the track (n = 31,726 robust and clean, 33,276 metadata):
+
+    | Track | CuRe | DDA | Community Forensics | B-Free |
+    |---|---|---|---|---|
+    | robust | 0.12 | 0.09 | 0.07 | 0.00 |
+    | clean | 0.06 | 0.09 | 0.16 | 0.06 |
+    | metadata | 0.36 | 0.41 | 0.46 | 0.31 |
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters
+  as a baseline (checked by the Mac's detection job) and is not in the fusion. Merged.
+- **Lesson:**
+  - A negative result. On the robust and clean tracks PatchCraft is at chance (ROC-AUC 0.50 and
+    0.53), the first pixel pass with no usable signal there. The equivalence check rules out the
+    port as the cause. Those tracks resize and re-compress every image, which plausibly destroys
+    the native pixel statistics it reads; this run does not test that on its own.
+  - On the original files it has a signal but is the weakest of the five pixel passes, with near
+    total blind spots and a high FPR on phone and retouched photos.
+  - Its low correlation with the others on the original files (0.31-0.46) is the one thing in its
+    favour, and at 12 ms it is almost free. Whether the stacker gains from it on large inputs is
+    untested: that takes scores on `calib` and an ablation there, with the stacker's next version.
+  - Detectors trained on GANs alone look like poor value for this benchmark. That should count
+    when ranking the remaining candidates.
+
+---
+
 ### 2026-12-12: Stacker v2, small inputs ranked by CuRe alone, on `val` (PLAN Phase 5, step 5)
 
 - **Hypothesis:** version 1 lost on the 256 px tracks because one regression served images of

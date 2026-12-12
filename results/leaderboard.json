@@ -271,6 +271,59 @@
       }
     },
     {
+      "detector": "patchcraft",
+      "pass_version": "1",
+      "variant": "mps-fp32",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "robust",
+      "n": 21496,
+      "groups": 18533,
+      "families": 24,
+      "excluded_datasets": [],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/patchcraft/val-robust.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.010154776565593078,
+          "low": 0.007480189627812998,
+          "high": 0.01330967919159797
+        },
+        "macro_tpr_seen": {
+          "value": 0.011496809518785567,
+          "low": 0.007550270475436814,
+          "high": 0.016007587935553787
+        },
+        "macro_tpr_unseen": {
+          "value": 0.0082759304311236,
+          "low": 0.00556266272140895,
+          "high": 0.011309555054610041
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.0009865825876706103,
+          "low": 0.00013945683974145653,
+          "high": 0.002531653447122918
+        },
+        "roc_auc": {
+          "value": 0.49528308483411587,
+          "low": 0.4870891971223112,
+          "high": 0.5028392462702039
+        },
+        "balanced_accuracy": {
+          "value": 0.49913902356686746,
+          "low": 0.4983098086323137,
+          "high": 0.5001166052280339
+        },
+        "ece": {
+          "value": 0.2950597683676853,
+          "low": 0.2883743748896013,
+          "high": 0.3024891822167539
+        }
+      }
+    },
+    {
       "detector": "c2pa",
       "pass_version": "1",
       "variant": "",
@@ -706,6 +759,59 @@
       }
     },
     {
+      "detector": "patchcraft",
+      "pass_version": "1",
+      "variant": "mps-fp32",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "clean",
+      "n": 21496,
+      "groups": 18533,
+      "families": 24,
+      "excluded_datasets": [],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/patchcraft/val-clean.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.006051838077038224,
+          "low": 0.003768978533177141,
+          "high": 0.008961795118018642
+        },
+        "macro_tpr_seen": {
+          "value": 0.00818685344432732,
+          "low": 0.004425938034305908,
+          "high": 0.012459193654813882
+        },
+        "macro_tpr_unseen": {
+          "value": 0.00306281656283349,
+          "low": 0.0017645623764909711,
+          "high": 0.006132218690258232
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.0005096253010904849,
+          "low": 0.0,
+          "high": 0.0019946568198815216
+        },
+        "roc_auc": {
+          "value": 0.529285958262592,
+          "low": 0.5211549550426591,
+          "high": 0.5376435718493673
+        },
+        "balanced_accuracy": {
+          "value": 0.49795083235948245,
+          "low": 0.49713937563542276,
+          "high": 0.49899502426793824
+        },
+        "ece": {
+          "value": 0.4478225468452719,
+          "low": 0.44156437507085333,
+          "high": 0.45433749593764855
+        }
+      }
+    },
+    {
       "detector": "c2pa",
       "pass_version": "1",
       "variant": "",
@@ -1136,6 +1242,59 @@
           "value": 0.12188361346982261,
           "low": 0.11674488503849158,
           "high": 0.12805146467680117
+        }
+      }
+    },
+    {
+      "detector": "patchcraft",
+      "pass_version": "1",
+      "variant": "mps-fp32",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "metadata",
+      "n": 22255,
+      "groups": 19109,
+      "families": 25,
+      "excluded_datasets": [],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/patchcraft/val-metadata.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.3202467749802363,
+          "low": 0.2969560106051442,
+          "high": 0.342752906684049
+        },
+        "macro_tpr_seen": {
+          "value": 0.3916078161621784,
+          "low": 0.36334406192535545,
+          "high": 0.4201210922619464
+        },
+        "macro_tpr_unseen": {
+          "value": 0.213205213207323,
+          "low": 0.1936362125878849,
+          "high": 0.2310300067895081
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.12731213614744993,
+          "low": 0.07481882823127323,
+          "high": 0.19124143635539248
+        },
+        "roc_auc": {
+          "value": 0.803665512061443,
+          "low": 0.7977905478576802,
+          "high": 0.8092114148524436
+        },
+        "balanced_accuracy": {
+          "value": 0.6773786590789979,
+          "low": 0.6656164829784289,
+          "high": 0.6901388910212515
+        },
+        "ece": {
+          "value": 0.15974721932908612,
+          "low": 0.15483910293039707,
+          "high": 0.1653560946398803
         }
       }
     },
