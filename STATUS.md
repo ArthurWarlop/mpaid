@@ -17,12 +17,13 @@ _Last updated: 2026-12-11_
       B-Free (issue #15, pass `bfree`, 2026-12-11): 6.8% on the robust track and 56.7% on the
       original files, below the baselines there and the most correlated with DDA. It enters as a
       baseline; the fusion's ablation decides whether it is used.
-- [ ] First fusion with abstention handling, the quorum rule and calibration. The harness for it
-      is in place (benchmark 1.1.0, 2026-12-11): `mpaid.fusion.base` and `registry`, fusions
-      scored and gated from the passes' cached results, tri-state metrics in their reports.
-      The first fusion, `stacker` (2026-12-12), **fails the gate** against CuRe: -2.0 points on
-      the robust track, +17.3 on the original files. It stays on branch `fusion/stacker`. A
-      fusion is now gated by the fusion rule (benchmark 1.2.0, open question 9).
+- [x] First fusion with abstention handling, the quorum rule and calibration (2026-12-12):
+      `stacker` v2, fitted on `calib`, the first default fusion. Small inputs are ranked by
+      CuRe alone, large ones by CuRe, Community Forensics and DDA. Against CuRe on `val`:
+      level on the robust and clean tracks (48.5%, 60.6%), 85.4% on the original files (+21.7
+      points), ECE 0.04 instead of 0.29. It passes the fusion rule (benchmark 1.2.0, open
+      question 9); version 1 failed the gate. Its "AI" verdict calls 3.5% of real originals AI,
+      over the 1% budget, on real sources `calib` does not have.
 - [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -119,7 +120,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 
 ## Last session (2026-12-12, first fusion)
 
-- Phase 5 step 5: the `stacker` fusion, on branch `fusion/stacker` (not merged). It is a
+- Phase 5 step 5 done: the `stacker` fusion. Version 1 was a
   logistic regression per subset of the four pixel passes with Platt scaling, short-circuits
   for signed declarations and watermarks, and a quorum of two independent votes for an AI
   verdict. It is fitted on `calib` in about 10 s (`scripts/fit_fusion.py`), after scoring every
@@ -134,8 +135,17 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   pass on `main` (it used to enter ungated, as a baseline), and every gate leaves out the
   datasets either side trained on. Every committed report re-scored at 1.2.0: no number
   changed.
-- Next: stacker v2 on `fusion/stacker`, using DDA's `padded` and B-Free's `tiled` evidence,
-  fitted on `calib` and evaluated once on `val` under the fusion rule.
+- Stacker v2, merged as the first default fusion. Separate parameters for small inputs (DDA
+  padded them) and large ones; on small inputs it ranks by CuRe alone, and B-Free is out. Both
+  choices made on `calib` by rules fixed before reading the numbers. On `val`, evaluated once:
+  robust +0.0 [-0.1, +0.1], clean +0.0, original files +21.7 [+19.6, +25.3] points against
+  CuRe; passes the fusion rule, with the `runtime-justified` label (about twice CuRe's time).
+- Next:
+  - The verdict threshold: real originals from sources `calib` lacks get "AI" 3.5% of the time
+    (OpenFake 4.6%, Hypersim 19.5%). Set verdict thresholds with a margin for unseen sources,
+    by a rule fixed on `calib`, in a stacker v3.
+  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh`
+    set. Then the next techniques by expected value (issue #87, PatchCraft).
 
 ## Earlier session (2026-12-11, fusion harness)
 

@@ -14,10 +14,10 @@ from typing import Final
 from mpaid.fusion.base import Fusion
 from mpaid.passes import registry as passes
 
-FUSIONS: Final[Mapping[str, str]] = {}
+FUSIONS: Final[Mapping[str, str]] = {"stacker": "mpaid.fusion.stacker:Stacker"}
 """Fusion id -> ``"module:Class"``."""
 
-DEFAULT: Final[tuple[str, ...]] = ()
+DEFAULT: Final[tuple[str, ...]] = ("stacker",)
 """The fusions ``make eval`` scores and reports, after the default passes."""
 
 

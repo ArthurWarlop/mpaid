@@ -2,6 +2,61 @@
   "split": "val",
   "rows": [
     {
+      "detector": "stacker",
+      "pass_version": "2",
+      "variant": "",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "robust",
+      "n": 20506,
+      "groups": 17543,
+      "families": 24,
+      "excluded_datasets": [
+        "genimage-sd14-test"
+      ],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/stacker/val-robust.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.48538824617202786,
+          "low": 0.4670365452160164,
+          "high": 0.5041140639976635
+        },
+        "macro_tpr_seen": {
+          "value": 0.5492895742249321,
+          "low": 0.5284691188383649,
+          "high": 0.5704259823341834
+        },
+        "macro_tpr_unseen": {
+          "value": 0.3959263868979619,
+          "low": 0.37363489722687776,
+          "high": 0.42041749695762004
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.2812339953413334,
+          "low": 0.20644518699433145,
+          "high": 0.3593584793580326
+        },
+        "roc_auc": {
+          "value": 0.8348140343811643,
+          "low": 0.8287314480455892,
+          "high": 0.8409787775441799
+        },
+        "balanced_accuracy": {
+          "value": 0.7133221114803072,
+          "low": 0.7039469258137162,
+          "high": 0.7220489171987117
+        },
+        "ece": {
+          "value": 0.04071887662358988,
+          "low": 0.03577808035915269,
+          "high": 0.0464330567483782
+        }
+      }
+    },
+    {
       "detector": "cure",
       "pass_version": "1",
       "variant": "mps-fp32",
@@ -437,6 +492,61 @@
       }
     },
     {
+      "detector": "stacker",
+      "pass_version": "2",
+      "variant": "",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "clean",
+      "n": 20506,
+      "groups": 17543,
+      "families": 24,
+      "excluded_datasets": [
+        "genimage-sd14-test"
+      ],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/stacker/val-clean.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.6062707667014561,
+          "low": 0.5826139017517359,
+          "high": 0.6233626179392905
+        },
+        "macro_tpr_seen": {
+          "value": 0.6855476243489369,
+          "low": 0.6637148414552027,
+          "high": 0.7021965810307497
+        },
+        "macro_tpr_unseen": {
+          "value": 0.49528316599498295,
+          "low": 0.46351905402875715,
+          "high": 0.5215016890992299
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.3498227466669072,
+          "low": 0.21571506823071915,
+          "high": 0.406522782569296
+        },
+        "roc_auc": {
+          "value": 0.8624456666838047,
+          "low": 0.8565222701367031,
+          "high": 0.8679841152187376
+        },
+        "balanced_accuracy": {
+          "value": 0.7613063973282167,
+          "low": 0.7483190451128978,
+          "high": 0.7704320223310899
+        },
+        "ece": {
+          "value": 0.04985353399689919,
+          "low": 0.045205636682385794,
+          "high": 0.054444003719233115
+        }
+      }
+    },
+    {
       "detector": "community_forensics",
       "pass_version": "1",
       "variant": "mps-fp32",
@@ -757,6 +867,61 @@
           "value": 0.0089784145887607,
           "low": 0.002304292587490764,
           "high": 0.015607908679525372
+        }
+      }
+    },
+    {
+      "detector": "stacker",
+      "pass_version": "2",
+      "variant": "",
+      "benchmark_version": "1.2.0",
+      "split": "val",
+      "track": "metadata",
+      "n": 21237,
+      "groups": 18091,
+      "families": 25,
+      "excluded_datasets": [
+        "genimage-sd14-test"
+      ],
+      "abstentions": {},
+      "abstain_as": 0.5,
+      "resamples": 1000,
+      "report": "results/eval/stacker/val-metadata.md",
+      "metrics": {
+        "macro_tpr_at_1pct_fpr": {
+          "value": 0.853736015641607,
+          "low": 0.841006148897306,
+          "high": 0.8694593802536287
+        },
+        "macro_tpr_seen": {
+          "value": 0.899546618225259,
+          "low": 0.8886205346832277,
+          "high": 0.9111931585796014
+        },
+        "macro_tpr_unseen": {
+          "value": 0.7850201117661286,
+          "low": 0.7668049178769832,
+          "high": 0.8111714586859143
+        },
+        "macro_tpr_at_0.1pct_fpr": {
+          "value": 0.6743508107504897,
+          "low": 0.6593910827580172,
+          "high": 0.7220973432493158
+        },
+        "roc_auc": {
+          "value": 0.9818469134065317,
+          "low": 0.9800779207087904,
+          "high": 0.9834869391310014
+        },
+        "balanced_accuracy": {
+          "value": 0.9036355424987307,
+          "low": 0.8961372981604144,
+          "high": 0.9128548525773312
+        },
+        "ece": {
+          "value": 0.06523673728721856,
+          "low": 0.062464097853690434,
+          "high": 0.06805826423004077
         }
       }
     },
