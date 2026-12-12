@@ -75,7 +75,9 @@ def test_filtering_in_strips_equals_filtering_the_whole_image() -> None:
     size = (round(136 * fsd.SIDE / 76), fsd.SIDE)
     resized = torch.nn.functional.interpolate(whole, size=size, mode="bilinear")[0]
     top = (size[0] - fsd.SIDE) // 2
-    assert torch.equal(fsd.residuals(grey, filters), resized[:, top : top + fsd.SIDE])
+    # Equal bit for bit on Apple silicon; x86 rounds a convolution differently by input shape.
+    expected = resized[:, top : top + fsd.SIDE]
+    assert torch.allclose(fsd.residuals(grey, filters), expected, rtol=0.0, atol=1e-9)
 
 
 def test_the_description_solves_the_constrained_least_squares(
