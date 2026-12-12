@@ -447,7 +447,12 @@ entries:
       ModelScope dataset aemilia/AIGCDetectionBenchmark). Weights: Baidu and ModelScope; PatchCraft
       RPTC.pth 512,674 B pickle; ModelScope metadata says Apache License 2.0 (scope unverified).
       Test data test_set.zip 36.4 GB on ModelScope. PatchCraft eval_all.py hard-codes .cuda(). Home
-      of patchcraft-2023.
+      of patchcraft-2023. Used by pass patchcraft (issue #87) as a reference only, on 2026-12-12:
+      the PatchCraft/ folder of the ModelScope dataset (files pinned by the SHA-256 ModelScope
+      lists; networks/RPTC.py 27d7d415..., data/process.py cb1fe73e...) was read, not copied. The
+      pass reimplements processing_RPTC and the RPTC network; on 40 calib images (20 originals,
+      20 robust-track files) its mosaics equal upstream's and its logits match exactly on CPU
+      and within 2.3e-5 on MPS (upstream's code run on CPU, seeded alike).
 
   - id: gh-ouxiang-li-safe
     name: SAFE
