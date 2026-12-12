@@ -66,6 +66,18 @@ def test_the_residuals_are_resized_and_cropped_to_the_same_square() -> None:
     assert float(fsd.residuals(flat, filters).abs().max()) < 1e-9  # a flat image is predictable
 
 
+def test_filtering_in_strips_equals_filtering_the_whole_image() -> None:
+    filters = fsd.prediction_filters({"w": _noise(8, 1, 15, 15).float()})
+    grey = np.random.default_rng(0).integers(0, 256, (150, 90), dtype=np.uint8)
+    assert grey.shape[0] > 2 * fsd.STRIP
+    x = torch.from_numpy(grey).double()[None, None]
+    whole = x[:, :, 7:-7, 7:-7] - torch.nn.functional.conv2d(x, filters)
+    size = (round(136 * fsd.SIDE / 76), fsd.SIDE)
+    resized = torch.nn.functional.interpolate(whole, size=size, mode="bilinear")[0]
+    top = (size[0] - fsd.SIDE) // 2
+    assert torch.equal(fsd.residuals(grey, filters), resized[:, top : top + fsd.SIDE])
+
+
 def test_the_description_solves_the_constrained_least_squares(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
