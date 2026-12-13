@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 
 ## Current phase
 
@@ -118,7 +118,22 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-12, FSD)
+## Last session (2026-12-13, stacker v3)
+
+- Stacker v3 (SimLBR with CuRe on small inputs, FSD added on large ones) **failed the fusion gate**.
+  Macro TPR at 1% FPR on `val` rises on every track (robust 48.5% to 51.2%, clean 60.6% to 69.1%,
+  original files 85.4% to 93.8%), but SimLBR breaks rules 2, 3 and 4 on the robust track, by small
+  margins. Not merged; version 2 stays the default. Details in `EXPERIMENTS.md`.
+- The gate does not check real-image slices on the original files, where FSD makes the fusion call
+  18.6% of real screenshots (0% in version 2) and 13.7% of renders AI. Open question 10.
+- Next:
+  - My decision on open question 10, then the harness PR that follows from it.
+  - The next technique by expected value: Smaug (rank 10, issue #16): the pass is built, and its
+    `val` run is in progress. Its training data is not disclosed, so OpenFake's numbers are flagged.
+  - The verdict thresholds, with a margin for unseen sources (below), in the next fusion version.
+  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+
+## Earlier session (2026-12-12, FSD)
 
 - The `fsd` pass (issue #7, rank 1): Forensic Self-Descriptions, a zero-shot detector fitted on real
   photos only. Its license is non-commercial and share-alike, so it is my own reimplementation and
@@ -647,9 +662,10 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: stacker v3 (verdict thresholds with a margin for unseen sources, by a rule fixed on
-   `calib`), then the release workflow, the `test_sealed` tracks and the first `fresh` set. The
-   next technique by expected value is FSD (rank 1, issue #7).
+1. Phase 5: open question 10, then the next fusion version (with verdict thresholds that leave a
+   margin for unseen sources, by a rule fixed on `calib`), then the release workflow, the
+   `test_sealed` tracks and the first `fresh` set. The next technique by expected value is Smaug
+   (rank 10, issue #16).
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
@@ -719,6 +735,19 @@ None.
      the passes' input-size evidence (DDA's `padded`, B-Free's `tiled`), so that it does not
      lose on small images, and is evaluated once.
    - (c) Make the original files the primary track. That would undo question 1.
+
+10. **Should the fusion gate also check slices on the original files?** Open since 2026-12-13. Today
+    it only asks that macro TPR improves there. Stacker v3 showed the gap: FSD raises it from 85.4%
+    to 93.8%, and raises the false positives on real screenshots from 0% to 18.6%.
+    Options:
+    - (a) Recommended. Rules 2 and 3 also apply to the original files, in a harness PR (benchmark
+      1.3.0): no fake slice of 500 or more loses over 2 points, and no real slice rises
+      significantly above the 1% budget. FSD then stays out until the fusion can tell where it
+      fails.
+    - (b) Keep the gate, and submit a version with FSD alone. It would very likely pass, at the
+      price of about one real screenshot in five called AI.
+    - (c) Only rule 3 on the original files: protect real images, and let a fusion trade one
+      generator for others (Recraft loses 12 points in version 3).
 
 ## Environment (verified 2026-12-03)
 

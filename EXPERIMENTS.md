@@ -21,6 +21,87 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-13: Stacker v3, SimLBR on small inputs and FSD on large ones, on `val` (rejected)
+
+- **Hypothesis:** the two newest passes each bring a signal stacker v2 lacks. SimLBR is the only
+  pass besides CuRe that is well above chance on 256 px images; FSD is fitted on real photos only,
+  so its errors on original files should differ from those of the trained detectors.
+- **Technique / issue:** roadmap step, no technique issue; passes from
+  [#11](https://github.com/ArthurWarlop/mpaid/issues/11) (SimLBR) and
+  [#7](https://github.com/ArthurWarlop/mpaid/issues/7) (FSD). Code on branch `fusion/stacker-v3` at
+  `71edf73`, not merged.
+- **Config:**
+  - Design choices on `calib` (GenImage SD v1.4 left out, out of fold, TPR at 1% FPR over all fakes;
+    intervals from 500 paired group resamples), each with its rule written down before its numbers
+    were read:
+
+    | Candidate | Rule | Robust, % (n = 19,940) | Clean, % (n = 19,940) | Original files, % (n = 21,231) | Passed |
+    |---|---|---|---|---|---|
+    | Stacker v2 | | 49.4 | 65.7 | 92.7 | |
+    | + SimLBR on small inputs | at least +1 point on both 256 px tracks | 55.7 (+6.4 [5.0, 8.2]) | 74.5 (+8.8 [7.7, 9.9]) | 92.7 | yes |
+    | + SimLBR on large inputs | at least +0.5 points on the original files | 49.3 | 65.7 | 92.9 (+0.2 [-0.2, 0.5]) | no |
+    | + FSD on large inputs | at least +0.5 points on the original files | | | 96.4 (+3.7 [3.1, 4.2]) | yes |
+
+  - So small inputs are ranked by CuRe and SimLBR, large ones by CuRe, Community Forensics, DDA and
+    FSD. FSD is ignored on small inputs. SimLBR and DDA share one vote in the quorum (both read DINO
+    features). Everything else is as in version 2.
+  - FSD's gain on `calib` is not a file-format shortcut: on its JPEG files alone (6,602 real, 3,790
+    fake) the fusion goes from 83.1% to 91.3%. But `calib`'s large real images come from two
+    datasets only, with no screenshot, scan or render.
+  - Benchmark 1.2.0, `val`, all three tracks, evaluated once. Gate: `scripts/gate.py --fusion`,
+    stacker v2 against v3, GenImage SD v1.4 left out on both sides. Output in
+    `results/experiments/2026-12-13-stacker-v3-gate.json`.
+- **Results** (`val`, GenImage SD v1.4 excluded; 95% intervals from 1,000 group resamples, paired
+  for the changes; each at its own 1% FPR threshold on the main pool's real images; n = 30,736
+  images on the robust and clean tracks and 32,258 on the original files, macro TPR over 20,506 and
+  21,237 main-pool images):
+
+  | Metric | Track | Stacker v2 [95% CI] | Stacker v3 [95% CI] | Change [paired 95% CI] |
+  |---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 48.5 [46.7, 50.4] | 51.2 [49.2, 53.0] | **+2.7 [+1.0, +4.2]** |
+  | Macro TPR at 1% FPR, % | clean | 60.6 [58.3, 62.3] | 69.1 [67.6, 71.0] | +8.5 [+7.3, +10.4] |
+  | Macro TPR at 1% FPR, % | metadata | 85.4 [84.1, 86.9] | 93.8 [93.1, 94.5] | +8.4 [+6.9, +9.7] |
+  | Macro TPR, unseen families, % | robust | 39.6 [37.4, 42.0] | 44.1 [41.7, 46.2] | |
+  | Macro TPR, unseen families, % | clean | 49.5 [46.4, 52.2] | 61.8 [59.8, 64.2] | |
+  | Macro TPR, unseen families, % | metadata | 78.5 [76.7, 81.1] | 88.9 [87.4, 90.3] | |
+  | ECE | robust | 0.041 | 0.051 | +0.011 [+0.006, +0.017] |
+  | ECE | clean | 0.050 | 0.043 | -0.007 [-0.014, +0.000] |
+
+  - What the gate rejects, all on the robust track and all from SimLBR (nearly every image there is
+    small, and FSD is not read on small ones): EvalGEN's fakes 69.5% to 66.1% (-3.4 [-6.8, -0.5],
+    n = 525; rule 2), real images with a crop in their degradations 0.8% to 1.3% FPR (+0.5
+    [+0.2, +0.8], n = 3,024; rule 3), and the ECE, 0.001 over its margin (rule 4).
+  - What the gate does not look at: the real slices of the original files. FSD breaks them there:
+
+    | Original files, slice | n | Stacker v2 [95% CI], % | Stacker v3 [95% CI], % |
+    |---|---|---|---|
+    | Screenshots (FPR) | 652 | 0.0 [0.0, 0.0] | **18.6 [14.5, 24.9]** |
+    | Renders (FPR) | 743 | 2.0 [1.1, 3.4] | **13.7 [10.8, 17.0]** |
+    | RRDataset real (FPR) | 1,500 | 0.6 [0.3, 1.2] | 6.7 [5.2, 8.4] |
+    | NTIRE 2026 real (FPR) | 1,500 | 5.0 [4.0, 6.3] | 7.7 [6.2, 9.4] |
+    | Human art (FPR) | 1,272 | 2.7 [1.8, 3.7] | 3.9 [2.8, 5.3] |
+    | DOCCI, unseen (FPR) | 4,733 | 2.0 [1.8, 2.1] | 1.6 [1.4, 1.8] |
+    | GPT Image (TPR) | 1,253 | 70.3 [67.2, 74.2] | 96.5 [95.4, 97.5] |
+    | Nano Banana (TPR) | 1,310 | 73.7 [69.9, 78.3] | 95.7 [94.4, 97.0] |
+    | Recraft (TPR) | 752 | 70.5 [66.9, 74.5] | **58.4 [53.8, 62.6]** |
+
+  - Real originals called AI by the verdict (main pool, which has no screenshots or renders): 1.6%
+    [1.4, 1.8], from 3.5% [3.1, 3.9].
+  - Median runtime from the cache: 585 ms per robust image (v2: 292 ms) and 775 ms per original file
+    (v2: 356 ms).
+- **Gate:** **rejected**: rules 2, 3 and 4 fail on the robust track. Rule 1 holds on all three
+  tracks. Version 2 stays the default fusion.
+- **Lesson:**
+  - The macro gains are the largest since version 2, and both passes are worth keeping in view. But
+    each one fails on images `calib` does not represent: a rule on `calib` only protects against
+    what `calib` contains.
+  - The fusion gate has a blind spot. It asks only for a gain on the original files, so a version
+    with FSD alone, which should leave the robust track as it is, would very likely pass while
+    calling about one real screenshot in five AI. I did not run that version. Whether rules 2 and 3
+    should also cover the original files is open question 10 in `STATUS.md`.
+
+---
+
 ### 2026-12-12: Forensic Self-Descriptions (FSD) on `val` (issue #7)
 
 - **Hypothesis:** a detector fitted on real photos only needs no knowledge of any generator, so it
