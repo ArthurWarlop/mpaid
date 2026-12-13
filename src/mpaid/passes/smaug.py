@@ -172,7 +172,7 @@ class Smaug:
         """The logits of :func:`crops`, in order."""
         encoder, head = self._loaded()
         views = [patches(crop) for crop in crops(image.rgb)]
-        batch = np.concatenate(views).reshape(len(views), GRID * GRID, -1)  # pyright: ignore[reportUnknownMemberType]
+        batch = np.asarray(views, dtype=np.float32)
         out = logits(encoder, head, batch).cpu()
         return [float(out[i]) for i in range(out.numel())]
 
