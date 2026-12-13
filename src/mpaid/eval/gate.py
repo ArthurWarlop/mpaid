@@ -30,6 +30,8 @@ files. So, against the system on ``main`` (the fusion's previous version, or the
 - robust and clean tracks: rule 1 becomes **non-inferiority**, the interval of the change lies
   above ``-NON_INFERIORITY_MARGIN``; rules 2-4 hold as above;
 - metadata track (the original files): rule 1 as above, the change is significantly above 0;
+  since benchmark 1.3.0 (decided on 2026-12-13), rules 2 and 3 too, so that a gain on average
+  cannot hide a generator that is lost or a kind of real image that is called AI;
 - rule 5 on the robust track.
 
 Datasets a detector on either side was trained on are left out of every comparison
@@ -61,6 +63,8 @@ NON_INFERIORITY_MARGIN: Final = 0.005
 """A fusion may lose at most this much macro TPR (lower bound of the paired interval) on the
 robust and clean tracks: half a point."""
 FUSION_TRACKS: Final = ("robust", "clean", "metadata")
+METADATA_RULES: Final = (1, 2, 3)
+"""The rules that gate a fusion on the original files."""
 
 
 def compare(
@@ -238,13 +242,12 @@ def compare_fusion(
             margin=NON_INFERIORITY_MARGIN if track != "metadata" else 0.0,
         )
         if track == "metadata":
-            first = result["rules"][0]
+            gated = [r for r in result["rules"] if r["rule"] in METADATA_RULES]
             result = {
                 **result,
-                "rules": [first],
-                "slices": [],
-                "passed": first["passed"],
-                "not_gated": {"rules": result["rules"][1:], "slices": result["slices"]},
+                "rules": gated,
+                "passed": all(r["passed"] for r in gated),
+                "not_gated": [r for r in result["rules"] if r["rule"] not in METADATA_RULES],
             }
         out[track] = result
     robust = out["robust"]
@@ -344,14 +347,14 @@ def fusion_markdown(result: Mapping[str, Any]) -> str:
     names = {
         "robust": "Robust track (non-inferiority)",
         "clean": "Clean track (non-inferiority)",
-        "metadata": "Original files (must improve; only rule 1 is gated)",
+        "metadata": "Original files (must improve; rules 1-3)",
     }
     parts = [
         f"## Merge gate, fusion rule: {verdict}",
         "",
         f"A fusion may lose at most {100 * NON_INFERIORITY_MARGIN:.1f} points of macro TPR at 1%"
         " FPR on the robust and clean tracks (paired 95% CI), with rules 2-4 on both, and must"
-        " improve on the original files (`docs/PLAN.md` section 5).",
+        " improve on the original files, with rules 2 and 3 (`docs/PLAN.md` section 5).",
     ]
     for track in FUSION_TRACKS:
         parts += ["", to_markdown(result["tracks"][track], title=f"### {names[track]}").strip()]

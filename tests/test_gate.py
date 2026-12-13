@@ -146,7 +146,8 @@ def test_the_fusion_rule_needs_parity_on_256_px_and_a_gain_on_the_originals() ->
     ok = gate.compare_fusion(tables, base, gain, resamples=100)
     assert ok["kind"] == "fusion"
     assert ok["passed"], {t: ok["tracks"][t]["rules"] for t in gate.FUSION_TRACKS}
-    assert [r["rule"] for r in ok["tracks"]["metadata"]["rules"]] == [1]
+    assert [r["rule"] for r in ok["tracks"]["metadata"]["rules"]] == [1, 2, 3]
+    assert [r["rule"] for r in ok["tracks"]["metadata"]["not_gated"]] == [4, 5]
     assert "## Merge gate, fusion rule: **PASSED**" in gate.fusion_markdown(ok)
     flat = gate.compare_fusion(tables, base, base, resamples=100)
     assert not flat["passed"]  # no gain on the original files
@@ -155,3 +156,20 @@ def test_the_fusion_rule_needs_parity_on_256_px_and_a_gain_on_the_originals() ->
     lost = gate.compare_fusion(tables, base, worse, resamples=100)
     assert not lost["tracks"]["robust"]["passed"]
     assert not lost["passed"]
+
+
+def test_a_fusion_may_not_trade_a_slice_of_the_originals_for_its_gain() -> None:
+    tables = {t: _world(t) for t in gate.FUSION_TRACKS}
+    base = {t: _scores(tables[t], {}) for t in gate.FUSION_TRACKS}
+    for shift, rule, name in (
+        ({"flux": 0.3, "veo": -0.1}, 2, "veo"),
+        ({**BETTER, "screenshot": 0.3}, 3, "screenshot"),
+    ):
+        cand = {**base, "metadata": _scores(tables["metadata"], shift)}
+        res = gate.compare_fusion(tables, base, cand, resamples=100)
+        originals = res["tracks"]["metadata"]
+        assert _rule(originals, 1)["passed"]  # better on average
+        assert name in _rule(originals, rule)["failed"]
+        assert not originals["passed"]
+        assert not res["passed"]
+        assert f"| {name} |" in gate.fusion_markdown(res)
