@@ -7,8 +7,13 @@ embeddings. The paper's claim is that generated images move more than real ones.
 
 The authors released no code. This is my own implementation, checked against the one in Deja VAE
 (``iamsaugatpandey/deja-vae`` at 6cf130e, ``code/rigid.py``, MIT): short side resized to 256 px
-(bicubic), centre crop of 224 px, ImageNet normalization, noise of standard deviation 0.05. The
-noise is seeded with :data:`SEED` for every image, so a score is reproducible.
+(bicubic), centre crop of 224 px, ImageNet normalization. The noise is seeded with :data:`SEED` for
+every image, so a score is reproducible.
+
+The noise level was chosen on ``calib`` among five levels, added to the pixels or after the
+normalization, with the score's direction left open: 0.01 on the pixels, instead of the paper's
+0.05. The paper's direction had a ROC-AUC above 0.5 at every level. ``EXPERIMENTS.md``, issue #17,
+has the table.
 """
 
 from __future__ import annotations
@@ -46,8 +51,8 @@ MIN_SIDE: Final = 32
 MEAN: Final = np.array([0.485, 0.456, 0.406], dtype=np.float32)
 STD: Final = np.array([0.229, 0.224, 0.225], dtype=np.float32)
 
-NOISE: Final = 0.05
-"""Standard deviation of the noise: the paper's value."""
+NOISE: Final = 0.01
+"""Standard deviation of the noise, chosen on ``calib``."""
 SPACE: Final[Space] = "pixel"
 """Where the noise is added: to the pixels in [0, 1], or after the normalization."""
 
