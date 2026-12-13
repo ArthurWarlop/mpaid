@@ -24,6 +24,7 @@ PASSES: Final[Mapping[str, str]] = {
     "dwt_dct_watermark": "mpaid.passes.dwt_dct_watermark:DwtDctWatermark",
     "fsd": "mpaid.passes.fsd:FSD",
     "patchcraft": "mpaid.passes.patchcraft:PatchCraft",
+    "rigid": "mpaid.passes.rigid:Rigid",
     "simlbr": "mpaid.passes.simlbr:SimLBR",
     "smaug": "mpaid.passes.smaug:Smaug",
     "unsigned_metadata": "mpaid.passes.unsigned_metadata:UnsignedMetadata",
