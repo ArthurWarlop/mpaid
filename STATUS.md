@@ -118,7 +118,25 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-13, fusion gate per slice on the original files)
+## Last session (2026-12-13, Smaug)
+
+- The `smaug` pass (issue #16, rank 10): Abacus.AI's detector on EmbeddingGemma 2's image encoder,
+  Apache-2.0, 528 px crops, 204 ms per robust image and 571 ms per original file. Its training data
+  is not disclosed, so every number is flagged in the registry.
+- On `val`, macro TPR at 1% FPR: robust 29.8% [27.1, 33.5], clean 51.1% [49.7, 53.3], metadata 82.3%
+  [81.1, 84.2]. The best single pass on the original files, with every hard-negative slice under 1%
+  FPR there; third on the 256 px tracks, after CuRe and SimLBR. It enters ungated as a new baseline.
+  Details in `EXPERIMENTS.md`.
+- Next:
+  - Smaug in the stacker: its `calib` scores are being computed. The rules of the ablation are in
+    its `EXPERIMENTS.md` entry, fixed before any score was read. If it helps, the next fusion
+    version goes through the gate of benchmark 1.3.0, with verdict thresholds that keep a margin
+    for unseen sources (below).
+  - The next technique by expected value: RIGID (rank 11, issue #17).
+  - What SimLBR needs to keep its gain without rules 2-4 failing, and a way to tell where FSD fails.
+  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+
+## Earlier session (2026-12-13, fusion gate per slice on the original files)
 
 - Open question 10 decided (option a). Harness PR, benchmark 1.3.0: rules 2 and 3 of the fusion
   gate also apply to the original files (`mpaid.eval.gate.compare_fusion`, `docs/PLAN.md` §5). Every
@@ -130,13 +148,6 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
     renders 0.3% to 2.0%, retouched photos 0.1% to 1.0% and NTIRE's real images 3.1% to 5.0%. It was
     merged under the rule of benchmark 1.2.0 and stays the default, so it is the baseline of the
     next fusion: those slices may not get worse than they are in version 2.
-- Next:
-  - Smaug (rank 10, issue #16): the pass is built, and its `val` run is in progress. Its training
-    data is not disclosed, so OpenFake's numbers are flagged.
-  - The next fusion version, with rules fixed beforehand on `calib`: what SimLBR needs to keep its
-    gain without rules 2-4 failing, a way to tell where FSD fails, and verdict thresholds with a
-    margin for unseen sources (below).
-  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
 ## Earlier session (2026-12-13, stacker v3)
 
