@@ -306,7 +306,12 @@ tracks:
 
 - robust and clean: rule 1 becomes **non-inferiority**: the paired 95% CI of the change lies
   above -0.5 points. Rules 2-4 hold on both; rule 5 on the robust track;
-- metadata (the original files): rule 1 as above, the change is significantly above 0.
+- metadata (the original files): rule 1 as above, the change is significantly above 0. Rules 2
+  and 3 hold there too, since benchmark 1.3.0 (decided on 2026-12-13, open question 10): stacker
+  v3 raised the macro TPR of the original files by 8.4 points while calling 18.6% of the real
+  screenshots AI (version 2: none) and losing 12 points on Recraft, and nothing in the rule saw
+  it. Rule 4 is reported there, not gated. Version 2, merged under 1.2.0, would have failed rule 3
+  there against CuRe; it stays the baseline of the next fusion.
 
 In every gate, the datasets that either side's reports leave out (contamination, §4.3) are left
 out of the comparison (`--exclude`).
@@ -691,3 +696,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-09 | Each release, from v0.1.0 on, also scores MPAID on public benchmarks' official test sets under each benchmark's own protocol and metric. The results sit next to the best published numbers, with sources, intervals and contamination flags, and with generated graphs in the README, `results/releases/` and the release notes. These reports are never run per PR or on `val` and never tune anything; the robust TPR at 1% FPR stays the merge gate and "best" (§5, §6) | me |
 | 2026-12-11 | Benchmark 1.1.0 (minor): fusion reports add tri-state metrics (coverage, accuracy on decided images, the shares of fakes and real images called AI and of fakes called real), and a fusion is evaluated and gated from its components' cached results. No published number changes; the splits, tracks and leakage result built for 1.0.0 stay valid, since a minor version keeps their files | Phase 5 |
 | 2026-12-12 | Benchmark 1.2.0 (minor): a fusion is gated on all three tracks, against its previous version or, if new, the best pass on `main`: non-inferiority on the robust and clean tracks (paired 95% CI of the change above -0.5 points, rules 2-4 on both) and a significant gain on the original files. Every gate leaves out the datasets either side trained on. Decided after the first fusion lost 2.0 points to CuRe on the robust track and gained 17.3 on the original files, and before any refit (open question 9) | me |
+| 2026-12-13 | Benchmark 1.3.0 (minor): a fusion's original files are also gated per slice (rules 2 and 3): no fake slice of 500 or more images loses over 2 points of TPR, and no real one rises significantly above the 1% FPR budget. Decided after stacker v3 failed the gate on the robust track only, although it called 18.6% of the real screenshots AI on the original files, and before any further fusion was fitted (open question 10) | me |

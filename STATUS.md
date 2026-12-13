@@ -118,7 +118,27 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-13, stacker v3)
+## Last session (2026-12-13, fusion gate per slice on the original files)
+
+- Open question 10 decided (option a). Harness PR, benchmark 1.3.0: rules 2 and 3 of the fusion
+  gate also apply to the original files (`mpaid.eval.gate.compare_fusion`, `docs/PLAN.md` §5). Every
+  committed report re-scored at 1.3.0 from the cache: no number changed.
+- Replayed on the stored `val` scores (GenImage SD v1.4 left out), with no new run:
+  - Stacker v3 against v2 now also fails on the original files: Recraft under rule 2 and eight real
+    slices under rule 3, screenshots first (0% to 18.6%).
+  - **Stacker v2 against CuRe would have failed it too**, under rule 3 only: human art 1.3% to 2.7%,
+    renders 0.3% to 2.0%, retouched photos 0.1% to 1.0% and NTIRE's real images 3.1% to 5.0%. It was
+    merged under the rule of benchmark 1.2.0 and stays the default, so it is the baseline of the
+    next fusion: those slices may not get worse than they are in version 2.
+- Next:
+  - Smaug (rank 10, issue #16): the pass is built, and its `val` run is in progress. Its training
+    data is not disclosed, so OpenFake's numbers are flagged.
+  - The next fusion version, with rules fixed beforehand on `calib`: what SimLBR needs to keep its
+    gain without rules 2-4 failing, a way to tell where FSD fails, and verdict thresholds with a
+    margin for unseen sources (below).
+  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+
+## Earlier session (2026-12-13, stacker v3)
 
 - Stacker v3 (SimLBR with CuRe on small inputs, FSD added on large ones) **failed the fusion gate**.
   Macro TPR at 1% FPR on `val` rises on every track (robust 48.5% to 51.2%, clean 60.6% to 69.1%,
@@ -126,12 +146,6 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   margins. Not merged; version 2 stays the default. Details in `EXPERIMENTS.md`.
 - The gate does not check real-image slices on the original files, where FSD makes the fusion call
   18.6% of real screenshots (0% in version 2) and 13.7% of renders AI. Open question 10.
-- Next:
-  - My decision on open question 10, then the harness PR that follows from it.
-  - The next technique by expected value: Smaug (rank 10, issue #16): the pass is built, and its
-    `val` run is in progress. Its training data is not disclosed, so OpenFake's numbers are flagged.
-  - The verdict thresholds, with a margin for unseen sources (below), in the next fusion version.
-  - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
 
 ## Earlier session (2026-12-12, FSD)
 
@@ -736,9 +750,10 @@ None.
      lose on small images, and is evaluated once.
    - (c) Make the original files the primary track. That would undo question 1.
 
-10. **Should the fusion gate also check slices on the original files?** Open since 2026-12-13. Today
-    it only asks that macro TPR improves there. Stacker v3 showed the gap: FSD raises it from 85.4%
-    to 93.8%, and raises the false positives on real screenshots from 0% to 18.6%.
+10. **Should the fusion gate also check slices on the original files?** Decided on 2026-12-13: option
+    (a), benchmark 1.3.0 (`docs/PLAN.md` §5 and decision log). The question as asked: the gate only
+    asks that macro TPR improves there. Stacker v3 showed the gap: FSD raises it from 85.4% to
+    93.8%, and raises the false positives on real screenshots from 0% to 18.6%.
     Options:
     - (a) Recommended. Rules 2 and 3 also apply to the original files, in a harness PR (benchmark
       1.3.0): no fake slice of 500 or more loses over 2 points, and no real slice rises
