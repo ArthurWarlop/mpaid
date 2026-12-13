@@ -21,6 +21,111 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-13: Smaug AI Image Detector (EmbeddingGemma 2 image encoder) on `val` (issue #16)
+
+- **Hypothesis:** a fully fine-tuned multimodal encoder, reading 528 px crops, adds a backbone
+  family the project does not have and catches recent generators. There is no paper, and the card's
+  numbers are self-reported, on test sets MPAID also uses, so I expected part of any lead to be
+  contamination.
+- **Technique / issue:** [#16](https://github.com/ArthurWarlop/mpaid/issues/16), checklist rank 10;
+  PR: the Smaug pass. <https://huggingface.co/abacusai/Smaug-AI-Image-Detector> at `c7c9595`
+  (Apache-2.0, safetensors).
+- **Config:**
+  - Pass `smaug` v1, fp32 on MPS (variant `mps-fp32`), median 204 ms per robust image and 571 ms per
+    original file, with other work on the machine for part of the run.
+  - Upstream's preprocessing: short side reduced to at most 576 px or enlarged to 528, then 528 px
+    crops at the start, centre and end of the long side (one if the image is square and small). The
+    score is the sigmoid of the mean logit. Logits match upstream's script within 5.6e-5 on 40
+    `calib` images.
+  - **Contamination cannot be ruled out.** The training data is not disclosed, and the card names
+    generators that OpenFake holds out for the test split MPAID uses. No dataset is excluded from
+    its report, since none is stated; "unseen" families are unseen to the benchmark, not to Smaug.
+  - Benchmark 1.3.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`.
+- **Results** (`val`; GenImage SD v1.4 left out of this table, so that every detector is measured on
+  the same images; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main pool's
+  real images, per track; macro TPR over 20,365 images on the robust and clean tracks and 21,096
+  original files, ROC-AUC over 20,506 and 21,237). With GenImage, as in the leaderboard, Smaug's
+  macro TPR is 29.8%, 51.1% and 82.3%:
+
+  | Metric | Track | Smaug [95% CI] | CuRe [95% CI] | SimLBR [95% CI] | Stacker v2 [95% CI] |
+  |---|---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 29.4 [26.3, 32.8] | **48.5 [46.7, 50.4]** | 32.1 [30.6, 33.9] | 48.5 [46.7, 50.4] |
+  | Macro TPR at 1% FPR, % | clean | 50.9 [49.4, 53.0] | **60.6 [58.3, 62.3]** | 59.3 [57.7, 60.8] | 60.6 [58.3, 62.3] |
+  | Macro TPR at 1% FPR, % | metadata | 82.5 [81.3, 84.3] | 63.7 [59.9, 66.1] | 69.5 [68.1, 70.8] | **85.4 [84.1, 86.9]** |
+  | Macro TPR, unseen families, % | metadata | **81.6 [79.9, 83.8]** | 53.6 [48.9, 56.6] | 61.5 [59.6, 63.5] | 78.5 [76.7, 81.1] |
+  | ROC-AUC | robust | 0.857 [0.852, 0.863] | 0.835 [0.829, 0.841] | 0.779 [0.773, 0.786] | |
+
+  - Paired change against CuRe: robust -19.1 points [-22.4, -15.7], clean -9.7 [-11.8, -6.8],
+    original files +18.9 [+16.3, +22.9]. Against stacker v2 on the original files: -2.8 [-4.6,
+    -0.9]. Community Forensics, the best single pass there until now, is at 73.0% [71.2, 74.5].
+  - On the robust track it has a higher ROC-AUC than CuRe but a much lower TPR at 1% FPR: some real
+    images get very high scores. Its FPR is 2.9% on images whose last JPEG is of quality 80-95
+    (n = 3,408) and 0.0% at 50-79.
+  - Original files, against stacker v2 (n of 500 or more, except Firefly and Sora):
+
+    | Slice | n | Smaug [95% CI], % | Stacker v2 [95% CI], % |
+    |---|---|---|---|
+    | GPT Image (TPR) | 1,253 | **89.5 [87.6, 91.3]** | 70.3 [67.2, 74.2] |
+    | FLUX (TPR) | 817 | **91.6 [89.6, 93.6]** | 66.1 [62.7, 69.6] |
+    | Nano Banana (TPR) | 1,310 | **82.5 [79.9, 86.0]** | 73.7 [69.9, 78.3] |
+    | Sora (TPR) | 255 | **88.2 [84.0, 93.0]** | 53.7 [47.1, 61.7] |
+    | DALL-E (TPR) | 726 | 69.3 [66.7, 72.0] | **96.7 [95.3, 98.1]** |
+    | Ideogram (TPR) | 574 | 71.6 [67.8, 76.0] | **92.9 [90.5, 95.4]** |
+    | Recraft (TPR) | 752 | 44.0 [40.8, 49.3] | **70.5 [66.9, 74.5]** |
+    | Firefly (TPR) | 383 | 36.0 [31.0, 42.3] | **90.9 [87.7, 93.7]** |
+    | NTIRE 2026 fake (TPR) | 1,500 | **73.5 [70.7, 76.8]** | 64.4 [61.9, 68.0] |
+    | RRDataset fake (TPR) | 1,500 | **73.0 [70.6, 75.6]** | 57.0 [54.2, 60.5] |
+    | Screenshots (FPR) | 652 | 0.8 [0.1, 1.4] | 0.0 [0.0, 0.0] |
+    | Renders (FPR) | 743 | 0.4 [0.0, 1.4] | 2.0 [1.1, 3.4] |
+    | Human art (FPR) | 1,272 | 0.6 [0.2, 1.2] | 2.7 [1.8, 3.7] |
+    | Retouched photos (FPR) | 775 | 0.1 [0.0, 0.4] | 1.0 [0.4, 1.8] |
+    | NTIRE 2026 real (FPR) | 1,500 | **9.4 [7.6, 11.1]** | 5.0 [4.0, 6.3] |
+    | RRDataset real (FPR) | 1,500 | 2.2 [1.4, 3.2] | 0.6 [0.3, 1.2] |
+
+  - Contamination check: the same generator inside OpenFake and in the other datasets, original
+    files, each detector at its own threshold (stacker v2 as a control). Point estimates only, and
+    the datasets also differ in file format, size and prompts:
+
+    | Generator | n, OpenFake / others | Smaug TPR, % | Stacker v2 TPR, % |
+    |---|---|---|---|
+    | GPT Image | 1,030 / 223 | 93.5 / 70.4 | 66.4 / 96.4 |
+    | Seedream | 117 / 152 | 96.6 / 71.1 | 88.0 / 74.3 |
+    | Nano Banana | 181 / 1,129 | 90.1 / 80.9 | 76.2 / 75.2 |
+    | FLUX | 250 / 567 | 80.8 / 95.9 | 7.2 / 92.4 |
+    | Midjourney | 250 / 407 | 81.2 / 89.2 | 83.2 / 98.0 |
+    | Ideogram | 147 / 427 | 63.3 / 73.5 | 98.6 / 91.8 |
+    | Recraft | 658 / 94 | 41.9 / 56.4 | 69.9 / 80.9 |
+
+    Smaug does better inside OpenFake on three of the seven, and worse on the other four. GPT Image
+    is the suspicious one: 23 points better inside, where the control is 30 worse. On the clean
+    track that gap is 53.1% against 41.3% (control: 55.7% and 54.3%).
+  - Rank correlation (Spearman) with the other pixel passes, every image of the track (n = 31,726
+    robust and clean, 33,276 metadata):
+
+    | Track | CuRe | SimLBR | B-Free | PatchCraft | FSD |
+    |---|---|---|---|---|---|
+    | robust | 0.49 | 0.49 | 0.11 | -0.02 | -0.17 |
+    | clean | 0.58 | 0.65 | 0.13 | 0.06 | -0.01 |
+    | metadata | 0.69 | 0.71 | 0.54 | 0.35 | 0.57 |
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as a
+  baseline (checked by the Mac's detection job) and is not in the fusion yet. Merged.
+- **Lesson:**
+  - The best single pass on the original files, and the only strong one there that keeps every
+    hard-negative slice under 1% FPR. NTIRE's real images are its weak point.
+  - It also leads on NTIRE's and RRDataset's fakes, which its card does not mention, so its lead is
+    not only an OpenFake effect. Part of its GPT Image number may be, and nothing here proves that
+    any dataset is clean.
+  - It is strong where stacker v2 is weak and the reverse, so it is a candidate for the fusion.
+    Rules fixed now, before any of its `calib` scores is read (out of fold, GenImage SD v1.4 left
+    out): on large inputs it enters if it adds at least 0.5 points of TPR at 1% FPR on the original
+    files; on small inputs, at least 1 point on both 256 px tracks. Each gain must also hold with
+    OpenFake's fakes left out of both the fit and the measure. The paired intervals must lie above
+    0.
+
+---
+
 ### 2026-12-13: Stacker v3, SimLBR on small inputs and FSD on large ones, on `val` (rejected)
 
 - **Hypothesis:** the two newest passes each bring a signal stacker v2 lacks. SimLBR is the only
