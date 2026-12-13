@@ -40,6 +40,7 @@ DEFAULT: Final[tuple[str, ...]] = (
     "dwt_dct_watermark",
     "fsd",
     "patchcraft",
+    "rigid",
     "simlbr",
     "smaug",
     "unsigned_metadata",
