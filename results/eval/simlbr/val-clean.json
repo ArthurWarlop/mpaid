@@ -1,5 +1,5 @@
 {
- "benchmark_version": "1.2.0",
+ "benchmark_version": "1.3.0",
  "split": "val",
  "track": "clean",
  "detector": "simlbr",
@@ -786,5 +786,5 @@
  "variant": "mps-fp32",
  "abstentions": {},
  "abstain_as": 0.5,
- "runtime_ms_median": 72.8621669986751
+ "runtime_ms_median": 72.86212500184774
 }
