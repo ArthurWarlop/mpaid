@@ -118,7 +118,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-13, Smaug)
+## Last session (2026-12-13, RIGID)
+
+- The `rigid` pass (issue #17, rank 11): the shift of DINOv2's embedding under faint noise, with no
+  detector trained. My own implementation, matching Deja VAE's within 4.3e-6. Noise level chosen on
+  `calib`.
+- On `val`, macro TPR at 1% FPR: robust 0.5% [0.3, 0.8], clean 0.2% [0.1, 0.4], original files 1.4%
+  [1.0, 2.0]. At chance; it calls 49.7% of real screenshots AI. It adds nothing to the fusion on a
+  `calib` sample (0.0 points [-1.5, +0.6]), so it enters as a baseline only. Details in
+  `EXPERIMENTS.md`.
+- Next: nonescape mini (rank 12, issue #18), drafted on `pass/nonescape-mini` and being scored on
+  `val`; then Smaug's ablation in the stacker, below.
+
+## Earlier session (2026-12-13, Smaug)
 
 - The `smaug` pass (issue #16, rank 10): Abacus.AI's detector on EmbeddingGemma 2's image encoder,
   Apache-2.0, 528 px crops, 204 ms per robust image and 571 ms per original file. Its training data
@@ -692,7 +704,7 @@ Earlier the same day (Phase 1):
 1. Phase 5: Smaug's ablation in the stacker and, if it helps, the next fusion version (with verdict
    thresholds that leave a margin for unseen sources, by a rule fixed on `calib`), then the release
    workflow, the `test_sealed` tracks and the first `fresh` set. The next technique by expected
-   value is RIGID (rank 11, issue #17), in progress.
+   value is nonescape mini (rank 12, issue #18), in progress.
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.

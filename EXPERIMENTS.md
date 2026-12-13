@@ -21,6 +21,77 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-13: RIGID (DINOv2 embedding shift under faint noise) on `val` (issue #17)
+
+- **Hypothesis:** generated images move more than real ones in DINOv2's embedding space when faint
+  noise is added, with no detector trained. I expected little at 1% FPR: one independent study gives
+  4.6-32.1% TPR at 5% FPR, and another finds that the direction flips with the noise level.
+- **Technique / issue:** [#17](https://github.com/ArthurWarlop/mpaid/issues/17), checklist rank 11;
+  PR: the RIGID pass. No official code: my own implementation, checked against Deja VAE's
+  (<https://github.com/iamsaugatpandey/deja-vae> at `6cf130e`, MIT).
+- **Config:**
+  - Pass `rigid` v1, fp32 on MPS (variant `mps-fp32`): DINOv2 ViT-L/14 (Apache-2.0), short side
+    resized to 256 px, 224 px centre crop, one seeded noise pattern for every image. The score is
+    the cosine distance between the CLS embeddings of the image and of its noisy copy. Median
+    188 ms per robust image and 195 ms per original file, with other work on the machine.
+  - Scores match Deja VAE's within 4.3e-6 on 20 `calib` images, at the paper's noise level.
+  - The noise level, where the noise is added and the score's direction were chosen on `calib`:
+    2,000 real and 2,000 fake images per track, by a rule fixed before any score (highest mean TPR
+    at 1% FPR over the robust track and the original files; ties within 0.5 points go to the higher
+    ROC-AUC). The paper uses 0.05 on the pixels. Point estimates, paper's direction; the opposite
+    direction had a ROC-AUC below 0.5 for every setting:
+
+    | Noise | Robust TPR, % | Robust ROC-AUC | Originals TPR, % | Originals ROC-AUC | Mean TPR, % |
+    |---|---|---|---|---|---|
+    | **pixels, 0.01** | 1.5 | 0.578 | 1.7 | 0.776 | **1.60** |
+    | pixels, 0.02 | 0.9 | 0.595 | 1.2 | 0.782 | 1.05 |
+    | pixels, 0.05 | 0.9 | 0.609 | 1.1 | 0.748 | 1.00 |
+    | pixels, 0.1 | 0.5 | 0.584 | 0.7 | 0.692 | 0.60 |
+    | pixels, 0.2 | 0.1 | 0.505 | 0.2 | 0.591 | 0.15 |
+    | normalized, 0.01 | 0.3 | 0.559 | 0.4 | 0.718 | 0.35 |
+    | normalized, 0.02 | 1.1 | 0.566 | 0.7 | 0.743 | 0.90 |
+    | normalized, 0.05 | 1.4 | 0.577 | 1.2 | 0.775 | 1.30 |
+    | normalized, 0.1 | 0.7 | 0.595 | 0.9 | 0.773 | 0.80 |
+    | normalized, 0.2 | 0.6 | 0.607 | 0.5 | 0.746 | 0.55 |
+
+  - Benchmark 1.3.0, `val`, all three tracks, evaluated once; nothing excluded, since no detector
+    was trained; no fusion; no design choice made on `val`.
+- **Results** (`val`; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 21,355 / 21,355 / 22,114) | 0.5 [0.3, 0.8] | 0.2 [0.1, 0.4] | 1.4 [1.0, 2.0] |
+  | Macro TPR, unseen families, % (n = 15,959 / 15,959 / 16,535) | 0.4 [0.2, 0.7] | 0.3 [0.1, 0.5] | 0.4 [0.2, 0.6] |
+  | ROC-AUC (n = 21,496 / 21,496 / 22,255) | 0.476 [0.468, 0.484] | 0.519 [0.511, 0.527] | 0.651 [0.644, 0.659] |
+  | ROC-AUC, NTIRE 2026 (n = 2,735 / 2,735 / 3,000) | 0.456 [0.433, 0.477] | 0.464 [0.443, 0.485] | 0.510 [0.490, 0.530] |
+  | ROC-AUC, RRDataset (n = 2,740 / 2,740 / 3,000) | 0.235 [0.219, 0.255] | 0.223 [0.206, 0.241] | 0.351 [0.331, 0.370] |
+  | FPR on screenshots, % (n = 652) | 17.8 [14.8, 22.5] | 40.5 [34.6, 46.0] | 49.7 [42.4, 56.5] |
+  | FPR on scanned documents, % (n = 976) | 7.5 [5.8, 9.5] | 7.3 [5.4, 9.1] | 14.9 [12.0, 18.5] |
+  | FPR on renders, % (n = 743) | 5.9 [4.1, 7.7] | 5.2 [3.6, 6.9] | 17.0 [13.1, 21.2] |
+
+  - Only GLIDE stands out, on the original files: 19.1% TPR [13.0, 28.0] (n = 183).
+  - On RRDataset the direction is reversed on every track: its real images move more than its fakes.
+  - Rank correlation (Spearman) with the other pixel passes on the original files (n = 33,276): CuRe
+    0.07, Smaug 0.13, PatchCraft 0.13, SimLBR 0.26, FSD 0.29, B-Free 0.35.
+- **Fusion check** (`calib`, original files; the screening's images without GenImage SD v1.4, large
+  inputs only, n = 3,013; out of fold, TPR at 1% FPR over all fakes): CuRe, Community Forensics and
+  DDA give 93.2%, and adding RIGID 93.2%, a paired change of 0.0 points [-1.5, +0.6]. The rule,
+  fixed beforehand, asked for at least +0.5 points with the interval above 0. The noise level was
+  picked on these same images, which can only flatter it, so I did not score all of `calib`.
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as a
+  baseline (checked by the Mac's detection job) and stays out of the fusion. Merged.
+- **Lesson:**
+  - A negative result: at or below chance at 1% FPR on the 256 px tracks, and barely above it on the
+    original files.
+  - The signal seems to follow the kind of image more than its origin: real images with flat,
+    graphic content (screenshots, renders, scans) move a lot. RRDataset's reversed direction agrees
+    with the audit that found the direction unstable, so no fixed sign would work everywhere.
+  - The other training-free perturbation variants of issue #17 (WePe, ConV, DEnD, WaRPAD) rest on
+    the same quantity. I do not expect one to change the picture, so they are not tried for now.
+
+---
+
 ### 2026-12-13: Smaug AI Image Detector (EmbeddingGemma 2 image encoder) on `val` (issue #16)
 
 - **Hypothesis:** a fully fine-tuned multimodal encoder, reading 528 px crops, adds a backbone
