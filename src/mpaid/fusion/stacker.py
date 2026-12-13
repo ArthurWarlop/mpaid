@@ -5,13 +5,13 @@ Phase 5, step 5 (``docs/PLAN.md`` section 3.2). Fitted on ``calib`` only, by
 (``params/stacker-<version>.json``). Gated by the fusion rule (``docs/PLAN.md`` section 5).
 
 - **Two regimes, by input size.** DDA reports whether it had to pad the image (short side below
-  its 336 px crop). Most pixel passes are near chance on such small images, where only CuRe is
-  well above it, so the fusion keeps separate parameters for ``small`` and ``large`` inputs. On a
-  small input it uses CuRe alone whenever CuRe scored: it then ranks exactly like CuRe, but
-  calibrated. An image DDA did not score (it abstains only below its minimum size) is small.
-  Both choices were made on ``calib`` out-of-fold scores, before any ``val`` run of this
-  version: on small inputs no other pass added a point on both 256 px tracks, and B-Free added
-  nothing anywhere (so it is not a component; version 1 used it).
+  its 336 px crop). Most pixel passes are near chance on such small images, so the fusion keeps
+  separate parameters for ``small`` and ``large`` inputs, and each regime ranks by its own passes
+  (:data:`RANKED`): CuRe and SimLBR on a small input; Community Forensics, CuRe, DDA and FSD on a
+  large one. The others are used only when none of these scored. An image DDA did not score (it
+  abstains only below its minimum size) is small. FSD is ignored on small inputs, where it is at
+  chance: it neither scores nor votes. Every choice was made on ``calib`` out-of-fold scores, by a
+  rule fixed beforehand (``EXPERIMENTS.md``, stacker v2 and v3).
 - **Score.** Each pixel pass's P(AI) becomes a logit, clipped to +-10. A logistic regression on
   those logits gives P(AI). Missing values are first-class: one regression is fitted for every
   subset of pixel passes a regime can use, and an image uses the one for the passes that scored
@@ -53,21 +53,26 @@ from typing import Any, Final
 from mpaid.fusion.base import Component, FusionMeta, Verdict
 from mpaid.passes.base import PassResult
 
-VERSION: Final = "2"
-PIXEL: Final = ("community_forensics", "cure", "dda")
+VERSION: Final = "3"
+PIXEL: Final = ("community_forensics", "cure", "dda", "fsd", "simlbr")
 """The pixel passes the regression reads, in a fixed order."""
 GROUPS: Final[Mapping[str, str]] = {
     "community_forensics": "community_forensics",
     "cure": "pe_core",
-    "dda": "dinov2",
+    "dda": "dino",
+    "fsd": "residuals",
+    "simlbr": "dino",
 }
-"""Independent votes for the quorum: passes of one architecture family share a group."""
+"""Independent votes for the quorum: passes of one architecture family share a group (DDA reads
+DINOv2 features, SimLBR DINOv3's)."""
 SHORT_CIRCUIT: Final = ("c2pa", "dwt_dct_watermark")
 DECLARED: Final = "unsigned_metadata"
 DECLARED_GROUP: Final = "metadata_label"
 PIXEL_VARIANT: Final = "mps-fp32"
+VARIANTS: Final[Mapping[str, str]] = {"fsd": "cpu-fp64"}
+"""Pixel passes fitted on another score-cache variant than :data:`PIXEL_VARIANT`."""
 COMPONENTS: Final = (
-    *(Component(p, "1", PIXEL_VARIANT) for p in PIXEL),
+    *(Component(p, "1", VARIANTS.get(p, PIXEL_VARIANT)) for p in PIXEL),
     *(Component(p, "1") for p in (*SHORT_CIRCUIT, DECLARED)),
 )
 EXCLUDED: Final = ("genimage-sd14-test",)
@@ -76,8 +81,16 @@ fusion's reports (the contamination ledger, ``docs/PLAN.md`` section 4.3)."""
 REGIMES: Final = ("small", "large")
 ROUTER: Final = ("dda", "padded")
 """The pass and evidence key that say an input is small (below DDA's 336 px crop)."""
-SMALL_FIRST: Final = "cure"
-"""On a small input, the regression uses this pass alone whenever it scored."""
+READ: Final[Mapping[str, tuple[str, ...]]] = {
+    "small": ("community_forensics", "cure", "dda", "simlbr"),
+    "large": PIXEL,
+}
+"""The pixel passes each regime reads at all: their scores count and they vote."""
+RANKED: Final[Mapping[str, tuple[str, ...]]] = {
+    "small": ("cure", "simlbr"),
+    "large": ("community_forensics", "cure", "dda", "fsd"),
+}
+"""The passes each regime's regression uses, whenever at least one of them scored."""
 QUORUM: Final = 2
 VOTE_FPR: Final = 0.05
 AI_FPR: Final = 0.01
@@ -103,16 +116,14 @@ def subset_key(passes: Sequence[str]) -> str:
 
 def used(regime: str, scored: Sequence[str]) -> list[str]:
     """The pixel passes whose regression a ``regime`` input uses, of those that ``scored``."""
-    if regime == "small" and SMALL_FIRST in scored:
-        return [SMALL_FIRST]
-    return sorted(scored)
+    read = sorted(p for p in scored if p in READ[regime])
+    return [p for p in read if p in RANKED[regime]] or read
 
 
 def subsets(regime: str) -> set[str]:
     """The keys of every regression ``regime`` needs."""
-    every = [
-        [p for i, p in enumerate(PIXEL) if mask >> i & 1] for mask in range(1, 2 ** len(PIXEL))
-    ]
+    read = READ[regime]
+    every = [[p for i, p in enumerate(read) if mask >> i & 1] for mask in range(1, 2 ** len(read))]
     return {subset_key(used(regime, s)) for s in every}
 
 
@@ -166,8 +177,8 @@ class Regime:
             if subset_key(list(model.weights)) != key:
                 raise ValueError(f"{name}: model {key} has weights for {sorted(model.weights)}")
         votes = {str(p): float(t) for p, t in data["votes"].items()}
-        if set(votes) != set(PIXEL):
-            raise ValueError(f"{name}: parameters need a vote threshold for each of {PIXEL}")
+        if set(votes) != set(READ[name]):
+            raise ValueError(f"{name}: parameters need a vote threshold for each of {READ[name]}")
         ai, real = float(data["thresholds"]["ai"]), float(data["thresholds"]["real"])
         if not 0.0 <= real <= ai <= 1.0:
             raise ValueError(f"{name}: thresholds out of order: real {real}, ai {ai}")
@@ -215,7 +226,7 @@ class Stacker:
         params = self.params.regimes[regime]
         z = {
             p: logit(score)
-            for p in PIXEL
+            for p in READ[regime]
             if (r := results.get(p)) is not None and (score := r.score) is not None
         }
         fired = [
