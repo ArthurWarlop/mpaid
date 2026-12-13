@@ -250,6 +250,25 @@ entries:
       me on 2026-12-04). The license is custom (trade-control clauses; its terms flow down to
       derivatives). Web-scale pretraining: overlap with the benchmark's LAION or web reals cannot
       be ruled out; flagged, not excluded.
+  - id: dinov2-vitl14
+    name: DINOv2 ViT-L/14 (frozen backbone)
+    url: https://huggingface.co/facebook/dinov2-large
+    version: 47b73eefe95e8d44ec3623f8890bd894b6ea2d6c
+    license: Apache-2.0
+    gating: none
+    size: 1.22 GB
+    sha256:
+      model.safetensors: 399fba97a95f22c36834418bc69373364a99af3a1153da1c0fb31db567c92e23
+    format: safetensors
+    family: zero_shot
+    trained_on: [LVD-142M]
+    backbone: DINOv2 ViT-L/14, frozen, no head
+    notes: >-
+      Pass rigid (checklist rank 11, issue #17): the cosine distance between the CLS embeddings of
+      an image and of a noisy copy. No detector was trained, so no dataset is contaminated by fakes;
+      LVD-142M was assembled from web images retrieved around ImageNet and other public datasets, so
+      some real images of the benchmark may be in it.
+
   - id: smaug-ai-image-detector
     name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)
     url: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
