@@ -269,6 +269,29 @@ entries:
       LVD-142M was assembled from web images retrieved around ImageNet and other public datasets, so
       some real images of the benchmark may be in it.
 
+  - id: nonescape-mini-v0
+    name: nonescape mini v0 (EfficientNetV2-S)
+    url: https://nonescape.sfo2.cdn.digitaloceanspaces.com/nonescape-mini-v0.safetensors
+    version: v0 (URL without a version; pinned by SHA-256)
+    license: Apache-2.0
+    gating: none
+    size: 86.7 MB
+    sha256:
+      nonescape-mini-v0.safetensors: 7a0d0740c813ce199bc32ed16a5f4f4915895c4c9fdee0a98bdbeedd4f3631fd
+    format: safetensors
+    family: artifact
+    trained_on: [not disclosed]
+    backbone: torchvision EfficientNetV2-S with a 1,024-d output and a linear head, about 22M
+      parameters
+    notes: >-
+      Pass nonescape_mini (checklist rank 12, issue #18). No paper. Apache-2.0 is the project's
+      license; the README states none for the weights separately. Training data unknown ("1M+ images
+      scraped from across the internet", a third-party mirror card), so contamination cannot be
+      ruled out and every number is flagged.
+      Checked 2026-12-13: the file on the CDN has the SHA-256 the mirror alderstonelabs/nonescape-v0
+      lists, and on 60 calib images (30 robust, 30 original files) the scores match upstream's own
+      code within 2.1e-6 on CPU and MPS.
+
   - id: smaug-ai-image-detector
     name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)
     url: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
