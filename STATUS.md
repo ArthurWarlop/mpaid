@@ -135,6 +135,8 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   - The next technique by expected value: RIGID (rank 11, issue #17).
   - What SimLBR needs to keep its gain without rules 2-4 failing, and a way to tell where FSD fails.
   - The rest of Phase 5: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+- Issue #105 opened for the next rank of `top15.md` (28, ZED); `docs/CHECKLIST.md` regenerated with
+  Smaug merged and RIGID in progress.
 
 ## Earlier session (2026-12-13, fusion gate per slice on the original files)
 
@@ -687,10 +689,10 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: open question 10, then the next fusion version (with verdict thresholds that leave a
-   margin for unseen sources, by a rule fixed on `calib`), then the release workflow, the
-   `test_sealed` tracks and the first `fresh` set. The next technique by expected value is Smaug
-   (rank 10, issue #16).
+1. Phase 5: Smaug's ablation in the stacker and, if it helps, the next fusion version (with verdict
+   thresholds that leave a margin for unseen sources, by a rule fixed on `calib`), then the release
+   workflow, the `test_sealed` tracks and the first `fresh` set. The next technique by expected
+   value is RIGID (rank 11, issue #17), in progress.
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
