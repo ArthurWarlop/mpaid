@@ -292,6 +292,32 @@ entries:
       lists, and on 60 calib images (30 robust, 30 original files) the scores match upstream's own
       code within 2.1e-6 on CPU and MPS.
 
+  - id: probe-resnet50
+    name: PROBE ResNet-50 (ResNet50_best_model_step_19343.pth)
+    url: https://modelscope.cn/models/shuinishaojiu/PROBE-AIGI-Detection
+    version: 6e524e23a4dccc39e63f5df1c7b311783c5dd16d
+    license: unknown
+    license_flags: [no-redistribution]
+    gating: none
+    size: 94.4 MB
+    sha256:
+      ResNet50_best_model_step_19343.pth: 71ef257eb288ae17c6ad3348085f2ca1ce1a2cfa4273d69ef47b5d3420f0507c
+    format: pickle
+    family: artifact
+    trained_on: [genimage-sd14-test (GenImage SD v1.4; ImageNet reals), samples the authors steer the
+      generator to make hard to detect]
+    backbone: torchvision's ResNet-50 layout, one logit
+    paper: probe-2026
+    repo: gh-amamiya-c-probe-aigi-detection
+    notes: >-
+      Pass probe_resnet50 (checklist rank 13, issue #24). No license is stated for the code or the
+      weights, so the file is fetched from ModelScope at install time, never re-hosted, and the pass
+      is my own code for the published procedure; flagged unlicensed in reports. Contamination:
+      trained on GenImage SD v1.4, whose test subset is in the benchmark, so genimage-sd14-test is
+      excluded from its reports, as for CuRe. Flagged, not excluded: ImageNet reals elsewhere.
+      Checked 2026-12-14 on 50 calib images: scores match upstream's network and tiling within 1.9e-6
+      on CPU and MPS.
+
   - id: smaug-ai-image-detector
     name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)
     url: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
