@@ -11,6 +11,10 @@ Upstream: github.com/FujitsuResearch/domain-adaptive-image-detection (commit 9ce
 the published formula, with the paper's defaults, and the authors' embeddings of their COCO photos
 are fetched from upstream at install time. The backbone is OpenAI's CLIP, frozen.
 
+The reference set stays upstream's. Real photos of ``calib`` in its place raise the ROC-AUC there
+from 0.30 to 0.82 (robust track), but only by recognizing their own dataset: photos of a real source
+that is not in the reference score as further than generated images. ``EXPERIMENTS.md``, issue #20.
+
 P(AI) is ``d / (d + 400)``, with ``d`` the squared distance: upstream ranks images by ``-d / 2``
 plus a constant and publishes no probability, so this one only keeps the order.
 """
