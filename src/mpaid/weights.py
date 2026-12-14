@@ -6,9 +6,10 @@ missing says which command to run. Every load recomputes the file's SHA-256 agai
 pass declares, which ``make test`` checks against ``registry/models.yaml``.
 
 Safetensors files load as plain tensors. A pickle checkpoint loads only through
-:func:`load_pickle`, or :func:`load_pickle_member` for one published inside a zip archive. Both
-go through ``_unpickle``, the one audited ``torch.load`` call in MPAID: ``weights_only=True``,
-after the SHA-256 check, on the CPU (``CLAUDE.md`` rule 10).
+:func:`load_pickle`, :func:`load_pickle_member` for one published inside a zip archive, or
+:func:`load_pickle_tensor` for a file that is one bare tensor. All go through ``_load``, the one
+audited ``torch.load`` call in MPAID: ``weights_only=True``, after the SHA-256 check, on the CPU
+(``CLAUDE.md`` rule 10).
 
 PyTorch and safetensors are imported inside the functions that need them, so this module
 imports without the ``ml`` extra.
@@ -147,10 +148,26 @@ def load_pickle_member(weights: WeightFile, member: str) -> Mapping[str, object]
     return _unpickle(weights, io.BytesIO(data), f"{path}:{member}")
 
 
-def _unpickle(weights: WeightFile, source: Path | io.BytesIO, name: str) -> Mapping[str, object]:
+def load_pickle_tensor(weights: WeightFile) -> torch.Tensor:
+    """A verified pickle that holds one tensor and nothing else, loaded as above."""
     import torch
 
-    loaded: object = torch.load(source, map_location="cpu", weights_only=True)  # noqa: TID251
+    path = verified_path(weights)
+    loaded = _load(path)
+    if not isinstance(loaded, torch.Tensor):
+        raise WeightsError(f"{weights.model_id}: {path} is not a tensor")
+    return loaded
+
+
+def _load(source: Path | io.BytesIO) -> object:
+    """The one call to ``torch.load``, restricted to tensors and plain containers."""
+    import torch
+
+    return torch.load(source, map_location="cpu", weights_only=True)  # noqa: TID251
+
+
+def _unpickle(weights: WeightFile, source: Path | io.BytesIO, name: str) -> Mapping[str, object]:
+    loaded = _load(source)
     if not isinstance(loaded, Mapping):
         raise WeightsError(f"{weights.model_id}: {name} is not a mapping of names to values")
     items: list[tuple[object, object]] = list(loaded.items())  # pyright: ignore[reportUnknownArgumentType]

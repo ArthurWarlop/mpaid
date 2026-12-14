@@ -18,6 +18,7 @@ from mpaid.weights import WeightFile
 PASSES: Final[Mapping[str, str]] = {
     "bfree": "mpaid.passes.bfree:BFree",
     "c2pa": "mpaid.passes.c2pa_manifest:C2PA",
+    "clide": "mpaid.passes.clide:Clide",
     "community_forensics": "mpaid.passes.community_forensics:CommunityForensics",
     "cure": "mpaid.passes.cure:CuRe",
     "dda": "mpaid.passes.dda:DDA",
@@ -36,6 +37,7 @@ PASSES: Final[Mapping[str, str]] = {
 DEFAULT: Final[tuple[str, ...]] = (
     "bfree",
     "c2pa",
+    "clide",
     "community_forensics",
     "cure",
     "dda",
