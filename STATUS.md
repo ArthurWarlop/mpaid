@@ -119,11 +119,21 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, AIGI-26)
+## Last session (2026-12-14, Smaug and nonescape mini in the fusion)
+
+- Two ablations on `calib`, with the rules fixed in each pass's own entry (`EXPERIMENTS.md`):
+  - **Smaug on small inputs passes**: next to CuRe, +6.2 points [+4.8, +7.9] of TPR at 1% FPR on the
+    robust track and +6.7 [+5.7, +7.9] on the clean one, and it holds without OpenFake's fakes.
+  - nonescape mini fails both of its rules and stays a baseline.
+- Next: open question 13 (how to gate a fusion that only changes small images), then stacker v5,
+  which reads Smaug on small inputs only.
+
+## Earlier session (2026-12-14, AIGI-26)
 
 - AIGI-26 (batch C) is complete upstream: 253,200 PNGs, 303.3 GB. I fetched its official training
   split (6,330 real, 6,330 AI, 13.7 GB), not images of its test split as planned: that split is the
-  benchmark of the release reports, so it must stay out of fits, design choices and the merge gate. Datasheet: `docs/datasets/aigi-26.md`.
+  benchmark of the release reports, so it must stay out of fits, design choices and the merge gate.
+  Datasheet: `docs/datasets/aigi-26.md`.
 - Batch C is now all on disk. Next for it: the 2.0.0 manifests and splits (step 3 of "Next steps").
 
 ## Earlier session (2026-12-14, stacker v4)
@@ -136,8 +146,11 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - It had one try although Smaug missed my own rule on `calib` by 0.1 points (open question 11).
 - Next:
   - PROBE's ResNet-50 (rank 13, issue #24), being scored on `val`.
-  - Smaug on small inputs: its `calib` scores are being computed. nonescape mini has since failed
-    both of its fusion rules on `calib` and stays a baseline (`EXPERIMENTS.md`).
+  - Smaug on small inputs: it passes its rule on `calib` (+6.2 points on the robust track, +6.7 on
+    the clean one), so the next fusion version, 5, reads it there. How it is gated is open
+    question 13.
+  - nonescape mini failed both of its fusion rules on `calib` and stays a baseline
+    (`EXPERIMENTS.md`).
   - Large degraded real photos in `calib`, which versions 3 and 4 both lacked: part of benchmark
     2.0.0.
 
@@ -844,6 +857,21 @@ None.
       generator and 1 point overall. The report would say that it is a sample.
     - (b) The whole split, on an external disk: exact comparability with published numbers, but
       days of scoring for each release.
+
+13. **How is a fusion gated when it only changes small images?** Open, asked on 2026-12-14, before
+    the version it concerns is fitted or scored on `val`. The fusion gate (question 9) asks for
+    a significant gain on the original files, and only for no loss on the two 256 px tracks, because
+    no fusion could gain there at the time. Reading Smaug on small inputs gains about 6 points there
+    on `calib`, robust track included, which is the primary metric. But only 4.7% of the fakes in
+    `val`'s original files are small, so a significant gain there is unlikely whatever its worth.
+    Versions 3 and 4 failed on other rules, so no option changes their outcome. Options:
+    - (a) Recommended: the significant gain may be on the robust track **or** on the original files,
+      with no loss (-0.5 points) on the other tracks, and rules 2 to 4 as they are. A harness PR,
+      benchmark 1.4.0, merged before version 5 is scored on `val`.
+    - (b) Keep the gate as it is, and give version 5 its one try under it. It will probably fail
+      rule 1 on the original files, even if it gains on the primary metric.
+    - (c) Wait for a version that also gains on large inputs, after benchmark 2.0.0 adds degraded
+      large real photos to `calib`.
 
 ## Environment (verified 2026-12-03)
 
