@@ -136,8 +136,8 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - It had one try although Smaug missed my own rule on `calib` by 0.1 points (open question 11).
 - Next:
   - PROBE's ResNet-50 (rank 13, issue #24), being scored on `val`.
-  - Smaug, then nonescape mini, on small inputs: Smaug's `calib` scores are being computed.
-    Nonescape mini on large inputs is tested against version 2.
+  - Smaug on small inputs: its `calib` scores are being computed. nonescape mini has since failed
+    both of its fusion rules on `calib` and stays a baseline (`EXPERIMENTS.md`).
   - Large degraded real photos in `calib`, which versions 3 and 4 both lacked: part of benchmark
     2.0.0.
 
