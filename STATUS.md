@@ -129,6 +129,9 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   - Smaug, then nonescape mini, in the stacker: their `calib` scores are being computed, and the
     rules of both ablations are in `EXPERIMENTS.md`, fixed before any score was read.
   - The next technique by expected value: PROBE's ResNet-50 (rank 13, issue #24).
+- Issues #109 (CO-SPY, rank 30) and #110 (FGTS probes on DINOv3-7B, rank 31) opened, since rank 29
+  is done (reverse-SynthID, rejected); `docs/CHECKLIST.md` regenerated with RIGID and nonescape mini
+  merged and PROBE in progress.
 
 ## Earlier session (2026-12-13, RIGID)
 
