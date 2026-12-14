@@ -286,6 +286,18 @@ def treasure() -> list[dl.RemoteFile]:
     return files + docs
 
 
+AIGI26, AIGI26_REV = "Kingsun250/AIGI-26", "d9ea5b208e26b80d566baab94cc6b3795225a9da"
+
+
+def aigi26() -> list[dl.RemoteFile]:
+    """The official training split only: the test split is kept for the release reports.
+
+    Nothing of ``test/`` may feed a fit, a design choice or the merge gate (docs/PLAN.md 5).
+    """
+    docs = [f for f in dl.hf_files(AIGI26, AIGI26_REV) if f.path == "README.md"]
+    return [f for f in dl.hf_files(AIGI26, AIGI26_REV, "train") if f.path.endswith(".png")] + docs
+
+
 COMMONS = "commons-phone-photos"
 
 
@@ -338,6 +350,7 @@ RECIPES: dict[str, Recipe] = {
         "B+C", raise1k, "1,000 TIFFs from the form's RAISE_1k.csv (plain HTTP)", local=(RAISE_CSV,)
     ),
     "treasure-2026": Recipe("C", treasure, "800 PNGs from each of 12 generators (scripts/sources)"),
+    "aigi-26": Recipe("C", aigi26, "the official training split, 12,660 PNGs (not the test split)"),
     COMMONS: Recipe("D", commons_photos, "1,500 phone photos of 2023-26 (scripts/sources)"),
     "scmi30-iitrpr": Recipe(
         "C", None, "1,500 'Random' photos, 50 per phone (scripts/sources)", fetcher=fetch_scmi30
