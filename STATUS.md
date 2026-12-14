@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-14_
 
 ## Current phase
 
@@ -118,7 +118,22 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, nonescape mini)
+## Last session (2026-12-14, stacker v4)
+
+- Stacker v4 (Smaug added on large inputs) **failed the fusion gate**. On `val`'s original files,
+  macro TPR at 1% FPR goes from 85.4% to 95.8% (+10.4 [+9.0, +11.4]), and the gain holds without
+  OpenFake's fakes (+5.8 [+4.7, +6.8]). But false positives rise significantly on two sets of real
+  photos: NTIRE 2026 (5.0% to 8.3%) and RRDataset (0.6% to 2.3%). Not merged; version 2 stays the
+  default. Details in `EXPERIMENTS.md`.
+- It had one try although Smaug missed my own rule on `calib` by 0.1 points (open question 11).
+- Next:
+  - PROBE's ResNet-50 (rank 13, issue #24), being scored on `val`.
+  - Smaug, then nonescape mini, on small inputs: Smaug's `calib` scores are being computed.
+    Nonescape mini on large inputs is tested against version 2.
+  - Large degraded real photos in `calib`, which versions 3 and 4 both lacked: part of benchmark
+    2.0.0.
+
+## Earlier session (2026-12-14, nonescape mini)
 
 - The `nonescape_mini` pass (issue #18, rank 12): Aedilic's EfficientNetV2-S, Apache-2.0, 34 ms per
   image. Scores match upstream's code within 2.1e-6. Training data not disclosed, so every number is
@@ -716,10 +731,10 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: Smaug's ablation in the stacker and, if it helps, the next fusion version (with verdict
-   thresholds that leave a margin for unseen sources, by a rule fixed on `calib`), then the release
-   workflow, the `test_sealed` tracks and the first `fresh` set. The next technique by expected
-   value is PROBE's ResNet-50 (rank 13, issue #24).
+1. Phase 5: large degraded real photos in `calib` (a harness change), then the next fusion version
+   (with verdict thresholds that leave a margin for unseen sources, by a rule fixed on `calib`),
+   then the release workflow, the `test_sealed` tracks and the first `fresh` set. The next technique
+   by expected value is PROBE's ResNet-50 (rank 13, issue #24).
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
@@ -803,6 +818,14 @@ None.
       price of about one real screenshot in five called AI.
     - (c) Only rule 3 on the original files: protect real images, and let a fusion trade one
       generator for others (Recraft loses 12 points in version 3).
+
+11. **May Smaug get one try at the fusion gate?** Decided on 2026-12-14: yes, option (a); version 4
+    then failed the gate on rule 3. The question as asked: on `calib`'s original files Smaug lifts
+    stacker v2 by 4.3 points [3.8, 5.0] of TPR at 1% FPR, and by 0.4 [0.2, 0.6] without OpenFake's
+    fakes, which it may have been trained on. The rule fixed beforehand asked for 0.5 in both.
+    - (a) Recommended. One fusion with Smaug on large inputs, evaluated once on `val`: it must pass
+      the gate, and its gain must also be significant without OpenFake's fakes.
+    - (b) Keep the rule: Smaug stays out on large inputs.
 
 ## Environment (verified 2026-12-03)
 
