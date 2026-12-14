@@ -119,7 +119,16 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, PROBE)
+## Last session (2026-12-14, fusion gate: a gain on either track)
+
+- Open question 13 decided (option a). Harness PR, benchmark 1.4.0: a fusion's significant gain may
+  be on the robust track or on the original files, with at most 0.5 points lost on any track and
+  rules 2 to 4 as they were (`mpaid.eval.gate.compare_fusion`, `docs/PLAN.md` §5). Every committed
+  report is re-scored at 1.4.0 from the cache.
+- Next: stacker v5, which reads Smaug next to CuRe on small inputs, fitted on `calib` and evaluated
+  once on `val`; CLIDE (rank 14, issue #20) in parallel.
+
+## Earlier session (2026-12-14, PROBE)
 
 - The `probe_resnet50` pass (issue #24, rank 13): a ResNet-50 trained on GenImage SD v1.4 and on
   samples chosen to be hard for it, 16 ms per robust image. No license, so my own code and weights
@@ -870,11 +879,12 @@ None.
     - (b) The whole split, on an external disk: exact comparability with published numbers, but
       days of scoring for each release.
 
-13. **How is a fusion gated when it only changes small images?** Open, asked on 2026-12-14, before
-    the version it concerns is fitted or scored on `val`. The fusion gate (question 9) asks for
-    a significant gain on the original files, and only for no loss on the two 256 px tracks, because
-    no fusion could gain there at the time. Reading Smaug on small inputs gains about 6 points there
-    on `calib`, robust track included, which is the primary metric. But only 4.7% of the fakes in
+13. **How is a fusion gated when it only changes small images?** Decided on 2026-12-14: option (a),
+    benchmark 1.4.0 (`docs/PLAN.md` §5 and decision log), before the version it concerns is fitted
+    or scored on `val`. The question as asked: the fusion gate (question 9) asks for a significant
+    gain on the original files, and only for no loss on the two 256 px tracks, because no fusion
+    could gain there at the time. Reading Smaug on small inputs gains about 6 points there on
+    `calib`, robust track included, which is the primary metric. But only 4.7% of the fakes in
     `val`'s original files are small, so a significant gain there is unlikely whatever its worth.
     Versions 3 and 4 failed on other rules, so no option changes their outcome. Options:
     - (a) Recommended: the significant gain may be on the robust track **or** on the original files,
