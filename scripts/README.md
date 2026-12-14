@@ -92,3 +92,10 @@ most once a second) and fetched from the list it wrote, checked against each fil
 `ai_label_check.py <id>` runs the `c2pa` and `unsigned_metadata` passes on every image of a
 downloaded dataset and lists those whose metadata declares AI in `sources/<id>-ai-labels.txt`, so
 they stay out of every split.
+
+`leaderboard.py write | check` builds everything that shows the `val` reports of `results/eval/`:
+`results/leaderboard.json`, the leaderboard page (`docs/LEADERBOARD.md`), the README's generated
+blocks (between `<!-- NAME:START -->` and `<!-- NAME:END -->`: pipeline figure, results, key numbers
+and verdicts) and its figures (`docs/assets/`). Run `write` whenever a report changes; `make test`
+fails when any of them is out of date. The libraries behind it are `mpaid.eval.leaderboard`,
+`mpaid.eval.readme` and `mpaid.eval.figures`.

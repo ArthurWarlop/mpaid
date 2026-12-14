@@ -9,8 +9,6 @@ from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-import pytest
-
 from mpaid.eval import leaderboard as lb
 
 REPO = Path(__file__).resolve().parents[1]
@@ -92,11 +90,12 @@ def test_a_value_on_a_rounding_edge_reads_as_in_its_report(tmp_path: Path) -> No
     assert "not comparable" in text
 
 
-def test_the_readme_section_is_replaced_between_the_markers() -> None:
-    readme = f"intro\n{lb.START}\nold\n{lb.END}\noutro\n"
-    assert lb.replace_section(readme, "new\n") == f"intro\n{lb.START}\nnew\n{lb.END}\noutro\n"
-    with pytest.raises(ValueError, match="exactly once"):
-        lb.replace_section("no markers", "x")
+def test_the_page_links_to_the_reports_from_docs(tmp_path: Path) -> None:
+    results = tmp_path / "results"
+    _write(results, "a", "robust", 0.3)
+    page = lb.to_page(lb.rows(lb.reports(results), tmp_path), {"a": "MIT"})
+    assert page.startswith("# Leaderboard\n")
+    assert "[a](../results/eval/a/val-robust.md)" in page
 
 
 def test_no_reports_means_no_results_yet(tmp_path: Path) -> None:

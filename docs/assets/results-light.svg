@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 390" width="880" height="390" role="img" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title>AI images detected at a 1% false-positive rate</title>
+<text x="0.0" y="20.0" font-size="17" fill="#191919" font-weight="600">AI images detected at a 1% false-positive rate</text>
+<text x="0.0" y="42.0" font-size="13" fill="#666666">Macro TPR at 1% FPR over generator families. Lines show 95% confidence intervals.</text>
+<text x="158.0" y="134.5" font-size="13" fill="#191919" text-anchor="end" font-weight="600">MPAID</text>
+<text x="158.0" y="170.5" font-size="13" fill="#191919" text-anchor="end">CuRe</text>
+<text x="158.0" y="206.5" font-size="13" fill="#191919" text-anchor="end">SimLBR</text>
+<text x="158.0" y="242.5" font-size="13" fill="#191919" text-anchor="end">Smaug</text>
+<text x="158.0" y="278.5" font-size="13" fill="#191919" text-anchor="end">Community Forensics</text>
+<text x="158.0" y="314.5" font-size="13" fill="#191919" text-anchor="end">DDA</text>
+<text x="172.0" y="78.0" font-size="14" fill="#191919" font-weight="600">Robust track (primary)</text>
+<text x="172.0" y="97.0" font-size="12" fill="#666666">256 px copies, re-compressed, blurred or cropped</text>
+<path d="M172.0 112V328" stroke="#c2c2c2"/>
+<text x="172.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">0%</text>
+<path d="M247.0 112V328" stroke="#e7e7e7"/>
+<text x="247.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">25%</text>
+<path d="M322.0 112V328" stroke="#e7e7e7"/>
+<text x="322.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">50%</text>
+<path d="M397.0 112V328" stroke="#e7e7e7"/>
+<text x="397.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">75%</text>
+<path d="M472.0 112V328" stroke="#e7e7e7"/>
+<text x="472.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">100%</text>
+<path d="M172.0 121.0h141.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-141.6z" fill="#257de0"/>
+<path d="M312.1 130.0H323.2M312.1 126.0v8M323.2 126.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="330.2" y="134.5" font-size="13" fill="#191919" font-weight="600">48.5</text>
+<path d="M172.0 157.0h141.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-141.6z" fill="#b4b8be"/>
+<path d="M312.1 166.0H323.3M312.1 162.0v8M323.3 162.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="330.3" y="170.5" font-size="13" fill="#191919">48.5</text>
+<path d="M172.0 193.0h92.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-92.4z" fill="#b4b8be"/>
+<path d="M263.7 202.0H273.8M263.7 198.0v8M273.8 198.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="280.8" y="206.5" font-size="13" fill="#191919">32.1</text>
+<path d="M172.0 229.0h85.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-85.4z" fill="#b4b8be"/>
+<path d="M253.4 238.0H272.4M253.4 234.0v8M272.4 234.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="279.4" y="242.5" font-size="13" fill="#191919">29.8</text>
+<path d="M172.0 265.0h11.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-11.1z" fill="#b4b8be"/>
+<path d="M184.2 274.0H189.4M184.2 270.0v8M189.4 270.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="196.4" y="278.5" font-size="13" fill="#191919">5.0</text>
+<path d="M172.0 301.0h10.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-10.7z" fill="#b4b8be"/>
+<path d="M183.9 310.0H189.1M183.9 306.0v8M189.1 306.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="196.1" y="314.5" font-size="13" fill="#191919">4.9</text>
+<text x="536.0" y="78.0" font-size="14" fill="#191919" font-weight="600">Original files</text>
+<text x="536.0" y="97.0" font-size="12" fill="#666666">As published; format and size also carry signal</text>
+<path d="M536.0 112V328" stroke="#c2c2c2"/>
+<text x="536.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">0%</text>
+<path d="M611.0 112V328" stroke="#e7e7e7"/>
+<text x="611.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">25%</text>
+<path d="M686.0 112V328" stroke="#e7e7e7"/>
+<text x="686.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">50%</text>
+<path d="M761.0 112V328" stroke="#e7e7e7"/>
+<text x="761.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">75%</text>
+<path d="M836.0 112V328" stroke="#e7e7e7"/>
+<text x="836.0" y="346.0" font-size="12" fill="#666666" text-anchor="middle">100%</text>
+<path d="M536.0 121.0h252.1a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-252.1z" fill="#257de0"/>
+<path d="M788.3 130.0H796.8M788.3 126.0v8M796.8 126.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="803.8" y="134.5" font-size="13" fill="#191919" font-weight="600">85.4</text>
+<path d="M536.0 157.0h187.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-187.0z" fill="#b4b8be"/>
+<path d="M715.6 166.0H734.2M715.6 162.0v8M734.2 162.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="741.2" y="170.5" font-size="13" fill="#191919">63.7</text>
+<path d="M536.0 193.0h204.5a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-204.5z" fill="#b4b8be"/>
+<path d="M740.4 202.0H748.4M740.4 198.0v8M748.4 198.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="755.4" y="206.5" font-size="13" fill="#191919">69.5</text>
+<path d="M536.0 229.0h243.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-243.0z" fill="#b4b8be"/>
+<path d="M779.4 238.0H788.5M779.4 234.0v8M788.5 234.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="795.5" y="242.5" font-size="13" fill="#191919">82.3</text>
+<path d="M536.0 265.0h215.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-215.8z" fill="#b4b8be"/>
+<path d="M751.0 274.0H760.2M751.0 270.0v8M760.2 270.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="767.2" y="278.5" font-size="13" fill="#191919">73.3</text>
+<path d="M536.0 301.0h183.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-183.4z" fill="#b4b8be"/>
+<path d="M714.8 310.0H729.5M714.8 306.0v8M729.5 306.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="736.5" y="314.5" font-size="13" fill="#191919">62.5</text>
+<text x="0.0" y="382.0" font-size="12" fill="#666666">Validation split, benchmark 1.4.0. The sealed test split is scored only at releases.</text>
+</svg>

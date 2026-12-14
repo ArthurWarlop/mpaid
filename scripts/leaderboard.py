@@ -4,10 +4,11 @@ Usage (from the repository root):
 
     uv run python scripts/leaderboard.py write|check
 
-``write`` rewrites ``results/leaderboard.json`` and the README section between the leaderboard
-markers; ``check`` (run by ``make test``) fails when either is out of date with the reports.
-The license column comes from each pass and the registry entries of the weights it loads (for a
-fusion, its own license and the flags of its components' weights).
+``write`` rewrites ``results/leaderboard.json``, the leaderboard page (``docs/LEADERBOARD.md``),
+the README's generated blocks (between ``<!-- NAME:START -->`` and ``<!-- NAME:END -->``) and its
+figures (``docs/assets/``); ``check`` (run by ``make test``) fails when any of them is out of date
+with the reports. The license column comes from each pass and the registry entries of the weights
+it loads (for a fusion, its own license and the flags of its components' weights).
 """
 
 from __future__ import annotations
@@ -16,14 +17,20 @@ import argparse
 import sys
 from pathlib import Path
 
+from mpaid.data.manifest import arrow
 from mpaid.eval import leaderboard as lb
+from mpaid.eval import readme
 from mpaid.fusion import registry as fusions
 from mpaid.passes import registry as passes
+from mpaid.passes.base import Family
 from mpaid.registry import load_registry
 
 REPO = Path(__file__).resolve().parent.parent
 README = REPO / "README.md"
 JSON = REPO / "results" / "leaderboard.json"
+PAGE = REPO / lb.PAGE
+SPLITS = REPO / "manifests" / "splits.parquet"
+EVALUATED = ("train", "calib", "val", "test_sealed")
 
 
 def licenses(detectors: set[str]) -> dict[str, str]:
@@ -57,12 +64,37 @@ def licenses(detectors: set[str]) -> dict[str, str]:
     return out
 
 
+def pixel_passes(fusion_id: str) -> list[str]:
+    """The fusion's components that look at pixels (not the provenance and watermark passes)."""
+    origin = (Family.PROVENANCE, Family.WATERMARK)
+    return [
+        c.pass_id
+        for c in fusions.load_fusion(fusion_id).meta.components
+        if passes.load_pass(c.pass_id).meta.family not in origin
+    ]
+
+
+def benchmark_datasets() -> int:
+    """How many datasets have images in the benchmark's splits."""
+    _, pq = arrow()
+    table = pq.read_table(SPLITS, columns=["dataset", "split"])
+    pairs = zip(table.column("dataset").to_pylist(), table.column("split").to_pylist(), strict=True)
+    return len({dataset for dataset, split in pairs if split in EVALUATED})
+
+
 def rendered() -> dict[Path, str]:
-    table = lb.rows(lb.reports(REPO / "results"), REPO)
-    section = lb.to_markdown(table, licenses({r["detector"] for r in table}))
-    files = {README: lb.replace_section(README.read_text(), section)}
+    found = lb.reports(REPO / "results")
+    table = lb.rows(found, REPO)
+    files = {PAGE: lb.to_page(table, licenses({r["detector"] for r in table}))}
     if table or JSON.exists():
         files[JSON] = lb.to_json(table)
+    fusion_id = fusions.DEFAULT[0]
+    tri = {r["track"]: r["tri_state"] for _, r in found if r["detector"] == fusion_id}
+    if tri:
+        view = readme.View(table, fusion_id, pixel_passes(fusion_id))
+        generated = readme.blocks(view, tri, benchmark_datasets())
+        files[README] = readme.render(README.read_text(), generated)
+        files.update({REPO / path: svg for path, svg in readme.figure_files(view).items()})
     return files
 
 
