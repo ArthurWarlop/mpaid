@@ -170,14 +170,12 @@ def test_hard_cases_reach_calib_only_from_groups_left_over() -> None:
     n = 4000
     items = [sp.Item("real", "hard-negative", "domainnet-art/real/x", True) for _ in range(n)]
     items += [sp.Item("real", "hard-negative", "rico/real/y", True) for _ in range(n)]
-    items += [sp.Item("real", "hard-negative", "scmi30-iitrpr/real/z", True) for _ in range(100)]
     split = sp.assign(items, range(len(items)), [f"k{i}" for i in range(len(items))])
     art, screens = collections.Counter(split[:n]), collections.Counter(split[n : 2 * n])
     assert art["calib"] == sp.CALIB_QUOTAS["domainnet-art"]
     assert art["val"] == art["test_sealed"] == sp.EVALUATION_QUOTAS["domainnet-art"]
     assert screens["val"] == 1500
     assert screens["calib"] == 0
-    assert set(split[2 * n :]) == {"calib"}
 
 
 def test_a_calib_quota_never_takes_part_of_an_evaluation_group() -> None:

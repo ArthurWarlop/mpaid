@@ -55,8 +55,8 @@ _`manifests/t2i-corebench-images.parquet`, `manifests/splits.parquet`, `manifest
 
 | Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: nano-banana-2 | nano-banana (unseen) | 4,320 | 0 | 0 | 533 | 547 | 3,240 | 0 |
-| fake: nano-banana-pro | nano-banana (unseen) | 4,320 | 0 | 0 | 533 | 547 | 3,240 | 0 |
+| fake: nano-banana-2 | nano-banana (unseen) | 4,320 | 0 | 0 | 527 | 540 | 3,253 | 0 |
+| fake: nano-banana-pro | nano-banana (unseen) | 4,320 | 0 | 0 | 527 | 540 | 3,253 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

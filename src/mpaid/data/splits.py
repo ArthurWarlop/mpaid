@@ -99,16 +99,16 @@ main pool (roles ``seen`` and ``unseen``) are balanced against the fakes instead
 
 EVALUATION_QUOTAS: Final[Mapping[str, int]] = {
     "domainnet-art": 700,
-    "scmi30-iitrpr": 0,
+    "scmi30-iitrpr": 100,
     "wikiart": 700,
 }
-"""Datasets whose ``val`` and ``test_sealed`` quota per stratum is not their role's. SCMI30 is for
-``calib`` only: the Commons phone photos are the phone photos of ``val`` and ``test_sealed``."""
+"""Datasets whose ``val`` and ``test_sealed`` quota per stratum is not their role's. SCMI30 is mostly
+for ``calib``: the Commons photos are most of the phone photos of ``val`` and ``test_sealed``."""
 
 CALIB_QUOTAS: Final[Mapping[str, int]] = {
     "domainnet-art": 500,
     "rrdataset": 1500,
-    "scmi30-iitrpr": 1500,
+    "scmi30-iitrpr": 600,
 }
 """Hard negatives and references that also feed ``calib``, with the most images per stratum. Only
 whole groups that ``val`` and ``test_sealed`` did not take are used. RRDataset's generators are all

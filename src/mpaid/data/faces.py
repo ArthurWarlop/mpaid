@@ -8,7 +8,8 @@ many were found, the best score and the largest face's size in pixels.
 
 YuNet finds faces of about 10 to 300 pixels, so each image is searched at several scales (its
 long side at most 2048, 640 and 320 pixels): small faces at the largest, faces that fill the
-frame at the smallest. The score threshold is lower than YuNet's usual 0.9, because a missed
+frame at the smallest. It misses faces that lie on their side, so a photo with an EXIF orientation is
+searched both upright and as stored. The score threshold is lower than YuNet's usual 0.9, because a missed
 face matters more here than a dropped landscape.
 
 The model is fetched from upstream at a pinned commit into ``<data root>/models/`` and checked
@@ -25,7 +26,7 @@ from pathlib import Path
 from typing import Any, Final
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 from mpaid import paths
 from mpaid.data import manifest as mf
@@ -45,6 +46,8 @@ MODEL: Final = RemoteFile(
 
 SCALES: Final = (2048, 640, 320)
 """Long sides, in pixels, at which an image is searched (never upscaled)."""
+ORIENTATION: Final = 0x0112
+"""The EXIF tag that says how to turn the stored pixels upright."""
 SCORE_THRESHOLD: Final = 0.6
 NMS_THRESHOLD: Final = 0.3
 
@@ -83,6 +86,7 @@ def parameters() -> dict[str, Any]:
         "scales": list(SCALES),
         "score_threshold": SCORE_THRESHOLD,
         "nms_threshold": NMS_THRESHOLD,
+        "exif_orientation": "upright and as stored",
         "datasets": sorted(FILTERED_DATASETS),
     }
 
@@ -149,6 +153,10 @@ class Detector:
         try:
             with Image.open(io.BytesIO(data)) as im:
                 im.load()
-                return self.detect(im)
+                upright = ImageOps.exif_transpose(im)
+                found = [self.detect(upright)]
+                if im.getexif().get(ORIENTATION, 1) != 1:
+                    found.append(self.detect(im))
+                return merge([(f.count, f.score, f.size) for f in found if f.found])
         except mf.DECODE_ERRORS:
             return None

@@ -92,16 +92,16 @@ _`manifests/openfake-core-v2.parquet`, `manifests/splits.parquet`, `manifests/tr
 | fake: veo-3 | veo (unseen) | 2,169 | 0 | 0 | 560 | 576 | 991 | 42 |
 | fake: wan-2.5 | wan (unseen) | 1,174 | 0 | 0 | 261 | 261 | 634 | 18 |
 | fake: z-image-turbo | z-image (seen) | 12,633 | 200 | 600 | 250 | 250 | 11,328 | 5 |
-| real: docci | unseen | 14,847 | 0 | 0 | 4,733 | 4,592 | 5,522 | 0 |
-| real: imagenet | seen | 30,852 | 2,427 | 7,068 | 3,923 | 3,940 | 13,413 | 81 |
+| real: docci | unseen | 14,847 | 0 | 0 | 6,390 | 6,258 | 2,199 | 0 |
+| real: imagenet | seen | 30,852 | 2,624 | 7,647 | 5,296 | 5,369 | 9,835 | 81 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
 | real | JPEG 45,699 | 329 / 375 / 1536 |
 | fake | JPEG 31,544, PNG 13,760, WEBP 393, PNG 16-bit 1 | 720 / 1024 / 1328 |
 
-Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 226 in train (too-small), 672 in
-calib (too-small), 392 in val (too-small).
+Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 253 in train (too-small), 726 in
+calib (too-small), 546 in val (too-small).
 
 ### Checksums
 
