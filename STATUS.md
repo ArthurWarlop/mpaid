@@ -119,7 +119,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, stacker v5)
+## Last session (2026-12-14, CLIDE)
+
+- The `clide` pass (issue #20, rank 14): distance of an image's CLIP embedding to its nearest
+  neighbours among 5,000 real COCO photos, with no trained detector. Non-commercial, patent rights
+  reserved, so my own code, with the authors' reference set fetched at install time.
+- **A negative result.** On `val`, macro TPR at 1% FPR: robust 0.2% [0.1, 0.4], clean 1.0% [0.7,
+  1.2], original files 0.9% [0.7, 1.1]; chance is 1%. `calib`'s own photos as references look far
+  better on `calib`, but only because they recognize their own dataset. It enters as a baseline,
+  outside the fusion. Details in `EXPERIMENTS.md`.
+- Next: benchmark 2.0.0 (its data is built, every pass is being re-scored on it), then the next
+  fusion version.
+
+## Earlier session (2026-12-14, stacker v5)
 
 - Stacker v5 (Smaug next to CuRe on small inputs) **failed the fusion gate**. On `val`'s robust track,
   macro TPR at 1% FPR goes from 48.5% to 57.1% (+8.5 [+6.3, +10.1]), and the gain holds without
@@ -131,7 +143,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - Next:
   - Benchmark 2.0.0, with human art, degraded photos and good-quality JPEGs among `calib`'s real
     images, next to batch C's manifests. Then Smaug in the fusion again.
-  - CLIDE (rank 14, issue #20), in progress.
+  - CLIDE (rank 14, issue #20).
 
 ## Earlier session (2026-12-14, fusion gate: a gain on either track)
 
