@@ -33,6 +33,7 @@ REPO = Path(__file__).resolve().parent.parent
 OUT = REPO / "manifests"
 SUMMARY = REPO / "docs" / "datasets" / "manifests.md"
 CHECKSUMS = REPO / "registry" / "checksums"
+SOURCES = REPO / "scripts" / "sources"
 MANIFEST_VERSION = "1"
 
 Item = tuple[mf.Entry, bytes | None, str | None]  # entry, image bytes, published SHA-256
@@ -116,6 +117,22 @@ EVALGEN = {
     "OmniGen": "omnigen",
 }
 T2I = {"Nano-Banana-2": "nano-banana-2", "Nano-Banana-Pro": "nano-banana-pro"}
+
+
+TREASURE = {
+    "FLUX.2": "flux.2",
+    "HunyuanImage-3.0": "hunyuanimage-3.0",
+    "Imagen4": "imagen-4",
+    "LongCat-Image": "longcat-image",
+    "Midjourney V7": "midjourney-7",
+    "Nano Banana": "nano-banana",
+    "Nano-Banana-Pro": "nano-banana-pro",
+    "Qwen-Image": "qwen-image",
+    "Z-Image-Turbo": "z-image-turbo",
+    "doubao-seedream-4.0": "seedream-4.0",
+    "gpt-image-1.5": "gpt-image-1.5",
+    "sora-image": "sora-image",
+}
 
 
 def _generator(table: dict[str, str], raw: str) -> str:
@@ -377,11 +394,16 @@ def fivek(root: Path) -> Iterator[Item]:
         yield entry, path.read_bytes(), None
 
 
+DOMAINNET_TAKE = 1950
+"""Images per domain: 1,250 until benchmark 2.0.0, which added art to ``calib``. The selection is a
+ranking, so a larger count only adds images."""
+
+
 def domainnet(root: Path) -> Iterator[Item]:
     for domain in ("clipart", "painting"):
         container = f"{domain}.zip"
         names = [n for n in mf.zip_names(root / container) if n.endswith(".jpg")]
-        chosen = set(mf.select(names, 1250, f"domainnet-art:{domain}"))
+        chosen = set(mf.select(names, DOMAINNET_TAKE, f"domainnet-art:{domain}"))
         for member, data in mf.iter_zip(root / container, keep=chosen.__contains__):
             entry = mf.Entry(
                 dataset="domainnet-art",
@@ -429,6 +451,96 @@ def rico(root: Path) -> Iterator[Item]:
         yield entry, data, None
 
 
+def wikiart(root: Path) -> Iterator[Item]:
+    paths = sorted((root / "data").glob("*.parquet"))
+    names = [f"{p.name}:{i}" for p in paths for i in range(mf.table_rows(p))]
+    chosen = set(mf.select(names, 1600, "wikiart"))
+    for path in paths:
+        for row, meta, data in mf.iter_table(path, "image", ["genre", "style"]):
+            if f"{path.name}:{row}" not in chosen:
+                continue
+            entry = mf.Entry(
+                dataset="wikiart",
+                container=_rel(path, root),
+                row=row,
+                label="real",
+                source="wikiart",
+                hard_negative="human-art",
+                attrs={"genre": meta["genre"], "style": meta["style"]},
+            )
+            yield entry, data, None
+
+
+def treasure(root: Path) -> Iterator[Item]:
+    """The same numbered prompt gives files of the same name in several generators' folders."""
+    for folder in sorted(TREASURE):
+        for path in sorted((root / "fake" / folder).glob("*.png")):
+            entry = mf.Entry(
+                dataset="treasure-2026",
+                container=_rel(path, root),
+                label="fake",
+                generator=_generator(TREASURE, folder),
+                generator_raw=folder,
+                prompt_key=mf.prompt_key(f"treasure-2026:{path.stem}"),
+            )
+            yield entry, path.read_bytes(), None
+
+
+def aigi26(root: Path) -> Iterator[Item]:
+    """The official training split, which does not say which generator made an image."""
+    for folder, label in (("0_real", "real"), ("1_fake", "fake")):
+        for path in sorted((root / "train" / "all" / folder).glob("*.png")):
+            entry = mf.Entry(
+                dataset="aigi-26",
+                container=_rel(path, root),
+                label="real" if label == "real" else "fake",
+                source="laion-aesthetics" if label == "real" else None,
+            )
+            yield entry, path.read_bytes(), None
+
+
+def raise1k(root: Path) -> Iterator[Item]:
+    for path in sorted((root / "TIFF").glob("*.TIF")):
+        entry = mf.Entry(
+            dataset="raise-1k", container=_rel(path, root), label="real", source="raise"
+        )
+        yield entry, path.read_bytes(), None
+
+
+def scmi30(root: Path) -> Iterator[Item]:
+    for path in sorted((root / "SCMI30-IITRPR" / "Random").glob("*/*.jpg")):
+        entry = mf.Entry(
+            dataset="scmi30-iitrpr",
+            container=_rel(path, root),
+            label="real",
+            source="scmi30",
+            hard_negative="phone-photo",
+            attrs={"phone": path.parent.name},
+        )
+        yield entry, path.read_bytes(), None
+
+
+def commons_photos(root: Path) -> Iterator[Item]:
+    """Without the files whose metadata declares AI, or that no pass can read."""
+    listed = (SOURCES / "commons-phone-photos-ai-labels.txt").read_text(encoding="utf-8")
+    left_out = {
+        line.split("\t")[0] for line in listed.splitlines() if line and not line.startswith("#")
+    }
+    for path in sorted(root.glob("*/*.jpg")):
+        name = _rel(path, root)
+        if name in left_out:
+            continue
+        entry = mf.Entry(
+            dataset="commons-phone-photos",
+            container=name,
+            label="real",
+            source="commons",
+            hard_negative="phone-photo",
+            attrs={"brand": path.parent.name},
+        )
+        yield entry, path.read_bytes(), None
+
+
 ADAPTERS: dict[str, Adapter] = {
     "openfake-core-v2": openfake,
     "so-fake-ood-v3": sofake,
@@ -445,6 +557,12 @@ ADAPTERS: dict[str, Adapter] = {
     "hypersim": hypersim,
     "rico": rico,
     "rvl-cdip-redact": rvlcdip,
+    "treasure-2026": treasure,
+    "aigi-26": aigi26,
+    "raise-1k": raise1k,
+    "scmi30-iitrpr": scmi30,
+    "commons-phone-photos": commons_photos,
+    "wikiart": wikiart,
 }
 
 

@@ -35,9 +35,10 @@ All real (category `camera-original`).
 
 ## Use in MPAID
 
-The real half of Synthbuster, and a source of old-camera reals for benchmark 2.0.0. Splits are
-assigned when the 2.0.0 manifest is built, after the face filter (`docs/datasets/faces.md`): 141
-photos are tagged 'people' by the publishers.
+A seen real source of the main pool since benchmark 2.0.0: high-quality camera photos, in every
+split, after the face filter (`docs/datasets/faces.md`). Synthbuster's fakes were made from these
+photos, and its file names say which. A group never mixes real and fake images, so a photo and its
+fakes can still land in different splits; the pictures share a subject, not pixels.
 
 ## Personal data
 

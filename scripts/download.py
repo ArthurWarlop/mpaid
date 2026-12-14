@@ -286,6 +286,14 @@ def treasure() -> list[dl.RemoteFile]:
     return files + docs
 
 
+WIKIART, WIKIART_REV = "huggan/wikiart", "d559852d2b232e0fcf195e775866964f0564f2b5"
+
+
+def wikiart() -> list[dl.RemoteFile]:
+    shards = {f"data/train-000{i}-of-00072.parquet" for i in ("00", "36")}
+    return _hf(WIKIART, WIKIART_REV, "data", lambda p: p in shards)
+
+
 AIGI26, AIGI26_REV = "Kingsun250/AIGI-26", "d9ea5b208e26b80d566baab94cc6b3795225a9da"
 
 
@@ -351,6 +359,7 @@ RECIPES: dict[str, Recipe] = {
     ),
     "treasure-2026": Recipe("C", treasure, "800 PNGs from each of 12 generators (scripts/sources)"),
     "aigi-26": Recipe("C", aigi26, "the official training split, 12,660 PNGs (not the test split)"),
+    "wikiart": Recipe("E", wikiart, "2 of 72 shards: the second source of human art"),
     COMMONS: Recipe("D", commons_photos, "1,500 phone photos of 2023-26 (scripts/sources)"),
     "scmi30-iitrpr": Recipe(
         "C", None, "1,500 'Random' photos, 50 per phone (scripts/sources)", fetcher=fetch_scmi30

@@ -179,9 +179,15 @@ a harness change in its own PR and bumps the version (`CLAUDE.md` rule 2).
   all Midjourney versions). A **seen** family may appear in every split; an **unseen** family
   appears only in `val` and `test_sealed`, so those measure generalization to generators the
   fusion never saw. Real-image sources are seen or unseen the same way.
-- **Evaluation-only slices.** Hard negatives (`docs/PLAN.md` 4.6) and the robustness
-  references without per-image generators ({references}) go only to `val` and
-  `test_sealed`. NTIRE is never used to fit anything (open question 5 in `STATUS.md`).
+- **Their own slices.** Hard negatives (`docs/PLAN.md` 4.6) and the references without per-image
+  generators ({references}) are outside the main pool, in `val` and `test_sealed`. NTIRE may feed a
+  fit (decision of 2026-12-09), but stays out of `calib` so that `val` keeps it as unseen.
+- **Hard cases for `calib`** (since 2.0.0). Three fusions in a row gained on `val` and failed the
+  gate on human art, degraded photos and good-quality JPEGs, of which `calib` held none. So
+  {calib_sets} also give `calib` whole groups that `val` and
+  `test_sealed` leave over. `val` keeps, for each kind, a source that `calib` never holds:
+  WikiArt for art, the Commons photos for phones, NTIRE and AIGI-26 for degraded images. Reports
+  show art per dataset for that reason.
 - **Groups.** Duplicate clusters (`docs/datasets/dedupe.md`) and images sharing a prompt are
   merged into groups; a group goes to one split as a whole. A group with any member that is not
   seen is evaluation-only.
@@ -197,6 +203,7 @@ a harness change in its own PR and bumps the version (`CLAUDE.md` rule 2).
   below {eval_val}, else `test_sealed`. This does not depend on other datasets: adding batch C
   moves no existing group to another split (unless a new image joins its duplicate cluster),
   though it can change which real images of the main pool are used, as those balance the fakes.
+  DomainNet is the exception: 2.0.0 samples more of it, so some of its 1.x images moved to `calib`.
 - **Quotas.** Per split, each stratum (one generator, or one real source, of one dataset) takes
   groups in hash order up to its quota (table below); the groups left over go to `reserve`, which
   this version does not use. A later version that uses `reserve` keeps each group's images out of
@@ -209,12 +216,13 @@ a harness change in its own PR and bumps the version (`CLAUDE.md` rule 2).
 The families held out were chosen so that `val` and `test_sealed` judge the 2025-26 commercial
 generators (Nano Banana, GPT-Image, Seedream and the others below) as unseen, while `calib` still
 holds some 2025-26 open generators (Z-Image, Illustrious, HiDream, Lumina) and newer versions of
-seen lines (FLUX.2, Midjourney 7, Imagen 4, Ideogram 3). Qwen-Image and HunyuanImage arrive with
-batch C as unseen families.
+seen lines (FLUX.2, Midjourney 7, Imagen 4, Ideogram 3). Qwen-Image, HunyuanImage and LongCat-Image
+are unseen families too.
 
 In OpenFake, several 2025 generators were run on the same prompts. A seen generator that shares
 prompts with an unseen one (Ideogram 2 and Lumina in OpenFake) therefore has most of its OpenFake
-images in `val` and `test_sealed`: the prompt group is evaluation-only as a whole.
+images in `val` and `test_sealed`: the prompt group is evaluation-only as a whole. Treasure's generators share
+numbered prompts the same way.
 """
 
 
@@ -233,6 +241,7 @@ def _write_doc(rows: list[dict[str, Any]], items: list[sp.Item], out: list[dict[
     lines = METHOD.format(
         version=benchmark.VERSION,
         references=", ".join(f"`{d}`" for d in sorted(sp.REFERENCE_DATASETS)),
+        calib_sets=", ".join(f"`{d}`" for d in sorted(sp.CALIB_QUOTAS)),
         salt=sp.SALT,
         train=sp.SEEN_RANGES[0][1],
         calib=sp.SEEN_RANGES[1][1],
@@ -254,6 +263,14 @@ def _write_doc(rows: list[dict[str, Any]], items: list[sp.Item], out: list[dict[
                 lines.append(
                     f"| {r} | {label} |" + "".join(f" {c:,} |" if c else " - |" for c in cells)
                 )
+    lines += ["", "Quotas of single datasets, in images per stratum:", ""]
+    lines += ["| Dataset | `calib` | `val` and `test_sealed`, each |", "|---|---:|---:|"]
+    for d in sorted({*sp.CALIB_QUOTAS, *sp.EVALUATION_QUOTAS}):
+        evaluation = sp.EVALUATION_QUOTAS.get(d)
+        lines.append(
+            f"| `{d}` | {sp.CALIB_QUOTAS.get(d, 0):,} |"
+            f" {'as its role' if evaluation is None else f'{evaluation:,}'} |"
+        )
     lines += [
         "",
         "Real images of seen and unseen sources have no fixed quota: they are balanced"
@@ -333,6 +350,19 @@ def _write_doc(rows: list[dict[str, Any]], items: list[sp.Item], out: list[dict[
         sorted({k for k, _ in hn}),
         lambda k, s: hn[k, s],
         "Category",
+    )
+    per = tally(
+        lambda i: (
+            f"{rows[i]['hard_negative']} ({rows[i]['dataset']})"
+            if items[i].role == "hard-negative"
+            else None
+        )
+    )
+    lines += _table(
+        "Hard negatives by dataset:",
+        sorted({k for k, _ in per}),
+        lambda k, s: per[k, s],
+        "Category (dataset)",
     )
     ref = tally(
         lambda i: (

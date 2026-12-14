@@ -7,7 +7,7 @@ every harness change (``CLAUDE.md`` rule 2), in its own PR:
 - **major** when any number could change: the images in ``train``, ``calib``, ``val`` or
   ``test_sealed`` (split definitions, a dataset added or removed, a quota), the pixels of a track,
   or how a metric is computed. Numbers from different major versions are never compared without
-  re-scoring. Adding batch C will make 2.0.0.
+  re-scoring. Adding batch C made 2.0.0.
 - **minor** for additions that leave every published number unchanged: a new metric or a new
   slice computed on the same images.
 - **patch** for fixes that change no number (documentation, refactoring).
@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Final
 
-VERSION: Final = "1.4.0"
+VERSION: Final = "2.0.0"
 RECORD: Final = Path(__file__).resolve().parents[2] / "manifests" / "benchmark.json"
 
 

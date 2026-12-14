@@ -50,18 +50,20 @@ Real or AI, from the folder name. The generator of an AI image is not given, so 
 count in the overall numbers but not in a generator's slice.
 
 The five subsets taken from T2I-CoReBench include Nano Banana 2, whose images MPAID already has
-(`t2i-corebench-images`). So the near-duplicate check of benchmark 2.0.0
-(`docs/datasets/dedupe.md`) has to cover this set before any split is assigned.
+(`t2i-corebench-images`). The near-duplicate check (`docs/datasets/dedupe.md`) links those copies, so
+they stay in one split.
 
 ## Use in MPAID
 
-For benchmark 2.0.0; splits are assigned when its manifest is built.
+An external reference since benchmark 2.0.0: up to 1,500 real and 1,500 fake in `val` and in
+`test_sealed`, reported as their own slices. No fit sees it: its fakes include generators of unseen
+families, without saying which.
 
 ## Personal data
 
 The real images come from LAION-Aesthetics (paper), a public dataset of web images, so some may show
-people. Not checked yet: MPAID's face filter covers camera photos only (`docs/datasets/faces.md`),
-and whether to run it here is decided with the manifest of benchmark 2.0.0.
+people. The face filter covers camera photos only (`docs/datasets/faces.md`); like the LAION images
+of Community Forensics, these are not filtered.
 
 <!-- generated:numbers -->
 _Numbers are generated once the dataset has a manifest (benchmark 2.0.0)._
