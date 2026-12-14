@@ -188,9 +188,9 @@ Split rules:
 - **Contamination ledger.** For each downloaded detector, mark which datasets it trained on
   (`trained_on` in `registry/models.yaml`). Exclude those images from that detector's reported
   numbers (or report them flagged).
-- Balanced real/AI within each slice where possible. Target sizes: val ~ 20-40k images,
-  test_sealed ~ 20-40k, stratified by generator, content type and degradation. Training data can be
-  larger.
+- Balanced real/AI within each slice where possible. Target sizes: 20-40k images each
+  for val and test_sealed, about 45,700 each since benchmark 2.0.0, stratified by generator, content
+  type and degradation. Training data can be larger.
 
 ### 4.4 Removing shortcuts
 

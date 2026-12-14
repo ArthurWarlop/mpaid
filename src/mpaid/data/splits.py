@@ -24,8 +24,8 @@ Images are split by generator family and by real-image source, never at random:
   they balance the fakes; see the quotas.)
 - **Quotas.** Each split takes at most a fixed number of images per stratum (one generator of one
   dataset, or one real source of one dataset), filling in hash order, so that large datasets do
-  not dominate and ``val`` stays near its 20-40k target. Real images of the main pool are then
-  taken in proportion to their availability until they match the fakes of the same split.
+  not dominate and ``val`` stays small enough to score on one Mac. Real images of the main pool
+  are then taken in proportion to their availability until they match the fakes of the same split.
   Groups not taken go to ``reserve``: deduplicated images that this benchmark version does not
   use.
 - **One image per group and stratum.** A split takes at most ``GROUP_CAP`` images of a group per
