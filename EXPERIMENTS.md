@@ -21,6 +21,69 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: nonescape mini (EfficientNetV2-S) on `val` (issue #18)
+
+- **Hypothesis:** a small CNN distilled from a larger industrial detector is cheap and, trained on
+  other data than the academic detectors, might catch different images. There is no paper and no
+  independent number for the mini model.
+- **Technique / issue:** [#18](https://github.com/ArthurWarlop/mpaid/issues/18), checklist rank 12;
+  PR: the nonescape mini pass. <https://github.com/e3ntity/nonescape> at `52619d5` (Apache-2.0); the
+  weights are on the project's CDN, at a URL without a version, pinned by SHA-256.
+- **Config:**
+  - Pass `nonescape_mini` v1, fp32 on MPS (variant `mps-fp32`), median 34 ms per robust image and
+    33 ms per original file, with other work on the machine.
+  - Upstream's preprocessing: short side resized to 256 px, 224 px centre crop, JPEG at quality 100.
+    Scores match upstream's code within 2.1e-6 on 60 `calib` images.
+  - **Contamination cannot be ruled out:** the training data is not disclosed. No dataset is
+    excluded from its report, since none is stated; "unseen" families are unseen to the benchmark
+    only.
+  - Benchmark 1.3.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`.
+- **Results** (`val`; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 21,355 / 21,355 / 22,114) | 2.5 [2.2, 3.0] | 32.3 [29.0, 34.3] | 28.5 [25.9, 31.0] |
+  | Macro TPR, unseen families, % (n = 15,959 / 15,959 / 16,535) | 2.2 [1.7, 2.7] | 25.4 [22.2, 27.5] | 24.1 [21.6, 26.7] |
+  | ROC-AUC (n = 21,496 / 21,496 / 22,255) | 0.591 [0.583, 0.598] | 0.813 [0.807, 0.820] | 0.872 [0.867, 0.877] |
+  | TPR, NTIRE 2026 fakes, % (n = 1,369 / 1,369 / 1,500) | 0.9 [0.4, 1.5] | 23.2 [19.3, 25.8] | 20.8 [17.8, 23.9] |
+  | FPR, NTIRE 2026 reals, % (n = 1,366 / 1,366 / 1,500) | 0.5 [0.1, 1.0] | 4.5 [3.1, 5.7] | 4.2 [2.8, 5.6] |
+  | FPR on screenshots, % (n = 652) | 0.0 [0.0, 0.0] | 2.3 [1.2, 3.6] | 1.1 [0.3, 2.1] |
+  | FPR on human art, % (n = 1,006 / 1,006 / 1,272) | 0.0 [0.0, 0.0] | 2.2 [1.2, 3.3] | 0.9 [0.4, 1.5] |
+
+  - Clean track: above Community Forensics (22.4% [20.7, 24.5]) and B-Free (12.4% [11.0, 13.4]),
+    well below Smaug (51.1%), SimLBR and CuRe (60.6%). Original files: below every other trained
+    pixel pass; its interval overlaps only PatchCraft's (32.0% [29.7, 34.3]).
+  - On the original files, over families of 250 images or more, it does best on Wan (46.0% [39.5,
+    52.6], n = 261), Illustrious (39.6% [32.4, 46.9], n = 250) and FLUX (37.2% [33.0, 40.8], n =
+    817), and worst on Stable Diffusion (8.0% [6.3, 10.0], n = 982) and Nano Banana (13.0% [10.8,
+    15.2], n = 1,310).
+  - Rank correlation (Spearman) with the other pixel passes, every image of the track (n = 31,726
+    robust and clean, 33,276 metadata):
+
+    | Track | CuRe | SimLBR | Smaug | B-Free | PatchCraft | FSD |
+    |---|---|---|---|---|---|---|
+    | robust | 0.22 | 0.13 | 0.23 | 0.11 | 0.12 | -0.29 |
+    | clean | 0.41 | 0.43 | 0.40 | 0.25 | 0.11 | 0.03 |
+    | metadata | 0.54 | 0.53 | 0.56 | 0.38 | 0.34 | 0.42 |
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as a
+  baseline (checked by the Mac's detection job) and is not in the fusion. Merged.
+- **Lesson:**
+  - A real signal on clean images, for 34 ms, that the robust track's re-compression and resizing
+    remove almost entirely: 32.3% to 2.5%. It was probably not trained on degraded images.
+  - It is careful with real images: on the original files, no hard-negative slice is above 1.1% FPR
+    (screenshots and renders).
+  - It is cheap enough to test in the fusion. Rules fixed now, before any of its `calib` scores is
+    read, the same as Smaug's (out of fold, GenImage SD v1.4 left out): on large inputs it enters if
+    it adds at least 0.5 points of TPR at 1% FPR on the original files; on small inputs, at least 1
+    point on both 256 px tracks; each gain must also hold with OpenFake's fakes left out of the fit
+    and the measure, with paired intervals above 0. If Smaug enters first, it is tested on top of
+    Smaug.
+
+---
+
 ### 2026-12-13: RIGID (DINOv2 embedding shift under faint noise) on `val` (issue #17)
 
 - **Hypothesis:** generated images move more than real ones in DINOv2's embedding space when faint

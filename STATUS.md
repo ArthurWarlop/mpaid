@@ -118,7 +118,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-13, RIGID)
+## Last session (2026-12-14, nonescape mini)
+
+- The `nonescape_mini` pass (issue #18, rank 12): Aedilic's EfficientNetV2-S, Apache-2.0, 34 ms per
+  image. Scores match upstream's code within 2.1e-6. Training data not disclosed, so every number is
+  flagged in the registry.
+- On `val`, macro TPR at 1% FPR: robust 2.5% [2.2, 3.0], clean 32.3% [29.0, 34.3], original files
+  28.5% [25.9, 31.0]. It enters as a baseline. Details in `EXPERIMENTS.md`.
+- Next:
+  - Smaug, then nonescape mini, in the stacker: their `calib` scores are being computed, and the
+    rules of both ablations are in `EXPERIMENTS.md`, fixed before any score was read.
+  - The next technique by expected value: PROBE's ResNet-50 (rank 13, issue #24).
+
+## Earlier session (2026-12-13, RIGID)
 
 - The `rigid` pass (issue #17, rank 11): the shift of DINOv2's embedding under faint noise, with no
   detector trained. My own implementation, matching Deja VAE's within 4.3e-6. Noise level chosen on
@@ -704,7 +716,7 @@ Earlier the same day (Phase 1):
 1. Phase 5: Smaug's ablation in the stacker and, if it helps, the next fusion version (with verdict
    thresholds that leave a margin for unseen sources, by a rule fixed on `calib`), then the release
    workflow, the `test_sealed` tracks and the first `fresh` set. The next technique by expected
-   value is nonescape mini (rank 12, issue #18), in progress.
+   value is PROBE's ResNet-50 (rank 13, issue #24).
 2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
    benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
    `scripts/sources/commons-phone-photos-ai-labels.txt`.
