@@ -330,7 +330,7 @@ entries:
       model.safetensors: a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb
     format: safetensors
     family: zero_shot
-    trained_on: [WebImageText (400M image-text pairs, not released)]
+    trained_on: ["WebImageText (400M image-text pairs, not released)"]
     backbone: CLIP ViT-L/14 at 224 px, frozen, no head
     paper: clide-2026
     notes: >-
@@ -349,7 +349,7 @@ entries:
       rep_matrix_general.pt: ca2c57deaefa436d8b2af0cd969b672dbffa2592ff215c401c5e5c07a4120d5d
     format: pickle
     family: zero_shot
-    trained_on: [5,000 real photos of COCO val2017 (no generated image)]
+    trained_on: ["COCO val2017 (5,000 real photos, no generated image)"]
     backbone: clip-vitl14
     paper: clide-2026
     repo: gh-fujitsuresearch-domain-adaptive-image-detection

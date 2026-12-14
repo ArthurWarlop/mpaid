@@ -15,6 +15,9 @@ P(AI) is ``d / (d + 400)``, with ``d`` the squared distance: upstream ranks imag
 plus a constant and publishes no probability, so this one only keeps the order.
 """
 
+# NumPy's stubs leave several overloads partially unknown, which strict mode reports.
+# pyright: reportUnknownMemberType=false
+
 from __future__ import annotations
 
 from collections.abc import Mapping
@@ -148,7 +151,7 @@ class Clide:
 
         model, _ = self._loaded()
         device = next(model.parameters()).device
-        batch = torch.from_numpy(preprocess(image.rgb)[None]).to(device)  # pyright: ignore[reportUnknownMemberType]
+        batch = torch.from_numpy(preprocess(image.rgb)[None]).to(device)
         with torch.inference_mode():
             out: torch.Tensor = model(pixel_values=batch).image_embeds[0]
         return out.float().cpu().double().numpy()

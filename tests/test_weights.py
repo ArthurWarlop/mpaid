@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import io
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,7 @@ from mpaid.weights import (
     WeightsError,
     load_pickle,
     load_pickle_member,
+    load_pickle_tensor,
     load_safetensors,
     verified_path,
 )
@@ -138,6 +140,18 @@ def test_a_zip_member_needs_the_archive_checksum(tmp_path: Path) -> None:
     weights.path.write_bytes(b"changed")
     with pytest.raises(WeightsError, match="SHA-256"):
         load_pickle_member(weights, "x.pth")
+
+
+def test_a_bare_tensor_loads_and_anything_else_is_refused(tmp_path: Path) -> None:
+    torch = pytest.importorskip("torch")
+    buffer = io.BytesIO()
+    torch.save(torch.arange(6.0).reshape(2, 3), buffer)
+    loaded = load_pickle_tensor(_weights_for(buffer.getvalue(), "t.pt"))
+    assert loaded.shape == (2, 3)
+    buffer = io.BytesIO()
+    torch.save({"a": torch.zeros(1)}, buffer)
+    with pytest.raises(WeightsError, match="not a tensor"):
+        load_pickle_tensor(_weights_for(buffer.getvalue(), "m.pt"))
 
 
 def test_every_pass_declares_the_weights_the_registry_records() -> None:
