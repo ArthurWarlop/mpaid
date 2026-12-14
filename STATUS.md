@@ -119,7 +119,20 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, CLIDE)
+## Last session (2026-12-14, README)
+
+- The README is now the project's front page in a fixed format (decision log, 2026-12-14): what
+  MPAID is, the pipeline, results with the metric explained, every pass with its source and
+  license, a quickstart that runs today, limits and a roadmap.
+- Its numbers and figures are generated from the `val` reports by
+  `scripts/leaderboard.py write` (`mpaid.eval.readme`, `mpaid.eval.figures`), and the full
+  leaderboard moved to `docs/LEADERBOARD.md`. `make test` fails when a generated part is out of
+  date, when a registered pass has no row in the README, or when the quickstart no longer
+  matches the default fusion.
+- The hand-written parts follow the new "README" rules in `CLAUDE.md`: they change in the PR
+  that makes them wrong.
+
+## Earlier session (2026-12-14, CLIDE)
 
 - The `clide` pass (issue #20, rank 14): distance of an image's CLIP embedding to its nearest
   neighbours among 5,000 real COCO photos, with no trained detector. Non-commercial, patent rights
