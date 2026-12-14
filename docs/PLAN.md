@@ -397,7 +397,11 @@ survey supports.
   branch's best default pass instead of entering as a baseline.*
 - **On merge to `main`:** update `results/leaderboard.json` and regenerate the README section
   between `<!-- LEADERBOARD:START -->` and `<!-- LEADERBOARD:END -->` (val metrics, benchmark
-  version, active pass list and fusion version). *Decided in Phase 4: no job writes to `main`.
+  version, active pass list and fusion version). *Since 2026-12-14 the full leaderboard is its own
+  page, `docs/LEADERBOARD.md`, and the README carries generated blocks instead (the results of
+  the fusion and the detectors next to it, the key numbers, the verdicts and two figures in
+  `docs/assets/`; `mpaid.eval.readme`, `mpaid.eval.figures`). One command writes all of them,
+  and `make test` checks them the same way.* *Decided in Phase 4: no job writes to `main`.
   The PR itself carries its `val` reports (`results/eval/<pass>/val-<track>.json`) and the
   leaderboard built from them (`scripts/leaderboard.py write`); `make test` fails when the
   leaderboard is out of date with the reports, and the Mac job fails when the reports are not
@@ -572,7 +576,7 @@ several releases.
 ```
 .
 ├── CLAUDE.md               # permanent rules: session protocol, non-negotiables, conventions
-├── README.md               # overview, quickstart, auto-generated leaderboard
+├── README.md               # front page: results, passes, quickstart; numbers generated from the reports
 ├── STATUS.md               # current phase, last session, next steps, open questions
 ├── EXPERIMENTS.md          # experiment log, newest first
 ├── LICENSE  NOTICE         # Apache-2.0
@@ -702,3 +706,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-12 | Benchmark 1.2.0 (minor): a fusion is gated on all three tracks, against its previous version or, if new, the best pass on `main`: non-inferiority on the robust and clean tracks (paired 95% CI of the change above -0.5 points, rules 2-4 on both) and a significant gain on the original files. Every gate leaves out the datasets either side trained on. Decided after the first fusion lost 2.0 points to CuRe on the robust track and gained 17.3 on the original files, and before any refit (open question 9) | me |
 | 2026-12-13 | Benchmark 1.3.0 (minor): a fusion's original files are also gated per slice (rules 2 and 3): no fake slice of 500 or more images loses over 2 points of TPR, and no real one rises significantly above the 1% FPR budget. Decided after stacker v3 failed the gate on the robust track only, although it called 18.6% of the real screenshots AI on the original files, and before any further fusion was fitted (open question 10) | me |
 | 2026-12-14 | Benchmark 1.4.0 (minor): a fusion's significant gain may be on the robust track or on the original files, with non-inferiority (-0.5 points) on all three tracks and rules 2-4 unchanged. Decided after Smaug gained 6 points on small inputs on `calib`, where only 4.7% of the fakes in `val`'s original files are small, and before the version that uses it was fitted or scored on `val`. The outcomes of stacker v3 and v4 do not change: both failed on other rules (open question 13) | me |
+| 2026-12-14 | The README is the project's front page, in a fixed format modelled on similar detection projects: a precise description, the pipeline, results with the metric explained, every pass with its source and license, a quickstart that runs, limits and a roadmap. Its numbers and figures are generated from the `val` reports and checked by `make test`; the full leaderboard moves to `docs/LEADERBOARD.md`. Its hand-written parts are updated in the PR that makes them wrong (`CLAUDE.md`, "README") | me |

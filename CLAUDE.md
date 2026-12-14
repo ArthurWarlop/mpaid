@@ -17,7 +17,8 @@ multi-pass AI-image detector with honest benchmarks.
 2. State in one or two sentences which step you are on and what "done" means for this session.
 3. Work on **one** roadmap step or **one** checklist item. Keep PRs small.
 4. Before you finish: update `STATUS.md` (what changed, what's next, any blockers), add an
-   `EXPERIMENTS.md` entry if you ran an experiment, and make sure `make test` passes.
+   `EXPERIMENTS.md` entry if you ran an experiment, update `README.md` if it no longer describes
+   the project (see "README"), and make sure `make test` passes.
 5. If you are blocked on a decision only I can make (license, money, scope, data storage), write it
    under "Open questions" in `STATUS.md` and ask me.
 
@@ -174,6 +175,27 @@ Every technique tried leaves a record, whatever the outcome. Its technique issue
 
 `docs/CHECKLIST.md` is the overview of every technique tried and its result; `EXPERIMENTS.md` holds
 the numbers.
+
+### README
+
+`README.md` is the project's front page. It describes `main` as it is, in the same PR as the
+change that makes it wrong.
+
+- **Generated parts: never edit by hand.** The blocks between `<!-- NAME:START -->` and
+  `<!-- NAME:END -->` (pipeline figure, results, key numbers, verdicts), the figures in
+  `docs/assets/` and `docs/LEADERBOARD.md` come from the `val` reports. Run
+  `uv run python scripts/leaderboard.py write` whenever a report changes, then reread the sentences
+  around the numbers that changed. `make test` fails when a generated part is out of date.
+- **Hand-written parts: update them with the change.**
+  - A pass added or removed: its row in "Detection passes" (`make test` checks rows and roles).
+  - A new default fusion: "How it works", the sentences after the key numbers, and "Getting
+    started" (weights, disk space, the example and its output; `make test` checks the first three).
+  - A milestone reached or a new interface (`mpaid scan`, a release): the status note, "Getting
+    started" and "Roadmap".
+  - A limit found or lifted: "Limitations and responsible use".
+- **Keep the format.** Plain sentences, every term explained once, numbers only in generated
+  blocks, and nothing promised that `main` does not do. The section order stays as it is unless I
+  ask for a change.
 
 ### Registry, data and numbers
 
