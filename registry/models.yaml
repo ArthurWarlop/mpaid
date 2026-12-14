@@ -318,6 +318,49 @@ entries:
       Checked 2026-12-14 on 50 calib images: scores match upstream's network and tiling within 1.9e-6
       on CPU and MPS.
 
+  - id: clip-vitl14
+    name: CLIP ViT-L/14 (frozen backbone; image encoder and projection used)
+    url: https://huggingface.co/openai/clip-vit-large-patch14
+    version: 32bd64288804d66eefd0ccbe215aa642df71cc41
+    license: "not stated on the model card (OpenAI's CLIP code is MIT)"
+    license_flags: [custom]
+    gating: none
+    size: 1.71 GB
+    sha256:
+      model.safetensors: a2bf730a0c7debf160f7a6b50b3aaf3703e7e88ac73de7a314903141db026dcb
+    format: safetensors
+    family: zero_shot
+    trained_on: [WebImageText (400M image-text pairs, not released)]
+    backbone: CLIP ViT-L/14 at 224 px, frozen, no head
+    paper: clide-2026
+    notes: >-
+      Backbone of the clide pass (checklist rank 14, issue #20). OpenAI's own conversion of its CLIP
+      weights.
+
+  - id: clide-coco-reference
+    name: CLIDE reference set (CLIP embeddings of 5,000 COCO photos, rep_matrix_general.pt)
+    url: https://github.com/FujitsuResearch/domain-adaptive-image-detection
+    version: 9ce640e57233374aa4e3f82a23d5c7d31b9f278d
+    license: CC BY-NC 4.0, patent rights reserved
+    license_flags: [non-commercial, custom]
+    gating: none
+    size: 15.4 MB
+    sha256:
+      rep_matrix_general.pt: ca2c57deaefa436d8b2af0cd969b672dbffa2592ff215c401c5e5c07a4120d5d
+    format: pickle
+    family: zero_shot
+    trained_on: [5,000 real photos of COCO val2017 (no generated image)]
+    backbone: clip-vitl14
+    paper: clide-2026
+    repo: gh-fujitsuresearch-domain-adaptive-image-detection
+    notes: >-
+      Pass clide (checklist rank 14, issue #20). One tensor of 5,000 embeddings of 768 values, fetched
+      from upstream at install time and loaded with weights_only=True; no image. The pass is my own code
+      for the published formula, flagged non-commercial, and the method's patent rights are reserved.
+      Contamination: none, COCO is not a source of the benchmark's real images. Checked 2026-12-14 on
+      50 calib images: the squared distances match upstream's whitening function, given the same
+      embeddings and run in double precision, within 3e-6 (relative) on CPU and MPS.
+
   - id: smaug-ai-image-detector
     name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)
     url: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
