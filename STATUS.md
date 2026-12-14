@@ -141,6 +141,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   1.2], original files 0.9% [0.7, 1.1]; chance is 1%. `calib`'s own photos as references look far
   better on `calib`, but only because they recognize their own dataset. It enters as a baseline,
   outside the fusion. Details in `EXPERIMENTS.md`.
+- Issue #122 opens rank 33, RA-Det. `docs/CHECKLIST.md` is regenerated with CLIDE merged.
 - Next: benchmark 2.0.0 (its data is built, every pass is being re-scored on it), then the next
   fusion version.
 
