@@ -21,6 +21,38 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: Stacker v6, refitted on benchmark 2.0.0's `calib`, on `val` (rules only)
+
+- **Hypothesis:** versions 3 to 5 gained on `val` and failed on real images of kinds that `calib`
+  did not hold. Benchmark 2.0.0 gives `calib` human art, phone photos and transferred images.
+  Version 5's design, fitted on them, should keep most of its gain without the false positives.
+- **Technique / issue:** roadmap step, no technique issue; Smaug is from
+  [#16](https://github.com/ArthurWarlop/mpaid/issues/16).
+- **Rules, written down before any new image of `calib` was scored by a pixel pass of the fusion:**
+  - **Fit** on 2.0.0's `calib` only, GenImage SD v1.4 left out, with the same regression, folds and
+    weights as version 5. Everything below is read on `calib`, out of fold.
+  - **Two designs:** (a) version 2's, refitted: CuRe alone on small inputs; (b) version 5's,
+    refitted: CuRe and Smaug on small inputs. Large inputs read CuRe, Community Forensics and DDA in
+    both.
+  - **Choice:** (b), unless on the robust track, at 1% FPR on `calib`'s main-pool real images, its
+    FPR is significantly above (a)'s on DomainNet's art, SCMI30's phone photos or RRDataset's real
+    images (paired 95% interval above 0). Then (a).
+  - **Verdict threshold with a margin for unseen sources:** per regime, refit without each of these
+    three sets in turn, and find the threshold at which 1% of the set left out is called AI. The AI
+    threshold is the highest of those three and the usual one. It changes verdicts, not the ranking
+    that the primary metric reads.
+  - **One evaluation on `val`**, of one version. It becomes the default only if **both** hold:
+    1. the fusion gate passes (`docs/PLAN.md` section 5), against stacker v2, at benchmark 2.0.0;
+    2. on the robust track, the change in macro TPR at 1% FPR is also significantly above 0 with
+       OpenFake's fakes left out of the measure, since Smaug may have been trained on them.
+  - Rule 5 (runtime) will be exceeded if (b) is chosen, as in version 5. I accept that beforehand if
+    the primary metric gains at least 2 points, and not for less.
+  - If it fails, version 2 stays, and no variant of this version is tried on `val`.
+  - The art of WikiArt, the Commons phone photos, NTIRE and AIGI-26 are in no fit: `val`'s answer on
+    them is the one that counts for new sources.
+
+---
+
 ### 2026-12-14: CLIDE on `val` (issue #20)
 
 - **Hypothesis:** a generated image's CLIP embedding lies further from the real photos around it
