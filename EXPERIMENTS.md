@@ -21,6 +21,46 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: Smaug on small inputs, an ablation on `calib` (issue #16)
+
+- **Hypothesis:** stacker v2 ranks small inputs by CuRe alone. Smaug is the third-best pass on the
+  256 px tracks and learned from other data than CuRe, so reading both should catch more there.
+- **Technique / issue:** [#16](https://github.com/ArthurWarlop/mpaid/issues/16), checklist rank 10.
+- **Config:**
+  - Stacker v2's setup (benchmark 1.3.0, GenImage SD v1.4 left out, same folds, weights and
+    regimes), with `smaug` v1 read next to CuRe in the small regime. Large inputs as in version 2.
+    Out-of-fold scores on `calib` only; `val` was not read.
+  - Rule fixed in the pass's entry, before its `calib` scores were read: at least 1 point on both
+    256 px tracks, also without OpenFake's fakes in fit and measure, with paired intervals above 0.
+- **Results** (`calib`, out of fold; TPR at 1% FPR over all fakes, not the macro-average; change
+  with its paired 95% interval from 500 group resamples):
+
+  | Track | OpenFake's fakes | n | Stacker v2, % | With Smaug, % | Change | Rule |
+  |---|---|---|---|---|---|---|
+  | robust | in | 19,940 | 49.36 | 55.58 | +6.22 [+4.76, +7.87] | passes |
+  | robust | out | 17,428 | 53.43 | 57.67 | +4.24 [+2.96, +5.89] | passes |
+  | clean | in | 19,940 | 65.72 | 72.42 | +6.70 [+5.69, +7.86] | passes |
+  | clean | out | 17,428 | 71.53 | 76.70 | +5.17 [+4.22, +6.19] | passes |
+  | metadata | in | 21,231 | 92.71 | 92.96 | +0.25 [-0.18, +0.54] | not in the rule |
+  | metadata | out | 18,719 | 98.12 | 98.22 | +0.11 [-0.04, +0.32] | not in the rule |
+
+  - After the rule passed, a check per dataset, OpenFake's fakes included, each side at its own 1%
+    FPR threshold: neither of `calib`'s two real datasets gets significantly more false positives on
+    any track (robust: 1.21% to 1.27% on Community Forensics' reals, n = 2,903, and 0.89% to 0.86%
+    on OpenFake's, n = 6,396), and no fake dataset loses significantly. Synthbuster does not move on
+    the robust track (58.8% to 58.6%, n = 2,888); the other four gain 6.0 to 12.2 points.
+- **Gate:** not run yet. The rule passes, so the next fusion version reads CuRe and Smaug on small
+  inputs. But the fusion gate also asks for a significant gain on the original files, where only
+  4.7% of `val`'s fakes are small (656 of 13,876): this version can hardly show one. That is open
+  question 13, asked before the version is fitted or scored on `val`.
+- **Lesson:**
+  - About what SimLBR gave there (+6.4 and +8.8). SimLBR then failed rules 2 to 4 on `val`, so a
+    gain on `calib` promises nothing about the gate.
+  - The fusion gate was written when no fusion could gain on the 256 px tracks, and has no case for
+    one that gains only there.
+
+---
+
 ### 2026-12-14: nonescape mini in the stacker, an ablation on `calib` (issue #18)
 
 - **Hypothesis:** nonescape mini is cheap (34 ms) and of a family the fusion does not have, so even
