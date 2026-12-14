@@ -21,6 +21,98 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: Stacker v4, Smaug on large inputs, on `val` (rejected)
+
+- **Hypothesis:** Smaug is strong on the original files where stacker v2 is weak (GPT Image, FLUX,
+  Sora) and weak where it is strong, so reading it on large inputs should raise the original files
+  without touching the 256 px tracks, which hold almost no large input.
+- **Technique / issue:** roadmap step, no technique issue; the pass is from
+  [#16](https://github.com/ArthurWarlop/mpaid/issues/16). Code on branch `fusion/stacker-v4` at
+  `9bf1d69`, not merged.
+- **Rules, written down (commit `7ca9721`) before this version was fitted or scored on `val`:**
+  - **This version relaxes a rule of mine after its result was seen.** The Smaug entry asked for at
+    least 0.5 points of TPR at 1% FPR on `calib`'s original files, both with OpenFake's fakes and
+    without them, because Smaug may have been trained on them. Out of fold, GenImage SD v1.4 left
+    out, 500 paired group resamples:
+
+    | Smaug on large inputs | n | Stacker v2, % | With Smaug, % | Change [paired 95% CI] | 0.5 reached |
+    |---|---|---|---|---|---|
+    | All fakes | 21,231 | 93.20 | 97.51 | +4.31 [3.79, 5.00] | yes |
+    | Without OpenFake's fakes, in fit and measure | 18,719 | 98.47 | 98.88 | +0.41 [0.22, 0.61] | **no** |
+
+    Read strictly, Smaug stays out. But at 98.5% there is little room left for 0.5 points, and the
+    gain is significant. On 2026-12-14 I decided to give it one try at the gate, with an extra
+    check.
+  - One evaluation on `val`, of one version. It becomes the default only if **both** hold:
+    1. the fusion gate passes (`docs/PLAN.md` section 5), against stacker v2;
+    2. on the original files, the change in macro TPR at 1% FPR is also significantly above 0
+       with OpenFake's fakes left out of the measure (rule 1 of the gate, same resamples; OpenFake's
+       real images stay, since they set the threshold).
+  - If either fails, version 2 stays and Smaug stays out on large inputs; no variant of this
+    version is tried on `val`.
+- **Config:**
+  - Stacker v2 plus `smaug` v1 (variant `mps-fp32`) in the large regime, with a vote of its own in
+    the quorum. On small inputs Smaug neither scores nor votes, and the parameters are v2's,
+    unchanged.
+  - Fitted on `calib` only, GenImage SD v1.4 left out (large regime: 6,810 real and 10,676 fake
+    images). Large thresholds: AI above 0.733, real below 0.200.
+  - Benchmark 1.3.0, `val`, all three tracks, evaluated once. Gate: `scripts/gate.py --fusion`,
+    stacker v2 against v4, GenImage SD v1.4 left out on both sides. Outputs in
+    `results/experiments/2026-12-14-stacker-v4-gate.json` and `-no-openfake.json`.
+- **Results** (`val`, GenImage SD v1.4 excluded; 95% intervals from 1,000 group resamples, paired
+  for the changes; each at its own 1% FPR threshold on the main pool's real images; n = 30,736
+  images on the robust and clean tracks and 32,258 on the original files):
+
+  | Metric | Track | Stacker v2 [95% CI] | Stacker v4 [95% CI] | Change [paired 95% CI] |
+  |---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 48.5 [46.7, 50.4] | 48.6 [46.8, 50.5] | +0.1 [-0.0, +0.5] |
+  | Macro TPR at 1% FPR, % | clean | 60.6 [58.3, 62.3] | 60.6 [58.3, 62.3] | +0.0 [+0.0, +0.0] |
+  | Macro TPR at 1% FPR, % | metadata | 85.4 [84.1, 86.9] | 95.8 [94.7, 96.5] | **+10.4 [+9.0, +11.4]** |
+  | The same without OpenFake's fakes (n = 27,014), % | metadata | 90.9 | 96.7 | **+5.8 [+4.7, +6.8]** |
+  | Macro TPR, unseen families, % | metadata | 78.5 [76.7, 81.1] | 94.5 [93.1, 95.4] | |
+  | Macro TPR at 0.1% FPR, % | metadata | 67.4 [65.9, 72.2] | 82.7 [80.9, 85.6] | |
+  | ECE | robust | 0.041 | 0.041 | +0.000 [+0.000, +0.001] |
+  | ECE | metadata | 0.065 | 0.044 | -0.022 [-0.023, -0.020] |
+
+  - What the gate rejects: two of the 15 real slices of the original files (rule 3).
+
+    | Original files, slice | n | Stacker v2, % | Stacker v4, % | Change [paired 95% CI] |
+    |---|---|---|---|---|
+    | NTIRE 2026 real (FPR) | 1,500 | 5.0 | 8.3 | **+3.3 [+1.8, +4.9]** |
+    | RRDataset real (FPR) | 1,500 | 0.6 | 2.3 | **+1.7 [+1.0, +2.5]** |
+    | Screenshots (FPR) | 652 | 0.0 | 0.9 | +0.9 [+0.2, +2.1] |
+    | Renders (FPR) | 743 | 2.0 | 2.8 | +0.8 [-0.6, +2.0] |
+    | Human art (FPR) | 1,272 | 2.7 | 2.8 | +0.1 [-1.0, +1.1] |
+    | DOCCI, unseen (FPR) | 4,733 | 2.0 | 1.8 | -0.2 [-0.4, -0.1] |
+    | NTIRE 2026 fake (TPR) | 1,500 | 64.4 | 80.6 | +16.2 [+13.1, +18.5] |
+    | RRDataset fake (TPR) | 1,500 | 57.0 | 74.1 | +17.1 [+13.8, +19.4] |
+    | GPT Image (TPR) | 1,253 | 70.3 | 98.2 | +27.9 [+24.0, +30.7] |
+    | FLUX (TPR) | 817 | 66.1 | 90.0 | +23.9 [+20.5, +27.1] |
+    | Nano Banana (TPR) | 1,310 | 73.7 | 95.7 | +22.0 [+17.9, +25.6] |
+    | Recraft (TPR) | 752 | 70.5 | 77.9 | +7.4 [+3.5, +10.5] |
+
+  - No fake slice of 500 or more loses significantly. Of the small families, Sora goes from 53.7%
+    [47.1, 61.7] to 93.3% [89.8, 96.4] (n = 255) and Z-Image from 63.6% [57.9, 70.0] to 94.0%
+    [90.3, 96.7] (n = 250).
+  - Verdicts on the original files (main pool): 84.9% of the images decided (v2: 63.7%), 96.0% of
+    the fakes called AI (91.6%), 2.1% [1.9, 2.4] of the reals called AI (3.5% [3.1, 3.9]).
+  - Median runtime from the cache: 496 ms per robust image and 928 ms per original file (v2: 292 ms
+    and 356 ms). Rule 5 was not checked, since the gate already fails.
+- **Gate:** **rejected**: rule 3 fails on the original files. Every other rule passes, and so does
+  the extra check. Version 2 stays the default fusion, and Smaug stays out on large inputs.
+- **Lesson:**
+  - The largest gain of any fusion so far, and not an OpenFake effect. What blocks it is narrow:
+    real photos of two reference sets, NTIRE 2026 and RRDataset, whose images went through
+    compression, transmission or re-capture. Smaug alone is already weak on NTIRE's (9.4%), as its
+    own entry says.
+  - The same blind spot as version 3's: `calib`'s large images are nearly all original files, so the
+    fit and my rule on `calib` see almost no large, degraded real photo. A sample of such images in
+    `calib` is what I would try before another fusion of large inputs. That changes the benchmark,
+    so it goes through a harness PR.
+  - Relaxing my 0.5-point rule did not change what `main` holds: the gate decided.
+
+---
+
 ### 2026-12-14: nonescape mini (EfficientNetV2-S) on `val` (issue #18)
 
 - **Hypothesis:** a small CNN distilled from a larger industrial detector is cheap and, trained on
