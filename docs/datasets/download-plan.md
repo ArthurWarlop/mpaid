@@ -9,7 +9,8 @@ download (`docs/datasets/<id>.md`)._
 
 ## What the benchmark needs
 
-- **`val` and `test_sealed`**: 20-40k images each (PLAN §4.3), from 2025-26 generators with
+- **`val` and `test_sealed`**: 20-40k images each (PLAN §4.3), about 45,700 since 2.0.0, from
+  2025-26 generators with
   per-image generator labels, so that whole generators can be held out. The roadmap names Gemini
   (Nano Banana), GPT-Image, Midjourney, FLUX, Seedream, Qwen-Image and HunyuanImage; Gemini images
   at native resolution also let the reverse-SynthID pass be measured honestly.
