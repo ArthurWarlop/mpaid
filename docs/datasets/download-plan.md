@@ -99,6 +99,9 @@ merge gate, and I fetch the training split instead. The whole of the test split 
 disk (about 150 GB free), so on 2026-12-15 I chose a fixed random sample of it (open question 12 in
 `STATUS.md`): 300 real and 300 AI images from each of the 26 generators, 15,600 PNGs, about 19 GB.
 
+Benchmark 2.0.0 (2026-12-14) uses all of batch C. It also fetches two of the 72 shards of WikiArt
+(0.97 GB), a second source of human art for `val` and `test_sealed`.
+
 Optional: Chameleon (AIDE) is available only by e-mail to its authors ("academic research only").
 It is a common benchmark, so it would make MPAID's numbers comparable with published ones. The
 Google Drive copy posted in an issue is not endorsed by the authors and is not used.
