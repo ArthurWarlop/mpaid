@@ -1,5 +1,5 @@
 {
- "benchmark_version": "1.3.0",
+ "benchmark_version": "1.4.0",
  "split": "val",
  "track": "clean",
  "detector": "probe_resnet50",
@@ -786,5 +786,5 @@
  "variant": "mps-fp32",
  "abstentions": {},
  "abstain_as": 0.5,
- "runtime_ms_median": 16.682583998772316
+ "runtime_ms_median": 16.682500005117618
 }
