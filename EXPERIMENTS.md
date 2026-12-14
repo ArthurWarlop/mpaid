@@ -21,6 +21,71 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: CLIDE on `val` (issue #20)
+
+- **Hypothesis:** a generated image's CLIP embedding lies further from the real photos around it
+  than a real photo's does. No detector is trained, so unseen generators should cost nothing.
+- **Technique / issue:** [#20](https://github.com/ArthurWarlop/mpaid/issues/20), checklist rank 14;
+  PR: the CLIDE pass. <https://github.com/FujitsuResearch/domain-adaptive-image-detection> at
+  `9ce640e`, **CC BY-NC 4.0 with patent rights reserved**: the pass is my own code for the published
+  formula, and the authors' 5,000 COCO embeddings are fetched at install time, pinned by SHA-256.
+- **Config:**
+  - Pass `clide` v1, fp32 on MPS (variant `mps-fp32`), median 88 ms per robust image and 97 ms per
+    original file, with other work on the machine.
+  - The paper's k = 500 neighbours and m = 400 directions. The squared distances match upstream's
+    whitening function within 3e-6 (relative) on 50 `calib` images.
+  - Benchmark 1.4.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`.
+- **Choice of the reference set, on `calib`** (GenImage SD v1.4 left out). My rule, written before
+  scoring: keep upstream's COCO photos unless `calib`'s own real photos give a higher ROC-AUC on the
+  robust track, each image scored with references from other groups only.
+
+  | Reference set | Robust, ROC-AUC [95% CI] (n = 19,940) | Original files, ROC-AUC [95% CI] (n = 21,231) |
+  |---|---|---|
+  | Upstream's COCO photos | 0.304 [0.295, 0.313] | 0.292 [0.283, 0.301] |
+  | `calib`'s real photos | 0.818 [0.812, 0.825] | 0.857 [0.852, 0.863] |
+
+  - **I did not follow my rule**, which picks `calib`'s photos. A second check, made after seeing
+    these numbers, showed that they win by recognizing their own dataset. With references from
+    OpenFake's reals only, the ROC-AUC against the fakes is 0.994 on OpenFake's reals and 0.314 on
+    Community Forensics'; with Community Forensics' reals as references, 0.299 and 0.479 (robust
+    track, 1,500 reals of each and 2,000 fakes; descriptive, no interval).
+  - The pass therefore keeps upstream's references, and I ran `val` expecting it to fail.
+- **Results** (`val`; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 21,355 / 21,355 / 22,114) | 0.2 [0.1, 0.4] | 1.0 [0.7, 1.2] | 0.9 [0.7, 1.1] |
+  | Macro TPR, unseen families, % (n = 15,959 / 15,959 / 16,535) | 0.5 [0.2, 0.8] | 1.4 [0.9, 1.9] | 1.5 [1.1, 2.0] |
+  | ROC-AUC (n = 21,496 / 21,496 / 22,255) | 0.478 [0.468, 0.486] | 0.461 [0.451, 0.470] | 0.437 [0.428, 0.447] |
+  | ROC-AUC, NTIRE 2026 (n = 2,735 / 2,735 / 3,000) | 0.510 [0.488, 0.532] | 0.505 [0.482, 0.526] | 0.480 [0.460, 0.501] |
+  | ROC-AUC, RRDataset (n = 2,740 / 2,740 / 3,000) | 0.682 [0.662, 0.701] | 0.701 [0.680, 0.720] | 0.698 [0.678, 0.717] |
+  | FPR on screenshots, % (n = 652) | 1.1 [0.3, 2.0] | 2.8 [1.4, 4.2] | 2.8 [1.2, 4.4] |
+
+  - No better than chance: a random score has a TPR of 1% at 1% FPR. The main pool's ROC-AUC is
+    below 0.5 on every track, so the real photos lie slightly further from the references than the
+    fakes.
+  - The best family is Seedream, at 3.7% [1.6, 6.2] on the clean track (n = 269). RRDataset is the
+    only set where the fakes rank higher, and its TPR there is still at most 0.2% on every track.
+  - Rank correlation (Spearman) with CuRe, SimLBR, Smaug, B-Free, PatchCraft, FSD and PROBE is
+    between -0.14 and 0.11 on every track. It is different from them, but because it carries no
+    signal here.
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as a
+  baseline, a negative result, and is not in the fusion.
+- **Lesson:**
+  - The distance measures how much a photo looks like the reference photos, not whether it is real.
+    That may be why the paper's numbers are high: COCO-like real photos close to a COCO reference. I
+    did not test that.
+  - A reference set from my own data would have looked excellent on `calib` and failed on any new
+    source of photos. Before I trust a fit on real images, I test it on a real source it has not
+    seen. That is the point of the sources benchmark 2.0.0 keeps out of `calib`.
+  - Flipping the sign is no way out: the direction changes with the set (RRDataset against the main
+    pool).
+
+---
+
 ### 2026-12-14: Stacker v5, Smaug on small inputs, on `val` (rejected)
 
 - **Hypothesis:** Smaug catches small images that CuRe misses, so ranking small inputs by both should
