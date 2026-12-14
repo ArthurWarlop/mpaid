@@ -128,6 +128,8 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   9.2], original files 32.1% [29.9, 34.1], where it is much better on PNG fakes than on JPEG ones. It
   enters as a baseline; no fusion test planned. Details in `EXPERIMENTS.md`.
 - Next: the next technique by expected value, CLIDE (rank 14, issue #20), and open question 13.
+- Issues #116 (GAPL, rank 32) and #117 (PROBE's DINOv2 detector, not ranked by the survey) opened;
+  `docs/CHECKLIST.md` regenerated with PROBE merged and CLIDE in progress.
 
 ## Earlier session (2026-12-14, Smaug and nonescape mini in the fusion)
 
