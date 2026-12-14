@@ -21,6 +21,37 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: nonescape mini in the stacker, an ablation on `calib` (issue #18)
+
+- **Hypothesis:** nonescape mini is cheap (34 ms) and of a family the fusion does not have, so even
+  a small gain would pay for itself.
+- **Technique / issue:** [#18](https://github.com/ArthurWarlop/mpaid/issues/18), checklist rank 12.
+- **Config:**
+  - Stacker v2's setup (benchmark 1.3.0, GenImage SD v1.4 left out, same folds, weights and
+    regimes), with `nonescape_mini` v1 added to one regime at a time. Tested against version 2,
+    since Smaug did not enter (entry below). Out-of-fold scores on `calib` only; `val` was not read.
+  - Rules fixed in the pass's entry, before its `calib` scores were read. Large inputs: at least 0.5
+    points on the original files. Small inputs: at least 1 point on both 256 px tracks. Each gain
+    must also hold without OpenFake's fakes, in fit and measure, with paired intervals above 0.
+- **Results** (`calib`, out of fold; TPR at 1% FPR over all fakes, not the macro-average; change
+  with its paired 95% interval from 500 group resamples):
+
+  | Regime | Track | OpenFake's fakes | n | Stacker v2, % | With nonescape mini, % | Change | Rule |
+  |---|---|---|---|---|---|---|---|
+  | Large | metadata | in | 21,231 | 92.71 | 92.71 | +0.00 [-0.27, +0.25] | fails |
+  | Large | metadata | out | 18,719 | 98.12 | 98.10 | -0.01 [-0.10, +0.16] | fails |
+  | Small | robust | in | 19,940 | 49.36 | 49.28 | -0.08 [-1.16, +0.35] | fails |
+  | Small | robust | out | 17,428 | 53.43 | 53.22 | -0.21 [-1.08, +0.38] | fails |
+  | Small | clean | in | 19,940 | 65.72 | 66.66 | +0.94 [+0.37, +1.51] | fails |
+  | Small | clean | out | 17,428 | 71.53 | 72.63 | +1.09 [+0.39, +1.64] | passes |
+
+- **Gate:** not run: both rules say no, so there is no new fusion version. nonescape mini stays a
+  baseline, out of the fusion.
+- **Lesson:** it adds about a point on clean small images, and nothing once they are degraded or on
+  the original files. What it sees there, version 2 already catches.
+
+---
+
 ### 2026-12-14: Stacker v4, Smaug on large inputs, on `val` (rejected)
 
 - **Hypothesis:** Smaug is strong on the original files where stacker v2 is weak (GPT Image, FLUX,
