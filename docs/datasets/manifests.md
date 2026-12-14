@@ -8,8 +8,10 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 
 | Dataset | Images | Real | Fake | Undecodable | Exact duplicates | Formats |
 |---|---|---|---|---|---|---|
+| `aigi-26` | 12,660 | 6,330 | 6,330 | 0 | 0 | PNG 12,660 |
+| `commons-phone-photos` | 1,482 | 1,482 | 0 | 0 | 0 | JPEG 1,038, MPO 444 |
 | `community-forensics-eval` | 27,860 | 13,764 | 14,096 | 0 | 268 | JPEG 16,272, PNG 11,348, WEBP 198, GIF 42 |
-| `domainnet-art` | 2,500 | 2,500 | 0 | 0 | 1 | JPEG 2,500 |
+| `domainnet-art` | 3,900 | 3,900 | 0 | 0 | 4 | JPEG 3,900 |
 | `evalgen` | 55,296 | 0 | 55,296 | 0 | 0 | JPEG 55,296 |
 | `genimage-sd14-test` | 12,000 | 6,000 | 6,000 | 0 | 0 | JPEG 6,000, PNG 6,000 |
 | `hdrplus-final` | 2,000 | 2,000 | 0 | 0 | 0 | JPEG 2,000 |
@@ -17,12 +19,28 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 | `mit-adobe-fivek` | 2,000 | 2,000 | 0 | 0 | 0 | TIFF 2,000 |
 | `ntire-2026-robust-aigi` | 15,000 | 7,450 | 7,550 | 0 | 0 | JPEG 15,000 |
 | `openfake-core-v2` | 91,397 | 45,699 | 45,698 | 0 | 255 | JPEG 77,243, PNG 13,761, WEBP 393 |
+| `raise-1k` | 999 | 999 | 0 | 0 | 0 | TIFF 999 |
 | `rico` | 1,500 | 1,500 | 0 | 0 | 0 | JPEG 1,500 |
 | `rrdataset` | 50,999 | 25,499 | 25,500 | 0 | 39 | JPEG 43,317, PNG 7,682 |
 | `rvl-cdip-redact` | 2,000 | 2,000 | 0 | 0 | 0 | JPEG 2,000 |
+| `scmi30-iitrpr` | 1,500 | 1,500 | 0 | 0 | 1 | JPEG 1,322, MPO 178 |
 | `so-fake-ood-v3` | 2,233 | 0 | 2,233 | 0 | 0 | PNG 1,109, JPEG 931, WEBP 193 |
 | `synthbuster` | 9,000 | 0 | 9,000 | 0 | 4 | PNG 8,000, JPEG 1,000 |
 | `t2i-corebench-images` | 8,640 | 0 | 8,640 | 0 | 0 | PNG 8,640 |
+| `treasure-2026` | 9,600 | 0 | 9,600 | 0 | 1 | PNG 9,600 |
+| `wikiart` | 1,600 | 1,600 | 0 | 0 | 0 | JPEG 1,600 |
+
+## `aigi-26`
+
+- Generators: unknown 6,330.
+- Real sources: laion-aesthetics 6,330.
+- Median size 1.03 megapixels.
+
+## `commons-phone-photos`
+
+- Real sources: commons 1,482.
+- Hard negatives: phone-photo 1,482.
+- Median size 12.19 megapixels.
 
 ## `community-forensics-eval`
 
@@ -32,8 +50,8 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 
 ## `domainnet-art`
 
-- Real sources: domainnet-clipart 1,250, domainnet-painting 1,250.
-- Hard negatives: human-art 2,500.
+- Real sources: domainnet-clipart 1,950, domainnet-painting 1,950.
+- Hard negatives: human-art 3,900.
 - Median size 0.26 megapixels.
 
 ## `evalgen`
@@ -77,6 +95,11 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 - Real sources: imagenet 30,852, docci 14,847.
 - Median size 1.05 megapixels.
 
+## `raise-1k`
+
+- Real sources: raise 999.
+- Median size 16.08 megapixels.
+
 ## `rico`
 
 - Real sources: rico 1,500.
@@ -95,6 +118,12 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 - Hard negatives: scanned-document 2,000.
 - Median size 0.75 megapixels.
 
+## `scmi30-iitrpr`
+
+- Real sources: scmi30 1,500.
+- Hard negatives: phone-photo 1,500.
+- Median size 12.19 megapixels.
+
 ## `so-fake-ood-v3`
 
 - Generators: flux.1-pro 223, seedream-3.0 223, hidream 215, gpt-4o 203, imagen-4 195, recraft-3 193, gpt-image-1.5 191, imagen-3 169, ideogram-3 155, flux.2 93, gpt-image-2 84, ideogram-2 78, nano-banana 75, seedream-4.5 73, nano-banana-2 63.
@@ -109,3 +138,14 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 
 - Generators: nano-banana-2 4,320, nano-banana-pro 4,320.
 - Median size 1.05 megapixels.
+
+## `treasure-2026`
+
+- Generators: flux.2 800, hunyuanimage-3.0 800, imagen-4 800, longcat-image 800, midjourney-7 800, nano-banana 800, nano-banana-pro 800, qwen-image 800, z-image-turbo 800, seedream-4.0 800, gpt-image-1.5 800, sora-image 800.
+- Median size 1.05 megapixels.
+
+## `wikiart`
+
+- Real sources: wikiart 1,600.
+- Hard negatives: human-art 1,600.
+- Median size 2.54 megapixels.

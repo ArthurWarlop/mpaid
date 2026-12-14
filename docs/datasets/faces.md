@@ -7,23 +7,31 @@ score and the largest face's longer side in pixels. Nothing else about a face is
 Some established datasets of camera photos show people who never agreed to be in a benchmark
 (HDR+ shows its authors' friends and family; FiveK's own 'person' tags miss some). Every
 image of the datasets below is checked with YuNet (`registry/models.yaml`, `yunet-2026may`),
+both upright (by its EXIF orientation) and as stored,
 at long sides of 2048, 640, 320 pixels with score threshold 0.6,
 and an image with a detected face is excluded from every split (`docs/datasets/splits.md`,
 `CLAUDE.md` rule 9). The files stay in the data root as published.
 
-Checked by eye on contact sheets (2026-12-06 and 2026-12-07): no visible face among the kept images
-at thumbnail size. People seen from behind, from the side or far away remain, which a face filter cannot catch. Many FiveK
+Checked by eye on contact sheets (2026-12-06, 2026-12-07 and 2026-12-14): no visible face among the kept images
+at thumbnail size. The last check, of the three sets added in benchmark 2.0.0, found a portrait that the
+filter had missed because its pixels lie sideways; since then each photo is also searched upright. People seen from behind, from the side or far away remain, which a face filter cannot catch. Many FiveK
 detections are false positives (animal faces, statues, mannequins): the filter errs on the side
 of dropping a photo.
 
 | Dataset | Checked | With a face | Kept |
 |---|---:|---:|---:|
+| `commons-phone-photos` | 1,482 | 501 | 981 |
 | `hdrplus-final` | 2,000 | 793 | 1,207 |
 | `mit-adobe-fivek` | 2,000 | 419 | 1,581 |
+| `raise-1k` | 999 | 372 | 627 |
+| `scmi30-iitrpr` | 1,500 | 150 | 1,350 |
 
 Largest face found, longer side:
 
 | Dataset | under 32 px | under 64 px | under 128 px | under 256 px | under 512 px | 512 px or more |
 |---|---:|---:|---:|---:|---:|---:|
+| `commons-phone-photos` | 29 | 87 | 120 | 114 | 86 | 65 |
 | `hdrplus-final` | 46 | 117 | 139 | 141 | 150 | 200 |
 | `mit-adobe-fivek` | 34 | 78 | 81 | 74 | 70 | 82 |
+| `raise-1k` | 24 | 68 | 96 | 87 | 55 | 42 |
+| `scmi30-iitrpr` | 10 | 23 | 27 | 25 | 23 | 42 |

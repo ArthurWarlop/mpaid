@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import importlib
+import io
 import json
 from pathlib import Path
 from typing import Any
 
 import pytest
 import yaml
+from PIL import Image
 
 from mpaid.data import faces as fc
 from mpaid.data import manifest as mf
@@ -28,6 +30,22 @@ def test_merge_keeps_counts_scores_and_sizes_only() -> None:
     assert merged == fc.Faces(2, 0.95, 900)
     assert merged.found
     assert not fc.merge([]).found
+
+
+def test_a_rotated_photo_is_searched_upright_too(monkeypatch: pytest.MonkeyPatch) -> None:
+    exif = Image.Exif()
+    exif[0x0112] = 6  # stored on its side
+    buffer = io.BytesIO()
+    Image.new("RGB", (40, 20)).save(buffer, "JPEG", exif=exif)
+    seen: list[tuple[int, int]] = []
+
+    def detect(_self: fc.Detector, image: Image.Image) -> fc.Faces:
+        seen.append(image.size)
+        return fc.Faces(0, 0.0, 0)
+
+    monkeypatch.setattr(fc.Detector, "detect", detect)
+    fc.Detector.__new__(fc.Detector).detect_bytes(buffer.getvalue())
+    assert seen == [(20, 40), (40, 20)]
 
 
 def test_the_model_pin_matches_the_registry() -> None:

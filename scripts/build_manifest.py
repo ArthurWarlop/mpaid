@@ -499,8 +499,14 @@ def aigi26(root: Path) -> Iterator[Item]:
             yield entry, path.read_bytes(), None
 
 
+RAISE_CUT_SHORT = "r0bf7f938t.TIF"
+"""The publishers' own copy ends in the middle of the picture."""
+
+
 def raise1k(root: Path) -> Iterator[Item]:
     for path in sorted((root / "TIFF").glob("*.TIF")):
+        if path.name == RAISE_CUT_SHORT:
+            continue
         entry = mf.Entry(
             dataset="raise-1k", container=_rel(path, root), label="real", source="raise"
         )

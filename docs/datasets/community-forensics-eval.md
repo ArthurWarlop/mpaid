@@ -74,15 +74,15 @@ _`manifests/community-forensics-eval.parquet`, `manifests/splits.parquet`,
 | fake: imagen-3 | imagen (seen) | 1,053 | 37 | 111 | 61 | 62 | 778 | 4 |
 | fake: midjourney-5.2 | midjourney (seen) | 1,860 | 71 | 215 | 118 | 91 | 1,358 | 7 |
 | fake: midjourney-6.1 | midjourney (seen) | 1,780 | 70 | 215 | 106 | 104 | 1,277 | 8 |
-| real: laion | seen | 13,764 | 1,100 | 3,161 | 1,705 | 1,672 | 5,950 | 176 |
+| real: laion | seen | 13,764 | 1,189 | 3,420 | 2,301 | 2,279 | 4,399 | 176 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|
 | real | JPEG 12,694, PNG 830, WEBP 198, GIF 42 | 285 / 400 / 796 |
 | fake | PNG 10,518, JPEG 3,578 | 512 / 1024 / 2048 |
 
-Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 111 in train (too-small), 258 in
-calib (too-small), 156 in val (too-small).
+Left out of the pixels-only tracks (`docs/datasets/tracks.md`): 118 in train (too-small), 278 in
+calib (too-small), 205 in val (too-small).
 
 ### Checksums
 

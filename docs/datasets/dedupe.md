@@ -35,27 +35,29 @@ duplicates. The pixel check confirms none of the first; for the second:
 
 | Candidate pairs | Proposed by the hash | Confirmed on pixels |
 |---|---|---|
-| across datasets, real and fake | 12,888 | 0 |
-| across datasets, same label | 11,723 | 27 |
-| same dataset, real and fake | 1,522 | 0 |
-| same dataset, same label | 113,465 | 29,804 |
+| across datasets, real and fake | 14,826 | 0 |
+| across datasets, same label | 14,015 | 68 |
+| same dataset, real and fake | 1,531 | 0 |
+| same dataset, same label | 113,534 | 29,815 |
 
 ## Result
 
-- 283,925 manifest rows. 594 are dropped (578 exact copies,
-  57 uniform images, some both), so 283,331 images are kept.
-- 18,139 clusters of two or more images (sizes: 2: 873, 3-5: 17,032, 6-20: 225, over 20: 9).
-- 20 clusters span datasets; 0 mix real and fake images.
+- 313,166 manifest rows. 607 are dropped (583 exact copies,
+  66 uniform images, some both), so 312,559 images are kept.
+- 18,191 clusters of two or more images (sizes: 2: 925, 3-5: 17,032, 6-20: 225, over 20: 9).
+- 59 clusters span datasets; 0 mix real and fake images.
 - 33,999 declared RRDataset links.
 
 Dropped per dataset:
 
 - `community-forensics-eval`: 273
-- `domainnet-art`: 11
+- `domainnet-art`: 22
 - `hypersim`: 10
 - `openfake-core-v2`: 257
 - `rrdataset`: 39
+- `scmi30-iitrpr`: 1
 - `synthbuster`: 4
+- `treasure-2026`: 1
 
 Largest clusters:
 

@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 from mpaid.data import download as dl
 from mpaid.data import faces as fc
@@ -132,15 +132,19 @@ def _write_doc(out: list[dict[str, Any]]) -> None:
         "(HDR+ shows its authors' friends and family; FiveK's own 'person' tags miss some). Every",
         "image of the datasets below is checked with YuNet (`registry/models.yaml`,"
         f" `{fc.MODEL_ID}`),",
+        "both upright (by its EXIF orientation) and as stored,",
         f"at long sides of {', '.join(str(s) for s in fc.SCALES)} pixels with score threshold"
         f" {fc.SCORE_THRESHOLD},",
         "and an image with a detected face is excluded from every split"
         " (`docs/datasets/splits.md`,",
         "`CLAUDE.md` rule 9). The files stay in the data root as published.",
         "",
-        "Checked by eye on contact sheets (2026-12-06 and 2026-12-07): no visible face among the"
-        " kept images",
-        "at thumbnail size. People seen from behind, from the side or far away remain, which a"
+        "Checked by eye on contact sheets (2026-12-06, 2026-12-07 and 2026-12-14): no visible face"
+        " among the kept images",
+        "at thumbnail size. The last check, of the three sets added in benchmark 2.0.0, found a"
+        " portrait that the",
+        "filter had missed because its pixels lie sideways; since then each photo is also"
+        " searched upright. People seen from behind, from the side or far away remain, which a"
         " face filter cannot catch."
         " Many FiveK",
         "detections are false positives (animal faces, statues, mannequins): the filter errs on"
@@ -183,7 +187,7 @@ def sheet(dataset_id: str, which: str, out_dir: Path) -> None:
                 continue
             with Image.open(io.BytesIO(data)) as im:
                 im.draft("RGB", (256, 256))
-                thumb = mf.rgb_image(im)
+                thumb = mf.rgb_image(ImageOps.exif_transpose(im))
                 thumb.thumbnail((128, 128))
             canvas.paste(thumb, ((k % 10) * 128, (k // 10) * 128))
         path = out_dir / f"{dataset_id}-{which}-{page // 100:02d}.jpg"
