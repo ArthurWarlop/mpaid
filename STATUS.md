@@ -69,7 +69,7 @@ tracks of `train`, `calib` and `val` (`docs/datasets/tracks.md`), a passing leak
 (`docs/datasets/leakage.md`), a datasheet per dataset (`docs/datasets/README.md`) and the split
 statistics (`docs/datasets/split-stats.md`). `manifests/benchmark.json` records the files that
 define 1.0.0. Batch C (four datasets behind my logins and access requests) and the `phone-photo`
-slice are not in it; adding them will make benchmark 2.0.0.
+slice were not in it; adding them made benchmark 2.0.0 (2026-12-14).
 
 Phase 2 steps:
 
@@ -77,7 +77,7 @@ Phase 2 steps:
 - [x] Resumable, checksum-verified downloader (`mpaid.data.download`, `scripts/download.py`).
 - [x] Batches A and B on disk, their SHA256SUMS pinned in `registry/checksums/` (approved
       2026-12-04, downloaded 2026-12-04/05).
-- [ ] Batch C, after my logins and access requests (see "Open questions"); it will make
+- [x] Batch C, after my logins and access requests (see "Open questions"); it made
       benchmark 2.0.0. RAISE-1k, scmi30-iitrpr and 9,600 Treasure images (12 generators) are on
       disk (2026-12-09/10), and so is AIGI-26's official training split (12,660 images,
       2026-12-14). Its test split is kept for the release reports.
@@ -86,19 +86,19 @@ Phase 2 steps:
       SHA-256. Used by the release reports only, which say that it is a sample.
 - [x] Wikimedia Commons phone photos (decided 2026-12-09): 1,500 camera JPEGs of 2023-26 phones on
       disk, with author and license per file in `scripts/sources/` (2026-12-10). With scmi30-iitrpr
-      they make the `phone-photo` slice of benchmark 2.0.0.
+      they are the phone photos of benchmark 2.0.0.
 - [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
 - [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
       redone when batch C lands.
 - [x] Clean-normalized and robust tracks (`scripts/build_tracks.py`, `docs/datasets/tracks.md`).
 - [x] Hard-negative slices, with the face filter (`scripts/face_filter.py`); every slice is above
-      500 per split except `phone-photo`, which waits on batch C.
+      500 per split, `phone-photo` since benchmark 2.0.0.
 - [x] Leakage test (`scripts/leakage.py`, `docs/datasets/leakage.md`): passes on every split and
       track; `make test` checks the committed result.
 - [x] Datasheets for the 15 downloaded datasets (`docs/datasets/<id>.md`); the numbers in them are
-      generated (`scripts/datasheets.py`) and checked by `make test`. Batch C gets its datasheets
-      when it lands (RAISE-1k, scmi30-iitrpr and Treasure have theirs; numbers come with 2.0.0).
+      generated (`scripts/datasheets.py`) and checked by `make test`. Batch C's
+      numbers came with 2.0.0.
 - [x] Split statistics (`scripts/split_stats.py`, `docs/datasets/split-stats.md`), checked by
       `make test`.
 - [x] One image per group and stratum in each split (open question 7; benchmark 0.6.0).
@@ -122,7 +122,24 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, README)
+## Last session (2026-12-14, benchmark 2.0.0)
+
+- Decided to build benchmark 2.0.0 before the remaining techniques. Harness PR: no detection change.
+  - New: Treasure (12 generators, with the unseen families Qwen-Image, HunyuanImage and
+    LongCat-Image), AIGI-26's training split, RAISE-1k, SCMI30 and Commons phone photos, and 1,600
+    WikiArt images (two shards, 0.97 GB).
+  - `calib` now holds hard cases: 1,000 DomainNet artworks, 600 SCMI30 phone photos, and 1,500 real
+    and 1,500 fake RRDataset images. They come from groups that `val` and `test_sealed` leave over.
+    `val` keeps a source of each kind that no fit sees: WikiArt, the Commons photos, NTIRE and
+    AIGI-26.
+  - Sizes: `train` 8,782 images, `calib` 30,016, `val` 45,706. The leakage test passes, and the
+    tracks of the images shared with 1.x are unchanged, byte for byte.
+  - The face filter had missed a portrait stored on its side. It now searches a photo with an EXIF
+    orientation both upright and as stored.
+- 1.x and 2.0.0 numbers are not comparable: `val` has more images and more generators.
+- Next: the next fusion version, fitted on the new `calib`, with Smaug as a candidate again.
+
+## Earlier session (2026-12-14, README)
 
 - The README is now the project's front page in a fixed format (decision log, 2026-12-14): what
   MPAID is, the pipeline, results with the metric explained, every pass with its source and
@@ -816,17 +833,11 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: large degraded real photos in `calib` (a harness change), then the next fusion version
-   (with verdict thresholds that leave a margin for unseen sources, by a rule fixed on `calib`),
-   then the release workflow, the `test_sealed` tracks and the first `fresh` set. The next technique
-   by expected value is PROBE's ResNet-50 (rank 13, issue #24).
-2. The `phone-photo` slice: scmi30-iitrpr and the Commons photos are on disk. They enter
-   benchmark 2.0.0 with batch C (step 3), after the face filter and without the files listed in
-   `scripts/sources/commons-phone-photos-ai-labels.txt`.
-3. When batch C lands: classify its generators in `mpaid.data.splits.FAMILIES` (Qwen-Image and
-   HunyuanImage as unseen), rerun the splits, tracks, leakage test, datasheets and split
-   statistics, and record benchmark 2.0.0.
-4. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
+1. Phase 5: the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds
+   that leave a margin for unseen sources, by a rule fixed on `calib`), then the release workflow,
+   the `test_sealed` tracks and the first `fresh` set.
+2. The next techniques by expected value: CLIDE (rank 14, issue #20), then ranks 15 and on.
+3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
    (`uv run python scripts/gen_checklist.py`) and the issue for the next rank of `top15.md`.
