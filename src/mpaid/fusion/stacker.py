@@ -8,10 +8,11 @@ Phase 5, step 5 (``docs/PLAN.md`` section 3.2). Fitted on ``calib`` only, by
   its 336 px crop). Most pixel passes are near chance on such small images, where only CuRe is
   well above it, so the fusion keeps separate parameters for ``small`` and ``large`` inputs. On a
   small input it uses CuRe alone whenever CuRe scored: it then ranks exactly like CuRe, but
-  calibrated. An image DDA did not score (it abstains only below its minimum size) is small.
-  Both choices were made on ``calib`` out-of-fold scores, before any ``val`` run of this
-  version: on small inputs no other pass added a point on both 256 px tracks, and B-Free added
-  nothing anywhere (so it is not a component; version 1 used it).
+  calibrated. A large input is ranked by every pass that scored it. An image DDA did not score (it
+  abstains only below its minimum size) is small. Smaug is read on large inputs only
+  (:data:`READ`): on a small one it neither scores nor votes. These choices were made on ``calib``
+  out-of-fold scores, before any ``val`` run of the version (``EXPERIMENTS.md``, stacker v2 and
+  v4).
 - **Score.** Each pixel pass's P(AI) becomes a logit, clipped to +-10. A logistic regression on
   those logits gives P(AI). Missing values are first-class: one regression is fitted for every
   subset of pixel passes a regime can use, and an image uses the one for the passes that scored
@@ -53,13 +54,14 @@ from typing import Any, Final
 from mpaid.fusion.base import Component, FusionMeta, Verdict
 from mpaid.passes.base import PassResult
 
-VERSION: Final = "2"
-PIXEL: Final = ("community_forensics", "cure", "dda")
+VERSION: Final = "4"
+PIXEL: Final = ("community_forensics", "cure", "dda", "smaug")
 """The pixel passes the regression reads, in a fixed order."""
 GROUPS: Final[Mapping[str, str]] = {
     "community_forensics": "community_forensics",
     "cure": "pe_core",
     "dda": "dinov2",
+    "smaug": "embeddinggemma",
 }
 """Independent votes for the quorum: passes of one architecture family share a group."""
 SHORT_CIRCUIT: Final = ("c2pa", "dwt_dct_watermark")
@@ -76,6 +78,11 @@ fusion's reports (the contamination ledger, ``docs/PLAN.md`` section 4.3)."""
 REGIMES: Final = ("small", "large")
 ROUTER: Final = ("dda", "padded")
 """The pass and evidence key that say an input is small (below DDA's 336 px crop)."""
+READ: Final[Mapping[str, tuple[str, ...]]] = {
+    "small": ("community_forensics", "cure", "dda"),
+    "large": PIXEL,
+}
+"""The pixel passes each regime reads at all: their scores count and they vote."""
 SMALL_FIRST: Final = "cure"
 """On a small input, the regression uses this pass alone whenever it scored."""
 QUORUM: Final = 2
@@ -105,14 +112,13 @@ def used(regime: str, scored: Sequence[str]) -> list[str]:
     """The pixel passes whose regression a ``regime`` input uses, of those that ``scored``."""
     if regime == "small" and SMALL_FIRST in scored:
         return [SMALL_FIRST]
-    return sorted(scored)
+    return sorted(p for p in scored if p in READ[regime])
 
 
 def subsets(regime: str) -> set[str]:
     """The keys of every regression ``regime`` needs."""
-    every = [
-        [p for i, p in enumerate(PIXEL) if mask >> i & 1] for mask in range(1, 2 ** len(PIXEL))
-    ]
+    read = READ[regime]
+    every = [[p for i, p in enumerate(read) if mask >> i & 1] for mask in range(1, 2 ** len(read))]
     return {subset_key(used(regime, s)) for s in every}
 
 
@@ -166,8 +172,8 @@ class Regime:
             if subset_key(list(model.weights)) != key:
                 raise ValueError(f"{name}: model {key} has weights for {sorted(model.weights)}")
         votes = {str(p): float(t) for p, t in data["votes"].items()}
-        if set(votes) != set(PIXEL):
-            raise ValueError(f"{name}: parameters need a vote threshold for each of {PIXEL}")
+        if set(votes) != set(READ[name]):
+            raise ValueError(f"{name}: parameters need a vote threshold for each of {READ[name]}")
         ai, real = float(data["thresholds"]["ai"]), float(data["thresholds"]["real"])
         if not 0.0 <= real <= ai <= 1.0:
             raise ValueError(f"{name}: thresholds out of order: real {real}, ai {ai}")
@@ -215,7 +221,7 @@ class Stacker:
         params = self.params.regimes[regime]
         z = {
             p: logit(score)
-            for p in PIXEL
+            for p in READ[regime]
             if (r := results.get(p)) is not None and (score := r.score) is not None
         }
         fired = [

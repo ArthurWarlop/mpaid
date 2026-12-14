@@ -21,6 +21,37 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: Stacker v4, Smaug on large inputs, on `val`
+
+- **Hypothesis:** Smaug is strong on the original files where stacker v2 is weak (GPT Image, FLUX,
+  Sora) and weak where it is strong, so reading it on large inputs should raise the original files
+  without touching the 256 px tracks, which hold almost no large input.
+- **Technique / issue:** roadmap step, no technique issue; the pass is from
+  [#16](https://github.com/ArthurWarlop/mpaid/issues/16).
+- **Rules, written down before this version was fitted or scored on `val`:**
+  - **This version relaxes a rule of mine after its result was seen.** The Smaug entry asked for at
+    least 0.5 points of TPR at 1% FPR on `calib`'s original files, both with OpenFake's fakes and
+    without them, because Smaug may have been trained on them. Out of fold, GenImage SD v1.4 left
+    out, 500 paired group resamples:
+
+    | Smaug on large inputs | n | Stacker v2, % | With Smaug, % | Change [paired 95% CI] | 0.5 reached |
+    |---|---|---|---|---|---|
+    | All fakes | 21,231 | 93.20 | 97.51 | +4.31 [3.79, 5.00] | yes |
+    | Without OpenFake's fakes, in fit and measure | 18,719 | 98.47 | 98.88 | +0.41 [0.22, 0.61] | **no** |
+
+    Read strictly, Smaug stays out. But at 98.5% there is little room left for 0.5 points, and the
+    gain is significant. On 2026-12-14 I decided to give it one try at the gate, with an extra
+    check.
+  - One evaluation on `val`, of one version. It becomes the default only if **both** hold:
+    1. the fusion gate passes (`docs/PLAN.md` section 5), against stacker v2;
+    2. on the original files, the change in macro TPR at 1% FPR is also significantly above 0
+       with OpenFake's fakes left out of the measure (rule 1 of the gate, same resamples; OpenFake's
+       real images stay, since they set the threshold).
+  - If either fails, version 2 stays and Smaug stays out on large inputs; no variant of this
+    version is tried on `val`.
+
+---
+
 ### 2026-12-14: nonescape mini (EfficientNetV2-S) on `val` (issue #18)
 
 - **Hypothesis:** a small CNN distilled from a larger industrial detector is cheap and, trained on

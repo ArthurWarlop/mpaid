@@ -22,7 +22,7 @@ def _toy_regime(name: str, ai: float = 0.9, real: float = 0.1) -> st.Regime:
         key: st.Model(weights=dict.fromkeys(key.split("+"), 1.0), bias=0.0, platt=(1.0, 0.0))
         for key in st.subsets(name)
     }
-    return st.Regime(models, dict.fromkeys(st.PIXEL, 0.5), ai, real)
+    return st.Regime(models, dict.fromkeys(st.READ[name], 0.5), ai, real)
 
 
 def _toy_params() -> st.Params:
@@ -60,7 +60,7 @@ def test_all_missing_inputs_are_inconclusive_with_no_score() -> None:
 
 
 def test_a_single_survivor_never_says_ai_however_sure() -> None:
-    for p in st.PIXEL:
+    for p in st.READ["small"]:  # only DDA says an input is large
         fused = _fuse_of({p: 0.999999})
         assert fused.score is not None
         assert fused.score > 0.99
@@ -101,6 +101,19 @@ def test_a_small_input_ranks_by_cure_alone_when_cure_scored() -> None:
         "community_forensics+dda",
     }
     assert len(st.subsets("large")) == 2 ** len(st.PIXEL) - 1
+
+
+def test_smaug_is_ignored_on_a_small_input() -> None:
+    fused = _fuse(small=True, dda=0.5, cure=0.99, smaug=0.99)
+    assert fused.evidence["pixel_passes"] == ["cure", "dda"]
+    assert fused.evidence["votes"] == ["pe_core"]
+    assert verdict_of(fused) is Verdict.INCONCLUSIVE
+    alone = _fuse(small=True, smaug=0.99)
+    assert alone.score is None
+    large = _fuse(dda=0.5, cure=0.99, smaug=0.99)
+    assert large.evidence["model"] == "cure+dda+smaug"
+    assert large.evidence["votes"] == ["embeddinggemma", "pe_core"]
+    assert verdict_of(large) is Verdict.AI
 
 
 def test_a_signed_declaration_or_a_watermark_decides_ai_alone() -> None:
@@ -223,7 +236,7 @@ def test_a_fit_on_synthetic_passes_loads_and_respects_its_budgets() -> None:
         assert 0.0 <= regime.real_threshold <= regime.ai_threshold <= 1.0
     full = params["regimes"]["large"]["models"][st.subset_key(st.PIXEL)]
     weights = full["weights"]
-    assert weights["dda"] > weights["cure"] > weights["community_forensics"] > 0
+    assert weights["smaug"] > weights["dda"] > weights["cure"] > weights["community_forensics"] > 0
     assert set(params["regimes"]["small"]["models"]) == st.subsets("small")
     fused = []
     for i in range(n):

@@ -5,7 +5,8 @@ Usage (from the repository root):
     uv run python scripts/fit_fusion.py [--out PATH]
 
 Reads the cached results of the stacker's pixel passes on every image of ``calib``, on the
-robust, clean and metadata tracks (score them first with ``scripts/run_eval.py --split calib``),
+robust, clean and metadata tracks (score them first with ``scripts/run_eval.py --split calib``;
+:data:`SCORED_ON` lists the passes read on fewer tracks, whose other scores count as missing),
 leaves out the datasets a component was trained on (:data:`mpaid.fusion.stacker.EXCLUDED`),
 weights each track's real and fake images equally, routes each image to its input regime
 (:func:`mpaid.fusion.stacker.regime_of`), and writes
@@ -31,6 +32,9 @@ from mpaid.fusion import stacker as st
 REPO = Path(__file__).resolve().parent.parent
 SPLIT = "calib"
 TRACKS = ("robust", "clean", "metadata")
+SCORED_ON = {"smaug": ("metadata",)}
+"""Passes read on fewer tracks of ``calib``. Smaug is ignored on small inputs, which is what nearly
+every image of the two 256 px tracks is."""
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -52,19 +56,20 @@ def main(argv: list[str] | None = None) -> int:
             results = {
                 p: scoring.cached_results(p, c.version, table, cache, variant=c.variant)
                 for p, c in pixel.items()
+                if track in SCORED_ON.get(p, TRACKS)
             }
             fake = table.labels == 1
             counts = {"real": int((keep & ~fake).sum()), "fake": int((keep & fake).sum())}
             images[track] = counts
             for i in np.flatnonzero(keep).tolist():
                 for p in st.PIXEL:
-                    score = results[p][i].score
+                    score = results[p][i].score if p in results else None
                     scores[p].append(np.nan if score is None else score)
                 label = int(table.labels[i])
                 labels.append(label)
                 weights.append(1.0 / counts["fake" if label == 1 else "real"])
                 groups.append(int(table.groups[i]))
-                small.append(st.regime_of({p: results[p][i] for p in st.PIXEL}) == "small")
+                small.append(st.regime_of({p: r[i] for p, r in results.items()}) == "small")
     params = fit.fit(
         {p: np.array(v, dtype=np.float64) for p, v in scores.items()},
         np.array(labels, dtype=np.int64),
