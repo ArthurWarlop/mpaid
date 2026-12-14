@@ -119,7 +119,17 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, Smaug and nonescape mini in the fusion)
+## Last session (2026-12-14, PROBE)
+
+- The `probe_resnet50` pass (issue #24, rank 13): a ResNet-50 trained on GenImage SD v1.4 and on
+  samples chosen to be hard for it, 16 ms per robust image. No license, so my own code and weights
+  fetched at install time. Scores match upstream's within 1.9e-6.
+- On `val`, GenImage SD v1.4 left out, macro TPR at 1% FPR: robust 5.5% [4.7, 6.6], clean 7.7% [6.6,
+  9.2], original files 32.1% [29.9, 34.1], where it is much better on PNG fakes than on JPEG ones. It
+  enters as a baseline; no fusion test planned. Details in `EXPERIMENTS.md`.
+- Next: the next technique by expected value, CLIDE (rank 14, issue #20), and open question 13.
+
+## Earlier session (2026-12-14, Smaug and nonescape mini in the fusion)
 
 - Two ablations on `calib`, with the rules fixed in each pass's own entry (`EXPERIMENTS.md`):
   - **Smaug on small inputs passes**: next to CuRe, +6.2 points [+4.8, +7.9] of TPR at 1% FPR on the
@@ -145,7 +155,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   default. Details in `EXPERIMENTS.md`.
 - It had one try although Smaug missed my own rule on `calib` by 0.1 points (open question 11).
 - Next:
-  - PROBE's ResNet-50 (rank 13, issue #24), being scored on `val`.
+  - PROBE's ResNet-50 (rank 13, issue #24): done since, above.
   - Smaug on small inputs: it passes its rule on `calib` (+6.2 points on the robust track, +6.7 on
     the clean one), so the next fusion version, 5, reads it there. How it is gated is open
     question 13.
