@@ -21,6 +21,75 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: Stacker v5, Smaug on small inputs, on `val` (rejected)
+
+- **Hypothesis:** Smaug catches small images that CuRe misses, so ranking small inputs by both should
+  raise the two 256 px tracks and leave the original files, nearly all large, as they are.
+- **Technique / issue:** roadmap step, no technique issue; the pass is from
+  [#16](https://github.com/ArthurWarlop/mpaid/issues/16). Code on branch `fusion/stacker-v5` at
+  `9dbbf56`, not merged.
+- **Rules, written down (commit `e33dfa5`) before this version was fitted or scored on `val`:**
+  - The design follows Smaug's ablation on `calib` (below), whose rule it passed. Nothing else
+    changes from version 2: large inputs do not read Smaug.
+  - One evaluation on `val`, of one version. It becomes the default only if **both** hold: the fusion
+    gate of benchmark 1.4.0 passes against stacker v2, and on the robust track the gain is also
+    significant with OpenFake's fakes left out of the measure.
+  - Rule 5 (runtime) is accepted beforehand if the primary metric gains at least 2 points.
+  - If it fails, version 2 stays, and no variant of this version is tried on `val`.
+- **Config:**
+  - Fitted on `calib` only, GenImage SD v1.4 left out (small regime: 22,017 real and 21,608 fake
+    images). Small thresholds: AI above 0.839, real below 0.072. The large regime's parameters come
+    out identical to version 2's.
+  - Benchmark 1.4.0, `val`, all three tracks, evaluated once. Gate: `scripts/gate.py --fusion`,
+    stacker v2 against v5, GenImage SD v1.4 left out on both sides. Outputs in
+    `results/experiments/2026-12-14-stacker-v5-gate.json` and `-no-openfake.json`.
+- **Results** (`val`, GenImage SD v1.4 excluded; 95% intervals from 1,000 group resamples, paired
+  for the changes; each at its own 1% FPR threshold on the main pool's real images; n = 30,736
+  images on the robust and clean tracks and 32,258 on the original files):
+
+  | Metric | Track | Stacker v2 [95% CI] | Stacker v5 [95% CI] | Change [paired 95% CI] |
+  |---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 48.5 [46.7, 50.4] | 57.1 [54.6, 59.1] | **+8.5 [+6.3, +10.1]** |
+  | The same without OpenFake's fakes (n = 25,494), % | robust | 50.0 | 54.5 | **+4.5 [+2.2, +6.5]** |
+  | Macro TPR at 1% FPR, % | clean | 60.6 [58.3, 62.3] | 64.9 [61.4, 67.5] | +4.3 [+2.0, +6.1] |
+  | Macro TPR at 1% FPR, % | metadata | 85.4 [84.1, 86.9] | 85.7 [84.4, 87.0] | +0.3 [-0.2, +0.8] |
+  | Macro TPR, unseen families, % | robust | 39.6 [37.4, 42.0] | 51.0 [47.9, 53.6] | |
+  | ROC-AUC | robust | 0.835 [0.829, 0.841] | 0.891 [0.887, 0.896] | |
+  | ECE | robust | 0.041 | 0.073 | **+0.033 [+0.030, +0.034]** |
+  | ECE | clean | 0.050 | 0.061 | **+0.011 [+0.005, +0.021]** |
+
+  - What the gate rejects, besides the ECE (rule 4) on both 256 px tracks, is three real slices
+    (rule 3):
+
+    | Slice (FPR) | Track | n | Stacker v2, % | Stacker v5, % | Change [paired 95% CI] |
+    |---|---|---|---|---|---|
+    | Human art | robust | 1,006 | 3.1 | 5.1 | **+2.0 [+0.7, +3.4]** |
+    | Real images last saved as JPEG at quality 80-95 | robust | 3,408 | 1.5 | 2.0 | **+0.5 [+0.2, +0.7]** |
+    | NTIRE 2026 real | metadata | 1,500 | 5.0 | 5.6 | **+0.6 [+0.1, +1.3]** |
+
+  - No fake slice loses over 2 points. On the robust track, GPT Image gains most among the large
+    families (52.7% to 66.0%, n = 1,253), then Veo (41.4% to 51.6%, n = 558) and Nano Banana (20.7%
+    to 30.1%, n = 1,310).
+  - Verdicts on the robust track (main pool, n = 20,506): 26.8% [26.1, 27.4] of the images decided
+    (v2: 8.1%), 34.5% [33.5, 35.4] of the fakes called AI (15.0%), 0.5% [0.3, 0.6] of the reals
+    called AI (0.4%). On the clean track (same n), 2.2% [1.9, 2.5] of the reals are called AI
+    (0.4%).
+  - Median runtime from the cache: 496 ms per robust image (v2: 292 ms), 1.7 times as long. Accepted
+    by the rule above, so rule 5 is not a reason for the rejection.
+- **Gate:** **rejected**: rule 3 fails on the robust track and the original files, rule 4 on the
+  robust and clean tracks. The gain and the extra check pass. Version 2 stays the default fusion.
+- **Lesson:**
+  - The largest gain so far on the primary metric, and it reaches unseen families (+11 points). As
+    for versions 3 and 4, what fails is what `calib` does not hold: its real images are ImageNet and
+    LAION photos, with no artwork. No rule on `calib` can warn about human art.
+  - The ECE fails because the fused score is too low on `val`: on the robust track, images scored
+    0.2 to 0.4 are fake 44% of the time (n = 2,910). Version 2 had 30% there (n = 5,241).
+  - Three fusions in a row gain a lot and fail on real images. The next step is not another fusion
+    but real images in `calib` that look like these: human art, degraded photos, JPEGs of good
+    quality. That changes the splits, so it belongs to benchmark 2.0.0, whose `val` changes too.
+
+---
+
 ### 2026-12-14: PROBE's ResNet-50 on `val` (issue #24)
 
 - **Hypothesis:** a plain ResNet-50 refined on samples chosen to be hard for it might generalize
