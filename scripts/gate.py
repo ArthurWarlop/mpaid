@@ -12,7 +12,8 @@ Usage (from the repository root):
 Each scores file has ``image_id`` and ``score`` for every image of ``val`` on the robust track
 (the ``--clean-*`` files on the clean track: the secondary metric, reported but not gated; the
 ``--metadata-*`` files on the original files). ``--fusion`` applies the fusion rule, which gates
-all three tracks (``mpaid.eval.gate.compare_fusion``). ``--exclude`` leaves out the datasets a
+all three tracks and asks for a gain on the robust track or the original files
+(``mpaid.eval.gate.compare_fusion``). ``--exclude`` leaves out the datasets a
 detector on either side was trained on. Writes ``<out>/gate.json`` and ``gate.md`` (the table
 posted on the pull request) and exits 1 when the gate fails (``mpaid.eval.gate``).
 """

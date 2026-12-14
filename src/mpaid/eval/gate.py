@@ -23,15 +23,20 @@ pool's real images, as in its report (``mpaid.eval.runner``). The rules, as impl
 The secondary metric (the same on the clean track) is reported, not gated.
 
 A **fusion** is gated by :func:`compare_fusion` (decided on 2026-12-12, before any fusion was
-refitted; ``docs/PLAN.md`` decision log). On the 256 px tracks, where CuRe is the only pass well
-above chance, a fusion cannot be expected to beat the best pass; its gain is on the original
-files. So, against the system on ``main`` (the fusion's previous version, or the best pass):
+refitted; ``docs/PLAN.md`` decision log). It has two regimes, small and large inputs, and a version
+may improve only one of them: small inputs fill the 256 px tracks, large ones the original files.
+So, against the system on ``main`` (the fusion's previous version, or the best pass):
 
-- robust and clean tracks: rule 1 becomes **non-inferiority**, the interval of the change lies
-  above ``-NON_INFERIORITY_MARGIN``; rules 2-4 hold as above;
-- metadata track (the original files): rule 1 as above, the change is significantly above 0;
-  since benchmark 1.3.0 (decided on 2026-12-13), rules 2 and 3 too, so that a gain on average
-  cannot hide a generator that is lost or a kind of real image that is called AI;
+- **Gain** (since benchmark 1.4.0, decided on 2026-12-14): macro TPR at 1% FPR improves
+  significantly, the interval of its change lying entirely above 0, on at least one of
+  :data:`GAIN_TRACKS`, the robust track or the original files. Until then the original files were
+  the only ones that counted;
+- every track: rule 1 becomes **non-inferiority**, the interval of the change lies above
+  ``-NON_INFERIORITY_MARGIN``;
+- robust and clean tracks: rules 2-4 hold as above;
+- metadata track (the original files): rules 2 and 3 hold since benchmark 1.3.0 (decided on
+  2026-12-13), so that a gain on average cannot hide a generator that is lost or a kind of real
+  image that is called AI;
 - rule 5 on the robust track.
 
 Datasets a detector on either side was trained on are left out of every comparison
@@ -60,9 +65,12 @@ MAX_SLICE_LOSS: Final = 0.02
 MAX_ECE_INCREASE: Final = 0.01
 MAX_RUNTIME_RATIO: Final = 1.25
 NON_INFERIORITY_MARGIN: Final = 0.005
-"""A fusion may lose at most this much macro TPR (lower bound of the paired interval) on the
-robust and clean tracks: half a point."""
+"""A fusion may lose at most this much macro TPR (lower bound of the paired interval) on any
+track: half a point."""
 FUSION_TRACKS: Final = ("robust", "clean", "metadata")
+GAIN_TRACKS: Final = ("robust", "metadata")
+"""A fusion must gain significantly on at least one of these: the primary metric's track, or the
+original files. A gain on the clean track alone is not enough."""
 METADATA_RULES: Final = (1, 2, 3)
 """The rules that gate a fusion on the original files."""
 
@@ -239,7 +247,7 @@ def compare_fusion(
             runtime_justified=runtime_justified,
             resamples=resamples,
             exclude_datasets=exclude_datasets,
-            margin=NON_INFERIORITY_MARGIN if track != "metadata" else 0.0,
+            margin=NON_INFERIORITY_MARGIN,
         )
         if track == "metadata":
             gated = [r for r in result["rules"] if r["rule"] in METADATA_RULES]
@@ -251,6 +259,7 @@ def compare_fusion(
             }
         out[track] = result
     robust = out["robust"]
+    gained = [t for t in GAIN_TRACKS if _change(out[t])["low"] > 0]
     return {
         "kind": "fusion",
         "benchmark_version": robust["benchmark_version"],
@@ -258,9 +267,21 @@ def compare_fusion(
         "resamples": resamples,
         "seed": bs.SEED,
         "excluded_datasets": robust["excluded_datasets"],
-        "passed": all(out[t]["passed"] for t in FUSION_TRACKS),
+        "passed": bool(gained) and all(out[t]["passed"] for t in FUSION_TRACKS),
+        "gain": {
+            "check": "macro TPR at 1% FPR improves on the robust track or the original files"
+            " (paired 95% CI above 0)",
+            "changes": {t: _change(out[t]) for t in GAIN_TRACKS},
+            "gained": gained,
+            "passed": bool(gained),
+        },
         "tracks": out,
     }
+
+
+def _change(result: Mapping[str, Any]) -> dict[str, Any]:
+    """The change in macro TPR at 1% FPR of one comparison, with its interval."""
+    return next(r["change"] for r in result["rules"] if r["rule"] == 1)
 
 
 def _pts(x: float) -> str:
@@ -347,14 +368,25 @@ def fusion_markdown(result: Mapping[str, Any]) -> str:
     names = {
         "robust": "Robust track (non-inferiority)",
         "clean": "Clean track (non-inferiority)",
-        "metadata": "Original files (must improve; rules 1-3)",
+        "metadata": "Original files (non-inferiority; rules 1-3)",
     }
+    gain = result["gain"]
+    changes = "; ".join(
+        f"{label} {_pts(c['value'])} [{_pts(c['low'])}, {_pts(c['high'])}] pts"
+        for label, c in (
+            ("robust track", gain["changes"]["robust"]),
+            ("original files", gain["changes"]["metadata"]),
+        )
+    )
     parts = [
         f"## Merge gate, fusion rule: {verdict}",
         "",
-        f"A fusion may lose at most {100 * NON_INFERIORITY_MARGIN:.1f} points of macro TPR at 1%"
-        " FPR on the robust and clean tracks (paired 95% CI), with rules 2-4 on both, and must"
-        " improve on the original files, with rules 2 and 3 (`docs/PLAN.md` section 5).",
+        "A fusion must improve macro TPR at 1% FPR on the robust track or on the original files"
+        f" (paired 95% CI above 0), and may lose at most {100 * NON_INFERIORITY_MARGIN:.1f} points"
+        " on any track. Rules 2-4 hold on the robust and clean tracks, rules 2 and 3 on the"
+        " original files (`docs/PLAN.md` section 5).",
+        "",
+        f"Gain: {'pass' if gain['passed'] else '**fail**'} ({changes}).",
     ]
     for track in FUSION_TRACKS:
         parts += ["", to_markdown(result["tracks"][track], title=f"### {names[track]}").strip()]

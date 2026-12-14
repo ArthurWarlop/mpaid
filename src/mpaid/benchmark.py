@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Final
 
-VERSION: Final = "1.3.0"
+VERSION: Final = "1.4.0"
 RECORD: Final = Path(__file__).resolve().parents[2] / "manifests" / "benchmark.json"
 
 

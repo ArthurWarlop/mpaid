@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
+import pytest
 
 from mpaid.eval import gate, slices
 
@@ -139,7 +140,7 @@ def test_excluded_datasets_count_for_neither_side() -> None:
     assert "Left out (contamination): gen." in gate.to_markdown(left)
 
 
-def test_the_fusion_rule_needs_parity_on_256_px_and_a_gain_on_the_originals() -> None:
+def test_the_fusion_rule_needs_parity_everywhere_and_a_gain_somewhere() -> None:
     tables = {t: _world(t) for t in gate.FUSION_TRACKS}
     base = {t: _scores(tables[t], {}) for t in gate.FUSION_TRACKS}
     gain = {**base, "metadata": _scores(tables["metadata"], BETTER)}
@@ -150,12 +151,44 @@ def test_the_fusion_rule_needs_parity_on_256_px_and_a_gain_on_the_originals() ->
     assert [r["rule"] for r in ok["tracks"]["metadata"]["not_gated"]] == [4, 5]
     assert "## Merge gate, fusion rule: **PASSED**" in gate.fusion_markdown(ok)
     flat = gate.compare_fusion(tables, base, base, resamples=100)
-    assert not flat["passed"]  # no gain on the original files
-    assert flat["tracks"]["robust"]["passed"]
+    assert not flat["passed"]  # no gain anywhere
+    assert all(flat["tracks"][t]["passed"] for t in gate.FUSION_TRACKS)
+    assert flat["gain"]["gained"] == []
+    assert "Gain: **fail**" in gate.fusion_markdown(flat)
     worse = {**gain, "robust": _scores(tables["robust"], {"flux": -0.1, "veo": -0.1})}
     lost = gate.compare_fusion(tables, base, worse, resamples=100)
     assert not lost["tracks"]["robust"]["passed"]
     assert not lost["passed"]
+
+
+@pytest.mark.parametrize(
+    ("track", "gained"), [("robust", True), ("clean", False), ("metadata", True)]
+)
+def test_the_gain_may_be_on_the_robust_track_or_the_originals(
+    track: str, gained: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(gate, "MAX_ECE_INCREASE", 1.0)  # the toy scores are not calibrated
+    tables = {t: _world(t) for t in gate.FUSION_TRACKS}
+    base = {t: _scores(tables[t], {}) for t in gate.FUSION_TRACKS}
+    cand = {**base, track: _scores(tables[track], BETTER)}
+    res = gate.compare_fusion(tables, base, cand, resamples=100)
+    assert all(res["tracks"][t]["passed"] for t in gate.FUSION_TRACKS)
+    assert res["gain"]["gained"] == ([track] if gained else [])
+    assert res["passed"] is gained
+
+
+def test_a_gain_on_the_robust_track_does_not_excuse_a_loss_on_the_originals() -> None:
+    tables = {t: _world(t) for t in gate.FUSION_TRACKS}
+    base = {t: _scores(tables[t], {}) for t in gate.FUSION_TRACKS}
+    cand = {
+        **base,
+        "robust": _scores(tables["robust"], BETTER),
+        "metadata": _scores(tables["metadata"], {"flux": -0.1, "veo": -0.1}),
+    }
+    res = gate.compare_fusion(tables, base, cand, resamples=100)
+    assert res["gain"]["passed"]
+    assert not _rule(res["tracks"]["metadata"], 1)["passed"]
+    assert not res["passed"]
 
 
 def test_a_fusion_may_not_trade_a_slice_of_the_originals_for_its_gain() -> None:
