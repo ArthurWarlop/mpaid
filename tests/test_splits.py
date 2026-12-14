@@ -166,6 +166,28 @@ def test_a_split_takes_one_image_of_a_group_per_stratum() -> None:
     assert len({split[i] for i in used}) == 1
 
 
+def test_hard_cases_reach_calib_only_from_groups_left_over() -> None:
+    n = 4000
+    items = [sp.Item("real", "hard-negative", "domainnet-art/real/x", True) for _ in range(n)]
+    items += [sp.Item("real", "hard-negative", "rico/real/y", True) for _ in range(n)]
+    items += [sp.Item("real", "hard-negative", "scmi30-iitrpr/real/z", True) for _ in range(100)]
+    split = sp.assign(items, range(len(items)), [f"k{i}" for i in range(len(items))])
+    art, screens = collections.Counter(split[:n]), collections.Counter(split[n : 2 * n])
+    assert art["calib"] == sp.CALIB_QUOTAS["domainnet-art"]
+    assert art["val"] == art["test_sealed"] == sp.EVALUATION_QUOTAS["domainnet-art"]
+    assert screens["val"] == 1500
+    assert screens["calib"] == 0
+    assert set(split[2 * n :]) == {"calib"}
+
+
+def test_a_calib_quota_never_takes_part_of_an_evaluation_group() -> None:
+    items = [
+        sp.Item("real", "reference", "rrdataset/real/a", True),
+        sp.Item("real", "hard-negative", "rico/real/b", True),
+    ]
+    assert len(set(sp.assign(items, [0, 0], ["k1", "k2"]))) == 1
+
+
 def test_a_group_mixing_labels_is_refused() -> None:
     items = [sp.Item("real", "seen", "a/real/x", True), sp.Item("fake", "seen", "a/fake/y", True)]
     with pytest.raises(ValueError, match="mixes"):
@@ -192,7 +214,7 @@ def test_the_committed_splits_match_their_inputs_and_rules() -> None:
     inputs["faces"] = mf.sha256_file(REPO / "manifests" / "faces.parquet")
     assert json.loads(meta["inputs"]) == inputs, "inputs changed: rerun `make_splits.py run`"
 
-    rows = _read(path, ["split", "role", "family", "group", "excluded_by"])
+    rows = _read(path, ["dataset", "split", "role", "family", "group", "excluded_by"])
     assert len(rows) == sum(len(_read(p, ["label"])) for p in manifests)
     per_group: dict[int, set[str]] = collections.defaultdict(set)
     for row in rows:
@@ -201,7 +223,9 @@ def test_the_committed_splits_match_their_inputs_and_rules() -> None:
         assert (row["split"] == "excluded") == (row["excluded_by"] in {"duplicate", "face"})
         if row["split"] not in ("excluded", "reserve"):
             per_group[row["group"]].add(row["split"])
-        if row["split"] in FIT:
+        if row["split"] == "calib" and row["role"] != "seen":
+            assert row["dataset"] in sp.CALIB_QUOTAS
+        elif row["split"] in FIT:
             assert row["role"] == "seen"
             assert row["family"] is None or row["family"] not in sp.UNSEEN_FAMILIES
     assert all(len(v) == 1 for v in per_group.values())

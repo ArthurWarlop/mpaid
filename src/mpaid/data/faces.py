@@ -48,7 +48,15 @@ SCALES: Final = (2048, 640, 320)
 SCORE_THRESHOLD: Final = 0.6
 NMS_THRESHOLD: Final = 0.3
 
-FILTERED_DATASETS: Final = frozenset({"hdrplus-final", "mit-adobe-fivek"})
+FILTERED_DATASETS: Final = frozenset(
+    {
+        "commons-phone-photos",
+        "hdrplus-final",
+        "mit-adobe-fivek",
+        "raise-1k",
+        "scmi30-iitrpr",
+    }
+)
 """Datasets whose images with a detected face are excluded."""
 
 

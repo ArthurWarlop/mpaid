@@ -72,9 +72,9 @@ credentials).
 
 ## Use in MPAID
 
-The phone-photo slice of benchmark 2.0.0, with SCMI30-IITRPR, and the seed of the `fresh` set's
-real photos. Splits are assigned when the 2.0.0 manifest is built, after the face filter
-(`docs/datasets/faces.md`).
+The phone-photo slice of `val` and `test_sealed` (benchmark 2.0.0), after the face filter
+(`docs/datasets/faces.md`). No fit sees it: the phone photos of `calib` are
+[SCMI30-IITRPR](scmi30-iitrpr.md)'s. It is also the seed of the `fresh` set's real photos.
 
 ## Personal data
 

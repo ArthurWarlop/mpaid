@@ -336,7 +336,7 @@ entries:
     license: "none: fair-use notice, research use"
     license_flags: [research-only, no-redistribution, custom]
     gating: none
-    size: clipart 1.27 GB (48,129), painting 3.68 GB (72,266); planned 1,500 + 1,000 images
+    size: clipart 1.27 GB (48,129), painting 3.68 GB (72,266); 1,950 images of each used
     sha256: {registry/checksums/domainnet-art.sha256: c46e4892fc66e0e1438d90c94932282d6944996b7c710763f243027b1aed0397}
     generators: []
     real_sources: ["clipart and paintings made by people, collected before 2019"]
@@ -345,6 +345,23 @@ entries:
     notes: >-
       Human-made art from before generative AI, so the label is trustworthy (category c). 'painting'
       mixes digital paintings and photos of physical ones.
+
+  - id: wikiart
+    name: WikiArt
+    url: https://huggingface.co/datasets/huggan/wikiart
+    version: sha d559852
+    license: "none stated; non-commercial research only (README), images (c) their authors"
+    license_flags: [non-commercial, research-only, no-redistribution, custom]
+    gating: none
+    size: 33.7 GB (81,444 images, 72 Parquet shards); fetched 2 shards, about 1 GB, 1,600 images used
+    sha256: {registry/checksums/wikiart.sha256: ddc6b7ecfe5f39bae90d151d5393db3f58bf000ef60fe2e52d8a026c4de4fb5c}
+    generators: []
+    real_sources: ["paintings and drawings made by people, from WikiArt.org"]
+    contamination: []
+    datasheet: docs/datasets/wikiart.md
+    notes: >-
+      The second source of human art, for val and test_sealed only: DomainNet's art is in calib since
+      benchmark 2.0.0, so this one measures art the fusion never saw.
 
   - id: hypersim
     name: Hypersim

@@ -7,8 +7,13 @@ Images are split by generator family and by real-image source, never at random:
   ``unseen``, and appears only in ``val`` and ``test_sealed``, so that those measure
   generalization to generators the fusion was never fitted on.
 - **Real sources** are ``seen`` or ``unseen`` the same way. Hard negatives (docs/PLAN.md section
-  4.6) and the external robustness references (NTIRE 2026, RRDataset: no per-image generator)
-  only appear in ``val`` and ``test_sealed``, as their own slices.
+  4.6) and the external robustness references (NTIRE 2026, RRDataset, AIGI-26: no per-image
+  generator) go to ``val`` and ``test_sealed``, as their own slices.
+- **Hard cases for calib.** Since benchmark 2.0.0 the datasets of ``CALIB_QUOTAS`` (art, phone
+  photos, transferred and re-digitized images) also give ``calib`` groups that ``val`` and
+  ``test_sealed`` leave over, so that a fit sees the kinds of real images that raised false
+  positives. Each kind keeps a source that ``calib`` never holds: WikiArt, the Commons phone
+  photos, NTIRE and AIGI-26.
 - **Groups.** Duplicate clusters (``manifests/dedupe.parquet``) and images that share a prompt
   are merged into groups, and a whole group goes to one split. A group with any member that is
   not ``seen`` is evaluation-only.
@@ -92,6 +97,24 @@ REAL_QUOTAS: Final[Mapping[tuple[str, str], int]] = {
 """Most real images per (split, role) and stratum outside the main pool. Real images of the
 main pool (roles ``seen`` and ``unseen``) are balanced against the fakes instead."""
 
+EVALUATION_QUOTAS: Final[Mapping[str, int]] = {
+    "domainnet-art": 700,
+    "scmi30-iitrpr": 0,
+    "wikiart": 700,
+}
+"""Datasets whose ``val`` and ``test_sealed`` quota per stratum is not their role's. SCMI30 is for
+``calib`` only: the Commons phone photos are the phone photos of ``val`` and ``test_sealed``."""
+
+CALIB_QUOTAS: Final[Mapping[str, int]] = {
+    "domainnet-art": 500,
+    "rrdataset": 1500,
+    "scmi30-iitrpr": 1500,
+}
+"""Hard negatives and references that also feed ``calib``, with the most images per stratum. Only
+whole groups that ``val`` and ``test_sealed`` did not take are used. RRDataset's generators are all
+of seen families (SD, FLUX.1, DALL-E 3, Midjourney). NTIRE could feed a fit (decision of
+2026-12-09) but stays out, so that ``val`` keeps degraded images from an unseen source."""
+
 GROUP_CAP: Final = 1
 """Most images a split takes of one group per stratum; the rest of the group goes to reserve."""
 
@@ -122,16 +145,20 @@ FAMILIES: Final[Mapping[str, tuple[str, ...]]] = {
     "aurora": ("aurora",),
     "ernie-image": ("ernie-image", "ernie-image-turbo"),
     "frames": ("frames",),
-    "gpt-image": ("gpt-4o", "gpt-image-1.5", "gpt-image-2"),
+    "gpt-image": ("gpt-4o", "gpt-image-1.5", "gpt-image-2", "sora-image"),
     "halfmoon": ("halfmoon",),
+    "hunyuan-image": ("hunyuanimage-3.0",),
+    "longcat-image": ("longcat-image",),
     "nano-banana": ("nano-banana", "nano-banana-2", "nano-banana-pro"),
+    "qwen-image": ("qwen-image",),
     "recraft": ("recraft-2", "recraft-3"),
-    "seedream": ("seedream-3.0", "seedream-4.5", "seedream-5.0"),
+    "seedream": ("seedream-3.0", "seedream-4.0", "seedream-4.5", "seedream-5.0"),
     "sora": ("sora-2",),
     "veo": ("veo-3",),
     "wan": ("wan-2.5",),
 }
-"""Generator families: a family is a model line, whatever its version."""
+"""Generator families: a family is a model line, whatever its version. ``sora-image`` is GPT-4o's
+image generation reached through Sora, not the Sora video model."""
 
 UNSEEN_FAMILIES: Final = frozenset(
     {
@@ -140,7 +167,10 @@ UNSEEN_FAMILIES: Final = frozenset(
         "frames",
         "gpt-image",
         "halfmoon",
+        "hunyuan-image",
+        "longcat-image",
         "nano-banana",
+        "qwen-image",
         "recraft",
         "seedream",
         "sora",
@@ -152,10 +182,10 @@ UNSEEN_FAMILIES: Final = frozenset(
 UNSEEN_SOURCES: Final = frozenset({"docci"})
 """Real-image sources held out of train and calib; every other source of the main pool is seen."""
 
-SEEN_SOURCES: Final = frozenset({"imagenet", "laion"})
+SEEN_SOURCES: Final = frozenset({"imagenet", "laion", "raise"})
 
-REFERENCE_DATASETS: Final = frozenset({"ntire-2026-robust-aigi", "rrdataset"})
-"""External robustness references without per-image generators: evaluation-only slices."""
+REFERENCE_DATASETS: Final = frozenset({"aigi-26", "ntire-2026-robust-aigi", "rrdataset"})
+"""External references without per-image generators, reported as their own slices."""
 
 _FAMILY_OF: Final = {g: f for f, gens in FAMILIES.items() for g in gens}
 
@@ -202,6 +232,11 @@ def stratum(dataset: str, label: Label, generator: str | None, source: str | Non
     return f"{dataset}/{label}/{generator if label == 'fake' else source}"
 
 
+def dataset_of(name: str) -> str:
+    """The dataset of a stratum."""
+    return name.split("/")[0]
+
+
 def uniform(key: str) -> float:
     """A number in [0, 1) fixed by the key and ``SALT``."""
     digest = hashlib.sha256(f"{SALT}:{key}".encode()).digest()
@@ -233,6 +268,8 @@ def parameters() -> dict[str, Any]:
         "group_cap": GROUP_CAP,
         "fake_quotas": {f"{s}/{r}": n for (s, r), n in sorted(FAKE_QUOTAS.items())},
         "real_quotas": {f"{s}/{r}": n for (s, r), n in sorted(REAL_QUOTAS.items())},
+        "evaluation_quotas": dict(sorted(EVALUATION_QUOTAS.items())),
+        "calib_quotas": dict(sorted(CALIB_QUOTAS.items())),
         "families": {f: list(g) for f, g in sorted(FAMILIES.items())},
         "unseen_families": sorted(UNSEEN_FAMILIES),
         "seen_sources": sorted(SEEN_SOURCES),
@@ -332,8 +369,24 @@ def assign(
             real_quota[split, s] = math.ceil(share * n)
         for (sp, s), _n in available.items():
             if sp == split and role_of[s] not in ("seen", "unseen"):
-                real_quota[split, s] = REAL_QUOTAS.get((split, role_of[s]), 0)
+                quota = REAL_QUOTAS.get((split, role_of[s]), 0)
+                if split in EVALUATION_SPLITS:
+                    quota = EVALUATION_QUOTAS.get(dataset_of(s), quota)
+                real_quota[split, s] = quota
     fill("real", real_quota)
+
+    # hard cases for calib: whole groups that the evaluation splits left over
+    for _u, _key, g in order:
+        rows = taken[g]
+        strata = Counter(items[i].stratum for i in rows)
+        if any(i in chosen for i in rows) or not all(
+            counts["calib", s] < CALIB_QUOTAS.get(dataset_of(s), 0) for s in strata
+        ):
+            continue
+        for i in rows:
+            chosen[i] = "calib"
+        for s, n in strata.items():
+            counts["calib", s] += n
 
     out: list[Split] = []
     for index, item in enumerate(items):

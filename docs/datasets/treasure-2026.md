@@ -45,15 +45,15 @@ these images are excluded.
 
 ## Labels
 
-All fake. The generator is the folder name. Several generators share prompts from the same caption
-pools; the prompt key is not published per file, so near-duplicate prompts across generators are
-handled by the split's near-duplicate check (`docs/datasets/dedupe.md`).
+All fake. The generator is the folder name. Files of the same name in several folders come from the
+same numbered prompt, so the file name is the prompt key and such images stay in one split.
 
 ## Use in MPAID
 
-A second, independent source for the 2025-26 commercial and open generators of benchmark 2.0.0
-(Nano Banana, GPT-Image, Midjourney, FLUX.2, Imagen 4, Qwen-Image, HunyuanImage, Seedream) and the
-first for Z-Image-Turbo and LongCat-Image. Splits are assigned when the 2.0.0 manifest is built.
+A second, independent source for the 2025-26 generators of benchmark 2.0.0. FLUX.2, Imagen 4,
+Midjourney 7 and Z-Image-Turbo belong to seen families; the other eight are unseen, with three new
+families: Qwen-Image, HunyuanImage and LongCat-Image. `sora-image` is GPT-4o's image generation
+reached through Sora, so it counts in the GPT-Image family.
 
 ## Personal data
 

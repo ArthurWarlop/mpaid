@@ -36,9 +36,9 @@ All real (category `phone-photo`).
 
 ## Use in MPAID
 
-The phone-photo slice of benchmark 2.0.0, with the Wikimedia Commons phone photos: false-positive
-rate on recent smartphone pipelines. Splits are assigned when the 2.0.0 manifest is built, after
-the face filter (`docs/datasets/faces.md`).
+Recent phone photos for `calib` only (benchmark 2.0.0), after the face filter
+(`docs/datasets/faces.md`). The false-positive rate on phone photos is measured on another source,
+the [Commons phone photos](commons-phone-photos.md).
 
 ## Personal data
 

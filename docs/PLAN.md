@@ -171,6 +171,10 @@ held out, the quotas and the resulting sizes are in `docs/datasets/splits.md`.
 
 Split rules:
 
+- **Hard cases reach `calib` too** (since benchmark 2.0.0). Stackers v3 to v5 all gained on `val` and
+  failed the gate on real images of kinds that `calib` did not hold. So some art, phone photos and
+  transferred or re-digitized images go to `calib`, and `val` keeps a source of each kind that no fit
+  sees (`docs/datasets/splits.md`).
 - Split **by generator and by source**, not at random. Hold out entire generators (and some
   real-image sources) from train/calib so that val and test measure generalization to **unseen
   generators**. Report "seen" and "unseen" generator groups separately.
@@ -269,7 +273,7 @@ Definitions (`mpaid.eval.metrics`, `mpaid.eval.bootstrap`; part of benchmark 1.0
   main pool (seen and unseen sources). Every slice is read at it: TPR on fake slices, FPR on real
   ones (hard negatives and reference sets included). The macro-average takes the families with at
   least 100 images in the track; smaller ones are reported as slices only. Reference sets (NTIRE,
-  RRDataset) also get their own ROC-AUC. Every image of the split and track needs a score; a
+  RRDataset, AIGI-26) also get their own ROC-AUC. Every image of the split and track needs a score; a
   missing one is an error, never a silent drop. Datasets a detector trained on are left out of
   its report as a whole (contamination ledger, §4.3).
 
@@ -511,8 +515,8 @@ Do the phases in order. Each phase ends with a short summary in `STATUS.md` and 
   the plugin's license in the registry before adding it. `LoadedImage` currently refuses
   high-bit-depth modes rather than guessing a conversion; decide their handling here.
 - **Exit:** the leakage test passes; split statistics are documented; benchmark v1.0.0 is frozen.
-  *(Done on 2026-12-08 without batch C, which waits on logins and access requests; adding it will
-  make benchmark 2.0.0.)*
+  *(Done on 2026-12-08 without batch C, which waited on logins and access requests; adding it made
+  benchmark 2.0.0.)*
 
 ### Phase 3: Evaluation harness, score cache and baselines
 
@@ -707,4 +711,5 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-13 | Benchmark 1.3.0 (minor): a fusion's original files are also gated per slice (rules 2 and 3): no fake slice of 500 or more images loses over 2 points of TPR, and no real one rises significantly above the 1% FPR budget. Decided after stacker v3 failed the gate on the robust track only, although it called 18.6% of the real screenshots AI on the original files, and before any further fusion was fitted (open question 10) | me |
 | 2026-12-14 | Benchmark 1.4.0 (minor): a fusion's significant gain may be on the robust track or on the original files, with non-inferiority (-0.5 points) on all three tracks and rules 2-4 unchanged. Decided after Smaug gained 6 points on small inputs on `calib`, where only 4.7% of the fakes in `val`'s original files are small, and before the version that uses it was fitted or scored on `val`. The outcomes of stacker v3 and v4 do not change: both failed on other rules (open question 13) | me |
 | 2026-12-14 | The README is the project's front page, in a fixed format modelled on similar detection projects: a precise description, the pipeline, results with the metric explained, every pass with its source and license, a quickstart that runs, limits and a roadmap. Its numbers and figures are generated from the `val` reports and checked by `make test`; the full leaderboard moves to `docs/LEADERBOARD.md`. Its hand-written parts are updated in the PR that makes them wrong (`CLAUDE.md`, "README") | me |
+| 2026-12-14 | Benchmark 2.0.0 (major), built before the remaining techniques: adds Treasure, AIGI-26's training split, RAISE-1k, SCMI30, the Commons phone photos and WikiArt. `calib` gets hard cases (DomainNet art, SCMI30 phone photos, RRDataset's real and fake images) from groups that the evaluation splits leave over, because stackers v3 to v5 failed the gate on kinds of real images it lacked; WikiArt, the Commons photos, NTIRE and AIGI-26 stay unseen. A hard-negative category from several datasets gets a slice per dataset. Numbers are not comparable with 1.x (§4.3) | me |
 | 2026-12-15 | AIGI-26's official test split is used through a fixed random sample: 300 real and 300 AI images from each of its 26 generators (15,600 PNGs, about 19 GB), drawn once and pinned by SHA-256. The whole split (289.6 GB) does not fit on the disk; the release reports say that the numbers come from a sample (open question 12) | me |

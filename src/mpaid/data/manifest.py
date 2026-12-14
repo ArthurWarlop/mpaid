@@ -265,6 +265,12 @@ def tar_names(path: Path) -> list[str]:
         return [info.name for info in archive if info.isfile()]
 
 
+def table_rows(path: Path) -> int:
+    """Rows of a Parquet file, from its footer."""
+    _pa, pq = arrow()
+    return int(pq.read_metadata(path).num_rows)
+
+
 def table_column(path: Path, column: str) -> list[str]:
     """One column of a Parquet file, as strings."""
     _pa, pq = arrow()

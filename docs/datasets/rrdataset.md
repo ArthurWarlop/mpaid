@@ -37,9 +37,13 @@ From the archive's folders: `ai` is fake, `real` is real. The condition (`origin
 ## Use in MPAID
 
 An external robust reference for real-world transfers, the only source of re-digitized images: 1,500
-real and 1,500 fake in `val` and in `test_sealed`, reported as their own slices by condition.
-Evaluation-only. Every kept image is in the with-metadata track as published, and, unless its short
-side is under 288 px, in the clean and robust tracks (`docs/datasets/tracks.md`).
+real and 1,500 fake in `val` and in `test_sealed`, reported as their own slices. Since benchmark
+2.0.0, 1,500 of each from other items are in `calib`: stackers v3 and v4 failed the gate on degraded
+real photos, which `calib` did not hold. So this reference is no longer unseen; NTIRE and AIGI-26
+are.
+
+Every kept image is in the with-metadata track as published, and, unless its short side is under 288
+px, in the clean and robust tracks (`docs/datasets/tracks.md`).
 
 ## Personal data
 

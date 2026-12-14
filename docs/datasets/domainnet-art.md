@@ -13,8 +13,8 @@
 
 ## Composition
 
-2,500 images of the cleaned DomainNet release, 1,250 from `clipart` and 1,250 from `painting`,
-across 337 object classes. Both were collected from the web before 2019, before image generators
+3,900 images of the cleaned DomainNet release, 1,950 from `clipart` and 1,950 from `painting` (1,250
+each before benchmark 2.0.0), across its object classes. Both were collected from the web before 2019, before image generators
 were in common use. `painting` mixes digital paintings and photos of physical ones.
 
 ## Shortcuts and biases
@@ -32,7 +32,11 @@ All real (category `human-art`): made by people before 2019.
 
 ## Use in MPAID
 
-A hard-negative slice, `val` and `test_sealed` only, for the false-positive rate on human-made art.
+A hard-negative set for the false-positive rate on human-made art: up to 700 images per domain in
+`val` and in `test_sealed`. Since benchmark 2.0.0, 500 other images per domain are in `calib`,
+because stacker v5 raised false positives on art that its fit had never seen. Art from a source no
+fit sees comes from [WikiArt](wikiart.md).
+
 Every kept image is in the with-metadata track as published, and, unless its short side is under 288
 px, in the clean and robust tracks (`docs/datasets/tracks.md`).
 

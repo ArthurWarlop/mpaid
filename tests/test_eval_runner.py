@@ -54,6 +54,18 @@ def _scores(table: slices.Table, separation: float, seed: int = 1) -> dict[str, 
     return dict(zip(table.image_id, s.tolist(), strict=True))
 
 
+def test_a_hard_negative_category_of_two_datasets_has_a_slice_for_each() -> None:
+    rows = _rows()
+    for k, r in enumerate(r for r in rows if r["role"] == "hard-negative"):
+        r["dataset"] = "ds-c" if k % 3 else "ds-d"
+    sizes = {
+        s.name: int(s.mask.sum())
+        for s in slices._table("val", "robust", rows).slices
+        if s.kind == "hard-negative"
+    }
+    assert sizes == {"screenshot": 150, "screenshot (ds-c)": 100, "screenshot (ds-d)": 50}
+
+
 def test_slices_cover_roles_and_degradations() -> None:
     table = slices._table("val", "robust", _rows())
     kinds = {(sl.kind, sl.name) for sl in table.slices}

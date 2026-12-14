@@ -10,8 +10,10 @@ pixels-only tracks (``status == "ok"`` in ``manifests/tracks.parquet``); ``metad
 image of the split, as published.
 
 Roles (``mpaid.data.splits``): the **main pool** is the ``seen`` and ``unseen`` images; its real
-images set the operating threshold. Hard negatives and the reference sets (NTIRE, RRDataset) are
-scored at that same threshold and reported as their own slices.
+images set the operating threshold. Hard negatives and the reference sets (NTIRE, RRDataset,
+AIGI-26) are scored at that same threshold and reported as their own slices. A hard-negative
+category that comes from several datasets also has one slice per dataset, as a fit may have seen
+one of them.
 """
 
 # NumPy's stubs leave isin partially unknown, which strict mode reports.
@@ -146,6 +148,10 @@ def _table(split: str, track: str, rows: list[dict[str, Any]]) -> Table:
     main = np.isin(roles, list(MAIN_ROLES))
     datasets = np.array([r["dataset"] for r in rows])
     masks: dict[tuple[str, str, str], list[int]] = collections.defaultdict(list)
+    origins: dict[str, set[str]] = collections.defaultdict(set)
+    for r in rows:
+        if r["role"] == "hard-negative":
+            origins[r["hard_negative"]].add(r["dataset"])
     family_role: dict[str, str] = {}
     for i, r in enumerate(rows):
         label, role = r["label"], r["role"]
@@ -160,7 +166,10 @@ def _table(split: str, track: str, rows: list[dict[str, Any]]) -> Table:
             for op in r["ops"]:
                 masks[("degradation", op, label)].append(i)
         elif role == "hard-negative":
-            masks[("hard-negative", r["hard_negative"], label)].append(i)
+            category = r["hard_negative"]
+            masks[("hard-negative", category, label)].append(i)
+            if len(origins[category]) > 1:
+                masks[("hard-negative", f"{category} ({r['dataset']})", label)].append(i)
         else:
             masks[("reference", f"{r['dataset']} {label}", label)].append(i)
     order = ("family", "role", "source", "hard-negative", "reference", "dataset", "degradation")
