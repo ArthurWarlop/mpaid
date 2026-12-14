@@ -100,25 +100,30 @@ entries:
   - id: aigi-26
     name: AIGI-26
     url: https://huggingface.co/datasets/Kingsun250/AIGI-26
-    version: sha ae9c9ae (upload in progress on 2026-12-04)
+    version: sha d9ea5b2 (upload complete, 2026-12-14)
     license: Scientific research only, commercial use prohibited (README); no license file
     license_flags: [research-only, non-commercial, custom]
     gating: approval
     size: >-
-      more than 200 GB when complete; 38.3 GB uploaded so far; about 12 GB per test generator (4,750
-      real + 4,750 fake PNG)
-    sha256: {}
+      303.3 GB, 253,200 PNG: training split 13.7 GB (6,330 real + 6,330 fake), test split 289.6 GB
+      (26 generators, 4,104 or 4,750 images per class each); fetched the training split and the
+      README, 13.7 GB
+    sha256: {registry/checksums/aigi-26.sha256: 418bbf4ac9d94f426429eaf40ac633f42a05e4709c7d3cd3bda0292ce1e09be3}
     generators: [GPT-Image-2, GPT-Image-1.5, Nano-Banana-Pro, Nano-Banana-2, Gemini-2.0-Flash,
       Imagen-4-Ultra, Midjourney-V7, Seedream-4.0, Seedream-4.5, Qwen-Image-3.0, HunyuanImage-3.0,
       FLUX2-Klein-4B, Z-Image-Turbo, SD-3.5-Large, HiDream-O1-Image, GLM-Image, ERNIE-Image,
       SANA-1.5, Janus-Pro, Lumina-Image-2.0, OmniGen2, LongCat-Image, Mage-Flow-Turbo,
       Boogu-Image-0.1-Turbo, Krea-2-Turbo, SeFi-Image-Turbo]
     real_sources: [LAION-Aesthetics (paper; not stated on the card)]
-    contamination: ["MAFDNet (the authors' detector): train split only; MPAID uses the test split"]
+    contamination: ["MAFDNet (the authors' detector): trained on the training split, used here"]
+    datasheet: docs/datasets/aigi-26.md
     notes: >-
-      Layout test/<generator>/{0_real,1_fake}, topic-matched reals per generator. The README asks
-      users to apply after about 2026-12-10, when the upload should be complete. JPEG re-encoded and
-      metadata removed by the authors (paper), so it only feeds the pixel tracks.
+      Layout test/<generator>/{0_real,1_fake}, topic-matched reals per generator, and
+      train/all/{0_real,1_fake}, whose files are numbered without naming the generator. The test
+      split is the official benchmark of the release reports (docs/PLAN.md 5): never fetched for, or
+      used in, fitting, design choices or the merge gate. JPEG re-encoded and metadata removed by
+      the authors (paper), so it only feeds the pixel tracks. The README allows scientific research
+      only and asks users to respect the terms of the original image and model providers.
 
   - id: t2i-corebench-images
     name: T2I-CoReBench images (Gemini image models)

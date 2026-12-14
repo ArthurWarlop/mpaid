@@ -79,7 +79,8 @@ Phase 2 steps:
       2026-12-04, downloaded 2026-12-04/05).
 - [ ] Batch C, after my logins and access requests (see "Open questions"); it will make
       benchmark 2.0.0. RAISE-1k, scmi30-iitrpr and 9,600 Treasure images (12 generators) are on
-      disk (2026-12-09/10); AIGI-26 waits for access.
+      disk (2026-12-09/10), and so is AIGI-26's official training split (12,660 images,
+      2026-12-14). Its test split is kept for the release reports (open question 12).
 - [x] Wikimedia Commons phone photos (decided 2026-12-09): 1,500 camera JPEGs of 2023-26 phones on
       disk, with author and license per file in `scripts/sources/` (2026-12-10). With scmi30-iitrpr
       they make the `phone-photo` slice of benchmark 2.0.0.
@@ -118,7 +119,14 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Last session (2026-12-14, stacker v4)
+## Last session (2026-12-14, AIGI-26)
+
+- AIGI-26 (batch C) is complete upstream: 253,200 PNGs, 303.3 GB. I fetched its official training
+  split (6,330 real, 6,330 AI, 13.7 GB), not images of its test split as planned: that split is the
+  benchmark of the release reports, so it must stay out of fits, design choices and the merge gate. Datasheet: `docs/datasets/aigi-26.md`.
+- Batch C is now all on disk. Next for it: the 2.0.0 manifests and splits (step 3 of "Next steps").
+
+## Earlier session (2026-12-14, stacker v4)
 
 - Stacker v4 (Smaug added on large inputs) **failed the fusion gate**. On `val`'s original files,
   macro TPR at 1% FPR goes from 85.4% to 95.8% (+10.4 [+9.0, +11.4]), and the gain holds without
@@ -762,7 +770,8 @@ None.
    2026-12-10: `hf auth login` done; the RAISE form filled in and RAISE-1k downloaded (1,000
    TIFFs); a Kaggle token in place (being replaced) and the 1,500 scmi30-iitrpr phone photos
    downloaded; Treasure access granted on 2026-12-10 and its 9,600 images downloaded (see
-   question 6). Still open: the AIGI-26 access request, possible after 2026-12-10.
+   question 6); AIGI-26 access granted on 2026-12-14 and its training split downloaded. What to
+   fetch of its test split is question 12.
 
 1. **Which track is primary?** Decided on 2026-12-07: robust gates merges and defines "best"; clean
    is the headline reference table (`docs/PLAN.md` decision log).
@@ -826,6 +835,15 @@ None.
     - (a) Recommended. One fusion with Smaug on large inputs, evaluated once on `val`: it must pass
       the gate, and its gain must also be significant without OpenFake's fakes.
     - (b) Keep the rule: Smaug stays out on large inputs.
+
+12. **How much of AIGI-26's official test split to fetch?** Open since 2026-12-14. It is 240,540
+    PNGs, 289.6 GB; about 150 GB are free on the disk. It is used by the release reports only
+    (`docs/PLAN.md` §5), so nothing waits for it before the release.
+    - (a) Recommended. A fixed random sample of 300 real and 300 AI images from each of the 26
+      generators: 15,600 PNGs, about 19 GB. Accuracy would be known within about 4 points per
+      generator and 1 point overall. The report would say that it is a sample.
+    - (b) The whole split, on an external disk: exact comparability with published numbers, but
+      days of scoring for each release.
 
 ## Environment (verified 2026-12-03)
 
