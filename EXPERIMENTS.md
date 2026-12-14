@@ -21,6 +21,68 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: PROBE's ResNet-50 on `val` (issue #24)
+
+- **Hypothesis:** a plain ResNet-50 refined on samples chosen to be hard for it might generalize
+  further than its training set, GenImage SD v1.4, for 16 ms per image.
+- **Technique / issue:** [#24](https://github.com/ArthurWarlop/mpaid/issues/24), checklist rank 13;
+  PR: the PROBE pass. <https://github.com/Amamiya-C/PROBE-AIGI-Detection> at `b145f71`. No license
+  for the code or the weights: the pass is my own code, and the weights are fetched from ModelScope
+  at install time, pinned by SHA-256.
+- **Config:**
+  - Pass `probe_resnet50` v1, fp32 on MPS (variant `mps-fp32`), median 16 ms per robust image and
+    115 ms per original file, with other work on the machine.
+  - The published evaluation: no resizing, 224 px tiles without overlap, mean logit over the tiles.
+    Scores match upstream's code within 1.9e-6 on 50 `calib` images.
+  - Contamination: trained on GenImage SD v1.4, so `genimage-sd14-test` is left out of its reports,
+    as for CuRe and SimLBR.
+  - Benchmark 1.3.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`.
+- **Results** (`val`, GenImage SD v1.4 excluded; 95% intervals from 1,000 group resamples; threshold
+  at 1% FPR on the main pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 20,365 / 20,365 / 21,096) | 5.5 [4.7, 6.6] | 7.7 [6.6, 9.2] | 32.1 [29.9, 34.1] |
+  | Macro TPR, unseen families, % (n = 15,219 / 15,219 / 15,767) | 2.7 [2.0, 3.6] | 4.0 [3.0, 5.1] | 19.6 [17.7, 21.4] |
+  | ROC-AUC (n = 20,506 / 20,506 / 21,237) | 0.561 [0.553, 0.569] | 0.677 [0.669, 0.685] | 0.798 [0.792, 0.804] |
+  | TPR, NTIRE 2026 fakes, % (n = 1,369 / 1,369 / 1,500) | 4.2 [3.2, 5.8] | 6.4 [5.0, 8.1] | 20.7 [18.2, 24.0] |
+  | FPR, NTIRE 2026 reals, % (n = 1,366 / 1,366 / 1,500) | 2.0 [1.3, 3.1] | 1.9 [1.2, 2.8] | 3.0 [2.1, 3.9] |
+  | FPR on screenshots, % (n = 652) | 0.3 [0.0, 0.9] | 0.3 [0.0, 0.8] | 0.0 [0.0, 0.0] |
+  | FPR on renders, % (n = 743) | 1.2 [0.5, 2.1] | 2.8 [1.6, 4.2] | 3.0 [1.7, 4.4] |
+
+  - Robust track: level with the first baselines, Community Forensics (5.0% [4.1, 5.8]) and DDA
+    (4.9% [4.0, 5.7]), far below CuRe (48.5%), which learned from the same set.
+  - Original files: level with PatchCraft (32.0% [29.7, 34.3]) and below the other trained pixel
+    passes except nonescape mini. It knows Stable Diffusion (92.6% [90.9, 94.8], n = 732) and
+    Ideogram (73.3% [69.9, 77.3], n = 574), and misses the newest generators: GPT Image 4.7% [3.5,
+    5.9] (n = 1,253), Veo 6.6% [4.3, 8.6] (n = 560), Sora 2.4% [0.8, 4.4] (n = 255).
+  - **Part of that is the file format.** On the original files of the main pool it catches 41.3% of
+    the PNG fakes (n = 6,400) and 14.3% of the JPEG ones (n = 4,287), while 99% of the real images
+    are JPEGs (10,227 of 10,361). Fakes in JPEG are also other generators, so the two effects are
+    not separated; these two rates are descriptive and have no interval.
+  - Rank correlation (Spearman) with the other pixel passes, every image of the track (n = 31,726
+    robust and clean, 33,276 metadata):
+
+    | Track | CuRe | SimLBR | Smaug | B-Free | PatchCraft | FSD |
+    |---|---|---|---|---|---|---|
+    | robust | 0.07 | 0.16 | -0.05 | -0.01 | -0.05 | 0.56 |
+    | clean | 0.30 | 0.38 | 0.39 | 0.13 | 0.07 | 0.01 |
+    | metadata | 0.52 | 0.54 | 0.57 | 0.53 | 0.36 | 0.45 |
+
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as a
+  baseline (checked by the Mac's detection job) and is not in the fusion.
+- **Lesson:**
+  - Hard samples did not buy a ResNet-50 much reach: unseen families stay at 2.7% on the robust
+    track. CuRe learned from the same generator and reaches 39.7% there, so the backbone and the
+    training matter more than the data here.
+  - I do not plan a fusion test. nonescape mini, about as good on the original files and better on
+    clean images, added nothing on large inputs, and this pass is weaker on small ones.
+  - The authors also publish a DINOv2 detector, 15.8 points of mean balanced accuracy better by
+    their own numbers (93.9% against 78.1%). It is a separate technique and gets its own issue.
+
+---
+
 ### 2026-12-14: Smaug on small inputs, an ablation on `calib` (issue #16)
 
 - **Hypothesis:** stacker v2 ranks small inputs by CuRe alone. Smaug is the third-best pass on the
