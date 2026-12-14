@@ -22,7 +22,7 @@ def _toy_regime(name: str, ai: float = 0.9, real: float = 0.1) -> st.Regime:
         key: st.Model(weights=dict.fromkeys(key.split("+"), 1.0), bias=0.0, platt=(1.0, 0.0))
         for key in st.subsets(name)
     }
-    return st.Regime(models, dict.fromkeys(st.PIXEL, 0.5), ai, real)
+    return st.Regime(models, dict.fromkeys(st.READ[name], 0.5), ai, real)
 
 
 def _toy_params() -> st.Params:
@@ -60,7 +60,7 @@ def test_all_missing_inputs_are_inconclusive_with_no_score() -> None:
 
 
 def test_a_single_survivor_never_says_ai_however_sure() -> None:
-    for p in st.PIXEL:
+    for p in st.READ["small"]:  # only DDA says an input is large
         fused = _fuse_of({p: 0.999999})
         assert fused.score is not None
         assert fused.score > 0.99
@@ -87,20 +87,36 @@ def test_a_large_input_uses_the_model_of_the_passes_that_scored() -> None:
     assert both.score == pytest.approx(st.sigmoid(st.logit(0.8) + st.logit(0.6)))
 
 
-def test_a_small_input_ranks_by_cure_alone_when_cure_scored() -> None:
-    fused = _fuse(small=True, cure=0.8, dda=0.6, community_forensics=0.99)
+def test_a_small_input_ranks_by_cure_and_smaug_whichever_scored() -> None:
+    fused = _fuse(small=True, cure=0.8, smaug=0.6, dda=0.6, community_forensics=0.99)
     assert fused.evidence["regime"] == "small"
-    assert fused.evidence["model"] == "cure"
-    assert fused.score == pytest.approx(0.8)
+    assert fused.evidence["model"] == "cure+smaug"
+    assert fused.score == pytest.approx(st.sigmoid(st.logit(0.8) + st.logit(0.6)))
+    for p in st.SMALL_FIRST:
+        alone = _fuse_of({p: 0.8, "dda": 0.6, "community_forensics": 0.99}, small=True)
+        assert alone.evidence["model"] == p
+        assert alone.score == pytest.approx(0.8)
     without = _fuse(small=True, dda=0.6, community_forensics=0.7)
     assert without.evidence["model"] == "community_forensics+dda"
     assert st.subsets("small") == {
         "cure",
+        "smaug",
+        "cure+smaug",
         "community_forensics",
         "dda",
         "community_forensics+dda",
     }
-    assert len(st.subsets("large")) == 2 ** len(st.PIXEL) - 1
+    assert len(st.subsets("large")) == 2 ** len(st.READ["large"]) - 1
+
+
+def test_smaug_is_ignored_on_a_large_input() -> None:
+    fused = _fuse(dda=0.5, cure=0.99, smaug=0.99)
+    assert fused.evidence["pixel_passes"] == ["cure", "dda"]
+    assert fused.evidence["votes"] == ["pe_core"]
+    assert verdict_of(fused) is Verdict.INCONCLUSIVE
+    small = _fuse(small=True, dda=0.5, cure=0.99, smaug=0.99)
+    assert small.evidence["votes"] == ["embeddinggemma", "pe_core"]
+    assert verdict_of(small) is Verdict.AI
 
 
 def test_a_signed_declaration_or_a_watermark_decides_ai_alone() -> None:
@@ -221,9 +237,11 @@ def test_a_fit_on_synthetic_passes_loads_and_respects_its_budgets() -> None:
     loaded = st.Params.from_json(json.loads(json.dumps(params)))
     for regime in loaded.regimes.values():
         assert 0.0 <= regime.real_threshold <= regime.ai_threshold <= 1.0
-    full = params["regimes"]["large"]["models"][st.subset_key(st.PIXEL)]
+    full = params["regimes"]["large"]["models"][st.subset_key(st.READ["large"])]
     weights = full["weights"]
     assert weights["dda"] > weights["cure"] > weights["community_forensics"] > 0
+    both = params["regimes"]["small"]["models"]["cure+smaug"]["weights"]
+    assert both["smaug"] > both["cure"] > 0
     assert set(params["regimes"]["small"]["models"]) == st.subsets("small")
     fused = []
     for i in range(n):

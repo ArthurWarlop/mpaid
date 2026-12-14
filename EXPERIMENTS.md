@@ -21,6 +21,25 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-14: Stacker v5, Smaug on small inputs, on `val`
+
+- **Hypothesis:** Smaug catches small images that CuRe misses, so ranking small inputs by both should
+  raise the two 256 px tracks and leave the original files, nearly all large, as they are.
+- **Technique / issue:** roadmap step, no technique issue; the pass is from
+  [#16](https://github.com/ArthurWarlop/mpaid/issues/16).
+- **Rules, written down before this version is fitted or scored on `val`:**
+  - The design follows Smaug's ablation on `calib` (below), whose rule it passed. Nothing else
+    changes from version 2: large inputs do not read Smaug.
+  - One evaluation on `val`, of one version. It becomes the default only if **both** hold:
+    1. the fusion gate of benchmark 1.4.0 passes (`docs/PLAN.md` section 5), against stacker v2;
+    2. on the robust track, the change in macro TPR at 1% FPR is also significantly above 0 with
+       OpenFake's fakes left out of the measure, since Smaug may have been trained on them.
+  - Rule 5 (runtime) will be exceeded: Smaug adds about 200 ms to version 2's 292 ms per robust
+    image. I accept that beforehand if the primary metric gains at least 2 points, and not for less.
+  - If it fails, version 2 stays, and no variant of this version is tried on `val`.
+
+---
+
 ### 2026-12-14: PROBE's ResNet-50 on `val` (issue #24)
 
 - **Hypothesis:** a plain ResNet-50 refined on samples chosen to be hard for it might generalize

@@ -86,9 +86,10 @@ def _regime(
     y = (labels == mt.FAKE).astype(np.float64)
     models: dict[str, Any] = {}
     routed = np.full(len(y), np.nan)  # each image's out-of-fold P(AI), from the model it uses
-    scored = np.stack([~np.isnan(z[p]) for p in st.PIXEL], axis=1)
+    read = st.READ[name]
+    scored = np.stack([~np.isnan(z[p]) for p in read], axis=1)
     use_of = [
-        st.subset_key(st.used(name, [p for p, ok in zip(st.PIXEL, row, strict=True) if ok]))
+        st.subset_key(st.used(name, [p for p, ok in zip(read, row, strict=True) if ok]))
         if row.any()
         else ""
         for row in scored
@@ -119,7 +120,7 @@ def _regime(
     ai = mt.Scored(routed[ok], labels[ok]).threshold_at_fpr(st.AI_FPR, (weights * real)[ok])
     real_t = threshold_below(routed[fake], weights[fake], st.REAL_FNR)
     votes: dict[str, float] = {}
-    for p in st.PIXEL:
+    for p in read:
         has = ~np.isnan(scores[p])
         votes[p] = mt.Scored(scores[p][has], labels[has]).threshold_at_fpr(
             st.VOTE_FPR, weights[has] * (y[has] == 0)
