@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-14_
+_Last updated: 2026-12-15_
 
 ## Current phase
 
@@ -90,7 +90,7 @@ Phase 2 steps:
 - [x] Manifests (Parquet), one per dataset in `manifests/` (`scripts/build_manifest.py`).
 - [x] Deduplication across all sets (`scripts/dedupe.py`, `docs/datasets/dedupe.md`).
 - [x] Splits by generator family and source (`scripts/make_splits.py`, `docs/datasets/splits.md`);
-      redone when batch C lands.
+      redone with batch C for benchmark 2.0.0.
 - [x] Clean-normalized and robust tracks (`scripts/build_tracks.py`, `docs/datasets/tracks.md`).
 - [x] Hard-negative slices, with the face filter (`scripts/face_filter.py`); every slice is above
       500 per split, `phone-photo` since benchmark 2.0.0.
@@ -137,6 +137,11 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   - The face filter had missed a portrait stored on its side. It now searches a photo with an EXIF
     orientation both upright and as stored.
 - 1.x and 2.0.0 numbers are not comparable: `val` has more images and more generators.
+- Every pass re-scored on `val` at 2.0.0 from the score cache (about 20 hours of new images). Macro
+  TPR at 1% FPR, n = 28,064 to 30,285 per cell: `stacker` v2 49.3% [47.1, 50.9] on the robust
+  track and 87.1% [85.8, 89.4] on the original files; CuRe 49.3% and 67.0%; Smaug 31.6% and 83.1%.
+  The fusion still calls 3.4% [3.2, 3.8] of real originals AI, over the 1% budget. CLIDE stays
+  near chance (0.2% robust).
 - Next: the next fusion version, fitted on the new `calib`, with Smaug as a candidate again.
 
 ## Earlier session (2026-12-14, README)
@@ -836,7 +841,10 @@ Earlier the same day (Phase 1):
 1. Phase 5: the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds
    that leave a margin for unseen sources, by a rule fixed on `calib`), then the release workflow,
    the `test_sealed` tracks and the first `fresh` set.
-2. The next techniques by expected value: CLIDE (rank 14, issue #20), then ranks 15 and on.
+2. The next techniques by expected value, prepared while evaluations run: Aligned Datasets and
+   Stay-Positive (rank 15, issue #19, branch `pass/aligned`) and OmniAID (rank 16, issue #27,
+   branch `pass/omniaid`) are ready to be scored on `val` at 2.0.0, one after the other; FiSeR
+   (rank 17, issue #28) needs a head fitted on `train`.
 3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
