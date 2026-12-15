@@ -145,6 +145,44 @@ entries:
       per model. Planned for the Gemini family only, which also gives the reverse-SynthID pass its
       native resolutions (Phase 2 roadmap). AIGI-26 reuses five of its models.
 
+  - id: t2i-corebench-google
+    name: T2I-CoReBench images (Gemini 2.0 Flash and Imagen 4)
+    url: https://huggingface.co/datasets/lioooox/T2I-CoReBench-Images
+    version: sha 2350e0f
+    license: Apache-2.0 (card); outputs of proprietary APIs, whose terms may also apply
+    license_flags: [custom]
+    gating: none
+    size: 10.2 GB, two tars, 4,320 images each (Gemini-2.0-Flash 4.19 GB, imagen-4 6.04 GB)
+    sha256: {registry/checksums/t2i-corebench-google.sha256: 787e3ce3535e22cacc7f05e569206a4a24db6583efa5f438d098d1b8faea1d1f}
+    generators: [Gemini 2.0 Flash, Imagen 4]
+    real_sources: []
+    contamination: []
+    notes: >-
+      Outside the benchmark (no manifest, no split). Fetched on 2026-12-15 for the Gemini pattern
+      work (issue #125): two more Google models with the prompts and storage of the Nano Banana
+      images of t2i-corebench-images, to tell a generator's pattern from a watermark shared across
+      Google models.
+
+  - id: synthid-research-2026
+    name: SynthID Research Set (same-prompt renders)
+    url: https://huggingface.co/datasets/bigdatamark/synthid-research
+    version: sha af707a1
+    license: CC-BY-4.0
+    gating: none
+    size: >-
+      5.3 GB, 2,360 files: 700 Gemini 3.1 Flash Image (2048 x 2048 JPEG as returned), 135 of them
+      re-downloaded at 1024 x 1024, 420 OpenAI gpt-image-2 and 2.5 (1254 x 1254 PNG), 400 FLUX.2
+      and 700 Qwen-Image-2.1 controls (PNG), with C2PA facts per image in metadata.csv
+    sha256: {registry/checksums/synthid-research-2026.sha256: bf388dcc43ddce4dc4814d01cd542eddb45ea333b0e02c3778d5b7ebe2d1546a}
+    generators: [Gemini 3.1 Flash Image (Nano Banana 2), gpt-image-2, gpt-image-2.5, FLUX.2, Qwen-Image-2.1]
+    real_sources: []
+    contamination: []
+    notes: >-
+      Outside the benchmark (no manifest, no split). Fetched on 2026-12-15 for the Gemini pattern
+      work (issue #125). Same prompts across generators; the Gemini files keep the API's original
+      bytes and signed C2PA manifests, half of which assert a SynthID watermark. Its prompts
+      exclude people. Ids divisible by 4 are held back from design as an in-source check.
+
   - id: evalgen
     name: EvalGEN
     url: https://huggingface.co/datasets/Junwei-Xi/EvalGEN

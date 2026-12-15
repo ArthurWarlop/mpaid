@@ -68,6 +68,7 @@ NTIRE_TEST = "7446d42c0ce38305cedc12e1a8ae7925ce2133dd"
 OPENFAKE_V2 = "07c07365d4d399677af6e918f809a9bf7992f06e"  # tag v2.0
 SOFAKE = "b4b34d16fda2020c2923a21d431d1ab3acbdbaff"
 T2I = "2350e0f664d849626df392cb93954b66019c18ee"
+SYNTHID_RESEARCH = "af707a1b8823b277f260a1ebfbae3c9877d3d897"
 EVALGEN = "9477ec39a78f37620f560b44dd8f8c3080e1bc33"
 GENIMAGE = "3f4b9f921a673be09a93b335ed728cea0c6ecf33"
 RVLCDIP = "a1f0f0406f9c146340713f03f06898ccfff4c073"
@@ -98,6 +99,17 @@ def sofake() -> list[dl.RemoteFile]:
 def t2i() -> list[dl.RemoteFile]:
     wanted = {"Nano-Banana-2.tar.gz", "Nano-Banana-Pro.tar.gz"}
     return _hf("lioooox/T2I-CoReBench-Images", T2I, "", lambda p: p in wanted)
+
+
+def t2i_google() -> list[dl.RemoteFile]:
+    """The other Google models of T2I-CoReBench, outside the benchmark (issue #125)."""
+    wanted = {"Gemini-2.0-Flash.tar.gz", "imagen-4.tar.gz"}
+    return _hf("lioooox/T2I-CoReBench-Images", T2I, "", lambda p: p in wanted)
+
+
+def synthid_research() -> list[dl.RemoteFile]:
+    """bigdatamark's same-prompt set: Gemini 3.1 Flash Image originals and clean controls."""
+    return _hf("bigdatamark/synthid-research", SYNTHID_RESEARCH, "", lambda _p: True)
 
 
 def evalgen() -> list[dl.RemoteFile]:
@@ -341,6 +353,8 @@ RECIPES: dict[str, Recipe] = {
     "openfake-core-v2": Recipe("A+B", openfake, "core/test, all 13 shards"),
     "so-fake-ood-v3": Recipe("A", sofake, "3 of 46 shards and the manifests"),
     "t2i-corebench-images": Recipe("A", t2i, "Nano-Banana-2 and Nano-Banana-Pro"),
+    "t2i-corebench-google": Recipe("E", t2i_google, "Gemini-2.0-Flash and imagen-4"),
+    "synthid-research-2026": Recipe("E", synthid_research, "every file at the pinned revision"),
     "evalgen": Recipe("A", evalgen, "the zip"),
     "synthbuster": Recipe("A", zenodo(10066460, {"synthbuster.zip"}), "the zip"),
     "genimage-sd14-test": Recipe("A", genimage, "data/test/stable_diffusion_v_1_4"),
