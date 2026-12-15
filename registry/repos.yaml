@@ -808,7 +808,7 @@ entries:
     url: https://github.com/yunncheng/OmniAID
     commit: 5217acb525892c33f5a30cdf96d37f08f008a164
     license: MIT
-    usage: reference
+    usage: vendored
     paper: omniaid-2026
     notes: >-
       Checked 2026-12-03; last commit 2026-10-27. Inference code: yes (eval scripts and a clean

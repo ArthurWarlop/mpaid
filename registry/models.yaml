@@ -350,6 +350,35 @@ entries:
       512 px the logit moves by at most 0.01 below a logit of 0.2, and by up to 0.3 on confident
       fakes (logit 10). About 0.2 s per 256 px image and 4 s per 1024 px image on MPS.
 
+  - id: omniaid-v2
+    name: OmniAID v2, CLIP ViT-L/14@336 (checkpoint_omniaid_v2.pth)
+    url: https://huggingface.co/Yunncheng/OmniAID
+    version: 279cae7398ac6636f46fc4668f755f11210b36bf
+    license: MIT
+    gating: none
+    size: 3.24 GB
+    sha256:
+      checkpoint_omniaid_v2.pth: 919338928cab88cef1e6e4b85777749c74bdff6a1796fcd7e43a91422327f906
+    format: pickle
+    family: vfm
+    trained_on: [Mirage-Train (the authors' set of recent generators and real photos; not released,
+        composition not itemized), "OpenAI CLIP's WebImageText (frozen router tower)"]
+    backbone: CLIP ViT-L/14 at 336 px with rank-1 experts on every attention projection
+    paper: omniaid-2026
+    repo: gh-yunncheng-omniaid
+    notes: >-
+      Pass omniaid (checklist rank 16, issue #27). The authors recommend v2 (CLIP) for throughput
+      and the DINOv3 v2 variant for accuracy; the DINO variants contain DINOv3 weights under the
+      DINOv3 License and are not used. The file is a torch zip pickle with the model (both towers,
+      the experts, the router and the head), the optimizer state and the training arguments as an
+      argparse.Namespace, which the audited loader allows (weights_only=True). Contamination:
+      Mirage-Train's sources are not itemized; the authors' other checkpoint and their expert
+      training data use GenImage SD v1.4, so genimage-sd14-test is excluded from its reports, as
+      for CuRe.
+      Checked 2026-12-15 on 20 calib images against upstream's reward/omniaid.py with this
+      checkpoint (no missing or unexpected keys): scores match within 1.1e-5 on CPU and MPS, with
+      the same experts chosen. About 0.35 s per image on MPS.
+
   - id: clip-vitl14
     name: CLIP ViT-L/14 (frozen backbone; image encoder and projection used)
     url: https://huggingface.co/openai/clip-vit-large-patch14

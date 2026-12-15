@@ -42,6 +42,7 @@ NAMES: Final[Mapping[str, str]] = {
     "dda": "DDA",
     "fsd": "FSD",
     "nonescape_mini": "nonescape mini",
+    "omniaid": "OmniAID",
     "patchcraft": "PatchCraft",
     "probe_resnet50": "PROBE ResNet-50",
     "rigid": "RIGID",
