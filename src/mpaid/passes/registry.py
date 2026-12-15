@@ -16,6 +16,7 @@ from mpaid.passes.base import Pass
 from mpaid.weights import WeightFile
 
 PASSES: Final[Mapping[str, str]] = {
+    "aligned": "mpaid.passes.aligned:Aligned",
     "bfree": "mpaid.passes.bfree:BFree",
     "c2pa": "mpaid.passes.c2pa_manifest:C2PA",
     "clide": "mpaid.passes.clide:Clide",
@@ -35,6 +36,7 @@ PASSES: Final[Mapping[str, str]] = {
 """Pass id -> ``"module:Class"``."""
 
 DEFAULT: Final[tuple[str, ...]] = (
+    "aligned",
     "bfree",
     "c2pa",
     "clide",

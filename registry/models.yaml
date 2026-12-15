@@ -318,6 +318,38 @@ entries:
       Checked 2026-12-14 on 50 calib images: scores match upstream's network and tiling within 1.9e-6
       on CPU and MPS.
 
+  - id: aligned-stay-positive
+    name: Aligned Datasets with Stay-Positive, ResNet-50 ("Rajan/Ours +")
+    url: https://github.com/AniSundar18/AlignedForensics
+    version: Google Drive file 14k9qakoIh36Z6U-fVHHjhvs667aywzfz (linked from the README at e4cc011)
+    license: unknown
+    license_flags: [no-redistribution]
+    gating: none
+    size: 94.4 MB
+    sha256:
+      rajan-ours-plus.pth: ecd4dee1bd532ca1b5d7e57f6551ec1125e53f4c9fac4c732e27564cc3dfeca5
+    format: pickle
+    family: artifact
+    trained_on: [MS-COCO and LSUN reals and their Stable Diffusion autoencoder reconstructions
+      (Corvi et al.'s training images; not in the benchmark)]
+    backbone: ResNet-50 with a stride-1 stem (res50nodown), one logit, last layer clamped to
+      non-negative weights
+    paper: stay-positive-2025
+    repo: gh-anisundar18-alignedforensics
+    notes: >-
+      Pass aligned (checklist rank 15, issue #19). The README links four more checkpoints (Ours,
+      Ours-Sync and two trained on shaders) and "Corvi +"; this one is the authors' latest: the
+      Ours-Sync backbone (aligned real and reconstructed batches) with its last layer retrained
+      under Stay-Positive's clamp, so that real-image features cannot lower the score. The file is a
+      torch zip pickle with the model, its optimizer state and the step count (6,318); it loads with
+      weights_only=True. No license is stated for the weights, so the file is fetched from Google
+      Drive at install time, never re-hosted, and flagged unlicensed in reports. Contamination: none
+      of its training images are in the benchmark (COCO and LSUN reals are not in any track).
+      Checked 2026-12-15 on 34 calib images against upstream's network run on the whole centre
+      crop: one tile matches within 2e-7 and MPS matches the CPU within 4e-7; with 2 to 4 tiles of
+      512 px the logit moves by at most 0.01 below a logit of 0.2, and by up to 0.3 on confident
+      fakes (logit 10). About 0.2 s per 256 px image and 4 s per 1024 px image on MPS.
+
   - id: clip-vitl14
     name: CLIP ViT-L/14 (frozen backbone; image encoder and projection used)
     url: https://huggingface.co/openai/clip-vit-large-patch14
