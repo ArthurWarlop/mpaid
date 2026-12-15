@@ -23,7 +23,9 @@ MPAID fetches the official **training split** only: 6,330 real and 6,330 AI imag
 
 The official **test split** (240,540 PNGs, 289.6 GB, one folder per generator) is the benchmark of
 the release reports (`docs/PLAN.md` section 5). Nothing of it is fetched for, or used in, a fit, a
-design choice or the merge gate. How much of it to fetch is open question 12 in `STATUS.md`.
+design choice or the merge gate. A fixed random sample of it is fetched (decided on
+2026-12-15, open question 12 in `STATUS.md`): 300 real and 300 AI images from each of the 26
+generators, and the release reports say that it is a sample.
 
 ## Shortcuts and biases
 
