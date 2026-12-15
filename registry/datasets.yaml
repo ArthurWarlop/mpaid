@@ -163,6 +163,26 @@ entries:
       images of t2i-corebench-images, to tell a generator's pattern from a watermark shared across
       Google models.
 
+  - id: qwen-image-bench-google
+    name: Qwen-Image-Bench (Google generators)
+    url: https://huggingface.co/datasets/Qwen/Qwen-Image-Bench
+    version: sha d2493de
+    license: Apache-2.0 (card); outputs of proprietary APIs, whose terms may also apply
+    license_flags: [custom]
+    gating: none
+    size: >-
+      4.9 GB, 4,000 images (1,000 each of nano-banana-pro, nano-banana-2.0, Imagen-4.0 and
+      Imagen-4.0-Ultra, 1024 x 1024 PNG or JPEG) and the prompt file
+    sha256: {registry/checksums/qwen-image-bench-google.sha256: add4070770ff9805f4cc19e26ee48f13d20629adcdb373c7901c7f27d164e53b}
+    generators: [Nano Banana Pro, Nano Banana 2, Imagen 4, Imagen 4 Ultra]
+    real_sources: []
+    contamination: []
+    notes: >-
+      Outside the benchmark (no manifest, no split). Fetched on 2026-12-15 as the final held-out
+      source of the Gemini pattern work (issue #125): nothing is learned or tuned on it, and it is
+      scored once per finished design. The same 1,000 prompts also exist for 14 other generators
+      upstream.
+
   - id: synthid-research-2026
     name: SynthID Research Set (same-prompt renders)
     url: https://huggingface.co/datasets/bigdatamark/synthid-research
