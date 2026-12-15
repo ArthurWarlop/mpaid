@@ -34,6 +34,7 @@ FPR_TARGET: Final = 0.01
 ASSETS: Final = "docs/assets"
 NAMES: Final[Mapping[str, str]] = {
     "stacker": "MPAID",
+    "aligned": "Aligned + Stay-Positive",
     "bfree": "B-Free",
     "clide": "CLIDE",
     "community_forensics": "Community Forensics",

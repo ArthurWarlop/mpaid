@@ -170,6 +170,7 @@ MPAID does not train detectors of its own. Each pass wraps a published method, r
 | `patchcraft` | PatchCraft: contrast between rich and poor textures | [Zhong et al., 2023](https://arxiv.org/abs/2311.12397) | None stated | Benchmarked |
 | `rigid` | RIGID: stability of DINOv2 embeddings under noise (zero-shot) | [He et al., TMLR 2026](https://openreview.net/forum?id=NBkBI2Zjlm) | Apache-2.0 | Benchmarked |
 | `clide` | CLIDE: likelihood of a CLIP embedding among real photos (zero-shot) | [Betser et al., WACV 2026](https://github.com/FujitsuResearch/domain-adaptive-image-detection) | CC BY-NC 4.0 | Benchmarked |
+| `aligned` | Aligned Datasets with Stay-Positive: ResNet-50 at native resolution | [Rajan et al., ICLR and ICML 2025](https://github.com/AniSundar18/AlignedForensics) | Apache-2.0 code; weights none stated | Benchmarked |
 
 "Fusion" passes feed the default verdict. "Benchmarked" passes are scored on the leaderboard but
 not used by the fusion so far. Code and weights under non-commercial or unstated licenses are
