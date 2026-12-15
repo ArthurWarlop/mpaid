@@ -1,73 +1,87 @@
 ## cure: val, clean track
 
-Benchmark 1.4.0; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main pool's real images. Excluded (contamination): genimage-sd14-test.
+Benchmark 2.0.0; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main pool's real images. Excluded (contamination): genimage-sd14-test.
 
 | Metric | Value [95% CI] | n | Groups |
 |---|---|---:|---:|
-| **Macro TPR at 1% FPR** (primary), % | 60.6 [58.3, 62.3] | 20,365 | 17,496 |
-| Macro TPR at 1% FPR, seen families, % | 68.6 [66.4, 70.2] | 14,961 | 13,080 |
-| Macro TPR at 1% FPR, unseen families, % | 49.5 [46.4, 52.2] | 15,219 | 14,382 |
-| Macro TPR at 0.1% FPR, % | 35.0 [21.6, 40.7] | 20,365 | 17,496 |
-| ROC-AUC (main pool) | 0.863 [0.857, 0.869] | 20,506 | 17,543 |
-| Balanced accuracy at the threshold | 0.761 [0.748, 0.770] | 20,506 | 17,543 |
-| ECE | 0.249 [0.244, 0.255] | 20,506 | 17,543 |
-| Brier score | 0.241 [0.235, 0.246] | 20,506 | 17,543 |
-| Threshold | 0.358 [0.230, 0.580] | 9,815 | 9,815 |
-| ROC-AUC, ntire-2026-robust-aigi | 0.832 [0.817, 0.847] | 2,735 | 2,735 |
-| ROC-AUC, rrdataset | 0.872 [0.857, 0.888] | 2,740 | 2,740 |
+| **Macro TPR at 1% FPR** (primary), % | 61.9 [59.9, 63.3] | 27,923 | 24,341 |
+| Macro TPR at 1% FPR, seen families, % | 68.4 [66.4, 69.7] | 19,373 | 17,449 |
+| Macro TPR at 1% FPR, unseen families, % | 55.0 [52.5, 56.8] | 21,908 | 20,727 |
+| Macro TPR at 0.1% FPR, % | 39.1 [30.1, 45.5] | 27,923 | 24,341 |
+| ROC-AUC (main pool) | 0.854 [0.849, 0.860] | 28,064 | 24,388 |
+| Balanced accuracy at the threshold | 0.753 [0.743, 0.761] | 28,064 | 24,388 |
+| ECE | 0.258 [0.253, 0.263] | 28,064 | 24,388 |
+| Brier score | 0.250 [0.245, 0.255] | 28,064 | 24,388 |
+| Threshold | 0.363 [0.259, 0.525] | 13,358 | 13,358 |
+| ROC-AUC, aigi-26 | 0.883 [0.869, 0.896] | 3,000 | 3,000 |
+| ROC-AUC, ntire-2026-robust-aigi | 0.832 [0.816, 0.847] | 2,735 | 2,735 |
+| ROC-AUC, rrdataset | 0.872 [0.857, 0.885] | 2,740 | 2,740 |
 
-Families in the macro-average (at least 100 images): aurora, dall-e, ernie-image, firefly, flux, frames, got, gpt-image, ideogram, illustrious, imagen, infinity, lumina, midjourney, nano-banana, nova, omnigen, recraft, seedream, sora, stable-diffusion, veo, wan, z-image.
+Families in the macro-average (at least 100 images): aurora, dall-e, ernie-image, firefly, flux, frames, got, gpt-image, hunyuan-image, ideogram, illustrious, imagen, infinity, longcat-image, lumina, midjourney, nano-banana, nova, omnigen, qwen-image, recraft, seedream, sora, stable-diffusion, veo, wan, z-image.
 
 | Slice | Kind | Rate | Value, % [95% CI] | n | Groups | Gate |
 |---|---|---|---|---:|---:|:---:|
-| aurora (unseen) | family | TPR | 62.6 [53.7, 70.2] | 147 | 147 |  |
-| dall-e (seen) | family | TPR | 67.2 [64.0, 70.4] | 726 | 541 | yes |
-| ernie-image (unseen) | family | TPR | 66.2 [61.3, 70.6] | 467 | 461 |  |
-| firefly (seen) | family | TPR | 46.5 [41.1, 51.5] | 383 | 383 |  |
-| flux (seen) | family | TPR | 41.4 [37.9, 44.9] | 817 | 816 | yes |
-| frames (unseen) | family | TPR | 27.3 [18.7, 35.0] | 132 | 132 |  |
-| got (seen) | family | TPR | 97.1 [92.2, 100.0] | 105 | 105 |  |
-| gpt-image (unseen) | family | TPR | 55.3 [49.4, 59.4] | 1,253 | 1,252 | yes |
-| halfmoon (unseen) | family | TPR | 35.1 [24.6, 44.4] | 94 | 94 |  |
-| hidream (seen) | family | TPR | 80.9 [69.2, 92.3] | 47 | 47 |  |
-| ideogram (seen) | family | TPR | 31.9 [26.7, 35.6] | 574 | 570 | yes |
-| illustrious (seen) | family | TPR | 76.4 [70.2, 81.7] | 250 | 250 |  |
-| imagen (seen) | family | TPR | 45.1 [36.0, 53.8] | 142 | 142 |  |
-| infinity (seen) | family | TPR | 73.3 [65.1, 82.2] | 105 | 105 |  |
-| lumina (seen) | family | TPR | 89.2 [84.5, 93.4] | 195 | 195 |  |
-| midjourney (seen) | family | TPR | 61.0 [56.1, 65.1] | 657 | 657 | yes |
-| nano-banana (unseen) | family | TPR | 23.1 [19.9, 25.8] | 1,310 | 777 | yes |
-| nova (seen) | family | TPR | 97.1 [93.6, 100.0] | 105 | 105 |  |
-| omnigen (seen) | family | TPR | 99.0 [96.9, 100.0] | 105 | 105 |  |
-| recraft (unseen) | family | TPR | 32.7 [28.6, 37.1] | 752 | 752 | yes |
-| seedream (unseen) | family | TPR | 45.4 [39.2, 51.4] | 269 | 269 |  |
-| sora (unseen) | family | TPR | 52.5 [45.2, 59.0] | 255 | 255 |  |
-| stable-diffusion (seen) | family | TPR | 95.2 [93.4, 96.8] | 732 | 183 | yes |
-| veo (unseen) | family | TPR | 50.9 [45.7, 55.3] | 558 | 558 | yes |
-| wan (unseen) | family | TPR | 79.3 [73.9, 84.0] | 261 | 261 |  |
-| z-image (seen) | family | TPR | 39.2 [32.5, 45.4] | 250 | 250 |  |
-| seen fake | role | TPR | 62.3 [60.1, 64.1] | 5,193 | 3,312 | yes |
-| unseen fake | role | TPR | 44.7 [41.5, 47.1] | 5,498 | 4,567 | yes |
-| seen real | role | FPR | 0.3 [0.1, 0.4] | 5,082 | 5,082 | yes |
-| unseen real | role | FPR | 1.8 [1.6, 1.9] | 4,733 | 4,733 | yes |
-| docci (unseen) | source | FPR | 1.8 [1.6, 1.9] | 4,733 | 4,733 | yes |
-| imagenet (seen) | source | FPR | 0.2 [0.1, 0.4] | 3,533 | 3,533 | yes |
-| laion (seen) | source | FPR | 0.3 [0.1, 0.7] | 1,549 | 1,549 | yes |
-| computational-photo | hard-negative | FPR | 1.8 [0.7, 2.9] | 603 | 603 | yes |
-| human-art | hard-negative | FPR | 1.9 [1.0, 3.1] | 1,006 | 1,006 | yes |
-| render | hard-negative | FPR | 0.3 [0.0, 0.8] | 743 | 743 | yes |
+| aurora (unseen) | family | TPR | 62.6 [54.4, 69.7] | 147 | 147 |  |
+| dall-e (seen) | family | TPR | 67.2 [64.1, 70.2] | 726 | 541 | yes |
+| ernie-image (unseen) | family | TPR | 66.2 [61.5, 70.4] | 467 | 461 |  |
+| firefly (seen) | family | TPR | 46.5 [41.4, 51.8] | 383 | 383 |  |
+| flux (seen) | family | TPR | 40.6 [37.2, 43.7] | 1,030 | 1,029 | yes |
+| frames (unseen) | family | TPR | 27.3 [19.5, 34.6] | 132 | 132 |  |
+| got (seen) | family | TPR | 97.1 [92.7, 100.0] | 105 | 105 |  |
+| gpt-image (unseen) | family | TPR | 48.6 [44.2, 51.4] | 2,034 | 2,011 | yes |
+| halfmoon (unseen) | family | TPR | 35.1 [24.4, 44.8] | 94 | 94 |  |
+| hidream (seen) | family | TPR | 80.9 [68.9, 91.7] | 47 | 47 |  |
+| hunyuan-image (unseen) | family | TPR | 92.4 [89.7, 95.0] | 410 | 410 |  |
+| ideogram (seen) | family | TPR | 31.5 [26.9, 35.9] | 574 | 570 | yes |
+| illustrious (seen) | family | TPR | 76.4 [70.2, 81.2] | 250 | 250 |  |
+| imagen (seen) | family | TPR | 54.4 [48.6, 59.3] | 388 | 388 |  |
+| infinity (seen) | family | TPR | 73.3 [64.2, 82.1] | 105 | 105 |  |
+| longcat-image (unseen) | family | TPR | 58.2 [52.8, 63.1] | 404 | 404 |  |
+| lumina (seen) | family | TPR | 89.2 [84.3, 93.1] | 195 | 195 |  |
+| midjourney (seen) | family | TPR | 54.2 [49.9, 57.7] | 904 | 904 | yes |
+| nano-banana (unseen) | family | TPR | 23.2 [20.8, 25.4] | 2,079 | 1,535 | yes |
+| nova (seen) | family | TPR | 97.1 [93.4, 100.0] | 105 | 105 |  |
+| omnigen (seen) | family | TPR | 99.0 [96.8, 100.0] | 105 | 105 |  |
+| qwen-image (unseen) | family | TPR | 81.0 [76.2, 84.7] | 373 | 373 |  |
+| recraft (unseen) | family | TPR | 32.4 [28.6, 36.3] | 752 | 752 | yes |
+| seedream (unseen) | family | TPR | 41.2 [36.9, 44.5] | 678 | 678 | yes |
+| sora (unseen) | family | TPR | 52.2 [44.9, 58.1] | 255 | 255 |  |
+| stable-diffusion (seen) | family | TPR | 95.2 [93.5, 96.7] | 732 | 183 | yes |
+| veo (unseen) | family | TPR | 50.9 [46.1, 55.2] | 558 | 558 | yes |
+| wan (unseen) | family | TPR | 78.9 [73.4, 84.1] | 261 | 261 |  |
+| z-image (seen) | family | TPR | 35.1 [29.7, 39.7] | 413 | 413 |  |
+| seen fake | role | TPR | 59.3 [57.3, 61.0] | 6,062 | 4,138 | yes |
+| unseen fake | role | TPR | 46.3 [43.8, 48.0] | 8,644 | 7,369 | yes |
+| seen real | role | FPR | 0.3 [0.2, 0.4] | 6,968 | 6,968 | yes |
+| unseen real | role | FPR | 1.8 [1.7, 1.9] | 6,390 | 6,390 | yes |
+| docci (unseen) | source | FPR | 1.8 [1.7, 1.9] | 6,390 | 6,390 | yes |
+| imagenet (seen) | source | FPR | 0.3 [0.1, 0.4] | 4,752 | 4,752 | yes |
+| laion (seen) | source | FPR | 0.3 [0.1, 0.6] | 2,096 | 2,096 | yes |
+| raise (seen) | source | FPR | 0.0 [0.0, 0.0] | 120 | 120 |  |
+| computational-photo | hard-negative | FPR | 1.8 [0.8, 2.9] | 603 | 603 | yes |
+| human-art | hard-negative | FPR | 4.5 [3.2, 5.5] | 1,823 | 1,823 | yes |
+| human-art (domainnet-art) | hard-negative | FPR | 2.0 [1.2, 2.9] | 1,123 | 1,123 | yes |
+| human-art (wikiart) | hard-negative | FPR | 8.4 [5.8, 10.7] | 700 | 700 | yes |
+| phone-photo | hard-negative | FPR | 0.5 [0.0, 1.3] | 572 | 572 | yes |
+| phone-photo (commons-phone-photos) | hard-negative | FPR | 0.4 [0.0, 1.3] | 472 | 472 |  |
+| phone-photo (scmi30-iitrpr) | hard-negative | FPR | 1.0 [0.0, 3.3] | 100 | 100 |  |
+| render | hard-negative | FPR | 0.3 [0.0, 0.7] | 743 | 743 | yes |
 | retouched-photo | hard-negative | FPR | 1.0 [0.4, 1.8] | 775 | 775 | yes |
 | scanned-document | hard-negative | FPR | 0.0 [0.0, 0.0] | 976 | 976 | yes |
 | screenshot | hard-negative | FPR | 0.2 [0.0, 0.5] | 652 | 652 | yes |
-| ntire-2026-robust-aigi fake | reference | TPR | 58.2 [54.8, 61.2] | 1,369 | 1,369 | yes |
-| rrdataset fake | reference | TPR | 58.8 [54.9, 61.9] | 1,244 | 1,244 | yes |
-| ntire-2026-robust-aigi real | reference | FPR | 3.7 [2.6, 4.9] | 1,366 | 1,366 | yes |
-| rrdataset real | reference | FPR | 1.7 [0.8, 2.5] | 1,496 | 1,496 | yes |
-| community-forensics-eval fake | dataset | TPR | 55.7 [52.7, 58.4] | 1,635 | 1,601 | yes |
-| evalgen fake | dataset | TPR | 86.7 [83.3, 89.5] | 525 | 105 | yes |
-| openfake-core-v2 fake | dataset | TPR | 51.1 [47.7, 53.7] | 5,242 | 4,547 | yes |
-| so-fake-ood-v3 fake | dataset | TPR | 43.6 [39.2, 47.2] | 759 | 759 | yes |
-| synthbuster fake | dataset | TPR | 76.2 [74.2, 78.1] | 1,464 | 183 | yes |
-| t2i-corebench-images fake | dataset | TPR | 19.1 [15.8, 21.9] | 1,066 | 533 | yes |
-| community-forensics-eval real | dataset | FPR | 0.3 [0.1, 0.7] | 1,549 | 1,549 | yes |
-| openfake-core-v2 real | dataset | FPR | 1.1 [1.1, 1.2] | 8,266 | 8,266 | yes |
+| aigi-26 fake | reference | TPR | 66.9 [63.0, 69.7] | 1,500 | 1,500 | yes |
+| ntire-2026-robust-aigi fake | reference | TPR | 58.1 [55.1, 61.1] | 1,369 | 1,369 | yes |
+| rrdataset fake | reference | TPR | 58.7 [55.1, 61.7] | 1,244 | 1,244 | yes |
+| aigi-26 real | reference | FPR | 1.1 [0.6, 1.6] | 1,500 | 1,500 | yes |
+| ntire-2026-robust-aigi real | reference | FPR | 3.7 [2.6, 4.8] | 1,366 | 1,366 | yes |
+| rrdataset real | reference | FPR | 1.7 [1.0, 2.4] | 1,496 | 1,496 | yes |
+| community-forensics-eval fake | dataset | TPR | 55.7 [52.8, 58.3] | 1,635 | 1,601 | yes |
+| evalgen fake | dataset | TPR | 86.7 [83.2, 89.6] | 525 | 105 | yes |
+| openfake-core-v2 fake | dataset | TPR | 51.0 [48.1, 53.1] | 5,242 | 4,547 | yes |
+| so-fake-ood-v3 fake | dataset | TPR | 43.6 [39.3, 46.9] | 759 | 759 | yes |
+| synthbuster fake | dataset | TPR | 76.2 [74.2, 77.9] | 1,464 | 183 | yes |
+| t2i-corebench-images fake | dataset | TPR | 19.2 [15.9, 22.2] | 1,054 | 527 | yes |
+| treasure-2026 fake | dataset | TPR | 47.5 [45.0, 49.3] | 4,027 | 3,308 | yes |
+| community-forensics-eval real | dataset | FPR | 0.3 [0.1, 0.6] | 2,096 | 2,096 | yes |
+| openfake-core-v2 real | dataset | FPR | 1.1 [1.1, 1.2] | 11,142 | 11,142 | yes |
+| raise-1k real | dataset | FPR | 0.0 [0.0, 0.0] | 120 | 120 |  |
