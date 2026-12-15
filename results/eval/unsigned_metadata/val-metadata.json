@@ -1,5 +1,5 @@
 {
- "benchmark_version": "1.4.0",
+ "benchmark_version": "2.0.0",
  "split": "val",
  "track": "metadata",
  "detector": "unsigned_metadata",
@@ -18,15 +18,18 @@
   "glide",
   "got",
   "gpt-image",
+  "hunyuan-image",
   "ideogram",
   "illustrious",
   "imagen",
   "infinity",
+  "longcat-image",
   "lumina",
   "midjourney",
   "nano-banana",
   "nova",
   "omnigen",
+  "qwen-image",
   "recraft",
   "seedream",
   "sora",
@@ -37,70 +40,77 @@
  ],
  "summary": {
   "macro_tpr_at_1pct_fpr": {
-   "value": 0.11863604981233657,
-   "low": 0.1141769849709921,
-   "high": 0.12356194187846063,
-   "n": 22114,
-   "groups": 19062
+   "value": 0.0865343820404392,
+   "low": 0.08357231682582231,
+   "high": 0.08981408861233096,
+   "n": 30144,
+   "groups": 26379
   },
   "macro_tpr_seen": {
-   "value": 0.11219245697789759,
-   "low": 0.1063734864962193,
-   "high": 0.11845051151680344,
-   "n": 16708,
-   "groups": 14644
+   "value": 0.09385277016162877,
+   "low": 0.08911756124939708,
+   "high": 0.09874101127755394,
+   "n": 21592,
+   "groups": 19485
   },
   "macro_tpr_unseen": {
-   "value": 0.128301439063995,
-   "low": 0.12109697092385178,
-   "high": 0.13616622289754413,
-   "n": 16535,
-   "groups": 15698
+   "value": 0.07809008805445128,
+   "low": 0.07437214193904715,
+   "high": 0.08229128479285105,
+   "n": 23696,
+   "groups": 22515
   },
   "macro_tpr_at_0.1pct_fpr": {
-   "value": 0.11863604981233657,
-   "low": 0.1141769849709921,
-   "high": 0.12356194187846063,
-   "n": 22114,
-   "groups": 19062
+   "value": 0.0865343820404392,
+   "low": 0.08357231682582231,
+   "high": 0.08981408861233096,
+   "n": 30144,
+   "groups": 26379
   },
   "roc_auc": {
-   "value": 0.5572083408232967,
-   "low": 0.5542031909663685,
-   "high": 0.5605521330278356,
-   "n": 22255,
-   "groups": 19109
+   "value": 0.5420381744930982,
+   "low": 0.5397247935435068,
+   "high": 0.5445016299018577,
+   "n": 30285,
+   "groups": 26426
   },
   "balanced_accuracy": {
-   "value": 0.5572083408232967,
-   "low": 0.5542031909663685,
-   "high": 0.5605521330278356,
-   "n": 22255,
-   "groups": 19109
+   "value": 0.5420381744930982,
+   "low": 0.5397247935435068,
+   "high": 0.5445016299018577,
+   "n": 30285,
+   "groups": 26426
   },
   "ece": {
-   "value": 0.03154122669063125,
-   "low": 0.024258403803679145,
-   "high": 0.038303551059472425,
-   "n": 22255,
-   "groups": 19109
+   "value": 0.023178140993891313,
+   "low": 0.017287435720471134,
+   "high": 0.028999500004339474,
+   "n": 30285,
+   "groups": 26426
   },
   "brier": {
-   "value": 0.23584621433385755,
-   "low": 0.2350586430789922,
-   "high": 0.23653633508381136,
-   "n": 22255,
-   "groups": 19109
+   "value": 0.23959905894006933,
+   "low": 0.23903196952867298,
+   "high": 0.24016337603357937,
+   "n": 30285,
+   "groups": 26426
   },
   "threshold": {
    "value": 0.5,
    "low": 0.5,
    "high": 0.5,
-   "n": 11129,
-   "groups": 11129
+   "n": 15144,
+   "groups": 15144
   }
  },
  "reference_auc": {
+  "aigi-26": {
+   "value": 0.5,
+   "low": 0.5,
+   "high": 0.5,
+   "n": 3000,
+   "groups": 3000
+  },
   "ntire-2026-robust-aigi": {
    "value": 0.5,
    "low": 0.5,
@@ -110,8 +120,8 @@
   },
   "rrdataset": {
    "value": 0.5013333333333333,
-   "low": 0.5003274287160734,
-   "high": 0.5027064516247327,
+   "low": 0.5003213110292822,
+   "high": 0.5027348160708149,
    "n": 3000,
    "groups": 3000
   }
@@ -151,8 +161,8 @@
    "metric": "tpr",
    "gate": false,
    "value": 0.7601713062098501,
-   "low": 0.7242105263157895,
-   "high": 0.7966127797306233,
+   "low": 0.7226711760937559,
+   "high": 0.8000105042016807,
    "n": 467,
    "groups": 461
   },
@@ -176,11 +186,11 @@
    "role": "seen",
    "metric": "tpr",
    "gate": true,
-   "value": 0.0024479804161566705,
+   "value": 0.001941747572815534,
    "low": 0.0,
-   "high": 0.006180660943102963,
-   "n": 817,
-   "groups": 816
+   "high": 0.004945720833210917,
+   "n": 1030,
+   "groups": 1029
   },
   {
    "kind": "family",
@@ -228,11 +238,11 @@
    "role": "unseen",
    "metric": "tpr",
    "gate": true,
-   "value": 0.174780526735834,
-   "low": 0.15360964859470722,
-   "high": 0.1968554333152111,
-   "n": 1253,
-   "groups": 1252
+   "value": 0.10766961651917405,
+   "low": 0.09476401147823395,
+   "high": 0.12235081348653307,
+   "n": 2034,
+   "groups": 2011
   },
   {
    "kind": "family",
@@ -262,14 +272,27 @@
   },
   {
    "kind": "family",
+   "name": "hunyuan-image",
+   "label": "fake",
+   "role": "unseen",
+   "metric": "tpr",
+   "gate": false,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 410,
+   "groups": 410
+  },
+  {
+   "kind": "family",
    "name": "ideogram",
    "label": "fake",
    "role": "seen",
    "metric": "tpr",
    "gate": true,
    "value": 0.05749128919860627,
-   "low": 0.03992424447634785,
-   "high": 0.07720275305787686,
+   "low": 0.040400944647879855,
+   "high": 0.07744366116740914,
    "n": 574,
    "groups": 570
   },
@@ -281,8 +304,8 @@
    "metric": "tpr",
    "gate": false,
    "value": 0.832,
-   "low": 0.7827868852459017,
-   "high": 0.8764502597835931,
+   "low": 0.7833651158728311,
+   "high": 0.8755024246363046,
    "n": 250,
    "groups": 250
   },
@@ -293,11 +316,11 @@
    "role": "seen",
    "metric": "tpr",
    "gate": false,
-   "value": 0.04225352112676056,
-   "low": 0.013600876592247641,
-   "high": 0.07741935483870968,
-   "n": 142,
-   "groups": 142
+   "value": 0.015463917525773196,
+   "low": 0.005037152074140011,
+   "high": 0.0297383661857346,
+   "n": 388,
+   "groups": 388
   },
   {
    "kind": "family",
@@ -311,6 +334,19 @@
    "high": 0.0,
    "n": 105,
    "groups": 105
+  },
+  {
+   "kind": "family",
+   "name": "longcat-image",
+   "label": "fake",
+   "role": "unseen",
+   "metric": "tpr",
+   "gate": false,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 404,
+   "groups": 404
   },
   {
    "kind": "family",
@@ -332,11 +368,11 @@
    "role": "seen",
    "metric": "tpr",
    "gate": true,
-   "value": 0.3926940639269406,
-   "low": 0.35745260453579025,
-   "high": 0.43243243243243246,
-   "n": 657,
-   "groups": 657
+   "value": 0.2853982300884956,
+   "low": 0.2564354434944297,
+   "high": 0.31381696023791966,
+   "n": 904,
+   "groups": 904
   },
   {
    "kind": "family",
@@ -345,11 +381,11 @@
    "role": "unseen",
    "metric": "tpr",
    "gate": true,
-   "value": 0.00916030534351145,
-   "low": 0.00446411987900658,
-   "high": 0.014810535551892682,
-   "n": 1310,
-   "groups": 777
+   "value": 0.005772005772005772,
+   "low": 0.002824659823346861,
+   "high": 0.009078640210096293,
+   "n": 2079,
+   "groups": 1535
   },
   {
    "kind": "family",
@@ -379,6 +415,19 @@
   },
   {
    "kind": "family",
+   "name": "qwen-image",
+   "label": "fake",
+   "role": "unseen",
+   "metric": "tpr",
+   "gate": false,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 373,
+   "groups": 373
+  },
+  {
+   "kind": "family",
    "name": "recraft",
    "label": "fake",
    "role": "unseen",
@@ -396,12 +445,12 @@
    "label": "fake",
    "role": "unseen",
    "metric": "tpr",
-   "gate": false,
-   "value": 0.3271375464684015,
-   "low": 0.2701728774490972,
-   "high": 0.38889949109414756,
-   "n": 269,
-   "groups": 269
+   "gate": true,
+   "value": 0.12979351032448377,
+   "low": 0.10526315789473684,
+   "high": 0.15514722254083707,
+   "n": 678,
+   "groups": 678
   },
   {
    "kind": "family",
@@ -412,7 +461,7 @@
    "gate": false,
    "value": 0.011764705882352941,
    "low": 0.0,
-   "high": 0.026222175111299553,
+   "high": 0.027891235059760953,
    "n": 255,
    "groups": 255
   },
@@ -462,11 +511,11 @@
    "role": "seen",
    "metric": "tpr",
    "gate": false,
-   "value": 0.356,
-   "low": 0.2972884456508911,
-   "high": 0.41283246866469436,
-   "n": 250,
-   "groups": 250
+   "value": 0.21549636803874092,
+   "low": 0.17555263157894738,
+   "high": 0.2562846282695529,
+   "n": 413,
+   "groups": 413
   },
   {
    "kind": "role",
@@ -475,11 +524,11 @@
    "role": null,
    "metric": "tpr",
    "gate": true,
-   "value": 0.10593672236046925,
-   "low": 0.09758130124863144,
-   "high": 0.11549869556024055,
-   "n": 5626,
-   "groups": 3562
+   "value": 0.09176289453425712,
+   "low": 0.08457473551921227,
+   "high": 0.09949430167053751,
+   "n": 6495,
+   "groups": 4388
   },
   {
    "kind": "role",
@@ -488,11 +537,11 @@
    "role": null,
    "metric": "tpr",
    "gate": true,
-   "value": 0.12309090909090908,
-   "low": 0.11432499785677235,
-   "high": 0.1322645127438456,
-   "n": 5500,
-   "groups": 4569
+   "value": 0.07830210501966227,
+   "low": 0.07235055104754401,
+   "high": 0.08409871463572507,
+   "n": 8646,
+   "groups": 7371
   },
   {
    "kind": "role",
@@ -504,8 +553,8 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 6396,
-   "groups": 6396
+   "n": 8754,
+   "groups": 8754
   },
   {
    "kind": "role",
@@ -517,8 +566,8 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 4733,
-   "groups": 4733
+   "n": 6390,
+   "groups": 6390
   },
   {
    "kind": "source",
@@ -530,8 +579,8 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 4733,
-   "groups": 4733
+   "n": 6390,
+   "groups": 6390
   },
   {
    "kind": "source",
@@ -543,8 +592,8 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 4691,
-   "groups": 4691
+   "n": 6333,
+   "groups": 6333
   },
   {
    "kind": "source",
@@ -556,8 +605,21 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 1705,
-   "groups": 1705
+   "n": 2301,
+   "groups": 2301
+  },
+  {
+   "kind": "source",
+   "name": "raise (seen)",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": false,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 120,
+   "groups": 120
   },
   {
    "kind": "hard-negative",
@@ -582,8 +644,73 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 1272,
-   "groups": 1272
+   "n": 2100,
+   "groups": 2100
+  },
+  {
+   "kind": "hard-negative",
+   "name": "human-art (domainnet-art)",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": true,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 1400,
+   "groups": 1400
+  },
+  {
+   "kind": "hard-negative",
+   "name": "human-art (wikiart)",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": true,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 700,
+   "groups": 700
+  },
+  {
+   "kind": "hard-negative",
+   "name": "phone-photo",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": true,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 572,
+   "groups": 572
+  },
+  {
+   "kind": "hard-negative",
+   "name": "phone-photo (commons-phone-photos)",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": false,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 472,
+   "groups": 472
+  },
+  {
+   "kind": "hard-negative",
+   "name": "phone-photo (scmi30-iitrpr)",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": false,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 100,
+   "groups": 100
   },
   {
    "kind": "hard-negative",
@@ -639,6 +766,19 @@
   },
   {
    "kind": "reference",
+   "name": "aigi-26 fake",
+   "label": "fake",
+   "role": null,
+   "metric": "tpr",
+   "gate": true,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 1500,
+   "groups": 1500
+  },
+  {
+   "kind": "reference",
    "name": "ntire-2026-robust-aigi fake",
    "label": "fake",
    "role": null,
@@ -658,8 +798,21 @@
    "metric": "tpr",
    "gate": true,
    "value": 0.0026666666666666666,
-   "low": 0.0006548574321467991,
-   "high": 0.005412903249465513,
+   "low": 0.0006426220585643966,
+   "high": 0.005469632141629814,
+   "n": 1500,
+   "groups": 1500
+  },
+  {
+   "kind": "reference",
+   "name": "aigi-26 real",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": true,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
    "n": 1500,
    "groups": 1500
   },
@@ -736,8 +889,8 @@
    "metric": "tpr",
    "gate": true,
    "value": 0.2337909992372235,
-   "low": 0.2222211470227727,
-   "high": 0.24774387419121724,
+   "low": 0.22130472637083853,
+   "high": 0.24661566689236217,
    "n": 5244,
    "groups": 4549
   },
@@ -749,8 +902,8 @@
    "metric": "tpr",
    "gate": true,
    "value": 0.05138339920948617,
-   "low": 0.03645097782068521,
-   "high": 0.06783989198067902,
+   "low": 0.03723038929155951,
+   "high": 0.06874636320857347,
    "n": 759,
    "groups": 759
   },
@@ -762,8 +915,8 @@
    "metric": "tpr",
    "gate": true,
    "value": 0.004857316332726169,
-   "low": 0.0018413676562847837,
-   "high": 0.00865207188250756,
+   "low": 0.0018312516263335938,
+   "high": 0.008398194706334242,
    "n": 1647,
    "groups": 183
   },
@@ -777,8 +930,21 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 1066,
-   "groups": 533
+   "n": 1054,
+   "groups": 527
+  },
+  {
+   "kind": "dataset",
+   "name": "treasure-2026 fake",
+   "label": "fake",
+   "role": null,
+   "metric": "tpr",
+   "gate": true,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 4027,
+   "groups": 3308
   },
   {
    "kind": "dataset",
@@ -790,8 +956,8 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 1705,
-   "groups": 1705
+   "n": 2301,
+   "groups": 2301
   },
   {
    "kind": "dataset",
@@ -803,8 +969,8 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 768,
-   "groups": 768
+   "n": 1037,
+   "groups": 1037
   },
   {
    "kind": "dataset",
@@ -816,15 +982,28 @@
    "value": 0.0,
    "low": 0.0,
    "high": 0.0,
-   "n": 8656,
-   "groups": 8656
+   "n": 11686,
+   "groups": 11686
+  },
+  {
+   "kind": "dataset",
+   "name": "raise-1k real",
+   "label": "real",
+   "role": null,
+   "metric": "fpr",
+   "gate": false,
+   "value": 0.0,
+   "low": 0.0,
+   "high": 0.0,
+   "n": 120,
+   "groups": 120
   }
  ],
  "pass_version": "1",
  "variant": "",
  "abstentions": {
-  "no AI label in the metadata": 31999
+  "no AI label in the metadata": 44429
  },
  "abstain_as": 0.5,
- "runtime_ms_median": 0.02950002090074122
+ "runtime_ms_median": 0.03783300053328276
 }
