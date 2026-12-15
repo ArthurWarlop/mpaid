@@ -95,8 +95,9 @@ granted on 2026-12-14.
 AIGI-26 on 2026-12-14: the repository is complete, 253,200 PNGs and 303.3 GB. The plan was to take
 2,000 images from each of 8 generators of its test split. That split is also the official benchmark
 of the release reports (`docs/PLAN.md` §5), so nothing of it may feed a fit, a design choice or the
-merge gate, and I fetch the training split instead. How much of the test split to fetch is open
-question 12 in `STATUS.md`: the whole of it does not fit on the disk (about 150 GB free).
+merge gate, and I fetch the training split instead. The whole of the test split does not fit on the
+disk (about 150 GB free), so on 2026-12-15 I chose a fixed random sample of it (open question 12 in
+`STATUS.md`): 300 real and 300 AI images from each of the 26 generators, 15,600 PNGs, about 19 GB.
 
 Optional: Chameleon (AIDE) is available only by e-mail to its authors ("academic research only").
 It is a common benchmark, so it would make MPAID's numbers comparable with published ones. The

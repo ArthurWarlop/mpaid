@@ -80,7 +80,10 @@ Phase 2 steps:
 - [ ] Batch C, after my logins and access requests (see "Open questions"); it will make
       benchmark 2.0.0. RAISE-1k, scmi30-iitrpr and 9,600 Treasure images (12 generators) are on
       disk (2026-12-09/10), and so is AIGI-26's official training split (12,660 images,
-      2026-12-14). Its test split is kept for the release reports (open question 12).
+      2026-12-14). Its test split is kept for the release reports.
+- [ ] AIGI-26 test sample (decided 2026-12-15, open question 12): a fixed random sample of 300 real
+      and 300 AI images from each of the 26 generators, 15,600 PNGs, about 19 GB, pinned by
+      SHA-256. Used by the release reports only, which say that it is a sample.
 - [x] Wikimedia Commons phone photos (decided 2026-12-09): 1,500 camera JPEGs of 2023-26 phones on
       disk, with author and license per file in `scripts/sources/` (2026-12-10). With scmi30-iitrpr
       they make the `phone-photo` slice of benchmark 2.0.0.
@@ -842,10 +845,10 @@ None.
    and per-file attribution (author and license, which CC BY and BY-SA require). Downloaded on
    2026-12-10: 1,500 photos (`docs/datasets/commons-phone-photos.md`). Batch C, as of
    2026-12-10: `hf auth login` done; the RAISE form filled in and RAISE-1k downloaded (1,000
-   TIFFs); a Kaggle token in place (being replaced) and the 1,500 scmi30-iitrpr phone photos
+   TIFFs); a Kaggle token in place and the 1,500 scmi30-iitrpr phone photos
    downloaded; Treasure access granted on 2026-12-10 and its 9,600 images downloaded (see
-   question 6); AIGI-26 access granted on 2026-12-14 and its training split downloaded. What to
-   fetch of its test split is question 12.
+   question 6); AIGI-26 access granted on 2026-12-14 and its training split downloaded; of its test split, a
+   fixed sample (question 12, decided on 2026-12-15).
 
 1. **Which track is primary?** Decided on 2026-12-07: robust gates merges and defines "best"; clean
    is the headline reference table (`docs/PLAN.md` decision log).
@@ -910,7 +913,9 @@ None.
       the gate, and its gain must also be significant without OpenFake's fakes.
     - (b) Keep the rule: Smaug stays out on large inputs.
 
-12. **How much of AIGI-26's official test split to fetch?** Open since 2026-12-14. It is 240,540
+12. **How much of AIGI-26's official test split to fetch?** Decided on 2026-12-15: option (a), a
+    fixed sample (`docs/PLAN.md` decision log), fetched as its own data item. The question as
+    asked: it is 240,540
     PNGs, 289.6 GB; about 150 GB are free on the disk. It is used by the release reports only
     (`docs/PLAN.md` §5), so nothing waits for it before the release.
     - (a) Recommended. A fixed random sample of 300 real and 300 AI images from each of the 26
