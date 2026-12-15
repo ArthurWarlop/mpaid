@@ -64,8 +64,8 @@ The fusion follows four rules:
 ## Benchmark results
 
 <!-- RESULTS:START -->
-MPAID is evaluated on its own benchmark, built from 15 public datasets and split so that some image
-generators are never seen before evaluation. The results below are on the validation split of benchmark 1.4.0.
+MPAID is evaluated on its own benchmark, built from 21 public datasets and split so that some image
+generators are never seen before evaluation. The results below are on the validation split of benchmark 2.0.0.
 
 The headline metric is **TPR at 1% FPR**: the share of AI images detected (true-positive rate) when
 the threshold is set so that 1% of real images are flagged (false-positive rate). It is averaged over
@@ -73,19 +73,19 @@ generator families, so that no single generator dominates.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
-  <img alt="Bar chart of TPR at 1% FPR. Robust track: MPAID 48.5%, CuRe 48.5%, SimLBR 32.1%, Smaug 29.8%, Community Forensics 5.0%, DDA 4.9%. Original files: MPAID 85.4%, CuRe 63.7%, SimLBR 69.5%, Smaug 82.3%, Community Forensics 73.3%, DDA 62.5%." src="docs/assets/results-light.svg">
+  <img alt="Bar chart of TPR at 1% FPR. Robust track: MPAID 49.3%, CuRe 49.3%, SimLBR 32.6%, Smaug 31.6%, DDA 4.4%, Community Forensics 4.4%. Original files: MPAID 87.1%, CuRe 67.0%, SimLBR 69.8%, Smaug 83.1%, DDA 64.0%, Community Forensics 74.2%." src="docs/assets/results-light.svg">
 </picture>
 
 | Detector | Robust track (primary) | Clean track | Original files |
 |---|:---:|:---:|:---:|
-| **MPAID** (fusion `stacker` v2) | **48.5** [46.7, 50.4] | **60.6** [58.3, 62.3] | **85.4** [84.1, 86.9] |
-| CuRe | 48.5 [46.7, 50.4] | 60.6 [58.3, 62.3] | 63.7 [59.9, 66.1] |
-| SimLBR | 32.1 [30.6, 33.9] | 59.3 [57.7, 60.8] | 69.5 [68.1, 70.8] |
-| Smaug | 29.8 [27.1, 33.5] | 51.1 [49.7, 53.3] | 82.3 [81.1, 84.2] |
-| Community Forensics | 5.0 [4.1, 5.8] | 22.4 [20.7, 24.5] | 73.3 [71.7, 74.7] |
-| DDA | 4.9 [4.0, 5.7] | 8.9 [7.8, 10.5] | 62.5 [59.6, 64.5] |
+| **MPAID** (fusion `stacker` v2) | **49.3** [47.1, 50.9] | **61.9** [59.9, 63.3] | **87.1** [85.8, 89.4] |
+| CuRe | 49.3 [47.0, 50.9] | 61.9 [59.9, 63.3] | 67.0 [64.4, 68.5] |
+| SimLBR | 32.6 [31.2, 34.1] | 58.9 [57.5, 60.2] | 69.8 [68.6, 71.1] |
+| Smaug | 31.6 [29.3, 34.6] | 53.4 [51.8, 55.1] | 83.1 [82.0, 84.2] |
+| DDA | 4.4 [3.7, 5.1] | 8.2 [7.2, 9.5] | 64.0 [61.8, 65.7] |
+| Community Forensics | 4.4 [3.6, 5.2] | 21.1 [19.8, 22.9] | 74.2 [72.7, 75.7] |
 
-<sub>Macro TPR at 1% FPR, in percent, with 95% confidence intervals. Validation split, 20,506 to 22,255
+<sub>Macro TPR at 1% FPR, in percent, with 95% confidence intervals. Validation split, 28,064 to 30,285
 images per cell. Datasets a detector is known to have trained on are left out of its score. The
 [full leaderboard](docs/LEADERBOARD.md) lists all 16 detectors with six more metrics.</sub>
 <!-- RESULTS:END -->
@@ -101,10 +101,10 @@ The three tracks show each detector under different conditions:
 What the results show:
 
 <!-- FINDINGS:START -->
-- **Robust track.** MPAID detects 48.5% of AI images. The best single detector, CuRe, detects 48.5%.
-- **Original files.** MPAID detects 85.4%. The best single detector, Smaug, detects 82.3%.
-- **Unfamiliar generators.** For generator families absent from the data MPAID is fitted on, it detects 39.6% on the robust track and 78.5% on original files, against 54.9% and 90.0% for the families it was fitted on.
-- **Calibration.** On the robust track, MPAID's expected calibration error is 0.04 and CuRe's is 0.29 (lower is better).
+- **Robust track.** MPAID detects 49.3% of AI images. The best single detector, CuRe, detects 49.3%.
+- **Original files.** MPAID detects 87.1%. The best single detector, Smaug, detects 83.1%.
+- **Unfamiliar generators.** For generator families absent from the data MPAID is fitted on, it detects 43.6% on the robust track and 83.9% on original files, against 54.6% and 90.0% for the families it was fitted on.
+- **Calibration.** On the robust track, MPAID's expected calibration error is 0.05 and CuRe's is 0.30 (lower is better).
 <!-- FINDINGS:END -->
 
 On small images MPAID performs like CuRe, because CuRe is the only one of its detectors that is
@@ -119,14 +119,14 @@ may answer "inconclusive":
 <!-- VERDICTS:START -->
 | On the validation split | Original files | Robust track |
 |---|:---:|:---:|
-| Images that receive a verdict (AI or real) | 63.7% [63.0, 64.4] | 8.1% [7.6, 8.5] |
-| Verdicts that are correct | 97.0% [96.7, 97.3] | 97.2% [96.4, 98.0] |
-| AI images called AI | 91.6% [91.0, 92.1] | 15.0% [14.3, 15.7] |
-| Real images called AI (target: at most 1%) | 3.5% [3.1, 3.9] | 0.4% [0.3, 0.6] |
-| AI images called real | 0.4% [0.3, 0.5] | 0.0% [0.0, 0.1] |
+| Images that receive a verdict (AI or real) | 62.7% [62.1, 63.3] | 7.0% [6.7, 7.4] |
+| Verdicts that are correct | 97.0% [96.8, 97.3] | 96.7% [95.9, 97.5] |
+| AI images called AI | 90.2% [89.7, 90.7] | 12.9% [12.3, 13.5] |
+| Real images called AI (target: at most 1%) | 3.4% [3.2, 3.8] | 0.4% [0.3, 0.6] |
+| AI images called real | 0.3% [0.3, 0.4] | 0.0% [0.0, 0.1] |
 
-On original files, 3.5% of real images receive the verdict "AI", above the 1% target, and 36.3% of all images stay inconclusive.
-On the robust track, 0.4% of real images receive the verdict "AI", within the 1% target, and 91.9% of all images stay inconclusive.
+On original files, 3.4% of real images receive the verdict "AI", above the 1% target, and 37.3% of all images stay inconclusive.
+On the robust track, 0.4% of real images receive the verdict "AI", within the 1% target, and 93.0% of all images stay inconclusive.
 <!-- VERDICTS:END -->
 
 ### Evaluation protocol
@@ -258,7 +258,7 @@ decided the verdict.
 | Benchmark with fixed splits, tracks and leakage test | Done |
 | Evaluation harness and merge gate in CI | Done |
 | Detection passes and a first fusion | Done |
-| Benchmark 2.0.0: more datasets and more kinds of real images | In progress |
+| Benchmark 2.0.0: more datasets and more kinds of real images | Done |
 | `mpaid scan` command with HTML and JSON reports | Planned |
 | v0.1.0: first release, scored on the sealed test set and on public benchmarks | Planned |
 
