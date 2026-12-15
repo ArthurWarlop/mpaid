@@ -17,6 +17,7 @@ imports without the ``ml`` extra.
 
 from __future__ import annotations
 
+import argparse
 import hashlib
 import io
 import urllib.parse
@@ -159,11 +160,19 @@ def load_pickle_tensor(weights: WeightFile) -> torch.Tensor:
     return loaded
 
 
+SAFE_GLOBALS: Final = (argparse.Namespace,)
+"""Classes a checkpoint may hold besides tensors and plain containers. ``argparse.Namespace``
+only stores attributes and runs no code when it is rebuilt; training scripts save their
+arguments with it (OmniAID)."""
+
+
 def _load(source: Path | io.BytesIO) -> object:
-    """The one call to ``torch.load``, restricted to tensors and plain containers."""
+    """The one call to ``torch.load``, restricted to tensors, plain containers and
+    :data:`SAFE_GLOBALS`."""
     import torch
 
-    return torch.load(source, map_location="cpu", weights_only=True)  # noqa: TID251
+    with torch.serialization.safe_globals(list(SAFE_GLOBALS)):
+        return torch.load(source, map_location="cpu", weights_only=True)  # noqa: TID251
 
 
 def _unpickle(weights: WeightFile, source: Path | io.BytesIO, name: str) -> Mapping[str, object]:

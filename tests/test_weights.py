@@ -105,6 +105,21 @@ def test_pickles_load_tensors_only(tmp_path: Path) -> None:
         load_pickle(_weights_for(hostile.read_bytes(), "hostile.pth"))
 
 
+def test_saved_training_arguments_load_and_other_classes_stay_refused(tmp_path: Path) -> None:
+    import argparse
+
+    torch = pytest.importorskip("torch")
+    saved = tmp_path / "args.pth"
+    torch.save({"model": {"w": torch.ones(2)}, "args": argparse.Namespace(lr=0.1)}, saved)
+    loaded = load_pickle(_weights_for(saved.read_bytes(), "args.pth"))
+    assert loaded["args"] == argparse.Namespace(lr=0.1)
+
+    hostile = tmp_path / "hostile.pth"
+    torch.save({"args": argparse.Namespace(x=NotATensor())}, hostile)
+    with pytest.raises(Exception, match="Weights only load failed"):
+        load_pickle(_weights_for(hostile.read_bytes(), "hostile.pth"))
+
+
 def test_pickles_inside_a_zip_load_tensors_only(tmp_path: Path) -> None:
     import io
     import zipfile
