@@ -133,6 +133,10 @@ class Aligned:
                 batch = torch.from_numpy(normalize(part))  # pyright: ignore[reportUnknownMemberType]
                 value: torch.Tensor = model(batch.to(device))[0, 0].float().cpu()
                 out.append((float(value), int(part.shape[0]) * int(part.shape[1])))
+        if device.type == "mps":
+            # Every image has its own tile shapes, and MPS keeps memory for each shape it has
+            # seen: without this, the process grew past 47 GB over 30,000 images.
+            torch.mps.empty_cache()
         return out
 
     def run(self, image: LoadedImage) -> PassResult:
