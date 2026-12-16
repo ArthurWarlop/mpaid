@@ -211,7 +211,12 @@ class Qwen3VL:
                 self._processor = load_processor(str(directory))
             if self._scorer is None:
                 mlx_vlm: Any = importlib.import_module("mlx_vlm.utils")
-                self._scorer = mlx_scorer(mlx_vlm.load_model(directory))
+                mx: Any = importlib.import_module("mlx.core")
+                model = mlx_vlm.load_model(directory)
+                # Activations in float32 (the 8-bit weights stay 8-bit): in bf16, the logits are
+                # rounded to steps of 0.125 and many images tie.
+                model.set_dtype(mx.float32)
+                self._scorer = mlx_scorer(model)
         return self._processor, self._scorer
 
     def run(self, image: LoadedImage) -> PassResult:
