@@ -132,11 +132,13 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   2.5). Google's own detector, checked by hand on 10 images, agrees.
 - Decided on 2026-12-16: the detector lives in its own public repository,
   <https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector> (Apache-2.0), pattern files
-  included; MPAID wraps it as a pass. The `pass/synthid` branch is retired; its dataset recipes
-  are PR #127.
-- Running: the threshold calibration on 1,310 real photos under five conditions, in the new
-  repository. Next: the held-out test (Qwen-Image-Bench, downloaded and unopened; then `val`
-  once), then a pass PR in MPAID, outside the default fusion until the fusion gate says otherwise.
+  included; MPAID wraps it as a pass. The `pass/synthid` branch is retired; its dataset
+  recipes were merged in PR #127.
+- Calibrated on 2026-12-16 (design set): at most 1% of 1,150 real photos flagged under each of five
+  conditions; Nano Banana found in 93 to 100%, gpt-image-2 in 84 to 89%. App screenshots are
+  flagged up to 10%. Next: the held-out test (Qwen-Image-Bench, downloaded and unopened; then
+  `val` once), then a pass PR in MPAID, outside the default fusion until the fusion gate says
+  otherwise.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
 ## Last session (2026-12-14, benchmark 2.0.0)
