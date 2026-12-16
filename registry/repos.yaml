@@ -266,7 +266,7 @@ entries:
   - id: gh-arthurwarlop-synthid-ai-watermark-detector
     name: SynthID-AI-Watermark-Detector
     url: https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector
-    commit: 7efa6437add2ff737540255544b6217be13693fd
+    commit: de4392180616fe5f59ccc87048ef87150b1870cd
     license: Apache-2.0
     usage: reference
     notes: >-

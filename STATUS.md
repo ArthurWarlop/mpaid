@@ -135,10 +135,12 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   included; MPAID wraps it as a pass. The `pass/synthid` branch is retired; its dataset
   recipes were merged in PR #127.
 - Calibrated on 2026-12-16 (design set): at most 1% of 1,150 real photos flagged under each of five
-  conditions; Nano Banana found in 93 to 100%, gpt-image-2 in 84 to 89%. App screenshots are
-  flagged up to 10%. Next: the held-out test (Qwen-Image-Bench, downloaded and unopened; then
-  `val` once), then a pass PR in MPAID, outside the default fusion until the fusion gate says
-  otherwise.
+  conditions. App screenshots are flagged up to 10%.
+- Held-out test on 2026-12-16 (Qwen-Image-Bench, scored once): level 1 not reached. 91.0% of
+  unmodified Nano Banana images found [87.8, 93.4], against 95%. PNGs hold up under every edit;
+  images stored as JPEG are lost once cropped or resized. Next: a JPEG-aware statistic with the
+  shift and scale search, then another held-out source. The MPAID pass waits for a version that
+  reaches a level.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
 ## Last session (2026-12-16, Aligned Datasets)
