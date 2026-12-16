@@ -489,6 +489,13 @@ entries:
       vocabulary and generation config are byte-identical to the official repository's; its tokenizer
       and merges files differ only in serialization. Pretraining data are undisclosed, so public
       benchmark images may have been seen: every number is flagged, and nothing can be excluded.
+      Checked 2026-12-16 on official Qwen3-VL-2B-Instruct (same architecture, revision
+      89644892e4d85e24eaac8bacfd4f463576704203; the 8B in bf16 does not fit beside a running
+      evaluation) on 24 calib images of all three tracks, against transformers 5.27.1 in fp32 on CPU
+      with the same processor inputs: MLX in fp32 matches within 0.010 in P(yes) (log-odds within
+      0.042); mlx-vlm's 8-bit conversion with float32 activations, the pass's setting, within 0.016
+      (log-odds 0.093, Spearman 0.999); with bf16 activations up to 0.064, as the logits are rounded
+      to steps of 0.125.
 
   - id: smaug-ai-image-detector
     name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)
