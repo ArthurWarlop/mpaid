@@ -21,6 +21,59 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-16: Aligned Datasets with Stay-Positive on `val` (issue #19)
+
+- **Hypothesis:** a ResNet-50 trained on real photos against the same photos passed through the
+  Stable Diffusion autoencoder learns the decoder's traces and nothing about the content, so it
+  should find any latent-diffusion image, including unseen families. Stay-Positive's clamped last
+  layer should keep real photos with unusual features from being flagged.
+- **Technique / issue:** [#19](https://github.com/ArthurWarlop/mpaid/issues/19), checklist rank 15;
+  PR: the Aligned pass. <https://github.com/AniSundar18/AlignedForensics> at `e4cc011` (Apache-2.0
+  code, nothing copied); the "Rajan/Ours +" checkpoint from Google Drive, **no license stated**,
+  fetched at install time and pinned by SHA-256.
+- **Config:**
+  - Pass `aligned` v1, fp32 on MPS (variant `mps-fp32`); median 64 ms per robust image, 80 ms per
+    clean image and 1.35 s per original file.
+  - Upstream's evaluation: native resolution, no resizing. Images larger than 1024 px are
+    centre-cropped to 1024 px and cut into at most four tiles of at most 512 px, whose logits are
+    averaged by area. One tile matches upstream within 2e-7 (34 `calib` images).
+  - Benchmark 2.0.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`. No dataset of the benchmark is in its training data, so nothing is excluded.
+  - The first original-files run grew past 47 GB of memory: MPS keeps a cache for every input shape
+    it sees, and every image here has its own. The pass now empties that cache after each image
+    (scores unchanged, version kept), and the footprint stayed near 3 GB.
+- **Results** (`val`; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 29,175 / 29,175 / 30,144) | 1.9 [1.4, 2.3] | 7.5 [6.7, 8.4] | 46.6 [44.8, 47.9] |
+  | Macro TPR, unseen families, % (n = 22,910 / 22,910 / 23,696) | 2.1 [1.5, 2.6] | 8.3 [7.2, 9.4] | 44.1 [42.7, 45.3] |
+  | ROC-AUC (n = 29,316 / 29,316 / 30,285) | 0.566 [0.560, 0.573] | 0.655 [0.649, 0.661] | 0.878 [0.874, 0.882] |
+  | ROC-AUC, NTIRE 2026 (n = 2,735 / 2,735 / 3,000) | 0.557 [0.536, 0.581] | 0.593 [0.572, 0.613] | 0.767 [0.748, 0.783] |
+  | ROC-AUC, RRDataset (n = 2,740 / 2,740 / 3,000) | 0.514 [0.492, 0.536] | 0.563 [0.542, 0.584] | 0.807 [0.790, 0.822] |
+  | ROC-AUC, AIGI-26 (n = 3,000 each) | 0.643 [0.623, 0.663] | 0.722 [0.702, 0.739] | 0.762 [0.745, 0.778] |
+
+  - Stable Diffusion, the autoencoder it was trained against: 99.7% [99.3, 100.0] on the original
+    files, 58.2% [56.6, 60.5] on the clean track and 12.7% [10.4, 14.5] on the robust track
+    (n = 982). HunyuanImage falls from 100% to 2.0% [0.7, 3.6] and 0.2% (n = 410).
+  - On the original files it ranks between FSD (48.4%) and PatchCraft (33.0%), far below Smaug
+    (83.1%) and the stacker (87.1%). On the robust track it is near chance (1% at 1% FPR).
+  - Real photos flagged on the original files: 0.4% of the seen sources and 1.8% [1.7, 2.0] of
+    DOCCI (n = 6,390), the unseen real source.
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as a
+  baseline, a negative result on the robust and clean tracks, and is not in the fusion.
+- **Lesson:**
+  - The decoder's traces are what the network finds, and they do not survive the JPEG 75 pass that
+    every clean and robust image goes through. The original files keep them, which is why this
+    detector looks reasonable there and nowhere else.
+  - Stay-Positive did not stop false positives on an unseen real source: DOCCI is flagged at almost
+    twice the 1% budget on the original files.
+  - Any native-resolution pass must release the MPS cache per image: one shape per image is a leak
+    of about 27 MB per shape (measured on a random ResNet-50 stem, 60 shapes).
+
+---
+
 ### 2026-12-16: SynthID patterns of Google and OpenAI, and a standalone detector (issue #125)
 
 - **Hypothesis:** the two Google patterns of the 2026-12-15 entry are SynthID. One detector with a

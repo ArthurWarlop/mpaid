@@ -141,7 +141,21 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   otherwise.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
-## Last session (2026-12-14, benchmark 2.0.0)
+## Last session (2026-12-16, Aligned Datasets)
+
+- The `aligned` pass (issue #19, rank 15): a ResNet-50 trained on real photos against their
+  Stable Diffusion autoencoder reconstructions, with Stay-Positive's clamped last layer, run at
+  native resolution (crops of at most 1024 px, in at most four tiles). The weights state no
+  license, so they are fetched from Google Drive at install time.
+- **A negative result on the robust and clean tracks.** On `val` at 2.0.0, macro TPR at 1% FPR:
+  robust 1.9% [1.4, 2.3], clean 7.5% [6.7, 8.4], original files 46.6% [44.8, 47.9]. The
+  decoder's traces it detects do not survive JPEG 75. It enters as a baseline, outside the
+  fusion. Details in `EXPERIMENTS.md`.
+- The pass empties the MPS cache after each image: every image has its own shape, and the first
+  run grew past 47 GB.
+- Next: OmniAID (rank 16, issue #27) is being scored on `val`, then FiSeR (rank 17, issue #28).
+
+## Earlier session (2026-12-14, benchmark 2.0.0)
 
 - Decided to build benchmark 2.0.0 before the remaining techniques. Harness PR: no detection change.
   - New: Treasure (12 generators, with the unseen families Qwen-Image, HunyuanImage and
@@ -860,10 +874,9 @@ Earlier the same day (Phase 1):
 1. Phase 5: the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds
    that leave a margin for unseen sources, by a rule fixed on `calib`), then the release workflow,
    the `test_sealed` tracks and the first `fresh` set.
-2. The next techniques by expected value, prepared while evaluations run: Aligned Datasets and
-   Stay-Positive (rank 15, issue #19, branch `pass/aligned`) and OmniAID (rank 16, issue #27,
-   branch `pass/omniaid`) are ready to be scored on `val` at 2.0.0, one after the other; FiSeR
-   (rank 17, issue #28) needs a head fitted on `train`.
+2. The next techniques by expected value, prepared while evaluations run: OmniAID (rank 16,
+   issue #27, branch `pass/omniaid`) is being scored on `val` at 2.0.0, and FiSeR (rank 17, issue
+   #28, branch `pass/fiser`, with its bank of `train` embeddings built) follows.
 3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
