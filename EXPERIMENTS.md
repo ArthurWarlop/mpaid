@@ -21,6 +21,167 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-16: SynthID patterns of Google and OpenAI, and a standalone detector (issue #125)
+
+- **Hypothesis:** the two Google patterns of the 2026-12-15 entry are SynthID. One detector with a
+  template per pattern, a scale search and a JPEG statistic can reach the level-2 target of issue
+  #125 (at least 80% after a crop, JPEG 75, half size and a screenshot, at 1% false positives on
+  real photos). And since OpenAI also uses SynthID, the same method should learn its pattern.
+- **Technique / issue:** [#125](https://github.com/ArthurWarlop/mpaid/issues/125). The detector
+  now lives in its own repository,
+  [SynthID-AI-Watermark-Detector](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector)
+  (Apache-2.0, commit `eb13fe1`), which MPAID will wrap as a pass.
+- **Config:**
+  - Data outside the benchmark, plus images that are `reserve`, `train` or `calib` under both 1.x
+    and 2.0.0. No `val`, no `test_sealed`, and Qwen-Image-Bench (held out for the final numbers)
+    unopened.
+  - Detector: stretch to 1024 x 1024; half-resolution chroma residual (Google patterns) or RGB
+    residual (OpenAI); phase-only correlation over every shift; scales from 0.55 to 1 (crops) and
+    one-axis stretches to 1.075 (screenshot borders). JPEG: a whitened matched filter learned on
+    JPEG-compressed fit images, read at zero shift.
+  - Conditions: the benchmark's own operations (crop, JPEG 75 with 4:2:0, half size, screenshot).
+    A threshold pair pooled over all conditions at the 99.5th percentile of real crops.
+- **Results:**
+  1. **Prototype v2** (2,150 real crop-conditions; Wilson 95% intervals in brackets where given):
+
+     | Condition | Real crops (n = 430) | Nano Banana (n = 100) | Gemini 3.1 Flash, 2048 px (n = 40) | Gemini 2.0 Flash (n = 60) | So-Fake Imagen 3 (n = 40) |
+     |---|---:|---:|---:|---:|---:|
+     | none | 1.2% | 100% | 100% | 98.3% | 65.0% |
+     | crop | 0.5% | 100% | 100% | 96.7% | 60.0% |
+     | JPEG 75 | 1.9% | 95.0% [88.8, 97.8] | 95.0% | 13.3% | 2.5% |
+     | half | 0.7% | 100% | 100% | 93.3% | 65.0% |
+     | screenshot | 0.9% | 100% | 100% | 98.3% | 65.0% |
+
+     - Screenshots failed at first (78%) because the border makes the content larger than the
+       frame along one axis; adding one-axis stretches to the search fixed it.
+     - The JPEG statistic catches 85-86% of Nano Banana at JPEG 75 on its own (n = 200, 320 reals).
+     - Two conditions exceed 1% on real photos (1.2% and 1.9%): the thresholds need a per-condition
+       calibration, now running on 1,310 real photos in the new repository.
+     - So-Fake Imagen 3's 65% is a dataset property: about a third of its images carry no pattern.
+  2. **Google's detector.** I uploaded 10 of 40 prepared images by hand to the SynthID Detector
+     portal (no automation, rule 7); predictions were sealed first (key SHA-256 `76392492...`,
+     posted on #125). All 10 answers match the prediction. My detector agrees with the portal on
+     9 of 9 Google images and controls (Wilson 95%: 70 to 100%): both pattern families are
+     SynthID, and the Imagen 4 sets without the pattern carry no watermark. The portal also found
+     SynthID in a gpt-image-2 image that the Google templates miss.
+  3. **OpenAI** (synthid-research-2026, design ids only): a template from 200 gpt-image-2 images
+     finds 96% of 100 held-out-prompt images at full resolution (median PCE 8,409) and 92% at
+     half resolution, and 100% of 20 gpt-image-2.5 images; 0% of Nano Banana. A Nano Banana
+     template finds 2% of gpt-image-2. Negatives: FLUX.2 1-3%, Qwen-Image-2.1 0-2%, real crops
+     0.3-0.7% (n = 100, 100, 300; threshold at their pooled 99th percentile). Control: 141 real
+     photos cut to 1254 px and resized the same way never pass (maximum PCE 41.6).
+  4. **Other detectors.** Of GitHub's SynthID image detectors, reverse-SynthID matches real photos
+     as often as Gemini images (2026-12-10 entry), Rinne414's template matcher reports 0 of 33
+     held-out images itself (templates from 10 to 30 images), and newideas99's CNNs are trained
+     against regenerated copies and checked on their own pairs only.
+- **Gate:** none yet: no pass in MPAID. Next, the calibration on real photos, the held-out
+  test (Qwen-Image-Bench, then `val` once), and a pass wrapping the new package.
+- **Lesson:**
+  - SynthID's image watermark has a fixed part per deployment that 200 public images reveal. Each
+    company and model generation has its own pattern (two Google, one OpenAI so far), so a
+    detector needs one template per pattern and a new one whenever a model changes it.
+  - Google's portal, used by hand, is the only check that the pattern is the watermark; it agreed.
+  - JPEG 75 is handled only when the image was not also moved or resized.
+
+### 2026-12-15: A fixed chroma pattern in Google images (issue #125)
+
+- **Hypothesis:** Gemini images carry a fixed, content-independent pattern that a template averaged
+  over many images can find. If the same pattern appears in other Google models of other
+  architectures, and not in other generators or real photos, it is more likely the SynthID watermark
+  than a generator's fingerprint.
+- **Technique / issue:** [#125](https://github.com/ArthurWarlop/mpaid/issues/125), branch
+  `pass/synthid`. My own code. Learned templates stay under the data root
+  (`derived/synthid/`), not in the repository.
+- **Data rules:**
+  - Design uses only images that are `reserve`, `train` or `calib` under both benchmark 1.4.0 and
+    the 2.0.0 splits of `data/benchmark-2`, which put every Treasure Nano Banana image in `val` or
+    `test_sealed`.
+  - Also used: two new sets outside the benchmark, `synthid-research-2026` (bigdatamark, design part
+    only: ids not divisible by 4) and `t2i-corebench-google`.
+  - No `val`, no `test_sealed`.
+  - Learning images: T2I-CoReBench Nano Banana 2 and Pro (`reserve`, 1024 x 1024 PNG) and Gemini
+    2.0 Flash, each split in two halves by prompt (SHA-256 of the prompt key). Templates are fitted
+    on one half and tested on the other.
+- **Config:**
+  - Residual: image minus a Gaussian blur (sigma 1).
+  - Template: the mean residual of the fit half, minus its 16-px (RGB) or 8-px (chroma) periodic
+    part.
+  - Score: phase-only correlation (the image's spectrum divided by its magnitude) with the template,
+    over every shift. The statistic is the peak-to-correlation energy (PCE).
+  - Thresholds: 99th percentile of the same score on real centre crops (RAISE, DOCCI, SCMI30,
+    AIGI-26, LAION, RRDataset, NTIRE and RICO screenshots), under the same condition.
+  - Numbers are shares of images above that threshold, with n. 95% intervals are Wilson intervals
+    where given.
+- **Results:**
+
+  1. **Fixed pattern at 1024 px (method 1).** The template of 3,312 Nano Banana 2 and Pro images
+     (RGB, aperiodic part) flags 100% of 300 Nano Banana 2 and 300 Nano Banana Pro images of other
+     prompts, at 1% FPR on 2,170 real crops.
+
+     | Images | n | Flagged |
+     |---|---:|---:|
+     | Imagen 3 (CFE) | 300 | 1.0% |
+     | So-Fake Imagen | 211 | 0.9% |
+     | Firefly, Midjourney | 40 each | 2.5-7.5% |
+
+  2. **Position, colour and scale (method 2).**
+     - The pattern is tied to the image frame: a search over shifts finds it after a crop.
+     - It lives mostly in the chroma planes. A half-resolution Cb/Cr template gives a median PCE of
+       12,500 on Nano Banana, against 30 at the real 99th percentile.
+     - It is defined in **normalised image coordinates**:
+       - Gemini 3.1 Flash Image files at 2048 px (bigdatamark, quality-100 JPEG) match after
+         downscaling to 1024 (40 of 40, minimum PCE 55, median 1,256).
+       - Google's own 1024 px re-downloads match too (40 of 40).
+       - Gemini 2.0 Flash's non-square images match their own template after a stretch to 1024 x
+         1024 (97.6% of 3,204). Square crops of them match under 1%.
+     - OpenFake's 10 `reserve` Nano Banana Pro JPEGs match under no hypothesis. Their odd sizes
+       (1928 x 1076 and others) suggest they are not original files.
+
+  3. **Robustness at the true scale** (100 Nano Banana 2 + 100 Pro, held-out prompts; 480 real
+     crops; phase-only correlation):
+
+     | Condition | RGB template | Half-res chroma template |
+     |---|---:|---:|
+     | none | 100% | 100% |
+     | crop, 60-95% of each side, any position | 100% | - |
+     | half size | 59.5% (template learned after halving: 97.0%) | 100% |
+     | screenshot (benchmark op, true scale) | 93.0% | - |
+     | JPEG 75, 4:2:0 | 19.5% | 2.0% |
+
+     The ceiling for JPEG 75 is low. Even with a whitened matched filter at the known alignment
+     (template learned on JPEG-compressed images), it flags 54-65% (z median about 7).
+
+  4. **One pattern or many (method 3).** Templates were learned per model and tested across
+     models (chroma, PCE above about 30):
+
+     | Images | n | Gen B (Nano Banana template) | Gen A (Gemini 2.0 Flash template) |
+     |---|---:|---:|---:|
+     | Nano Banana 2 and Pro, held-out prompts | 200 | 100% | - |
+     | Gemini 3.1 Flash Image (bigdatamark, design part) | 40 | 100% | - |
+     | T2I-CoReBench Imagen 4 | 4,320 | 71.8%, bimodal | - |
+     | T2I-CoReBench Gemini 2.0 Flash | 4,320 | 0.5% | 92.1% square, 97.6% non-square |
+     | So-Fake Imagen 3 | 90 | 0% | 65.6% |
+     | So-Fake Imagen 4 | 121 | 0.8% | 0% |
+     | Treasure Imagen 4 (native sizes) | 332 | 0.6% | 3.3% |
+     | CFE Imagen 3 (own template too: 2.5%) | 926 | 1.2% | - |
+     | FLUX.2, Qwen-Image-2.1, gpt-image-2 (same prompts) | 60 | 0% | - |
+
+     Correlation of learned templates: Gen B vs Imagen 4's own template 0.465; Gen A vs Gen B 0.004.
+
+- **Gate:** none yet. This entry records methods 1 to 3. No pass is built or merged.
+- **Lesson:**
+  - Google images carry at least two families of fixed chroma pattern, each shared by models of
+    different architectures (Gen B: Nano Banana 2, Nano Banana Pro, Gemini 3.1 Flash Image and
+    Imagen 4; Gen A: Gemini 2.0 Flash and Imagen 3).
+  - The same model carries it in one dataset and not in another. That fits a watermark, which
+    Vertex AI lets Imagen users disable. A generator's fingerprint would always be there.
+  - It is not proof. I cannot check which images Google's own detector calls watermarked, and the
+    rules keep that detector out of the pipeline.
+  - JPEG 75 removes most of the pattern. That is the hard part of Level 2.
+  - Two negative side results. AIGI-26's 3,330 `reserve` fakes carry no generator labels; 19 of
+    them pass the real 99th percentile, as chance predicts, so it is no source of Google images.
+    reverse-SynthID's v4 codebook still does not match these images (its 2026-12-10 entry).
+
 ### 2026-12-14: CLIDE on `val` (issue #20)
 
 - **Hypothesis:** a generated image's CLIP embedding lies further from the real photos around it

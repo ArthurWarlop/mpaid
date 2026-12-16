@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Current phase
 
@@ -121,6 +121,23 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       (<https://github.com/users/ArthurWarlop/projects/3>). Its Status field mirrors the
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
+
+## Side effort (2026-12-15/16, SynthID patterns, issue #125)
+
+- An offline detector for the SynthID image watermark, worked on beside the roadmap. Details and
+  numbers in `EXPERIMENTS.md` (2026-12-15 and 2026-12-16).
+- Found: SynthID leaves a fixed pattern per deployment, in normalised image coordinates, that
+  averaging a few hundred public images reveals. Two Google patterns (Nano Banana 2, Pro, Gemini
+  3.1 Flash and Imagen 4; Gemini 2.0 Flash and Imagen 3) and one OpenAI pattern (gpt-image-2 and
+  2.5). Google's own detector, checked by hand on 10 images, agrees.
+- Decided on 2026-12-16: the detector lives in its own public repository,
+  <https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector> (Apache-2.0), pattern files
+  included; MPAID wraps it as a pass. The `pass/synthid` branch is retired; its dataset recipes
+  are PR #127.
+- Running: the threshold calibration on 1,310 real photos under five conditions, in the new
+  repository. Next: the held-out test (Qwen-Image-Bench, downloaded and unopened; then `val`
+  once), then a pass PR in MPAID, outside the default fusion until the fusion gate says otherwise.
+- The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
 ## Last session (2026-12-14, benchmark 2.0.0)
 
@@ -958,6 +975,13 @@ None.
       rule 1 on the original files, even if it gains on the primary metric.
     - (c) Wait for a version that also gains on large inputs, after benchmark 2.0.0 adds degraded
       large real photos to `calib`.
+
+14. **Can Google's own SynthID check be used?** Decided on 2026-12-16: only by hand. There is no
+    API that reports SynthID: Google Cloud's Verify AI API (allowlist, generally available for
+    images since 2026-12-10) returns a general AI likelihood and forbids probing; the SynthID
+    Detector portal is manual, with a daily quota, and its terms bar automated use, as does rule
+    7. I check a fixed kit of 40 images by hand in the portal, with predictions sealed first
+    (issue #125); 10 done, all as predicted.
 
 ## Environment (verified 2026-12-03)
 
