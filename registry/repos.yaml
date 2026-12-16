@@ -862,7 +862,9 @@ entries:
       bank and GPU FAISS. Weights: HF heyongxin233/FiSeR-DINOv3-ViT-L16 (revision
       0c7bac7680d29bc2e1c5f338caa0ea949703a567, not gated), model.safetensors 606,300,792 bytes,
       bf16, DINOv3 License (fine-tuned DINOv3). Encoder only, no head. NOTICE: DINOv3, datasets and
-      vendored baselines keep their own terms.
+      vendored baselines keep their own terms. Pass fiser (2026-12-16) follows its inference
+      protocol (layer 18, k = 25, legacy kNN rule) with transformers' DINOv3 and its own bank;
+      no code copied.
 
   - id: gh-dongdongunique-ra-det
     name: RA-Det

@@ -39,6 +39,7 @@ NAMES: Final[Mapping[str, str]] = {
     "clide": "CLIDE",
     "community_forensics": "Community Forensics",
     "cure": "CuRe",
+    "fiser": "FiSeR",
     "dda": "DDA",
     "fsd": "FSD",
     "nonescape_mini": "nonescape mini",
