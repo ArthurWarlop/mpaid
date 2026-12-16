@@ -74,6 +74,44 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-16: SynthID detector, held-out test on Qwen-Image-Bench (issue #125, negative)
+
+- **Hypothesis:** the frozen detector (SynthID-AI-Watermark-Detector `7efa643`, thresholds PCE 72,
+  z 4.35) reaches level 1 of #125 (at least 95% of unmodified Nano Banana images found) and level 2
+  (at least 80% under each condition) on Google images from a source it never saw.
+- **Technique / issue:** [#125](https://github.com/ArthurWarlop/mpaid/issues/125). Protocol
+  published before scoring
+  ([comment](https://github.com/ArthurWarlop/mpaid/issues/125#issuecomment-7781564465)).
+- **Config:** Qwen-Image-Bench (`d2493de`), the four Google folders, every image whose ID is
+  divisible by 5: 200 each from Nano Banana 2.0, Nano Banana Pro, Imagen 4.0 and Imagen 4.0 Ultra,
+  all 1024 x 1024. Five conditions as in the design set. Scored once. Outside the benchmark: no
+  `val`, no `test_sealed`.
+- **Results** (Wilson 95% intervals):
+
+  | Images | n | none | crop | JPEG 75 | half | screenshot |
+  |---|---:|---:|---:|---:|---:|---:|
+  | Nano Banana, pooled | 400 | 91.0 [87.8, 93.4] | 59.0 [54.1, 63.7] | 67.0 [62.2, 71.4] | 91.5 [88.4, 93.9] | 75.8 [71.3, 79.7] |
+  | Nano Banana Pro (PNG) | 200 | 97.0 [93.6, 98.6] | 92.5 [88.0, 95.4] | 70.0 [63.3, 75.9] | 97.0 [93.6, 98.6] | 97.0 [93.6, 98.6] |
+  | Nano Banana 2, PNG | 58 | 93.1 [83.6, 97.3] | 81.0 [69.1, 89.1] | 62.1 [49.2, 73.4] | 93.1 [83.6, 97.3] | 91.4 [81.4, 96.3] |
+  | Nano Banana 2, stored as JPEG | 142 | 81.7 [74.5, 87.2] | 2.8 [1.1, 7.0] | 64.8 [56.6, 72.2] | 83.1 [76.1, 88.4] | 39.4 [31.8, 47.7] |
+  | Imagen 4 and 4 Ultra, PNG | 306 | 96.1 | 92.2 | 47.7 | 95.8 | 96.1 |
+  | Imagen 4 and 4 Ultra, stored as JPEG | 94 | 54.3 | 0.0 | 40.4 | 57.4 | 5.3 |
+
+  - The source JPEGs are high quality (first quantisation step 2). Every hit is the `google-b`
+    pattern.
+- **Gate:** level 1 not reached (91.0%, upper bound 93.4%); level 2 not reached (crop 59%, JPEG
+  75 67%). No level is claimed. Nano Banana Pro alone would meet both levels except at JPEG 75.
+- **Lesson:**
+  - The patterns carry over to a new source: unmodified PNGs are found in 93 to 97% of cases,
+    also after a crop, a resize or a screenshot.
+  - The design set was all PNG, so it missed the commonest real case: an image saved as JPEG and
+    then cropped or resized. The JPEG statistic reads only the unshifted, unscaled position, and
+    the correlation search does not survive JPEG. The JPEG templates also generalise less well
+    than the patterns (JPEG 75: 44 to 70% here, against 93% on the design set).
+  - Next design: a JPEG-aware statistic with the same shift and scale search, designed on
+    JPEG-stored design images. Qwen-Image-Bench is now seen; the next claim needs another
+    held-out source.
+
 ### 2026-12-16: SynthID patterns of Google and OpenAI, and a standalone detector (issue #125)
 
 - **Hypothesis:** the two Google patterns of the 2026-12-15 entry are SynthID. One detector with a
