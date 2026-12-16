@@ -263,6 +263,46 @@ entries:
       Decided 2026-12-04: only its detection files and .npz codebooks, fetched from upstream at
       install time; never its pickles or removal code.
 
+  - id: gh-arthurwarlop-synthid-ai-watermark-detector
+    name: SynthID-AI-Watermark-Detector
+    url: https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector
+    commit: eb13fe1d7cac03859c23bbce592636f6500af66a
+    license: Apache-2.0
+    usage: reference
+    notes: >-
+      My own repository, split out of issue #125 on 2026-12-16: an offline detector of the fixed
+      patterns SynthID leaves in images (two Google generations, OpenAI). NumPy, Pillow and SciPy
+      only; ships its pattern files (about 19 MB, averages learned from T2I-CoReBench and
+      synthid-research-2026). Detection only. MPAID will wrap it as a pass, pinned to a commit,
+      once its design is frozen and scored on `val`.
+
+  - id: gh-rinne414-synthid-detector
+    name: SynthID-detector (Rinne414)
+    url: https://github.com/Rinne414/SynthID-detector
+    commit: b08abff06b67c37db9dfa7c6ed63760a446d560f
+    license: MIT
+    usage: reference
+    notes: >-
+      Checked 2026-12-16; last push 2026-07-11; 18 stars. detect.py averages the sigma-2
+      residuals of 10 to 30 API-generated images per model at 512 px into a template and scores
+      a plain normalised correlation, with no shift or scale search. Its own README reports that
+      it detected 0 of 33 held-out images (the templates only recall their own images), and
+      recommends its second detector, a CLIP linear probe. gen_reference.py generates images
+      through the Gemini API, which rule 7 rules out here.
+
+  - id: gh-newideas99-gpt-image-synthid-detector
+    name: gpt-image-synthid-detector
+    url: https://github.com/newideas99/gpt-image-synthid-detector
+    commit: 5495e09c62dc26112f9a0e6cfab469f9a10f37e3
+    license: PolyForm-Noncommercial-1.0.0
+    license_flags: [non-commercial]
+    usage: reference
+    notes: >-
+      Checked 2026-12-16; 9 stars. Fine-tunes ResNet-18, ResNet-34 and EfficientNet-B0 to tell
+      gpt-image-2 images from "clean" copies made by an image-to-image regeneration, so it may
+      learn regeneration traces rather than the watermark; reports 0.97 on its own validation
+      pairs only. Weights are .pt pickles. Fine-tuning is outside rule 12; reference only.
+
   - id: gh-wiltodelta-remove-ai-watermarks
     name: remove-ai-watermarks
     url: https://github.com/wiltodelta/remove-ai-watermarks
