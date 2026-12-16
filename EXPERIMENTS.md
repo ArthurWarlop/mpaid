@@ -55,8 +55,8 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
      - Screenshots failed at first (78%) because the border makes the content larger than the
        frame along one axis; adding one-axis stretches to the search fixed it.
      - The JPEG statistic catches 85-86% of Nano Banana at JPEG 75 on its own (n = 200, 320 reals).
-     - Two conditions exceed 1% on real photos (1.2% and 1.9%): the thresholds need a per-condition
-       calibration, now running on 1,310 real photos in the new repository.
+     - Two conditions exceed 1% on real photos (1.2% and 1.9%), so the thresholds were calibrated
+       (result 4).
      - So-Fake Imagen 3's 65% is a dataset property: about a third of its images carry no pattern.
   2. **Google's detector.** I uploaded 10 of 40 prepared images by hand to the SynthID Detector
      portal (no automation, rule 7); predictions were sealed first (key SHA-256 `76392492...`,
@@ -70,18 +70,30 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
      template finds 2% of gpt-image-2. Negatives: FLUX.2 1-3%, Qwen-Image-2.1 0-2%, real crops
      0.3-0.7% (n = 100, 100, 300; threshold at their pooled 99th percentile). Control: 141 real
      photos cut to 1254 px and resized the same way never pass (maximum PCE 41.6).
-  4. **Other detectors.** Of GitHub's SynthID image detectors, reverse-SynthID matches real photos
+  4. **Calibration** (new repository, commit `7efa643`; design set, not `val`). A fixed rule: the
+     threshold pair with the best mean detection rate among those that flag at most 1% of 1,150 real
+     photos (1,000 centre crops from eight sources, 150 full-size) under every condition. Result:
+     PCE 72, z 4.35. Real photos flagged: 0.7 to 1.0% per condition (upper 95% bound 1.7%). Nano
+     Banana (n = 100): 100, 100, 93.0 [86.3, 96.6], 100, 100% (none, crop, JPEG 75, half,
+     screenshot); Gemini 3.1 Flash (n = 60) 91.7 to 100%; gpt-image-2 (n = 100) 84 to 89%; Gemini
+     2.0 Flash (n = 60) 92 to 98% but 16.7% at JPEG 75; So-Fake Imagen 3 (n = 90) 58 to 66%, 1.1%
+     at JPEG 75; FLUX.2 and Qwen-Image-2.1 0 to 2%. Negative: app screenshots (RICO, n = 70) are
+     flagged 4.3 to 10.0%, the only real source well over 1%.
+  5. **Other detectors.** Of GitHub's SynthID image detectors, reverse-SynthID matches real photos
      as often as Gemini images (2026-12-10 entry), Rinne414's template matcher reports 0 of 33
      held-out images itself (templates from 10 to 30 images), and newideas99's CNNs are trained
      against regenerated copies and checked on their own pairs only.
-- **Gate:** none yet: no pass in MPAID. Next, the calibration on real photos, the held-out
-  test (Qwen-Image-Bench, then `val` once), and a pass wrapping the new package.
+- **Gate:** none yet: no pass in MPAID. On design data, Nano Banana meets the level-2 target of
+  #125; levels 1 to 3 need the held-out test (Qwen-Image-Bench, then `val` once), next, before a
+  pass wraps the package.
 - **Lesson:**
   - SynthID's image watermark has a fixed part per deployment that 200 public images reveal. Each
     company and model generation has its own pattern (two Google, one OpenAI so far), so a
     detector needs one template per pattern and a new one whenever a model changes it.
   - Google's portal, used by hand, is the only check that the pattern is the watermark; it agreed.
-  - JPEG 75 is handled only when the image was not also moved or resized.
+  - JPEG 75 is handled only when the image was not also moved or resized, and only for the newer
+    Google pattern and OpenAI's.
+  - Flat interfaces (app screenshots) are the main source of false positives.
 
 ### 2026-12-15: A fixed chroma pattern in Google images (issue #125)
 
