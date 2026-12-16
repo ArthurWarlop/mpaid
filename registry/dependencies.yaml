@@ -40,10 +40,16 @@ entries:
     CI; license read from the PyPI metadata of the locked 0.4.6 on 2026-12-09.
 - name: cryptography
   license: Apache-2.0 OR BSD-3-Clause
+- name: datasets
+  license: Apache 2.0
 - name: defusedxml
   license: PSFL
+- name: dill
+  license: BSD-3-Clause
 - name: distlib
   license: PSF-2.0
+- name: fastapi
+  license: MIT
 - name: filelock
   license: MIT
 - name: fsspec
@@ -52,7 +58,11 @@ entries:
   license: MIT
 - name: hf-xet
   license: Apache-2.0
+- name: httpcore
+  license: BSD-3-Clause
 - name: httpcore2
+  license: BSD-3-Clause
+- name: httpx
   license: BSD-3-Clause
 - name: httpx2
   license: BSD-3-Clause
@@ -72,14 +82,28 @@ entries:
   license: BSD License
 - name: kernels
   license: Apache-2.0
+- name: llguidance
+  license: MIT
 - name: markdown-it-py
   license: MIT License
 - name: MarkupSafe
   license: BSD-3-Clause
 - name: mdurl
   license: MIT License
+- name: miniaudio
+  license: MIT
+- name: mlx
+  license: MIT
+- name: mlx-audio
+  license: MIT
+- name: mlx-metal
+  license: MIT
+- name: mlx-vlm
+  license: MIT
 - name: mpmath
   license: BSD
+- name: multiprocess
+  license: BSD-3-Clause
 - name: networkx
   license: BSD-3-Clause
 - name: nodeenv
@@ -88,10 +112,16 @@ entries:
   license: MIT License
 - name: numpy
   license: BSD-3-Clause AND 0BSD AND MIT AND Zlib AND CC0-1.0
+- name: opencv-python
+  license: Apache 2.0
 - name: opencv-python-headless
   license: Apache 2.0
+- name: opentelemetry-api
+  license: Apache-2.0
 - name: packaging
   license: Apache-2.0 OR BSD-2-Clause
+- name: pandas
+  license: BSD-3-Clause
 - name: pillow
   license: MIT-CMU
 - name: platformdirs
@@ -114,8 +144,12 @@ entries:
   license: MIT
 - name: pytest
   license: MIT
+- name: python-dateutil
+  license: BSD-3-Clause
 - name: python-discovery
   license: MIT
+- name: python-multipart
+  license: Apache-2.0
 - name: PyWavelets
   license: MIT AND BSD-3-Clause
 - name: PyYAML
@@ -130,10 +164,18 @@ entries:
   license: MIT
 - name: safetensors
   license: Apache Software License
+- name: scipy
+  license: BSD License
+- name: sentencepiece
+  license: Apache-2.0
 - name: setuptools
   license: MIT
 - name: shellingham
   license: ISC License
+- name: sounddevice
+  license: MIT
+- name: starlette
+  license: BSD-3-Clause
 - name: sympy
   license: BSD
 - name: timm
@@ -167,7 +209,15 @@ entries:
   license: PSF-2.0
 - name: typing-inspection
   license: MIT
+- name: tzdata
+  license: Apache-2.0
 - name: urllib3
   license: MIT
+- name: uvicorn
+  license: BSD-3-Clause
 - name: virtualenv
   license: MIT
+- name: websockets
+  license: BSD-3-Clause
+- name: xxhash
+  license: BSD-2-Clause

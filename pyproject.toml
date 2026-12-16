@@ -57,6 +57,9 @@ watermark = [
     "opencv-python-headless>=4.10",
     "pywavelets>=1.7",
 ]
+mllm = [
+    "mlx-vlm>=0.8.5 ; platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
 
 [project.scripts]
 mpaid = "mpaid.cli:main"
