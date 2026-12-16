@@ -46,6 +46,7 @@ NAMES: Final[Mapping[str, str]] = {
     "omniaid": "OmniAID",
     "patchcraft": "PatchCraft",
     "probe_resnet50": "PROBE ResNet-50",
+    "qwen3_vl": "Qwen3-VL",
     "rigid": "RIGID",
     "simlbr": "SimLBR",
     "smaug": "Smaug",
