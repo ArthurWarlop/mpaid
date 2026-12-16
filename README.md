@@ -172,6 +172,7 @@ MPAID does not train detectors of its own. Each pass wraps a published method, r
 | `clide` | CLIDE: likelihood of a CLIP embedding among real photos (zero-shot) | [Betser et al., WACV 2026](https://github.com/FujitsuResearch/domain-adaptive-image-detection) | CC BY-NC 4.0 | Benchmarked |
 | `aligned` | Aligned Datasets with Stay-Positive: ResNet-50 at native resolution | [Rajan et al., ICLR and ICML 2025](https://github.com/AniSundar18/AlignedForensics) | Apache-2.0 code; weights none stated | Benchmarked |
 | `omniaid` | OmniAID: CLIP ViT-L/14 with routed semantic experts and an artifact expert | [Guo et al., ICML 2026](https://github.com/yunncheng/OmniAID) | MIT | Benchmarked |
+| `fiser` | FiSeR: nearest `train` images among DINOv3 ViT-L/16 source embeddings | [Zhang, He et al., ICML 2026](https://github.com/heyongxin233/FiSeR) | MIT; DINOv3 License | Benchmarked |
 
 "Fusion" passes feed the default verdict. "Benchmarked" passes are scored on the leaderboard but
 not used by the fusion so far. Code and weights under non-commercial or unstated licenses are

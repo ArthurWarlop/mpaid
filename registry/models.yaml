@@ -231,6 +231,34 @@ entries:
       GenImage SD v1.4's train subset; the benchmark holds its test subset (different images, same
       generator and ImageNet reals), so genimage-sd14-test is excluded from its reports. Flagged,
       not excluded: ImageNet reals elsewhere in the benchmark.
+  - id: fiser-dinov3-vitl16
+    name: FiSeR DINOv3 ViT-L/16 encoder
+    url: https://huggingface.co/heyongxin233/FiSeR-DINOv3-ViT-L16
+    version: 0c7bac7680d29bc2e1c5f338caa0ea949703a567
+    license: DINOv3 License
+    license_flags: [custom]
+    gating: none
+    size: 606.3 MB
+    sha256: {model.safetensors: 3bfda6c3040fe22f8fe82588bd4c8506572a6844a04c15bb5c8feebbbd9e11a5}
+    format: safetensors
+    family: vfm
+    trained_on: [WildFake (training split), "LVD-1689M (DINOv3 pretraining; not released)"]
+    backbone: DINOv3 ViT-L/16, fully fine-tuned (wild_model19.pth, the 20th and last epoch)
+    paper: fiser-2026
+    repo: gh-heyongxin233-fiser
+    notes: >-
+      Pass fiser (checklist rank 17, issue #28). Encoder only: the authors release no head, so the
+      pass votes among the 25 nearest images of a bank of MPAID's own train split (clean track),
+      embedded by scripts/build_fiser_bank.py into the data root; that bank is this item's only
+      fitted part (CLAUDE.md rule 12). Not gated, but a fine-tune of DINOv3, so the DINOv3 License
+      (custom) applies. The query and value biases were trained (not zero), so the weights run on
+      transformers' DINOv3ViTModel, not timm's. Contamination: none of the benchmark's datasets is
+      WildFake; web-scale pretraining overlap with LAION or web reals cannot be ruled out (flagged,
+      not excluded).
+      Checked 2026-12-16 on 24 calib images (clean, robust and original files) against upstream's
+      FiSeREncoder, the repo's image processor (transformers 5.27; 4.57 resizes the same way) and
+      its legacy kNN rule: embeddings within 2.7e-6 and kNN probabilities within 1.2e-7 on CPU and
+      MPS. About 0.1 s per image on MPS.
   - id: dinov3-vitl16-lvd1689m
     name: DINOv3 ViT-L/16, LVD-1689M
     url: https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m
