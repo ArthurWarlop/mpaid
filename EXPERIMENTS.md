@@ -179,6 +179,104 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: SynthID detector v0.2, held-out test on `val` (issue #125, negative)
+
+- **Hypothesis:** the frozen v0.2 detector (SynthID-AI-Watermark-Detector `ff31ec9`) reaches level 1
+  of #125 (at least 95% of unmodified Nano Banana images found) and level 2 (at least 80% after a
+  crop, JPEG 75, half size and a screenshot), with real images and other generators at or under
+  1% in every condition, on images it never saw.
+- **Technique / issue:** [#125](https://github.com/ArthurWarlop/mpaid/issues/125). Protocol
+  published before scoring
+  ([comment](https://github.com/ArthurWarlop/mpaid/issues/125#issuecomment-7807292269)). Report:
+  [detector PR #2](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector/pull/2).
+- **Config:** benchmark 2.0.0, `val`, original files, 3,403 images copied byte for byte, sampled by
+  a seeded hash fixed before scoring: 1,025 Nano Banana (Treasure, OpenFake, So-Fake), 388 Imagen
+  (Treasure, So-Fake, Community Forensics), 150 gpt-image, 640 from eight other generators and
+  1,200 real images from seven sources. Ten conditions: five edits on the files as stored, and the
+  same five after a JPEG q95 4:2:0 save (`src95+`). Scored once; 34,030 cases. Nano Banana and the
+  other Google families are held out in the benchmark: the detector was fitted outside the
+  benchmark, so these numbers are a fair held-out test, but from now on `val` counts as seen for
+  this detector. `test_sealed` not touched.
+- **Results** (Wilson 95% intervals, %):
+
+  | Images | n | none | crop | JPEG 75 | half | screenshot |
+  |---|---:|---:|---:|---:|---:|---:|
+  | **Nano Banana, pooled** | 1,025 | 64.9 [61.9, 67.7] | 50.9 [47.9, 54.0] | 19.7 [17.4, 22.3] | 63.8 [60.8, 66.7] | 58.2 [55.2, 61.2] |
+  | Treasure, unversioned folder (first Nano Banana sizes) | 405 | 97.0 [94.9, 98.3] | 96.0 [93.7, 97.6] | 14.3 [11.2, 18.1] | 96.8 [94.6, 98.1] | 97.0 [94.9, 98.3] |
+  | Treasure, Pro folder (wide, 1408 to 5632 px) | 376 | 50.8 [45.8, 55.8] | 14.9 [11.7, 18.8] | 27.4 [23.1, 32.1] | 48.9 [43.9, 54.0] | 33.8 [29.2, 38.7] |
+  | So-Fake (1024 x 1024) | 63 | 96.8 [89.1, 99.1] | 92.1 [82.7, 96.6] | 42.9 [31.4, 55.1] | 93.7 [84.8, 97.5] | 93.7 [84.8, 97.5] |
+  | OpenFake (156 of 181 re-encoded JPEGs) | 181 | 11.0 [7.3, 16.5] | 10.5 [6.8, 15.8] | 7.7 [4.7, 12.6] | 10.5 [6.8, 15.8] | 9.9 [6.4, 15.2] |
+  | Imagen, pooled | 388 | 8.0 [5.7, 11.1] | 7.2 [5.0, 10.2] | 1.5 [0.7, 3.3] | 8.2 [5.9, 11.4] | 8.2 [5.9, 11.4] |
+  | gpt-image (Treasure) | 150 | 0.7 [0.1, 3.7] | 0.0 [0.0, 2.5] | 0.0 [0.0, 2.5] | 0.0 [0.0, 2.5] | 0.7 [0.1, 3.7] |
+  | Other generators, pooled | 640 | 0.2 [0.0, 0.9] | 0.0 [0.0, 0.6] | 0.2 [0.0, 0.9] | 0.5 [0.2, 1.4] | 0.5 [0.2, 1.4] |
+  | Real images, pooled | 1,200 | 0.8 [0.4, 1.4] | 0.4 [0.2, 1.0] | 0.3 [0.1, 0.9] | 0.8 [0.5, 1.5] | 0.4 [0.2, 1.0] |
+
+  - `src95+` conditions: Nano Banana 52.1% unmodified, 25.2% after a crop and 42.6% after a
+    screenshot. Real images at most 0.7% and other generators at most 0.9% in any of the ten
+    conditions. The detector abstained on 1.2% of the cases (too small); they count as not
+    flagged.
+  - Pro folder by size, unmodified: 1408 x 768, 23% (n = 137); 2816 x 1536, 63% (n = 111);
+    5632 x 3072, 71% (n = 125).
+  - JPEG 75 on the unversioned folder: 37 of 47 square images, 21 of 358 non-square ones.
+- **Gate:** no level reached (Nano Banana 64.9%, upper bound 67.7%, against 95%). The false-positive
+  side holds on unseen sources. No level is claimed; the MPAID pass still waits.
+- **Lesson:**
+  - The `google-b` pattern also marks the first Nano Banana (Gemini 2.5 Flash Image): its native
+    sizes are found at 96 to 97% under crop, half and screenshot.
+  - The design set had square watermarked images only. Wide and very large Pro images, and the
+    JPEG statistic on any non-square image, fall apart outside it. The next design needs wide and
+    large Nano Banana Pro images and non-square JPEGs from a design-allowed source.
+  - Images resized and re-encoded before collection (OpenFake) carry almost nothing this detector
+    can read.
+  - Treasure's Imagen 4 and Community Forensics' Imagen show no pattern at any size; whether they
+    were watermarked is unknown. Treasure's gpt-image is most likely gpt-image-1, from before
+    OpenAI adopted SynthID.
+  - `val` is now seen for this detector; the next claim needs another held-out source.
+
+---
+
+### 2026-12-17: SynthID detector v0.2, JPEG-robust design (issue #125)
+
+- **Hypothesis:** v0.1 lost Nano Banana images stored as JPEG once they were cropped or resized
+  (2.8% after a crop on Qwen-Image-Bench). Searching Google's native sizes unscaled, and adding
+  the JPEG matched filter to the shifted correlation map, should keep them, at the same 1% budget.
+- **Technique / issue:** [#125](https://github.com/ArthurWarlop/mpaid/issues/125);
+  [detector PR #1](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector/pull/1), frozen
+  at `ff31ec9`.
+- **Config:** design set only (T2I-CoReBench, synthid-research-2026, So-Fake Imagen 3, FLUX.2 and
+  Qwen-Image-2.1, 1,150 real images from `reserve`/`train` and outside the benchmark), ten
+  conditions as above; nothing from `val` or `test_sealed`. Changes, one at a time on design
+  images:
+  - native-size search: crops placed unscaled on 13 Google sizes, four pixel phases; and
+    screenshots trimmed of flat borders and resized back when their shape matches a size within
+    1.5%;
+  - the JPEG matched filter added to the phase-only map (`google-b` only);
+  - frequencies of the 8 x 8 block grid removed from the JPEG filters, and the matched-filter map
+    standardised per block-grid position;
+  - one PCE threshold per pattern.
+- **Results** (design set, Wilson 95% intervals, %):
+  - Nano Banana 2/Pro (n = 100): 87 to 100 in every condition; first stored as JPEG then cropped,
+    87.0 [79.0, 92.2] (first v0.2 draft: 62); then screenshotted, 94.0 [87.5, 97.2] (first draft:
+    31).
+  - Gemini 3.1 Flash Image 87 to 98; gpt-image-2 84 to 89; Gemini 2.0 Flash after JPEG at most
+    20.
+  - Real images (n = 1,150) 0.2 to 0.7 per condition; other generators (n = 200) 0 to 1.0; RICO app
+    screenshots 2.9 to 7.1.
+  - Block-grid fix, measured on design images: the JPEG z threshold that real images impose fell
+    from 5.59 to 4.18, and the `google-b` PCE threshold from 72 to 46; Qwen-Image false positives
+    after JPEG 75 fell from 3% to 0%.
+- **Negative results:** weighting frequency bands of the template did not separate Nano Banana
+  from real images better; notching the block grid in the phase-only template as well left the
+  Qwen-Image false positives and cost Nano Banana crops (78 to 76%). Thresholds set on real images
+  only flagged 2.0% [0.8, 5.0] of other generators after JPEG 75, so the calibration rule now
+  keeps real images and other generators each at or under 1% (JPEG threshold 3.9 to 4.1, Nano
+  Banana at most one point lower).
+- **Gate:** design numbers only; the held-out test above decides (no level reached).
+- **Lesson:** JPEG's block grid makes any JPEG correlate with a filter learned on JPEGs; removing
+  its frequencies, and comparing scores only within the same block-grid position, fixes it.
+
+---
+
 ### 2026-12-17: FiSeR on `val` (issue #28)
 
 - **Hypothesis:** FiSeR's DINOv3 ViT-L/16, fine-tuned with contrastive losses between real and
