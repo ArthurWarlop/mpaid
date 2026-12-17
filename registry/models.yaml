@@ -258,7 +258,9 @@ entries:
       Checked 2026-12-16 on 24 calib images (clean, robust and original files) against upstream's
       FiSeREncoder, the repo's image processor (transformers 5.27; 4.57 resizes the same way) and
       its legacy kNN rule: embeddings within 2.7e-6 and kNN probabilities within 1.2e-7 on CPU and
-      MPS. About 0.1 s per image on MPS.
+      MPS. About 0.1 s per image on MPS. The bank used on val at 2.0.0 (built 2026-12-16):
+      train-clean-2.0.0.npz, 8,263 embeddings (4,260 AI, 4,003 real), 35,970,031 bytes, SHA-256
+      e4f8e1d16026b72998248a527f78836fe412f5f8611ffba61cb46d973aacfc4e.
   - id: dinov3-vitl16-lvd1689m
     name: DINOv3 ViT-L/16, LVD-1689M
     url: https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m
