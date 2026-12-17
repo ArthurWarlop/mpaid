@@ -126,7 +126,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Side effort (2026-12-15/16, SynthID patterns, issue #125)
+## Side effort (2026-12-15 to 18, SynthID patterns, issue #125)
 
 - An offline detector for the SynthID image watermark, worked on beside the roadmap. Details and
   numbers in `EXPERIMENTS.md` (2026-12-15 and 2026-12-16).
@@ -145,6 +145,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   images stored as JPEG are lost once cropped or resized. Next: a JPEG-aware statistic with the
   shift and scale search, then another held-out source. The MPAID pass waits for a version that
   reaches a level.
+- Version 0.2 (2026-12-17, detector `ff31ec9`): searches Google's native sizes, adds the JPEG
+  statistic to the shifted correlation, ignores JPEG's block grid, and is calibrated on real images
+  and other generators together. Design set: Nano Banana 87 to 100% under all ten conditions.
+- Held-out test of v0.2 on 2026-12-18 (MPAID `val`, 3,403 images, scored once, protocol published
+  first): no level reached. 64.9% [61.9, 67.7] of unmodified Nano Banana found; false positives
+  within 1% everywhere. Square images at Google's sizes hold at 96 to 97%; wide and large Pro
+  images, JPEG 75 on non-square images, and re-encoded images are lost. `val` is now seen for this
+  detector. Next: a design set with wide and large Nano Banana Pro images and non-square JPEGs,
+  then another held-out source.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
 ## Last session (2026-12-18, `mpaid scan`)

@@ -266,7 +266,7 @@ entries:
   - id: gh-arthurwarlop-synthid-ai-watermark-detector
     name: SynthID-AI-Watermark-Detector
     url: https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector
-    commit: de4392180616fe5f59ccc87048ef87150b1870cd
+    commit: ff31ec91b7496c6aeff404f71d8d8d4b34c83474
     license: Apache-2.0
     usage: reference
     notes: >-
@@ -274,7 +274,8 @@ entries:
       patterns SynthID leaves in images (two Google generations, OpenAI). NumPy, Pillow and SciPy
       only; ships its pattern files (about 19 MB, averages learned from T2I-CoReBench and
       synthid-research-2026). Detection only. MPAID will wrap it as a pass, pinned to a commit,
-      once its design is frozen and scored on `val`.
+      once a version reaches a level of issue #125. Version 0.2 (this commit) was scored once on
+      `val` on 2026-12-18 and reached none; `val` counts as seen for it from now on.
 
   - id: gh-rinne414-synthid-detector
     name: SynthID-detector (Rinne414)
