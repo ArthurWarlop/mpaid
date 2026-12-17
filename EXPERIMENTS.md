@@ -21,6 +21,64 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-17: FiSeR on `val` (issue #28)
+
+- **Hypothesis:** FiSeR's DINOv3 ViT-L/16, fine-tuned with contrastive losses between real and
+  generated images and between generators, places an image near others from the same source. A
+  vote among its nearest labelled neighbours should then find unseen families that resemble seen
+  ones, and the embedding, trained with augmentations, should hold up on degraded images.
+- **Technique / issue:** [#28](https://github.com/ArthurWarlop/mpaid/issues/28), checklist rank 17;
+  PR: the FiSeR pass. <https://github.com/heyongxin233/FiSeR> at `ad2637c` (MIT, nothing copied);
+  the encoder `heyongxin233/FiSeR-DINOv3-ViT-L16` at `0c7bac7` (DINOv3 License, custom; not
+  gated), pinned by SHA-256.
+- **Config:**
+  - Pass `fiser` v1, fp32 on MPS (variant `mps-fp32`); upstream's inference: 224 px resize, CLS
+    token of hidden state 18, upstream's "legacy" kNN rule with k = 25 and temperature 0.05. Median
+    56 ms per robust and clean image and 59 ms per original file. Embeddings match upstream within
+    2.7e-6 and kNN probabilities within 1.2e-7 on 24 `calib` images.
+  - The authors release no head and their neighbours are WildFake's training images, which MPAID
+    does not hold. The bank here is MPAID's own `train` split, clean track: 8,263 embeddings
+    (4,260 AI, 4,003 real), SHA-256 `e4f8e1d1...`, built before any `val` image was scored. It is
+    the item's only fitted part (rule 12); `val` and `test_sealed` never enter it.
+  - Benchmark 2.0.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`. WildFake is not in the benchmark, so nothing is excluded.
+- **Results** (`val`; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 29,175 / 29,175 / 30,144) | 55.5 [53.9, 57.6] | 82.9 [81.4, 84.1] | 80.1 [78.6, 81.8] |
+  | Macro TPR, seen families, % (n = 20,625 / 20,625 / 21,592) | 54.2 [52.0, 56.9] | 85.7 [84.3, 87.0] | 81.8 [80.0, 83.6] |
+  | Macro TPR, unseen families, % (n = 22,910 / 22,910 / 23,696) | 57.0 [55.1, 59.0] | 79.8 [77.9, 81.3] | 78.1 [76.3, 79.9] |
+  | ROC-AUC (n = 29,316 / 29,316 / 30,285) | 0.923 [0.920, 0.926] | 0.976 [0.975, 0.978] | 0.977 [0.975, 0.978] |
+  | ROC-AUC, NTIRE 2026 (n = 2,735 / 2,735 / 3,000) | 0.820 [0.804, 0.836] | 0.912 [0.901, 0.922] | 0.900 [0.888, 0.911] |
+  | ROC-AUC, RRDataset (n = 2,740 / 2,740 / 3,000) | 0.858 [0.843, 0.872] | 0.934 [0.924, 0.944] | 0.868 [0.854, 0.882] |
+  | ROC-AUC, AIGI-26 (n = 3,000 each) | 0.892 [0.882, 0.904] | 0.946 [0.938, 0.954] | 0.921 [0.911, 0.931] |
+  | FPR on DOCCI, the unseen real source, % (n = 6,390) | 1.7 [1.5, 1.9] | 2.0 [1.9, 2.1] | 1.5 [1.3, 1.7] |
+  | FPR on the seen real sources, % (n = 7,970 / 7,970 / 8,754) | 0.4 [0.3, 0.6] | 0.2 [0.1, 0.3] | 0.6 [0.5, 0.8] |
+
+  - The best single detector on the robust and clean tracks: CuRe, the previous best, scores
+    49.3% [47.0, 50.9] and 61.9% [59.9, 63.3], and the stacker the same. On the original files it
+    is third, below the stacker (87.1%) and Smaug (83.1%).
+  - Unseen families score as well as seen ones on the robust track (57.0% against 54.2%), and 4
+    to 6 points lower on the other two. GPT-Image reaches 62.7% [60.6, 65.7] on the robust track
+    (n = 2,034), Nano Banana 37.7% [34.8, 40.3] (n = 2,079).
+  - Phone photos (hard negatives, n = 572) are flagged at 3.0% [1.4, 4.4], 2.4% and 0.9%.
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters
+  outside the fusion; the next fusion version is fitted with it on `calib`.
+- **Lesson:**
+  - A kNN vote among a contrastively trained encoder's embeddings works here even with a bank of
+    only 8,263 `train` images, and holds up on the robust track better than any head-based
+    detector so far.
+  - The threshold is set on the main pool's real images, most of which come from the sources the
+    bank holds (ImageNet, LAION). Those are flagged at 0.1-1.3%, while DOCCI, a real source the
+    bank has never seen, is flagged at 1.5-2.0%, over the 1% budget on every track. Some of the
+    TPR comes from the bank knowing the real sources; a verdict threshold needs a margin for
+    unseen real sources, as for the stacker.
+  - Every number depends on the bank: a different bank is a new pass version.
+
+---
+
 ### 2026-12-17: OmniAID on `val` (issue #27)
 
 - **Hypothesis:** a CLIP ViT-L/14 whose attention carries routed semantic experts (human, animal,

@@ -143,7 +143,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   reaches a level.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
-## Last session (2026-12-17, OmniAID)
+## Last session (2026-12-17, FiSeR)
+
+- The `fiser` pass (issue #28, rank 17): FiSeR's contrastively fine-tuned DINOv3 ViT-L/16 encoder
+  and a vote among the 25 nearest of 8,263 `train` images (clean track), the authors' kNN rule.
+  The bank is the item's only fitted part.
+- **The best single detector so far on the robust and clean tracks.** On `val` at 2.0.0, macro
+  TPR at 1% FPR: robust 55.5% [53.9, 57.6], clean 82.9% [81.4, 84.1], original files 80.1%
+  [78.6, 81.8], against CuRe's 49.3% and 61.9%. But it flags 1.5-2.0% of DOCCI, the unseen real
+  source, on every track. It enters outside the fusion. Details in `EXPERIMENTS.md`.
+- Next: the next fusion version with FiSeR and OmniAID among its candidates; Qwen3-VL (rank 18,
+  issue #21) is being scored on `val`.
+
+## Earlier session (2026-12-17, OmniAID)
 
 - The `omniaid` pass (issue #27, rank 16): OmniAID's v2 checkpoint, a CLIP ViT-L/14 at 336 px
   with routed semantic experts and an always-on artifact expert, run as published (MIT code and
@@ -888,9 +900,8 @@ Earlier the same day (Phase 1):
 1. Phase 5: the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds
    that leave a margin for unseen sources, by a rule fixed on `calib`), then the release workflow,
    the `test_sealed` tracks and the first `fresh` set.
-2. The next techniques by expected value, prepared while evaluations run: FiSeR (rank 17, issue
-   #28, branch `pass/fiser`, with its bank of `train` embeddings built) is being scored on `val` at
-   2.0.0, and Qwen3-VL (rank 18, issue #21, branch `pass/qwen3-vl`, 8-bit on MLX) follows.
+2. The next techniques by expected value, prepared while evaluations run: Qwen3-VL (rank 18, issue
+   #21, branch `pass/qwen3-vl`, 8-bit on MLX) is being scored on `val` at 2.0.0.
 3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
