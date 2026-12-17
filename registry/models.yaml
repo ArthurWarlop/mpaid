@@ -495,7 +495,9 @@ entries:
       with the same processor inputs: MLX in fp32 matches within 0.010 in P(yes) (log-odds within
       0.042); mlx-vlm's 8-bit conversion with float32 activations, the pass's setting, within 0.016
       (log-odds 0.093, Spearman 0.999); with bf16 activations up to 0.064, as the logits are rounded
-      to steps of 0.125.
+      to steps of 0.125. Timed 2026-12-17 on the 8B with float32 activations (peak 13 GB of MLX
+      memory): a median 0.39 s per clean calib image; 24.6 s per original file with a 1 MP cap and
+      1.7 s with the 512 x 512 cap the pass uses (16 images each, with swap in use).
 
   - id: smaug-ai-image-detector
     name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)

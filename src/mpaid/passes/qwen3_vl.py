@@ -13,8 +13,10 @@ model card does; the port's tokenizer and chat template give the official reposi
 
 The processor resizes an image so that its area lies between ``MIN_PIXELS`` (the model's own
 minimum, 256 x 256) and ``MAX_PIXELS``. The model's own maximum is 16.8 MP (16,384 visual tokens);
-the cap of 1 MP (at most 1,024 visual tokens) bounds the time per image. Checklist rank 18,
-issue #21.
+the cap of 512 x 512 (0.26 MP, at most 256 visual tokens) bounds the time per image. With the
+activations in float32, a 1 MP cap took a median 24.6 s per original file on calib (16 images),
+which would put the metadata track of val at about 13 days; 512 x 512 took 1.7 s. The robust and
+clean images (at most 0.12 MP) are below the cap either way. Checklist rank 18, issue #21.
 """
 
 from __future__ import annotations
@@ -109,8 +111,8 @@ YES: Final = {9454: "Yes", 9693: "yes"}
 NO: Final = {2753: "No", 2152: "no"}
 MIN_PIXELS: Final = 256 * 256
 """The model's own minimum area: smaller images are enlarged to it."""
-MAX_PIXELS: Final = 1024 * 1024
-"""Larger images are shrunk to this area (at most 1,024 visual tokens)."""
+MAX_PIXELS: Final = 512 * 512
+"""Larger images are shrunk to this area (at most 256 visual tokens)."""
 MIN_SIDE: Final = 32
 """Below this short side there is too little image to judge: the pass abstains."""
 
