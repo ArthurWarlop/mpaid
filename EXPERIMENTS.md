@@ -21,6 +21,59 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-17: OmniAID on `val` (issue #27)
+
+- **Hypothesis:** a CLIP ViT-L/14 whose attention carries routed semantic experts (human, animal,
+  object, scene, anime) and an always-on artifact expert, trained on recent generators, should
+  generalize to unseen families better than a single detector head, and its semantic experts should
+  keep some of that signal through JPEG and resizing.
+- **Technique / issue:** [#27](https://github.com/ArthurWarlop/mpaid/issues/27), checklist rank 16;
+  PR: the OmniAID pass. <https://github.com/yunncheng/OmniAID> at `5217acb` (MIT; the inference
+  model vendored in `third_party/omniaid/`); the v2 CLIP checkpoint of `Yunncheng/OmniAID` at
+  `279cae7` (MIT), pinned by SHA-256.
+- **Config:**
+  - Pass `omniaid` v1, fp32 on MPS (variant `mps-fp32`); upstream's evaluation transform (a resize
+    to 336 x 336 without keeping the aspect ratio); median 315 ms per robust image, 347 ms per
+    clean image and 356 ms per original file. Scores match upstream's model within 1.1e-5 on 20
+    `calib` images, with the same experts chosen.
+  - Benchmark 2.0.0, `val`, all three tracks, evaluated once; no fusion; no design choice made on
+    `val`. GenImage SD v1.4 is in the authors' expert training data, so `genimage-sd14-test` is
+    excluded from its reports, as for CuRe.
+- **Results** (`val`; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 27,923 / 27,923 / 28,857) | 19.1 [17.3, 20.8] | 36.5 [34.4, 39.4] | 45.8 [42.6, 47.7] |
+  | Macro TPR, unseen families, % (n = 21,908 / 21,908 / 22,659) | 21.6 [19.4, 23.7] | 38.0 [35.9, 40.8] | 46.4 [43.5, 48.5] |
+  | ROC-AUC (n = 28,064 / 28,064 / 28,998) | 0.746 [0.740, 0.753] | 0.851 [0.846, 0.856] | 0.910 [0.906, 0.913] |
+  | ROC-AUC, NTIRE 2026 (n = 2,735 / 2,735 / 3,000) | 0.590 [0.566, 0.610] | 0.669 [0.649, 0.690] | 0.739 [0.723, 0.756] |
+  | ROC-AUC, RRDataset (n = 2,740 / 2,740 / 3,000) | 0.677 [0.659, 0.698] | 0.717 [0.699, 0.738] | 0.803 [0.787, 0.817] |
+  | ROC-AUC, AIGI-26 (n = 3,000 each) | 0.693 [0.674, 0.710] | 0.770 [0.753, 0.788] | 0.794 [0.778, 0.811] |
+
+  - It ranks fifth of 18 on the robust and clean tracks, below CuRe (49.3%, 61.9%), SimLBR
+    (32.6%, 58.9%) and Smaug (31.6%, 53.4%), and far above the other baselines (at most 6.0% on the
+    robust track). On the original files it ranks after FSD (48.4%), below Smaug (83.1%) and the
+    stacker (87.1%).
+  - Unseen families score as well as seen ones, or better: 21.6% against 16.8% [14.8, 18.5] on the
+    robust track. Wan (42.1%, n = 261) and Illustrious (43.6%, n = 250) are its best families on
+    the robust track; Stable Diffusion (7.4%, n = 732), Ideogram (7.5%) and Aurora (7.5%) its
+    worst.
+  - Real photos flagged: DOCCI, the unseen real source, at 0.7% [0.5, 0.8], 0.6% and 0.1% on the
+    three tracks (n = 6,390), within the budget; LAION at 2.7% [2.2, 3.3], 3.2% and 4.8%
+    (n = 2,096 to 2,301), above it.
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters as a
+  baseline, outside the fusion; the next fusion's ablation on `calib` decides whether it is used.
+- **Lesson:**
+  - Routed experts on CLIP give a mid-table detector here: well above the older baselines on
+    compressed images, but at less than half of CuRe on the robust track. Its fixed 336 px resize
+    throws away the resolution that the original-files track rewards.
+  - Its seen/unseen gap goes the other way from CuRe's (54.5% against 43.7% on the robust track),
+    so it may add something to a fusion on unseen families; that is for the fusion's ablation.
+  - LAION's web images are its main source of false positives on all three tracks.
+
+---
+
 ### 2026-12-16: Aligned Datasets with Stay-Positive on `val` (issue #19)
 
 - **Hypothesis:** a ResNet-50 trained on real photos against the same photos passed through the

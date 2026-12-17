@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-16_
+_Last updated: 2026-12-17_
 
 ## Current phase
 
@@ -143,7 +143,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   reaches a level.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
-## Last session (2026-12-16, Aligned Datasets)
+## Last session (2026-12-17, OmniAID)
+
+- The `omniaid` pass (issue #27, rank 16): OmniAID's v2 checkpoint, a CLIP ViT-L/14 at 336 px
+  with routed semantic experts and an always-on artifact expert, run as published (MIT code and
+  weights).
+- On `val` at 2.0.0, macro TPR at 1% FPR: robust 19.1% [17.3, 20.8], clean 36.5% [34.4, 39.4],
+  original files 45.8% [42.6, 47.7]. Fifth on the robust and clean tracks, behind CuRe, SimLBR and
+  Smaug; unseen families score as well as seen ones. It enters as a baseline, outside the fusion.
+  Details in `EXPERIMENTS.md`.
+- Next: FiSeR (rank 17, issue #28) is being scored on `val`; Qwen3-VL (rank 18, issue #21, branch
+  `pass/qwen3-vl`) is ready and follows.
+
+## Earlier session (2026-12-16, Aligned Datasets)
 
 - The `aligned` pass (issue #19, rank 15): a ResNet-50 trained on real photos against their
   Stable Diffusion autoencoder reconstructions, with Stay-Positive's clamped last layer, run at
@@ -876,9 +888,9 @@ Earlier the same day (Phase 1):
 1. Phase 5: the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds
    that leave a margin for unseen sources, by a rule fixed on `calib`), then the release workflow,
    the `test_sealed` tracks and the first `fresh` set.
-2. The next techniques by expected value, prepared while evaluations run: OmniAID (rank 16,
-   issue #27, branch `pass/omniaid`) is being scored on `val` at 2.0.0, and FiSeR (rank 17, issue
-   #28, branch `pass/fiser`, with its bank of `train` embeddings built) follows.
+2. The next techniques by expected value, prepared while evaluations run: FiSeR (rank 17, issue
+   #28, branch `pass/fiser`, with its bank of `train` embeddings built) is being scored on `val` at
+   2.0.0, and Qwen3-VL (rank 18, issue #21, branch `pass/qwen3-vl`, 8-bit on MLX) follows.
 3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
