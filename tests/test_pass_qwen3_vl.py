@@ -89,7 +89,7 @@ def test_size_cap_bounds_the_visual_tokens() -> None:
         grid = processor(images=[image], size=size, return_tensors="np")["image_grid_thw"][0]
         area = int(grid[1]) * int(grid[2]) * 16 * 16
         assert qwen3_vl.MIN_PIXELS <= area <= qwen3_vl.MAX_PIXELS
-        assert area // (32 * 32) <= 1024
+        assert area // (32 * 32) <= 256
 
 
 def test_pass_contract_and_registration() -> None:
