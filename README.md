@@ -87,7 +87,7 @@ generator families, so that no single generator dominates.
 
 <sub>Macro TPR at 1% FPR, in percent, with 95% confidence intervals. Validation split, 28,064 to 30,285
 images per cell. Datasets a detector is known to have trained on are left out of its score. The
-[full leaderboard](docs/LEADERBOARD.md) lists all 17 detectors with six more metrics.</sub>
+[full leaderboard](docs/LEADERBOARD.md) lists all 18 detectors with six more metrics.</sub>
 <!-- RESULTS:END -->
 
 The three tracks show each detector under different conditions:
