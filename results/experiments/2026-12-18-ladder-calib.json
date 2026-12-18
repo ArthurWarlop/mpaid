@@ -1,0 +1,124 @@
+{
+ "candidates": [
+  "community_forensics",
+  "cure",
+  "dda",
+  "smaug",
+  "fiser",
+  "nonescape_mini",
+  "bfree",
+  "patchcraft"
+ ],
+ "singles": {
+  "community_forensics": 36.085956841624544,
+  "cure": 65.28209853793454,
+  "dda": 33.57354620141521,
+  "smaug": 55.10308989423302,
+  "fiser": 77.8862507203135,
+  "nonescape_mini": 19.545600153396872,
+  "bfree": 27.047117513588802,
+  "patchcraft": 14.840563987995862
+ },
+ "ladder": [
+  {
+   "rung": 1,
+   "passes": [
+    "nonescape_mini",
+    "patchcraft"
+   ],
+   "gb": 0.087,
+   "measure": 21.77,
+   "tracks": [
+    1.75,
+    18.48,
+    45.07
+   ]
+  },
+  {
+   "rung": 2,
+   "passes": [
+    "nonescape_mini",
+    "patchcraft",
+    "community_forensics"
+   ],
+   "gb": 0.174,
+   "measure": 41.07,
+   "tracks": [
+    4.4,
+    36.28,
+    82.54
+   ],
+   "gain": 19.31,
+   "gain_ci": [
+    18.01,
+    20.39
+   ]
+  },
+  {
+   "rung": 3,
+   "passes": [
+    "nonescape_mini",
+    "patchcraft",
+    "community_forensics",
+    "fiser"
+   ],
+   "gb": 0.812,
+   "measure": 80.3,
+   "tracks": [
+    61.94,
+    89.98,
+    89.0
+   ],
+   "gain": 39.23,
+   "gain_ci": [
+    37.94,
+    40.44
+   ]
+  },
+  {
+   "rung": 4,
+   "passes": [
+    "nonescape_mini",
+    "patchcraft",
+    "community_forensics",
+    "fiser",
+    "smaug"
+   ],
+   "gb": 1.69,
+   "measure": 83.3,
+   "tracks": [
+    64.57,
+    91.18,
+    94.14
+   ],
+   "gain": 2.99,
+   "gain_ci": [
+    2.28,
+    3.93
+   ]
+  },
+  {
+   "rung": 5,
+   "passes": [
+    "nonescape_mini",
+    "patchcraft",
+    "community_forensics",
+    "fiser",
+    "smaug",
+    "cure"
+   ],
+   "gb": 4.401,
+   "measure": 85.53,
+   "tracks": [
+    69.52,
+    91.64,
+    95.44
+   ],
+   "gain": 2.24,
+   "gain_ci": [
+    1.45,
+    2.88
+   ]
+  }
+ ]
+}

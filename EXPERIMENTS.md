@@ -21,6 +21,73 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: The fusion size ladder on `calib` and `val` (profiles)
+
+- **Hypothesis:** as in the rules (entry below): a ladder of fusions, each adding the pixel pass
+  that buys the most accuracy per extra GB, lets people trade disk space for accuracy.
+- **Technique / issue:** roadmap step (profiles, `docs/PLAN.md` §3.3); PR: the size ladder and
+  `mpaid profiles`. Rules written down first (tag `ladder-rules-2026-12-18`, commit `a0dbfd3`).
+- **Config:**
+  - Candidates and measure exactly as in the rules; `scripts/choose_ladder.py` (all `calib`
+    measures: `results/experiments/2026-12-18-ladder-calib.json`). FiSeR is version 2.
+  - Each rung is stacker v2's design on its passes (`mpaid.fusion.ladder`, version 1), with one
+    set of parameters (no rung reads DDA) and the held-out margin, fitted on `calib` by
+    `scripts/fit_fusion.py --fusion ladder_K` and committed before any `val` run.
+  - Benchmark 2.0.0, `val`, all three tracks, each rung evaluated once. Rung 5 contains CuRe and
+    leaves out GenImage SD v1.4 (contamination), as stacker v2 does; rungs 1 to 4 keep it.
+- **Choice on `calib`** (mean over the three tracks of TPR at 1% FPR, out of fold, GenImage SD v1.4
+  left out; gains with paired 95% intervals from 500 group resamples):
+
+  | Rung | Profile | Adds | Download | `calib` measure, % | Gain, points |
+  |---|---|---|---|---|---|
+  | 1 | `tiny` | nonescape mini + PatchCraft | 0.087 GB | 21.8 | (best pair per GB) |
+  | 2 | `small` | Community Forensics | 0.174 GB | 41.1 | +19.3 [18.0, 20.4] |
+  | 3 | `medium` | FiSeR v2 | 0.812 GB | 80.3 | +39.2 [37.9, 40.4] |
+  | 4 | `large` | Smaug | 1.690 GB | 83.3 | +3.0 [2.3, 3.9] |
+  | 5 | `xlarge` | CuRe | 4.401 GB | 85.5 | +2.2 [1.5, 2.9] |
+
+  - After rung 5, DDA adds 0.5 points and B-Free -0.1: the ladder stops. DDA never qualified
+    after rung 3 (+0.0, then +0.9), nor B-Free (-0.4, -0.1), so no rung routes by size.
+- **Results** (`val`; macro TPR at 1% FPR, threshold at 1% FPR on the main pool's real images per
+  track; n = 29,175 / 29,175 / 30,144 images for rungs 1 to 4, 27,923 / 27,923 / 28,857 for rung 5
+  and stacker v2):
+
+  | Profile | Download | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] | ECE, robust | Runtime, robust |
+  |---|---|---|---|---|---|---|
+  | `tiny` | 0.09 GB | 2.5 [2.1, 2.9] | 27.3 [25.2, 29.6] | 49.3 [47.3, 51.3] | 0.081 | 29 ms |
+  | `small` | 0.17 GB | 5.2 [4.4, 5.9] | 36.7 [35.2, 38.3] | 84.3 [83.1, 85.4] | 0.135 | 45 ms |
+  | `medium` | 0.81 GB | 57.7 [56.1, 59.2] | 78.6 [76.5, 81.0] | 86.6 [85.5, 87.8] | 0.064 | 97 ms |
+  | `large` | 1.69 GB | 63.7 [61.8, 65.3] | 80.0 [78.3, 81.8] | 92.9 [92.1, 93.6] | 0.063 | 310 ms |
+  | `xlarge` | 4.40 GB | 68.2 [66.8, 69.7] | 83.1 [81.9, 84.4] | 94.1 [93.5, 94.7] | 0.065 | 450 ms |
+  | `default` (stacker v2) | 4.05 GB | 49.3 [47.1, 50.9] | 61.9 [59.9, 63.3] | 87.1 [85.8, 89.4] | 0.047 | 292 ms |
+
+  - Runtimes are medians of the sum of the passes' cached runtimes on this Mac (fp32 on MPS).
+  - **Verdicts on the original files** (tri-state, n = 15,141 AI and 15,144 real images for rungs
+    1 to 4; 14,891 and 14,107 for rung 5 and stacker v2): AI images called AI, and real images
+    called AI, in %:
+    `tiny` 25.2 and 0.1; `small` 50.1 and 0.0; `medium` 61.6 and 0.1; `large` 77.4 and 0.0;
+    `xlarge` 79.0 and 0.0; `default` 90.2 [89.7, 90.7] and 3.4 [3.2, 3.8]. Coverage (decided
+    images): 13.7, 28.7, 56.0, 68.7, 70.5 and 62.7%.
+  - **Real images called AI, per real slice of 500 or more** (original files; GenImage SD v1.4
+    left out for all; `results/experiments/2026-12-18-ladder-verdict-rates.json`): the highest
+    slice is 1.1% for `tiny`, 1.1% for `small`, 1.2% for `medium` (renders), 1.8% for `large`
+    and 2.5% for `xlarge` (both NTIRE 2026's reals), against stacker v2's 47.7% on WikiArt
+    paintings, 20.3% on human art, 19.5% on renders and 11.1% on AIGI-26's reals.
+- **Gate:** not applicable: new fusions offered as profiles, with stacker v2 still the default
+  (rules). `large` and `xlarge` are above stacker v2 on all three tracks, by intervals that do
+  not overlap; making one of them the default needs the fusion gate against v2, as its own step.
+- **Lesson:**
+  - FiSeR is what makes a small download accurate: `medium` (0.81 GB) is above the 4.05 GB
+    default on the robust and clean tracks. Without it the two smallest rungs catch almost
+    nothing on small degraded copies, though `small` already does well on original files.
+  - The held-out margin works: every rung keeps every real slice, paintings and phone photos
+    included, near or under the 1% budget, where stacker v2 (fitted before the margin existed)
+    calls nearly half of WikiArt AI. The price is a higher AI threshold: fewer AI originals get
+    a firm "AI".
+  - DDA and B-Free add nothing once FiSeR and Smaug are in.
+
+---
+
 ### 2026-12-18: A ladder of fusion sizes, from a few MB to all candidates (rules only)
 
 - **Hypothesis:** people should be able to trade disk space for accuracy. A ladder of fusions, each

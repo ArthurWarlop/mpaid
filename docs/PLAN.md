@@ -109,11 +109,18 @@ Pass families, in pipeline order (code identifiers in brackets):
 - **Tri-state output.** Thresholds for AI / inconclusive / real are set on calibration data to hit a
   target false-positive rate on real images (default <= 1%).
 
-### 3.3 Hardware profiles
+### 3.3 Profiles
 
-`--profile fast` (CPU-friendly: provenance + watermarks + 1-2 small detectors), `--profile standard`
-(Huge/giant backbones on `mps`), `--profile deep` (adds 7B-class backbones and heavy passes, loaded
-one at a time). Profiles are auto-selected from available memory but can be overridden.
+Decided on 2026-12-18: profiles are chosen by **download size**, so that people can trade disk
+space for accuracy. A profile is a fusion: the default fusion, or a rung of the size ladder
+(`mpaid.fusion.ladder`), each rung adding to the one below the pixel pass that buys the most
+accuracy per extra GB on `calib` (`scripts/choose_ladder.py`; rules in `EXPERIMENTS.md`). Every
+profile also reads the provenance, watermark and metadata passes. `mpaid profiles` lists them
+with their download, what is still to download and their `val` accuracy
+(`src/mpaid/fusion/params/profiles.json`, generated from the reports by
+`scripts/leaderboard.py write`); `mpaid fetch --profile NAME` and `mpaid scan --profile NAME` use
+one. The default profile changes only through the fusion gate (§5). Choosing a profile from the
+available memory (the earlier `fast` / `standard` / `deep` idea) is not done.
 
 ### 3.4 Interfaces
 

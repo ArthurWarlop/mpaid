@@ -22,6 +22,7 @@ from mpaid import profiles
 from mpaid.data.manifest import arrow
 from mpaid.eval import leaderboard as lb
 from mpaid.eval import readme
+from mpaid.fusion import ladder
 from mpaid.fusion import registry as fusions
 from mpaid.passes import registry as passes
 from mpaid.passes.base import Family
@@ -105,7 +106,9 @@ def rendered() -> dict[Path, str]:
     fusion_id = fusions.DEFAULT[0]
     tri = {r["track"]: r["tri_state"] for _, r in found if r["detector"] == fusion_id}
     if tri:
-        view = readme.View(table, fusion_id, pixel_passes(fusion_id))
+        # The profiles' fusions have their own table in the README (PROFILES), not this one.
+        singles = [r for r in table if r["detector"] not in ladder.BY_ID]
+        view = readme.View(singles, fusion_id, pixel_passes(fusion_id))
         generated = readme.blocks(view, tri, benchmark_datasets())
         text = readme.render(README.read_text(), generated)
         files[README] = readme.replace_block(text, "PROFILES", profiles.table(numbers))
