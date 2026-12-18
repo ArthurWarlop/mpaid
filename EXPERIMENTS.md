@@ -21,6 +21,56 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: FiSeR v2, a bank that can be shared, on `val` (issue #28)
+
+- **Hypothesis:** none about accuracy. FiSeR v1 votes among 8,263 embeddings of `train` images
+  built on my Mac, three of whose eight sources do not allow sharing derived data (open question
+  15), so nobody else can run it. A bank from the five sources that allow it (option (a), decided
+  on 2026-12-18) should cost little: those five hold 86% of v1's bank.
+- **Technique / issue:** [#28](https://github.com/ArthurWarlop/mpaid/issues/28); PR: FiSeR v2.
+  The bank is published at
+  <https://huggingface.co/datasets/WarlopA/mpaid-fiser-bank> (revision `0688a32c`, CC-BY-NC-SA-4.0,
+  with attribution to each source) and fetched by `mpaid fetch fiser`, pinned by SHA-256.
+- **Config:**
+  - Pass `fiser` v2: v1's encoder, inference and kNN rule (k = 25, temperature 0.05); fp32 on MPS
+    (`mps-fp32`). Median 46 / 56 / 50 ms per robust / clean / original image.
+  - Bank: the `train` split's clean track, restricted to Community Forensics eval, EvalGEN,
+    OpenFake, So-Fake and Synthbuster: 7,123 embeddings (3,681 AI, 3,442 real), SHA-256
+    `5f7ebea7...`, 31.7 MB. RAISE-1k, Treasure 2026 and GenImage SD v1.4 (with its ImageNet
+    reals) are left out. Built before any v2 score was read; `val` and `test_sealed` never enter
+    it.
+  - Benchmark 2.0.0, `val`, all three tracks, evaluated once; the gate against v1 from the score
+    cache, paired over the same 1,000 group resamples. Gate tables:
+    `results/experiments/2026-12-18-fiser-v2-gate.json`.
+- **Results** (`val`; threshold at 1% FPR on the main pool's real images, per track):
+
+  | Metric | Track | n | v1 [95% CI] | v2 [95% CI] | Change [paired 95% CI] |
+  |---|---|---|---|---|---|
+  | **Macro TPR at 1% FPR**, % | robust | 29,175 | 55.5 [53.9, 57.6] | 55.1 [53.4, 56.9] | -0.5 [-1.4, +0.2] |
+  | Macro TPR at 1% FPR, % | clean | 29,175 | 82.9 [81.4, 84.1] | 81.6 [80.0, 82.9] | -1.3 [-2.1, -0.3] |
+  | Macro TPR at 1% FPR, % | original files | 30,144 | 80.1 [78.6, 81.8] | 78.9 [77.5, 80.6] | -1.2 [-2.3, -0.1] |
+  | Macro TPR, unseen families, % | robust | 22,910 | 57.0 [55.1, 59.0] | 56.7 [54.8, 58.4] | |
+  | ROC-AUC | robust | 29,316 | 0.923 [0.920, 0.926] | 0.922 [0.919, 0.925] | |
+  | ECE | robust | 29,316 | 0.179 | 0.184 | +0.006 [+0.004, +0.007] |
+  | FPR on DOCCI, the unseen real source, % | robust | 6,390 | 1.7 [1.5, 1.9] | 1.7 [1.5, 1.9] | +0.0 [-0.1, +0.1] |
+  | TPR on Treasure 2026's fakes, % | robust | 4,027 | 54.5 | 53.2 | -1.3 [-2.2, -0.4] |
+
+  - (The gate's point estimates on the original files, 80.5% and 79.4%, differ slightly from the
+    reports' because the gate macro-averages over its own family list; the paired change is the
+    gate's.)
+  - No slice of 500 or more images loses more than 2 points or crosses the FPR budget on any
+    track. The largest loss is on Treasure 2026, a source the new bank no longer holds.
+  - FiSeR v2 is still the best single detector on the robust track (CuRe: 49.3%) and on the
+    clean track (CuRe: 61.9%).
+- **Gate:** **fails rule 1** (no gain on the robust track: -0.5 [-1.4, +0.2]); rules 2 to 5 pass.
+  The change was never meant to gain: its point is that the pass runs outside my Mac. Whether
+  version 2 replaces version 1 despite the gate is open question 16 in `STATUS.md`.
+- **Lesson:** removing 14% of the bank, including a whole real source (RAISE) and a fake source
+  (Treasure 2026), costs about one point on each track. The kNN vote depends on the bank, but mostly on
+  its larger sources; a bank from shareable data is nearly as good.
+
+---
+
 ### 2026-12-18: SynthID detector v0.3, Nano Banana 2 and Pro sizes (issue #125)
 
 - **Hypothesis:** the held-out test of v0.2 found 23% of Treasure's 1408 x 768 Nano Banana Pro
@@ -60,6 +110,8 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 - **Lesson:** look at the pattern before assuming it moved: the geometry was right, the search
   list was short. A held-out gap on one source can come from that source's copies, not from the
   model.
+
+---
 
 ### 2026-12-18: Stacker v6, with FiSeR (rejected on `calib`, no `val` run)
 

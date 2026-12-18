@@ -24,9 +24,9 @@
 <path d="M172.0 121.0h143.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-143.9z" fill="#257de0"/>
 <path d="M313.3 130.0H324.8M313.3 126.0v8M324.8 126.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="331.8" y="134.5" font-size="13" fill="#191919" font-weight="600">49.3</text>
-<path d="M172.0 157.0h162.6a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-162.6z" fill="#b4b8be"/>
-<path d="M333.7 166.0H344.7M333.7 162.0v8M344.7 162.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
-<text x="351.7" y="170.5" font-size="13" fill="#191919">55.5</text>
+<path d="M172.0 157.0h161.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-161.3z" fill="#b4b8be"/>
+<path d="M332.1 166.0H342.8M332.1 162.0v8M342.8 162.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="349.8" y="170.5" font-size="13" fill="#191919">55.1</text>
 <path d="M172.0 193.0h143.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-143.9z" fill="#b4b8be"/>
 <path d="M313.1 202.0H324.8M313.1 198.0v8M324.8 198.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="331.8" y="206.5" font-size="13" fill="#191919">49.3</text>
@@ -57,9 +57,9 @@
 <path d="M536.0 121.0h257.4a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-257.4z" fill="#257de0"/>
 <path d="M793.4 130.0H804.2M793.4 126.0v8M804.2 126.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="811.2" y="134.5" font-size="13" fill="#191919" font-weight="600">87.1</text>
-<path d="M536.0 157.0h236.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-236.3z" fill="#b4b8be"/>
-<path d="M771.8 166.0H781.3M771.8 162.0v8M781.3 162.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
-<text x="788.3" y="170.5" font-size="13" fill="#191919">80.1</text>
+<path d="M536.0 157.0h232.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-232.7z" fill="#b4b8be"/>
+<path d="M768.5 166.0H777.9M768.5 162.0v8M777.9 162.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="784.9" y="170.5" font-size="13" fill="#191919">78.9</text>
 <path d="M536.0 193.0h197.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-197.0z" fill="#b4b8be"/>
 <path d="M729.1 202.0H741.6M729.1 198.0v8M741.6 198.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="748.6" y="206.5" font-size="13" fill="#191919">67.0</text>

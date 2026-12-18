@@ -162,7 +162,18 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   images, then a held-out source other than `val`, with 2K and 4K images.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
-## Last session (2026-12-18, `mpaid scan`)
+## Last session (2026-12-18, FiSeR v2 and profiles)
+
+- Rebuilt FiSeR's kNN bank from the five `train` sources that allow sharing it (7,123 embeddings),
+  published it on Hugging Face (`WarlopA/mpaid-fiser-bank`, CC-BY-NC-SA-4.0, with attribution)
+  and made `mpaid fetch fiser` download it pinned by SHA-256: FiSeR v2.
+- Scored v2 on `val` and `calib`. It fails the merge gate against v1 (-0.5 [-1.4, +0.2] points on
+  the robust track): open question 16. Its PR waits for that answer.
+- On branch `fusion/ladder`: fusions of more or fewer detectors to choose from by download size,
+  with `mpaid profiles` and `--profile` on `fetch` and `scan`. The rules for choosing them on
+  `calib` are written down; the choice waits for the small detectors' `calib` scores.
+
+## Earlier session (2026-12-18, `mpaid scan`)
 
 - Checked that the repository detects AI images without the benchmark's datasets: from a fresh
   clone with an empty data root, `make install-ml`, the weights fetch (4.05 GB, about 2.5 min) and
@@ -1077,7 +1088,8 @@ None.
     Detector portal is manual, with a daily quota, and its terms bar automated use, as does rule
     7. I check a fixed kit of 40 images by hand in the portal, with predictions sealed first
     (issue #125); 10 done, all as predicted.
-15. **How does FiSeR's bank reach people who do not have the datasets?** Open (2026-12-18). MPAID
+15. **How does FiSeR's bank reach people who do not have the datasets?** Decided on 2026-12-18:
+    option (a); the bank is published and fetched, as FiSeR v2 (open question 16). MPAID
     detects without the benchmark's datasets, but FiSeR votes among 8,263 embeddings of `train`
     images, built on this Mac (36 MB). A fusion that reads FiSeR would need that bank. Its images
     come from eight datasets: five allow redistributing derived data under their own
@@ -1088,6 +1100,15 @@ None.
     by `mpaid fetch` pinned by SHA-256; (b) the same bank as an asset of a GitHub release of this
     repository; (c) keep FiSeR out of the default fusion, as a benchmarked pass that needs the
     datasets. Recommended: (a).
+16. **Does FiSeR v2 replace v1 although it fails the merge gate?** Open (2026-12-18). V2's bank
+    (the five shareable sources, 7,123 embeddings) is published; v1's cannot be. On `val` v2
+    scores 55.1% / 81.6% / 78.9% (robust / clean / original files) against v1's 55.5% / 82.9% /
+    80.1%: -0.5 [-1.4, +0.2] points on the robust track, so it fails rule 1 (a gain is required);
+    rules 2 to 5 pass. FiSeR is in no fusion on `main`, so MPAID's default results do not change
+    either way. Options: (a) merge v2 as a recorded exception to rule 1, because v1 cannot run
+    outside my Mac; (b) keep v1 as the benchmarked pass and add v2 as a separate pass for the
+    profiles; (c) do not merge v2, and leave FiSeR out of everything people can download.
+    Recommended: (a).
 
 ## Environment (verified 2026-12-03)
 
