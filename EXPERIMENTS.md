@@ -21,6 +21,28 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: A ladder rung as the default fusion (rules only)
+
+- **Hypothesis:** `large` (ladder rung 4, 1.69 GB) or `xlarge` (rung 5, 4.40 GB) is a better
+  default than stacker v2: higher macro TPR on all three tracks and far fewer real images called
+  AI (entry below).
+- **Written before** any gate was run between them and stacker v2. The two candidates were picked
+  after their `val` reports were read: they are the only rungs above stacker v2 on all three
+  tracks. The gate below is the decision, as for every merge.
+- **Rules:**
+  - Each candidate is gated once against stacker v2 with the fusion rule (`docs/PLAN.md` §5:
+    a gain on the robust track or the original files, non-inferiority and rules 2 to 4 on all
+    tracks, rules 2 and 3 on the original files, rule 5 on the robust track), on the scores of
+    their committed `val` reports, GenImage SD v1.4 left out on both sides (stacker v2's
+    contamination). Runtimes are the reports' medians; no runtime justification is claimed.
+  - Neither passes: stacker v2 stays the default. One passes: it becomes the default. Both pass:
+    `xlarge` is gated against `large` with the same rule and becomes the default only if it
+    passes (its extra 2.7 GB must buy a significant gain); otherwise `large` does.
+  - Nothing is refitted or changed after a gate. The new default keeps its fitted parameters and
+    its fusion id; `mpaid scan` and `mpaid fetch` use it when no profile is named.
+
+---
+
 ### 2026-12-18: The fusion size ladder on `calib` and `val` (profiles)
 
 - **Hypothesis:** as in the rules (entry below): a ladder of fusions, each adding the pixel pass
