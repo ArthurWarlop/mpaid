@@ -526,6 +526,45 @@ entries:
       memory): a median 0.39 s per clean calib image; 24.6 s per original file with a 1 MP cap and
       1.7 s with the 512 x 512 cap the pass uses (16 images each, with swap in use).
 
+  - id: veritaspp-qwen3-vl-8b
+    name: Veritas++ (Qwen3-VL-8B trained for AI-image detection)
+    url: https://huggingface.co/EricTan7/VeritasPP
+    version: 22ba6c6b9f623755c1a68a9816b83a0540039829
+    license: Apache-2.0
+    gating: none
+    size: 17.5 GB
+    sha256:
+      chat_template.jinja: 3636d0f0bd6bef02654cdffdc447b79cb2cef8ab02cc75267345946291a489e4
+      config.json: e8477179c609ee668474f1c96ca4dfe9e39767de2f52e653ca41f561c1edf825
+      generation_config.json: 6dc1a77ae6a62183c362e9cca4712de11a5278ef730f2be47da55662732a67ce
+      model-00001-of-00004.safetensors: feb87c14d9273e8bdb3fd11d71a894a99981855b09b07b4e5fa551e5b9d3140f
+      model-00002-of-00004.safetensors: da60fa35305645f1fa54a51583242a944fb90fdda93acfd0dbb3c3797b807ba2
+      model-00003-of-00004.safetensors: bb53328a8f5b818d461f410ff0b216fc4cbec848ad32ed8390219d296acf96fa
+      model-00004-of-00004.safetensors: 147105c147c61eca86b68fe77ed0a0ff9c20db1b63ffa2e7f630249efd8fb2d2
+      model.safetensors.index.json: dd08ff0fbf2bed6ef1827ef909e3e9057d6d75c4be0fac1273abb880d456b9ab
+      preprocessor_config.json: 27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516
+      processor_config.json: 14932921ca485d458a04dafd8069fbb0a4505622a48208d19ed247115801385b
+      tokenizer.json: be75606093db2094d7cd20f3c2f385c212750648bd6ea4fb2bf507a6a4c55506
+      tokenizer_config.json: fd42a0b35a8d13cd473e88e310b50cbf1bccaa9eb60ed0fd873af5f8f0c59307
+    format: safetensors
+    family: mllm
+    trained_on: [not disclosed in a matchable form (Qwen3-VL pretraining; Veritas++ training mixes SynthScars, AbHuman, SynthArtifact, X-AIGD, HydraFake, ZwZ, Vero, MagicData, Next-IMDL)]
+    backbone: Qwen3-VL-8B-Instruct (8.77B parameters), converted locally to 8-bit MLX (affine, groups of 64)
+    paper: veritaspp-2026
+    repo: gh-erictan7-veritaspp
+    notes: >-
+      Pass veritaspp (checklist rank 18, variant of #21; issue #141): the verdict token after a
+      prefilled "<answer>", with upstream's system prompt and question, read without reasoning.
+      The bf16 weights (Apache-2.0 per the model card) are fetched pinned by SHA-256 and converted
+      once on the user's machine with mlx-vlm's convert (8-bit, affine, groups of 64) into
+      <data root>/derived/veritaspp-mlx-8bit, 9.9 GB; nothing is re-hosted. The upstream config
+      is in transformers 5's layout (rope_parameters); the conversion reads it rewritten to the
+      layout mlx-vlm 0.8.5 expects (rope_theta, rope_scaling), with the same values. Two
+      conversions gave byte-identical files, whose SHA-256 the pass checks before loading. The
+      chat template is byte-identical to Qwen3-VL-8B-Instruct's. Pretraining and training data
+      are undisclosed or not matchable to MPAID's sources: every number is flagged, and nothing
+      can be excluded.
+
   - id: smaug-ai-image-detector
     name: Smaug AI Image Detector (fine-tuned EmbeddingGemma 2 image encoder, linear head)
     url: https://huggingface.co/abacusai/Smaug-AI-Image-Detector
