@@ -21,6 +21,47 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: A ladder of fusion sizes, from a few MB to all candidates (rules only)
+
+- **Hypothesis:** people should be able to trade disk space for accuracy. A ladder of fusions, each
+  rung adding one pixel pass to the one below, chosen on `calib` by gain per downloaded GB and
+  measured once on `val`, lets them pick a size knowing what it buys. Small detectors such as
+  Community Forensics (87 MB) and nonescape mini (87 MB) may carry much of the accuracy for a
+  fraction of the default fusion's 3.8 GB.
+- **Technique / issue:** roadmap step (Phase 5, the profiles of `docs/PLAN.md` section 3.3, now by
+  size rather than by hardware), asked for on 2026-12-18; no technique issue.
+- **Written before** FiSeR version 2 (the published bank) or the completed nonescape mini, B-Free
+  and PatchCraft scores were read on `calib`.
+- **Rules:**
+  - **Candidates:** the pixel passes with `calib` scores at 2.0.0, or missing only the images
+    2.0.0 added: Community Forensics, CuRe, DDA, Smaug, FiSeR (version 2), nonescape mini, B-Free
+    and PatchCraft. Their missing `calib` scores are completed first. The others have no `calib`
+    scores at all (OmniAID: about 8 h; Qwen3-VL: about 25 h and Apple silicon only); they can join
+    a later ladder.
+  - **Every rung** also reads the provenance, watermark and metadata passes (`c2pa`,
+    `dwt_dct_watermark`, `unsigned_metadata`), which download nothing, as stacker v2 does.
+  - **Size** is the download of a rung's distinct weight files.
+  - **Measure,** on `calib`, out of fold, GenImage SD v1.4 left out: the mean over the three
+    tracks of the TPR over all fakes at the 1% FPR threshold of the main pool's real images, with
+    paired 95% intervals from 500 group resamples.
+  - **Rung 1:** the pair of candidates from two independent groups (the quorum needs two) with the
+    highest measure per GB, among pairs where each pass adds at least 1 point to the other alone.
+  - **Each next rung** adds the candidate with the highest gain per added GB among those that add
+    at least 1 point with an interval above 0. The ladder stops when none does, or at six rungs.
+  - **Fusion of a rung:** stacker v2's design (a logistic regression per subset of the passes that
+    scored, Platt scaling, out-of-fold thresholds, the two-group quorum, the provenance and
+    watermark short-circuits) on the rung's passes. Small and large inputs get separate parameters
+    when DDA is in the rung (it reports whether it padded the image), otherwise one set. The AI
+    threshold has the held-out margin: refit without human art, phone photos and RRDataset's reals
+    in turn, and take the highest of their 1% thresholds and the usual one.
+  - **Evaluation:** each rung once on `val`, all three tracks, with its size, runtime and the
+    FPR of its "AI" verdict on `val`'s real sources. No rung, order, weight or threshold changes
+    after `val`.
+  - **Default:** stacker v2 stays the default. The rungs are options (`--profile`). Making one the
+    default is a later step, through the fusion gate against v2.
+
+---
+
 ### 2026-12-18: FiSeR v2, a bank that can be shared, on `val` (issue #28)
 
 - **Hypothesis:** none about accuracy. FiSeR v1 votes among 8,263 embeddings of `train` images
