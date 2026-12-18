@@ -21,7 +21,7 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
-### 2026-12-18: Stacker v6, with FiSeR, on `val` (rules only)
+### 2026-12-18: Stacker v6, with FiSeR (rejected on `calib`, no `val` run)
 
 - **Hypothesis:** FiSeR is the strongest single detector on the 256 px tracks (55.5% robust, 82.9%
   clean on `val`), where the fusion still reads CuRe alone. Read next to CuRe on small inputs, and
@@ -69,6 +69,50 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
   - If it fails, version 2 stays, and no variant of this version is tried on `val`.
   - WikiArt, the Commons phone photos, DOCCI, NTIRE and AIGI-26 are in no fit: `val`'s answer on
     them is the one that counts for new sources. FiSeR's kNN bank holds `train` images only.
+- **Results** (`calib` at 2.0.0, out of fold, GenImage SD v1.4 left out; TPR over all fakes at
+  the 1% FPR threshold of the main pool's real images; paired 95% intervals from 500 group
+  resamples; script and log kept outside the repository). FiSeR, Smaug and version 2's passes
+  scored every row. Rule 1, against version 2's design:
+
+  | Candidate | Track | n | Version 2, % | Candidate, % | Change [paired 95% CI] | Rule 1 |
+  |---|---|---|---|---|---|---|
+  | S1: CuRe + Smaug | robust | 26,038 | 48.1 | 55.1 | +7.0 [5.4, 8.3] | pass |
+  | S1: CuRe + Smaug | clean | 26,038 | 64.1 | 71.4 | +7.3 [6.2, 8.4] | pass |
+  | S2: CuRe + FiSeR | robust | 26,038 | 48.1 | 67.2 | +19.1 [17.8, 20.7] | pass |
+  | S2: CuRe + FiSeR | clean | 26,038 | 64.1 | 91.3 | +27.1 [25.8, 28.3] | pass |
+  | S3: CuRe + FiSeR + Smaug | robust | 26,038 | 48.1 | 68.7 | +20.6 [19.2, 22.3] | pass |
+  | S3: CuRe + FiSeR + Smaug | clean | 26,038 | 64.1 | 92.6 | +28.5 [27.1, 29.6] | pass |
+  | L1: version 2's + FiSeR | original files | 27,929 | 89.3 | 92.8 | +3.5 [2.9, 4.1] | pass |
+
+  Rule 2, FPR on the hard real sets at each design's own threshold, version 2 to candidate, in %,
+  with the paired interval of the change (n = 756, 600 and 1,496 on the robust track; 1,000, 600
+  and 1,500 on the original files):
+
+  | Candidate | Track | Human art | Phone photos | RRDataset reals | Rule 2 |
+  |---|---|---|---|---|---|
+  | S1 | robust | 3.3 to 6.3 [+1.5, +4.6] | 0.7 to 1.3 [-0.2, +1.5] | 3.3 to 2.5 [-1.7, -0.03] | fail |
+  | S2 | robust | 3.3 to 7.8 [+2.7, +6.9] | 0.7 to 0.3 [-1.0, +0.6] | 3.3 to 6.2 [+1.7, +4.5] | fail |
+  | S3 | robust | 3.3 to 9.5 [+4.3, +9.3] | 0.7 to 0.8 [-0.5, +0.9] | 3.3 to 5.1 [+0.9, +3.1] | fail |
+  | L1 | original files | 9.7 to 8.2 [-3.4, +0.8] | 8.2 to 4.0 [-7.3, -2.1] | 3.9 to 7.9 [+2.4, +5.6] | fail |
+
+  On the clean track (not a rule) the rise is larger: S2 calls 12.3% of human art AI (5.7% for
+  version 2) and 11.6% of RRDataset's reals (3.7%). Rule 3 was not run: both Smaug candidates had
+  already failed rule 2.
+- **Gate:** rejected on `calib`, before `val`. Every candidate failed admission rule 2, so neither
+  regime changes and, by the rules, there is no version 6: no fit, no `val` run. Stacker v2 stays
+  the default. The held-out margin written for this version (commit `f5a7aac`) is not merged; it
+  is kept as tag `wip/stacker-held-out-margin`.
+- **Read after the decision, deciding nothing** (in-sample, no intervals): TPR at a threshold that
+  also holds each of the three hard sets to 1%, the highest of the four 1% thresholds. Robust:
+  version 2 35.0%, S1 36.0%, S2 41.0%, S3 40.4%. Clean: 48.3%, 56.7%, 60.1%, 64.1%. Original
+  files: version 2 78.0%, L1 81.1%. Every design calls more than 1% of these sets AI at the main
+  pool's threshold, version 2 included.
+- **Lesson:** FiSeR's gain on `calib` is large, but it ranks human art and RRDataset's real photos
+  closer to the fakes than CuRe does, the kind of false positive that sank versions 3 to 5 on
+  `val`'s unseen real sources. Rule 2 caught that on `calib`, before any `val` run, which is what
+  it was written for. The diagnostic suggests that part of FiSeR's gain survives a threshold that
+  bounds these sets too, so a next version could state its admission at such a threshold (the
+  held-out margin), with its rules written before it is fitted.
 
 ---
 
