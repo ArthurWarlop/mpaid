@@ -2,7 +2,7 @@
 .DEFAULT_GOAL := help
 UV ?= uv
 
-.PHONY: help install install-ml lint fmt typecheck unit test eval gate clean
+.PHONY: help install install-ml install-mllm lint fmt typecheck unit test eval gate clean
 
 help: ## List the targets
 	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z_-]+:.*## / {printf "  %-11s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -13,6 +13,10 @@ install: ## Create or refresh the dev environment and install the git hooks
 
 install-ml: ## Same as install, plus the `ml`, `provenance` and `watermark` extras
 	$(UV) sync --extra ml --extra provenance --extra watermark
+	$(UV) run pre-commit install
+
+install-mllm: ## Same as install-ml, plus the `mllm` extra (MLX; Apple silicon only)
+	$(UV) sync --extra ml --extra provenance --extra watermark --extra mllm
 	$(UV) run pre-commit install
 
 lint: ## Ruff lint and format check
