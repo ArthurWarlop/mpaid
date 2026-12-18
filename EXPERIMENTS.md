@@ -21,6 +21,46 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: SynthID detector v0.3, Nano Banana 2 and Pro sizes (issue #125)
+
+- **Hypothesis:** the held-out test of v0.2 found 23% of Treasure's 1408 x 768 Nano Banana Pro
+  images. Every watermarked design image was square, so wide images might carry the pattern
+  somewhere else (unstretched, cropped or tiled), which a wide design set would show.
+- **Technique / issue:** [#125](https://github.com/ArthurWarlop/mpaid/issues/125);
+  [detector PR #6](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector/pull/6).
+- **Config:** outside the benchmark. Watermarked: kaupane-nano-banana-pro-gen (1,250 Pro images,
+  no licence stated, flagged in the registry), split by a hash of the row into a half to look at
+  the pattern (657) and a half to score (593, of which 252 scored: 150 PNGs at 1408 x 768 in hash
+  order, all 63 other PNGs, all 39 JPEGs). Treasure's Pro images exist only in `val` and
+  `test_sealed`, so they were not used. New negatives: 300 real images (75 each from
+  openfake-core-v2, scmi30-iitrpr, raise-1k and community-forensics-eval) and 120 images from six
+  other generators (openfake-core-v2, community-forensics-eval), all from `reserve` or `train`,
+  centre-cropped to one of the new sizes. Nothing from `val` or `test_sealed`. Ten conditions as
+  for v0.2.
+- **Results** (design numbers, Wilson 95% intervals, %):
+  - **The wide pattern is not different (negative for the hypothesis).** The average of 537
+    1408 x 768 PNGs matches the square `google-b` pattern stretched to the frame (PCE 175,576 at
+    zero shift); unstretched, cropped, tiled and rescaled versions score 18 to 44,470. v0.2
+    already found 491 of 491 of the scoring half's 1408 x 768 PNGs as they are. Treasure's copies
+    of the same size must differ in some way I can't see without looking at `val` again.
+  - **The real gap was the native sizes.** v0.2 searched only the first Nano Banana's 13 sizes.
+    v0.3 adds 13 sizes of Nano Banana 2 and Pro from Google's image generation docs, plus
+    1408 x 768. On 1408 x 768 PNGs (n = 150), first saved as JPEG 95: then cropped 38.0
+    [30.6, 46.0] -> 65.3 [57.4, 72.5]; then screenshotted 74.7 -> 90.0; as is 88.0 -> 94.7. Other
+    wide PNGs (n = 63), JPEG 95 then crop: 30.2 -> 57.1. As generated, cropped, halved and
+    screenshotted: 99 to 100 at both versions. JPEG 75: 14 to 18 (was 8 to 16). The 39 JPEGs as
+    stored: 25.6 -> 38.5.
+  - **Thresholds,** same fixed rule on 1,450 real and 320 other images: google-a 47.5 -> 45.5,
+    google-b 47 -> 46.5, z 4.1 -> 3.95. Every condition at most 0.8% of real images and 0.9% of
+    other generators; none of the 420 new negatives is flagged by `google-b`. No watermarked
+    design row loses an image. App screenshots (RICO) up to 10% (was 7%).
+  - Check: a direct v0.3 run on 20 sample images (200 cases) matched the merged scores exactly.
+- **Gate:** no level claimed. These are design numbers; v0.3 needs a held-out source that is
+  neither `val` nor `test_sealed`, with 2K and 4K Pro images (kaupane has none).
+- **Lesson:** look at the pattern before assuming it moved: the geometry was right, the search
+  list was short. A held-out gap on one source can come from that source's copies, not from the
+  model.
+
 ### 2026-12-18: Stacker v6, with FiSeR (rejected on `calib`, no `val` run)
 
 - **Hypothesis:** FiSeR is the strongest single detector on the 256 px tracks (55.5% robust, 82.9%

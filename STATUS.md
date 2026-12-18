@@ -154,6 +154,12 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   images, JPEG 75 on non-square images, and re-encoded images are lost. `val` is now seen for this
   detector. Next: a design set with wide and large Nano Banana Pro images and non-square JPEGs,
   then another held-out source.
+- Version 0.3 (2026-12-18): the pattern of wide Nano Banana Pro images is the square one
+  stretched to the frame, as assumed; v0.2 already finds wide PNGs as generated
+  (kaupane-nano-banana-pro-gen, outside the benchmark). What was missing were Nano Banana 2 and
+  Pro's sizes in the unscaled search; v0.3 adds them. JPEG 95 then crop on 1408 x 768 Pro images:
+  38% -> 65%, false positives still within 1%. Design numbers only. Next: JPEG 75 on non-square
+  images, then a held-out source other than `val`, with 2K and 4K images.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
 ## Last session (2026-12-18, `mpaid scan`)
