@@ -132,18 +132,71 @@ def _regime(
     }
 
 
+def _probabilities(
+    name: str, regime: Mapping[str, Any], z: Mapping[str, NDArray[np.float64]]
+) -> NDArray[np.float64]:
+    """Each row's P(AI) under one fitted regime's models, NaN where no pixel pass scored."""
+    models = st.Regime.from_json(name, regime).models
+    out = np.full(len(next(iter(z.values()))), np.nan)
+    for i in range(len(out)):
+        present = {p: float(v[i]) for p, v in z.items() if v[i] == v[i]}
+        use = st.used(name, list(present))
+        if use:
+            out[i] = models[st.subset_key(use)].probability(present)
+    return out
+
+
+def margin(
+    name: str,
+    z: Mapping[str, NDArray[np.float64]],
+    scores: Mapping[str, NDArray[np.float64]],
+    labels: NDArray[np.int64],
+    weights: NDArray[np.float64],
+    fold: NDArray[np.int64],
+    held_out: Mapping[str, NDArray[np.bool_]],
+) -> dict[str, float]:
+    """Per real set held out of a refit, the P(AI) above which at most :data:`st.AI_FPR` of it lies.
+
+    The regime is refitted without the set's images, and the set is scored by that refit: a stand-in
+    for a source of real images that ``calib`` does not have. Sets with no real image in the regime
+    are skipped.
+    """
+    out: dict[str, float] = {}
+    for set_name, mask in held_out.items():
+        held = mask & (labels != mt.FAKE)
+        if not held.any():
+            continue
+        keep = ~mask
+        refit = _regime(
+            name,
+            {p: v[keep] for p, v in z.items()},
+            {p: v[keep] for p, v in scores.items()},
+            labels[keep],
+            weights[keep],
+            fold[keep],
+        )
+        p_ai = _probabilities(name, refit, {p: v[held] for p, v in z.items()})
+        ok = ~np.isnan(p_ai)
+        if ok.any():
+            out[set_name] = float(np.quantile(p_ai[ok], 1 - st.AI_FPR, method="higher"))
+    return out
+
+
 def fit(
     scores: Mapping[str, NDArray[np.float64]],
     labels: NDArray[np.int64],
     weights: NDArray[np.float64],
     groups: Sequence[int],
     small: NDArray[np.bool_],
+    held_out: Mapping[str, NDArray[np.bool_]] | None = None,
 ) -> dict[str, Any]:
     """The parameters of :class:`~mpaid.fusion.stacker.Stacker`, as its JSON holds them.
 
     ``scores`` holds each pixel pass's P(AI) per image, NaN where it abstained; ``weights``
     balance the classes (and tracks) as the caller wants; ``small`` routes each image to the
-    small-input regime (:func:`mpaid.fusion.stacker.regime_of`).
+    small-input regime (:func:`mpaid.fusion.stacker.regime_of`). ``held_out`` names sets of real
+    images that stand in for unseen sources: each regime's AI threshold is raised, if needed, so
+    that a refit without a set calls at most :data:`st.AI_FPR` of it AI (:func:`margin`).
     """
     fold = folds(groups)
     z = {
@@ -152,14 +205,20 @@ def fit(
     regimes: dict[str, Any] = {}
     for name in st.REGIMES:
         rows = small if name == "small" else ~small
-        regimes[name] = _regime(
-            name,
+        args = (
             {p: v[rows] for p, v in z.items()},
             {p: v[rows] for p, v in scores.items()},
             labels[rows],
             weights[rows],
             fold[rows],
         )
+        regimes[name] = _regime(name, *args)
+        if held_out:
+            sets = margin(name, *args, {k: v[rows] for k, v in held_out.items()})
+            thresholds = regimes[name]["thresholds"]
+            thresholds["usual_ai"] = thresholds["ai"]
+            thresholds["margin"] = sets
+            thresholds["ai"] = float(max([thresholds["ai"], *sets.values()]))
     return {
         "version": st.VERSION,
         "components": [
