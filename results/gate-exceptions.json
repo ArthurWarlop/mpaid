@@ -1,0 +1,12 @@
+[
+  {
+    "pass_id": "fiser",
+    "base": "1",
+    "head": "2",
+    "checks": [
+      "1"
+    ],
+    "decided": "2026-12-18",
+    "reason": "Version 1's kNN bank holds images from sources that do not allow sharing it, so it runs only on my Mac; version 2's bank, from the five sources that do, is published and fetched. It costs 0.5 points [-1.4, +0.2] on the robust track (rule 1); rules 2 to 5 pass. Open question 16 in STATUS.md."
+  }
+]

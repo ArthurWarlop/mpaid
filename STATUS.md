@@ -168,7 +168,8 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   published it on Hugging Face (`WarlopA/mpaid-fiser-bank`, CC-BY-NC-SA-4.0, with attribution)
   and made `mpaid fetch fiser` download it pinned by SHA-256: FiSeR v2.
 - Scored v2 on `val` and `calib`. It fails the merge gate against v1 (-0.5 [-1.4, +0.2] points on
-  the robust track): open question 16. Its PR waits for that answer.
+  the robust track); merged as a recorded exception to rule 1 (open question 16), which CI now
+  accepts from `results/gate-exceptions.json`.
 - On branch `fusion/ladder`: fusions of more or fewer detectors to choose from by download size,
   with `mpaid profiles` and `--profile` on `fetch` and `scan`. The rules for choosing them on
   `calib` are written down; the choice waits for the small detectors' `calib` scores.
@@ -1100,7 +1101,8 @@ None.
     by `mpaid fetch` pinned by SHA-256; (b) the same bank as an asset of a GitHub release of this
     repository; (c) keep FiSeR out of the default fusion, as a benchmarked pass that needs the
     datasets. Recommended: (a).
-16. **Does FiSeR v2 replace v1 although it fails the merge gate?** Open (2026-12-18). V2's bank
+16. **Does FiSeR v2 replace v1 although it fails the merge gate?** Decided on 2026-12-18: option
+    (a), recorded in `results/gate-exceptions.json`, which CI reads (`docs/PLAN.md` §5). V2's bank
     (the five shareable sources, 7,123 embeddings) is published; v1's cannot be. On `val` v2
     scores 55.1% / 81.6% / 78.9% (robust / clean / original files) against v1's 55.5% / 82.9% /
     80.1%: -0.5 [-1.4, +0.2] points on the robust track, so it fails rule 1 (a gain is required);

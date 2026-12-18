@@ -63,8 +63,9 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
   - FiSeR v2 is still the best single detector on the robust track (CuRe: 49.3%) and on the
     clean track (CuRe: 61.9%).
 - **Gate:** **fails rule 1** (no gain on the robust track: -0.5 [-1.4, +0.2]); rules 2 to 5 pass.
-  The change was never meant to gain: its point is that the pass runs outside my Mac. Whether
-  version 2 replaces version 1 despite the gate is open question 16 in `STATUS.md`.
+  The change was never meant to gain: its point is that the pass runs outside my Mac. **Merged as
+  a recorded exception to rule 1** (`results/gate-exceptions.json`; open question 16, decided on
+  2026-12-18).
 - **Lesson:** removing 14% of the bank, including a whole real source (RAISE) and a fake source
   (Treasure 2026), costs about one point on each track. The kNN vote depends on the bank, but
   mostly on its larger sources; a bank from shareable data is nearly as good.
