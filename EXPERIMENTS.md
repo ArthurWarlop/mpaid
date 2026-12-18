@@ -42,7 +42,12 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
     is the probability of "fake" against "real" in the next token (`fake`, `Fake`, ` fake`
     against `real`, `Real`, ` real`), from its logits; nothing is generated.
   - **Conversion check** (24 `calib` images): the 8-bit model with float32 activations against
-    the unconverted bf16 weights in MLX; reported, not tuned on.
+    the unconverted bf16 weights in MLX; reported, not tuned on. **Dropped the same day, before
+    any score was read:** the bf16 model takes 18 GB, which does not fit beside the open
+    applications (swap filled up after 17 minutes, and I stopped it). The same conversion code
+    on the same architecture was checked on Qwen3-VL-2B (`qwen3_vl`, 2026-12-16: within 0.016 of
+    transformers in fp32), and two conversions of these weights are byte-identical; the reasoning
+    check below also shows whether the converted model still works.
   - **Reasoning check** (a fixed sample of `calib`'s clean track, main pool: 100 real and 100 AI
     images, seed 0): the score above against upstream's way, greedy generation of up to 2,048
     tokens, then P(fake) read at the token after the generated `<answer>` (no tag: abstention).

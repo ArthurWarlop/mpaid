@@ -137,13 +137,13 @@ def answer_probability(logprobs: NDArray[np.floating[Any]]) -> tuple[float, floa
     shows whether the model answers in the expected format at all (near 1 when it does).
     """
     values = logprobs.astype(np.float64)
-    yes = _logsumexp(values[list(YES)])
-    no = _logsumexp(values[list(NO)])
+    yes = logsumexp(values[list(YES)])
+    no = logsumexp(values[list(NO)])
     probability = 1.0 / (1.0 + float(np.exp(no - yes)))
     return probability, float(np.exp(yes) + np.exp(no))
 
 
-def _logsumexp(values: NDArray[np.float64]) -> float:
+def logsumexp(values: NDArray[np.float64]) -> float:
     top = float(values.max())
     return top + math.log(float(np.exp(values - top).sum()))
 

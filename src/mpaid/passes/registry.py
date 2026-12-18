@@ -31,6 +31,7 @@ PASSES: Final[Mapping[str, str]] = {
     "patchcraft": "mpaid.passes.patchcraft:PatchCraft",
     "probe_resnet50": "mpaid.passes.probe_resnet50:ProbeResNet50",
     "qwen3_vl": "mpaid.passes.qwen3_vl:Qwen3VL",
+    "veritaspp": "mpaid.passes.veritaspp:VeritasPP",
     "rigid": "mpaid.passes.rigid:Rigid",
     "simlbr": "mpaid.passes.simlbr:SimLBR",
     "smaug": "mpaid.passes.smaug:Smaug",
@@ -58,6 +59,7 @@ DEFAULT: Final[tuple[str, ...]] = (
     "simlbr",
     "smaug",
     "unsigned_metadata",
+    "veritaspp",
 )
 """The passes ``make eval`` scores and reports, in order."""
 
