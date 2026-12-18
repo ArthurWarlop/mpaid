@@ -174,11 +174,16 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   first), each measured once on `val`, listed by `mpaid profiles` and used with `--profile` on
   `fetch` and `scan`. `medium` (0.81 GB, with FiSeR) is above the default on the robust and clean
   tracks; `large` (1.69 GB) and `xlarge` (4.40 GB) are above it on all three tracks, and every
-  profile keeps paintings and phone photos near or under the 1% budget (`EXPERIMENTS.md`).
-  The default is still stacker v2.
+  profile's verdict keeps paintings and phone photos near or under the 1% budget
+  (`EXPERIMENTS.md`).
+- Gated `large` and `xlarge` against stacker v2 to become the default, by rules written first:
+  both **rejected**. They gain 6 to 21 points on every track but flag more unusual real images
+  (renders, computational photos, RRDataset's reals, WikiArt) at the shared 1% threshold, and
+  lose on DALL-E's originals. Stacker v2 stays the default; both stay profiles.
 - CI accepts recorded exceptions to the merge gate (`results/gate-exceptions.json`), and its
   detection check now finds an older version's reports (it crashed on every pass version change).
-- **Next:** gate `large` or `xlarge` against stacker v2 to become the default (fusion gate).
+- **Next:** the gate failures point at unusual real images (renders, computational photos,
+  paintings) that `calib` holds too few of; then the next technique of `docs/CHECKLIST.md`.
 
 ## Earlier session (2026-12-18, `mpaid scan`)
 

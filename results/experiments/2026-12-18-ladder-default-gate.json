@@ -1,0 +1,5890 @@
+{
+ "experiment": "2026-12-18 ladder rungs as the default fusion",
+ "baseline": "stacker@2",
+ "excluded_datasets": [
+  "genimage-sd14-test"
+ ],
+ "large (ladder_4@1)": {
+  "kind": "fusion",
+  "benchmark_version": "2.0.0",
+  "split": "val",
+  "resamples": 1000,
+  "seed": 20261208,
+  "excluded_datasets": [
+   "genimage-sd14-test"
+  ],
+  "passed": false,
+  "gain": {
+   "check": "macro TPR at 1% FPR improves on the robust track or the original files (paired 95% CI above 0)",
+   "changes": {
+    "robust": {
+     "value": 0.1362622938421597,
+     "low": 0.11569683051087444,
+     "high": 0.16396089202184913,
+     "n": 43935,
+     "groups": 40246
+    },
+    "metadata": {
+     "value": 0.05583966216520997,
+     "low": 0.034338215844708496,
+     "high": 0.07216008971458976,
+     "n": 45706,
+     "groups": 41834
+    }
+   },
+   "gained": [
+    "robust",
+    "metadata"
+   ],
+   "passed": true
+  },
+  "tracks": {
+   "robust": {
+    "benchmark_version": "2.0.0",
+    "split": "val",
+    "track": "robust",
+    "resamples": 1000,
+    "seed": 20261208,
+    "n": 42683,
+    "excluded_datasets": [
+     "genimage-sd14-test"
+    ],
+    "passed": false,
+    "rules": [
+     {
+      "rule": 1,
+      "check": "macro TPR at 1% FPR loses at most 0.5 points (paired 95% CI above -0.5)",
+      "baseline": 0.49305333254134986,
+      "candidate": 0.6293156263835096,
+      "change": {
+       "value": 0.1362622938421597,
+       "low": 0.11569683051087444,
+       "high": 0.16396089202184913,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "check": "no fake slice of 500+ loses over 2 points of TPR (significantly)",
+      "slices": 35,
+      "failed": [
+       "stable-diffusion",
+       "synthbuster fake"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "check": "no real slice of 500+ rises significantly above the 1% FPR budget",
+      "slices": 32,
+      "failed": [
+       "unseen real",
+       "docci (unseen)",
+       "human-art (wikiart)",
+       "render",
+       "1 JPEG",
+       "last JPEG q80-95",
+       "resize",
+       "sharpen"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 4,
+      "check": "ECE rises by at most 0.01",
+      "baseline": 0.047279194092775555,
+      "candidate": 0.06807580876762592,
+      "change": {
+       "value": 0.020796614674850368,
+       "low": 0.01750903785709982,
+       "high": 0.024130607008451876,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 5,
+      "check": "standard-profile runtime at most 1.25x the baseline's",
+      "baseline": 291.8,
+      "candidate": 309.9,
+      "ratio": 1.0620287868403016,
+      "justified": false,
+      "passed": true
+     }
+    ],
+    "slices": [
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "dall-e",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 726,
+      "baseline": 0.5454545454545454,
+      "candidate": 0.5743801652892562,
+      "change": {
+       "value": 0.02892561983471076,
+       "low": -0.00518908471300321,
+       "high": 0.06197212198812714,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "flux",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1030,
+      "baseline": 0.32427184466019415,
+      "candidate": 0.587378640776699,
+      "change": {
+       "value": 0.26310679611650484,
+       "low": 0.22582453467340272,
+       "high": 0.306193299257986,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "gpt-image",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2034,
+      "baseline": 0.4759095378564405,
+      "candidate": 0.6971484759095379,
+      "change": {
+       "value": 0.22123893805309736,
+       "low": 0.19530529203051686,
+       "high": 0.2592651976100422,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "ideogram",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 574,
+      "baseline": 0.25261324041811845,
+      "candidate": 0.3885017421602787,
+      "change": {
+       "value": 0.13588850174216027,
+       "low": 0.08168731959788991,
+       "high": 0.18775721856725144,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "midjourney",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 904,
+      "baseline": 0.39823008849557523,
+      "candidate": 0.47345132743362833,
+      "change": {
+       "value": 0.0752212389380531,
+       "low": 0.028876087779038946,
+       "high": 0.12414229353969876,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "nano-banana",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2079,
+      "baseline": 0.19913419913419914,
+      "candidate": 0.4175084175084175,
+      "change": {
+       "value": 0.21837421837421836,
+       "low": 0.18935573459742025,
+       "high": 0.24954719033301445,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "recraft",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 752,
+      "baseline": 0.3071808510638298,
+      "candidate": 0.4507978723404255,
+      "change": {
+       "value": 0.1436170212765957,
+       "low": 0.1030044094718379,
+       "high": 0.18798955613577023,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "seedream",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 678,
+      "baseline": 0.29646017699115046,
+      "candidate": 0.5766961651917404,
+      "change": {
+       "value": 0.2802359882005899,
+       "low": 0.236405888505055,
+       "high": 0.3276929555895865,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "stable-diffusion",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 732,
+      "baseline": 0.7008196721311475,
+      "candidate": 0.5423497267759563,
+      "change": {
+       "value": -0.1584699453551912,
+       "low": -0.20894175553732572,
+       "high": -0.10103295305574622,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "veo",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 558,
+      "baseline": 0.40860215053763443,
+      "candidate": 0.5698924731182796,
+      "change": {
+       "value": 0.16129032258064518,
+       "low": 0.11428308339910548,
+       "high": 0.21749860269841678,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "seen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 6062,
+      "baseline": 0.4630484988452656,
+      "candidate": 0.5664797096667766,
+      "change": {
+       "value": 0.10343121082151102,
+       "low": 0.07838347479769761,
+       "high": 0.13464370085383554,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "unseen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 8644,
+      "baseline": 0.3940305414160111,
+      "candidate": 0.5996066635816751,
+      "change": {
+       "value": 0.205576122165664,
+       "low": 0.1879651668190454,
+       "high": 0.23283788665131155,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "seen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6968,
+      "baseline": 0.007032146957520092,
+      "candidate": 0.004879448909299655,
+      "change": {
+       "value": -0.002152698048220437,
+       "low": -0.0042766723145503316,
+       "high": -0.00028404779208861177,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "unseen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.013145539906103286,
+      "candidate": 0.015492957746478873,
+      "change": {
+       "value": 0.0023474178403755878,
+       "low": 0.00015612619763936682,
+       "high": 0.004655983190599689,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "docci (unseen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.013145539906103286,
+      "candidate": 0.015492957746478873,
+      "change": {
+       "value": 0.0023474178403755878,
+       "low": 0.00015612619763936682,
+       "high": 0.004655983190599689,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "imagenet (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4752,
+      "baseline": 0.007154882154882155,
+      "candidate": 0.0016835016835016834,
+      "change": {
+       "value": -0.005471380471380472,
+       "low": -0.007706449586108657,
+       "high": -0.0029519999390904867,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "laion (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.00715648854961832,
+      "candidate": 0.011927480916030535,
+      "change": {
+       "value": 0.004770992366412215,
+       "low": -0.0009343449610059847,
+       "high": 0.009666555626466998,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "computational-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 603,
+      "baseline": 0.02321724709784411,
+      "candidate": 0.03482587064676617,
+      "change": {
+       "value": 0.011608623548922059,
+       "low": -0.004903174140943508,
+       "high": 0.032044545116757646,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1823,
+      "baseline": 0.029621503017004936,
+      "candidate": 0.04333516182117389,
+      "change": {
+       "value": 0.013713658804168954,
+       "low": -0.0005772030867682945,
+       "high": 0.030661991205587033,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (domainnet-art)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1123,
+      "baseline": 0.028495102404274265,
+      "candidate": 0.029385574354407838,
+      "change": {
+       "value": 0.0008904719501335728,
+       "low": -0.01175406871609403,
+       "high": 0.01600071237756011,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (wikiart)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 700,
+      "baseline": 0.03142857142857143,
+      "candidate": 0.06571428571428571,
+      "change": {
+       "value": 0.03428571428571428,
+       "low": 0.007240779189057166,
+       "high": 0.06404797894972568,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "phone-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 572,
+      "baseline": 0.013986013986013986,
+      "candidate": 0.015734265734265736,
+      "change": {
+       "value": 0.0017482517482517498,
+       "low": -0.010172544117219521,
+       "high": 0.015878694948462384,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "render",
+      "label": "real",
+      "metric": "fpr",
+      "n": 743,
+      "baseline": 0.004037685060565276,
+      "candidate": 0.013458950201884253,
+      "change": {
+       "value": 0.009421265141318977,
+       "low": 0.0013886019283746562,
+       "high": 0.020270956003364666,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "retouched-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 775,
+      "baseline": 0.01935483870967742,
+      "candidate": 0.016774193548387096,
+      "change": {
+       "value": -0.0025806451612903243,
+       "low": -0.016958757062146883,
+       "high": 0.012147396986360064,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "scanned-document",
+      "label": "real",
+      "metric": "fpr",
+      "n": 976,
+      "baseline": 0.0,
+      "candidate": 0.005122950819672131,
+      "change": {
+       "value": 0.005122950819672131,
+       "low": 0.0010080391368612546,
+       "high": 0.009729913945103818,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 652,
+      "baseline": 0.006134969325153374,
+      "candidate": 0.010736196319018405,
+      "change": {
+       "value": 0.004601226993865031,
+       "low": -0.0045255735070963135,
+       "high": 0.01695046236868991,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "aigi-26 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.5593333333333333,
+      "candidate": 0.5746666666666667,
+      "change": {
+       "value": 0.01533333333333331,
+       "low": -0.02057501834189288,
+       "high": 0.05419497426955413,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1369,
+      "baseline": 0.4156318480642805,
+      "candidate": 0.4404674945215486,
+      "change": {
+       "value": 0.0248356464572681,
+       "low": -0.010257712233604083,
+       "high": 0.061808886815899716,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "rrdataset fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1244,
+      "baseline": 0.5120578778135049,
+      "candidate": 0.6109324758842444,
+      "change": {
+       "value": 0.0988745980707395,
+       "low": 0.06644642255568492,
+       "high": 0.1432230081976503,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "aigi-26 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.02,
+      "candidate": 0.017333333333333333,
+      "change": {
+       "value": -0.002666666666666668,
+       "low": -0.01221562199655133,
+       "high": 0.00600912177904994,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1366,
+      "baseline": 0.036603221083455345,
+      "candidate": 0.02635431918008785,
+      "change": {
+       "value": -0.010248901903367497,
+       "low": -0.022664227394968435,
+       "high": 0.004178277348195001,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "rrdataset real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1496,
+      "baseline": 0.027406417112299464,
+      "candidate": 0.016711229946524065,
+      "change": {
+       "value": -0.010695187165775399,
+       "low": -0.020111424874236606,
+       "high": 0.0020599500214130745,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "community-forensics-eval fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1635,
+      "baseline": 0.43730886850152906,
+      "candidate": 0.5571865443425077,
+      "change": {
+       "value": 0.11987767584097864,
+       "low": 0.0850775372941343,
+       "high": 0.15613468139884143,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "evalgen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 525,
+      "baseline": 0.6933333333333334,
+      "candidate": 0.6971428571428572,
+      "change": {
+       "value": 0.003809523809523818,
+       "low": -0.04233247422680417,
+       "high": 0.06460336538461536,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "openfake-core-v2 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5242,
+      "baseline": 0.4296070202212896,
+      "candidate": 0.638115223197253,
+      "change": {
+       "value": 0.2085082029759634,
+       "low": 0.18683051524591074,
+       "high": 0.23723081721744427,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "so-fake-ood-v3 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 759,
+      "baseline": 0.33992094861660077,
+      "candidate": 0.530961791831357,
+      "change": {
+       "value": 0.19104084321475628,
+       "low": 0.14833706029070265,
+       "high": 0.24161791612499398,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "synthbuster fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1464,
+      "baseline": 0.5744535519125683,
+      "candidate": 0.5286885245901639,
+      "change": {
+       "value": -0.045765027322404395,
+       "low": -0.08373413170340453,
+       "high": -0.004600214855739764,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "t2i-corebench-images fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1054,
+      "baseline": 0.1869070208728653,
+      "candidate": 0.3700189753320683,
+      "change": {
+       "value": 0.183111954459203,
+       "low": 0.14539681156051446,
+       "high": 0.22212749703150098,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "treasure-2026 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4027,
+      "baseline": 0.3938415694065061,
+      "candidate": 0.6029302210081947,
+      "change": {
+       "value": 0.2090886516016886,
+       "low": 0.1879672536294575,
+       "high": 0.24037576483768536,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "community-forensics-eval real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.00715648854961832,
+      "candidate": 0.011927480916030535,
+      "change": {
+       "value": 0.004770992366412215,
+       "low": -0.0009343449610059847,
+       "high": 0.009666555626466998,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "openfake-core-v2 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 11142,
+      "baseline": 0.010590558248070365,
+      "candidate": 0.0096033028181655,
+      "change": {
+       "value": -0.0009872554299048646,
+       "low": -0.001964781712427536,
+       "high": 9.023603823603972e-05,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "1 JPEG",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4922,
+      "baseline": 0.4412840308817554,
+      "candidate": 0.6907761072734661,
+      "change": {
+       "value": 0.24949207639171067,
+       "low": 0.22712707007762634,
+       "high": 0.27840151650444417,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "2 JPEG",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4845,
+      "baseline": 0.41217750257997937,
+      "candidate": 0.5603715170278638,
+      "change": {
+       "value": 0.14819401444788444,
+       "low": 0.12669275757680903,
+       "high": 0.1759504846694704,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "3 JPEG",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4939,
+      "baseline": 0.4138489572788014,
+      "candidate": 0.5065802794087872,
+      "change": {
+       "value": 0.09273132212998586,
+       "low": 0.06752771815323473,
+       "high": 0.12448810434497733,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "blur",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 3722,
+      "baseline": 0.46507254164427725,
+      "candidate": 0.5849005910800645,
+      "change": {
+       "value": 0.11982804943578729,
+       "low": 0.09197819698368828,
+       "high": 0.15280906172557568,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "color",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5844,
+      "baseline": 0.41752224503764546,
+      "candidate": 0.567419575633128,
+      "change": {
+       "value": 0.1498973305954825,
+       "low": 0.12548996225062733,
+       "high": 0.17906899394908973,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "crop",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4370,
+      "baseline": 0.3887871853546911,
+      "candidate": 0.5032036613272312,
+      "change": {
+       "value": 0.11441647597254007,
+       "low": 0.08996249540195954,
+       "high": 0.14953086306986565,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "last JPEG q50-64",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4775,
+      "baseline": 0.37738219895287956,
+      "candidate": 0.506806282722513,
+      "change": {
+       "value": 0.1294240837696335,
+       "low": 0.10768696029227248,
+       "high": 0.16056152649263597,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "last JPEG q65-79",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4722,
+      "baseline": 0.41190173655230833,
+      "candidate": 0.5709445150360017,
+      "change": {
+       "value": 0.15904277848369341,
+       "low": 0.13338057642245404,
+       "high": 0.19059899793675342,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "last JPEG q80-95",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5209,
+      "baseline": 0.4734114033403724,
+      "candidate": 0.6721059704357842,
+      "change": {
+       "value": 0.19869456709541183,
+       "low": 0.17540567518763336,
+       "high": 0.22611833949532403,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "noise",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4442,
+      "baseline": 0.42075641602881586,
+      "candidate": 0.5387212967131922,
+      "change": {
+       "value": 0.11796488068437638,
+       "low": 0.09508032685441212,
+       "high": 0.14959539169343253,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "resize",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5802,
+      "baseline": 0.3764219234746639,
+      "candidate": 0.5658393657359532,
+      "change": {
+       "value": 0.18941744226128926,
+       "low": 0.1676620567727653,
+       "high": 0.2180867037002244,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "screenshot",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1464,
+      "baseline": 0.3510928961748634,
+      "candidate": 0.5792349726775956,
+      "change": {
+       "value": 0.22814207650273222,
+       "low": 0.19890871739698202,
+       "high": 0.2677458899504505,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "sharpen",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1581,
+      "baseline": 0.3308032890575585,
+      "candidate": 0.5996204933586338,
+      "change": {
+       "value": 0.26881720430107525,
+       "low": 0.23446283432094814,
+       "high": 0.3062010888361143,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "1 JPEG",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4438,
+      "baseline": 0.01216764308246958,
+      "candidate": 0.020279405137449302,
+      "change": {
+       "value": 0.008111762054979722,
+       "low": 0.004474526544564274,
+       "high": 0.011976217133898607,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "2 JPEG",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4496,
+      "baseline": 0.008451957295373666,
+      "candidate": 0.005782918149466192,
+      "change": {
+       "value": -0.0026690391459074743,
+       "low": -0.005988223419915666,
+       "high": 0.00021996419334812677,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "3 JPEG",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4424,
+      "baseline": 0.009267631103074141,
+      "candidate": 0.0038426763110307413,
+      "change": {
+       "value": -0.0054249547920434005,
+       "low": -0.008078964498853435,
+       "high": -0.002277607524259192,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "blur",
+      "label": "real",
+      "metric": "fpr",
+      "n": 3303,
+      "baseline": 0.018165304268846504,
+      "candidate": 0.010899182561307902,
+      "change": {
+       "value": -0.007266121707538603,
+       "low": -0.01158943016820368,
+       "high": -0.0023222631167502637,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "color",
+      "label": "real",
+      "metric": "fpr",
+      "n": 5276,
+      "baseline": 0.011372251705837756,
+      "candidate": 0.008339651250947688,
+      "change": {
+       "value": -0.003032600454890068,
+       "low": -0.005663985251094456,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "crop",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4110,
+      "baseline": 0.008029197080291971,
+      "candidate": 0.00948905109489051,
+      "change": {
+       "value": 0.0014598540145985394,
+       "low": -0.0022151665590671985,
+       "high": 0.0046151793203740715,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "last JPEG q50-64",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4335,
+      "baseline": 0.00461361014994233,
+      "candidate": 0.0025374855824682814,
+      "change": {
+       "value": -0.0020761245674740486,
+       "low": -0.004419276642979181,
+       "high": 0.00022867596615595712,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "last JPEG q65-79",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4377,
+      "baseline": 0.008681745487777016,
+      "candidate": 0.005026273703449852,
+      "change": {
+       "value": -0.0036554717843271644,
+       "low": -0.006620672601384767,
+       "high": -0.0006788521296618263,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "last JPEG q80-95",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4646,
+      "baseline": 0.016142918639690057,
+      "candidate": 0.02152389151958674,
+      "change": {
+       "value": 0.0053809728798966845,
+       "low": 0.002172833319623795,
+       "high": 0.00861159632554922,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "noise",
+      "label": "real",
+      "metric": "fpr",
+      "n": 3969,
+      "baseline": 0.011841773746535651,
+      "candidate": 0.008818342151675485,
+      "change": {
+       "value": -0.0030234315948601664,
+       "low": -0.006950191129295606,
+       "high": 0.00024979421986464257,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "resize",
+      "label": "real",
+      "metric": "fpr",
+      "n": 5443,
+      "baseline": 0.007348888480617307,
+      "candidate": 0.010472166084879662,
+      "change": {
+       "value": 0.0031232776042623553,
+       "low": 0.0005537434061029457,
+       "high": 0.006115868225411549,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1313,
+      "baseline": 0.005331302361005331,
+      "candidate": 0.006092916984006093,
+      "change": {
+       "value": 0.000761614623000762,
+       "low": -0.005287409594433763,
+       "high": 0.0062734952348579235,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "sharpen",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1505,
+      "baseline": 0.0019933554817275745,
+      "candidate": 0.0212624584717608,
+      "change": {
+       "value": 0.019269102990033225,
+       "low": 0.011716854988680468,
+       "high": 0.025778446209944652,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     }
+    ]
+   },
+   "clean": {
+    "benchmark_version": "2.0.0",
+    "split": "val",
+    "track": "clean",
+    "resamples": 1000,
+    "seed": 20261208,
+    "n": 42683,
+    "excluded_datasets": [
+     "genimage-sd14-test"
+    ],
+    "passed": false,
+    "rules": [
+     {
+      "rule": 1,
+      "check": "macro TPR at 1% FPR loses at most 0.5 points (paired 95% CI above -0.5)",
+      "baseline": 0.6192595118872446,
+      "candidate": 0.7947882699419864,
+      "change": {
+       "value": 0.17552875805474177,
+       "low": 0.15491191094415507,
+       "high": 0.199450111614601,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "check": "no fake slice of 500+ loses over 2 points of TPR (significantly)",
+      "slices": 22,
+      "failed": [
+       "dall-e"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "check": "no real slice of 500+ rises significantly above the 1% FPR budget",
+      "slices": 19,
+      "failed": [
+       "render"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 4,
+      "check": "ECE rises by at most 0.01",
+      "baseline": 0.05775626357598494,
+      "candidate": 0.04729973775162232,
+      "change": {
+       "value": -0.010456525824362621,
+       "low": -0.01615925125930716,
+       "high": -0.0045996973699266135,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 5,
+      "check": "runtime",
+      "passed": true,
+      "note": "not measured: not checked"
+     }
+    ],
+    "slices": [
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "dall-e",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 726,
+      "baseline": 0.6721763085399449,
+      "candidate": 0.6253443526170799,
+      "change": {
+       "value": -0.04683195592286504,
+       "low": -0.07881480714239289,
+       "high": -0.012819602272727229,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "flux",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1030,
+      "baseline": 0.4058252427184466,
+      "candidate": 0.6932038834951456,
+      "change": {
+       "value": 0.287378640776699,
+       "low": 0.2548178739047002,
+       "high": 0.3234533446535699,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "gpt-image",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2034,
+      "baseline": 0.4862340216322517,
+      "candidate": 0.7900688298918387,
+      "change": {
+       "value": 0.303834808259587,
+       "low": 0.27084696775840245,
+       "high": 0.34931565576906304,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "ideogram",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 574,
+      "baseline": 0.3153310104529617,
+      "candidate": 0.5993031358885017,
+      "change": {
+       "value": 0.28397212543554,
+       "low": 0.22609691937119675,
+       "high": 0.34529719739630466,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "midjourney",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 904,
+      "baseline": 0.5420353982300885,
+      "candidate": 0.7411504424778761,
+      "change": {
+       "value": 0.1991150442477876,
+       "low": 0.14503383536207967,
+       "high": 0.24398708635996771,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "nano-banana",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2079,
+      "baseline": 0.23184223184223185,
+      "candidate": 0.46705146705146705,
+      "change": {
+       "value": 0.2352092352092352,
+       "low": 0.20343601392614052,
+       "high": 0.2674277310316561,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "recraft",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 752,
+      "baseline": 0.324468085106383,
+      "candidate": 0.5797872340425532,
+      "change": {
+       "value": 0.2553191489361702,
+       "low": 0.20456635403380943,
+       "high": 0.2993297140170137,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "seedream",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 678,
+      "baseline": 0.41150442477876104,
+      "candidate": 0.7138643067846607,
+      "change": {
+       "value": 0.3023598820058997,
+       "low": 0.2637314369378791,
+       "high": 0.3499252509992761,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "stable-diffusion",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 732,
+      "baseline": 0.9521857923497268,
+      "candidate": 0.9275956284153005,
+      "change": {
+       "value": -0.024590163934426257,
+       "low": -0.0585901937046005,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "veo",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 558,
+      "baseline": 0.5089605734767025,
+      "candidate": 0.6935483870967742,
+      "change": {
+       "value": 0.1845878136200717,
+       "low": 0.1415330145394482,
+       "high": 0.23496805861151987,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "seen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 6062,
+      "baseline": 0.5932035631804685,
+      "candidate": 0.7489277466182778,
+      "change": {
+       "value": 0.15572418343780925,
+       "low": 0.13006179136543244,
+       "high": 0.18067483444205049,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "unseen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 8644,
+      "baseline": 0.46309578898658027,
+      "candidate": 0.7026839426191578,
+      "change": {
+       "value": 0.23958815363257752,
+       "low": 0.21482486695948327,
+       "high": 0.2689991723344369,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "seen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6968,
+      "baseline": 0.0025832376578645237,
+      "candidate": 0.0012916188289322618,
+      "change": {
+       "value": -0.0012916188289322618,
+       "low": -0.0027715206274231516,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "unseen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.017996870109546165,
+      "candidate": 0.01940532081377152,
+      "change": {
+       "value": 0.0014084507042253537,
+       "low": 0.0,
+       "high": 0.003149618701190466,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "docci (unseen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.017996870109546165,
+      "candidate": 0.01940532081377152,
+      "change": {
+       "value": 0.0014084507042253537,
+       "low": 0.0,
+       "high": 0.003149618701190466,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "imagenet (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4752,
+      "baseline": 0.0025252525252525255,
+      "candidate": 0.00021043771043771043,
+      "change": {
+       "value": -0.002314814814814815,
+       "low": -0.003883205583446398,
+       "high": -0.001038977545781436,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "laion (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.0028625954198473282,
+      "candidate": 0.003816793893129771,
+      "change": {
+       "value": 0.0009541984732824426,
+       "low": -0.0028918811742614215,
+       "high": 0.00400075505889459,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "computational-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 603,
+      "baseline": 0.01824212271973466,
+      "candidate": 0.026533996683250415,
+      "change": {
+       "value": 0.008291873963515755,
+       "low": -0.006592826421060778,
+       "high": 0.02726462605507221,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1823,
+      "baseline": 0.044980800877674164,
+      "candidate": 0.033461327482172246,
+      "change": {
+       "value": -0.011519473395501918,
+       "low": -0.02421774595231793,
+       "high": 0.002773593838094488,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (domainnet-art)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1123,
+      "baseline": 0.020480854853072127,
+      "candidate": 0.019590382902938557,
+      "change": {
+       "value": -0.0008904719501335694,
+       "low": -0.01288030312093433,
+       "high": 0.010492056487202115,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (wikiart)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 700,
+      "baseline": 0.08428571428571428,
+      "candidate": 0.055714285714285716,
+      "change": {
+       "value": -0.028571428571428567,
+       "low": -0.05362904246566672,
+       "high": 0.001393349483535473,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "phone-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 572,
+      "baseline": 0.005244755244755245,
+      "candidate": 0.013986013986013986,
+      "change": {
+       "value": 0.00874125874125874,
+       "low": -0.005017566974088713,
+       "high": 0.017641399994341167,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "render",
+      "label": "real",
+      "metric": "fpr",
+      "n": 743,
+      "baseline": 0.0026917900403768506,
+      "candidate": 0.016150740242261104,
+      "change": {
+       "value": 0.013458950201884253,
+       "low": 0.004216804709069127,
+       "high": 0.02396884154460719,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "retouched-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 775,
+      "baseline": 0.01032258064516129,
+      "candidate": 0.00903225806451613,
+      "change": {
+       "value": -0.0012903225806451604,
+       "low": -0.010759944587373829,
+       "high": 0.008514724880698142,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "scanned-document",
+      "label": "real",
+      "metric": "fpr",
+      "n": 976,
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "change": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 652,
+      "baseline": 0.0015337423312883436,
+      "candidate": 0.0,
+      "change": {
+       "value": -0.0015337423312883436,
+       "low": -0.004895173492505864,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "aigi-26 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.6686666666666666,
+      "candidate": 0.7093333333333334,
+      "change": {
+       "value": 0.04066666666666674,
+       "low": -1.7193947730382758e-05,
+       "high": 0.08241818257938911,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1369,
+      "baseline": 0.581446311176041,
+      "candidate": 0.6281957633308984,
+      "change": {
+       "value": 0.046749452154857485,
+       "low": 0.011989355875567738,
+       "high": 0.08650729922681742,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "rrdataset fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1244,
+      "baseline": 0.5868167202572347,
+      "candidate": 0.682475884244373,
+      "change": {
+       "value": 0.09565916398713825,
+       "low": 0.0589480340224316,
+       "high": 0.13551448998471557,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "aigi-26 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.010666666666666666,
+      "candidate": 0.016,
+      "change": {
+       "value": 0.005333333333333334,
+       "low": -0.0019802307179198767,
+       "high": 0.014075303024581808,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1366,
+      "baseline": 0.036603221083455345,
+      "candidate": 0.018301610541727673,
+      "change": {
+       "value": -0.018301610541727673,
+       "low": -0.030173708298815525,
+       "high": -0.005937921284740107,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "rrdataset real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1496,
+      "baseline": 0.016711229946524065,
+      "candidate": 0.016042780748663103,
+      "change": {
+       "value": -0.0006684491978609618,
+       "low": -0.010791670512340971,
+       "high": 0.007945645562769109,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "community-forensics-eval fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1635,
+      "baseline": 0.5565749235474006,
+      "candidate": 0.7327217125382263,
+      "change": {
+       "value": 0.1761467889908257,
+       "low": 0.14134768343513449,
+       "high": 0.2120361939274355,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "evalgen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 525,
+      "baseline": 0.8666666666666667,
+      "candidate": 0.9561904761904761,
+      "change": {
+       "value": 0.08952380952380945,
+       "low": 0.06046390503875973,
+       "high": 0.12427729344164858,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "openfake-core-v2 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5242,
+      "baseline": 0.509919877909195,
+      "candidate": 0.7668828691339183,
+      "change": {
+       "value": 0.2569629912247233,
+       "low": 0.22997364284359165,
+       "high": 0.2883137539495364,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "so-fake-ood-v3 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 759,
+      "baseline": 0.43610013175230566,
+      "candidate": 0.6996047430830039,
+      "change": {
+       "value": 0.26350461133069825,
+       "low": 0.2270664854858404,
+       "high": 0.3148440066702066,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "synthbuster fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1464,
+      "baseline": 0.7616120218579235,
+      "candidate": 0.7404371584699454,
+      "change": {
+       "value": -0.021174863387978138,
+       "low": -0.0535714285714286,
+       "high": 0.00571867988032916,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "t2i-corebench-images fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1054,
+      "baseline": 0.19165085388994307,
+      "candidate": 0.39943074003795065,
+      "change": {
+       "value": 0.20777988614800758,
+       "low": 0.1631878557874763,
+       "high": 0.2481014341892204,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "treasure-2026 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4027,
+      "baseline": 0.4750434566674944,
+      "candidate": 0.709709461137323,
+      "change": {
+       "value": 0.2346660044698286,
+       "low": 0.2092449023605992,
+       "high": 0.26428525196349306,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "community-forensics-eval real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.0028625954198473282,
+      "candidate": 0.003816793893129771,
+      "change": {
+       "value": 0.0009541984732824426,
+       "low": -0.0028918811742614215,
+       "high": 0.00400075505889459,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "openfake-core-v2 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 11142,
+      "baseline": 0.0113983126907198,
+      "candidate": 0.011218811703464369,
+      "change": {
+       "value": -0.00017950098725543102,
+       "low": -0.0008068167053239318,
+       "high": 0.0005436679813311423,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     }
+    ]
+   },
+   "metadata": {
+    "benchmark_version": "2.0.0",
+    "split": "val",
+    "track": "metadata",
+    "resamples": 1000,
+    "seed": 20261208,
+    "n": 44419,
+    "excluded_datasets": [
+     "genimage-sd14-test"
+    ],
+    "passed": false,
+    "rules": [
+     {
+      "rule": 1,
+      "check": "macro TPR at 1% FPR loses at most 0.5 points (paired 95% CI above -0.5)",
+      "baseline": 0.8714729348846493,
+      "candidate": 0.9273125970498592,
+      "change": {
+       "value": 0.05583966216520997,
+       "low": 0.034338215844708496,
+       "high": 0.07216008971458976,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "check": "no fake slice of 500+ loses over 2 points of TPR (significantly)",
+      "slices": 22,
+      "failed": [
+       "dall-e",
+       "synthbuster fake"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "check": "no real slice of 500+ rises significantly above the 1% FPR budget",
+      "slices": 19,
+      "failed": [
+       "computational-photo",
+       "render",
+       "retouched-photo",
+       "aigi-26 real",
+       "ntire-2026-robust-aigi real",
+       "rrdataset real"
+      ],
+      "passed": false
+     }
+    ],
+    "slices": [
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "dall-e",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 726,
+      "baseline": 0.9683195592286501,
+      "candidate": 0.8388429752066116,
+      "change": {
+       "value": -0.12947658402203854,
+       "low": -0.15732194312658265,
+       "high": -0.10078357653791131,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "flux",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1030,
+      "baseline": 0.7019417475728156,
+      "candidate": 0.920388349514563,
+      "change": {
+       "value": 0.21844660194174748,
+       "low": 0.1846098232656482,
+       "high": 0.24542061371548862,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "gpt-image",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2034,
+      "baseline": 0.7173058013765978,
+      "candidate": 0.9587020648967551,
+      "change": {
+       "value": 0.2413962635201573,
+       "low": 0.13299551751682556,
+       "high": 0.2778455526307868,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "ideogram",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 574,
+      "baseline": 0.9372822299651568,
+      "candidate": 0.9686411149825784,
+      "change": {
+       "value": 0.03135888501742168,
+       "low": 0.0074011130987875345,
+       "high": 0.059213683751262985,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "midjourney",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 904,
+      "baseline": 0.8207964601769911,
+      "candidate": 0.9612831858407079,
+      "change": {
+       "value": 0.14048672566371678,
+       "low": 0.09069360165472476,
+       "high": 0.17280981167170417,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "nano-banana",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2079,
+      "baseline": 0.683982683982684,
+      "candidate": 0.7436267436267436,
+      "change": {
+       "value": 0.05964405964405961,
+       "low": 0.03154232255416377,
+       "high": 0.10691432752659927,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "recraft",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 752,
+      "baseline": 0.7194148936170213,
+      "candidate": 0.6914893617021277,
+      "change": {
+       "value": -0.027925531914893553,
+       "low": -0.07368494253714955,
+       "high": 0.017545046649099116,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "seedream",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 678,
+      "baseline": 0.8141592920353983,
+      "candidate": 0.8790560471976401,
+      "change": {
+       "value": 0.0648967551622418,
+       "low": 0.032572176203169115,
+       "high": 0.10597105972478357,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "stable-diffusion",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 732,
+      "baseline": 0.9986338797814208,
+      "candidate": 0.994535519125683,
+      "change": {
+       "value": -0.004098360655737765,
+       "low": -0.011173184357541888,
+       "high": 0.0015158529741862625,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "veo",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 560,
+      "baseline": 0.8160714285714286,
+      "candidate": 0.8857142857142857,
+      "change": {
+       "value": 0.06964285714285712,
+       "low": 0.03395517523647828,
+       "high": 0.11663863728349914,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "seen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 6245,
+      "baseline": 0.8658126501200961,
+      "candidate": 0.9357886309047238,
+      "change": {
+       "value": 0.06997598078462763,
+       "low": 0.04945808652850907,
+       "high": 0.08499848401150875,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "unseen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 8646,
+      "baseline": 0.7770067083044182,
+      "candidate": 0.8725422160536664,
+      "change": {
+       "value": 0.09553550774924824,
+       "low": 0.05381028550389928,
+       "high": 0.12250487486828683,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "seen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 7717,
+      "baseline": 0.0018141764934560061,
+      "candidate": 0.005053777374627446,
+      "change": {
+       "value": 0.00323960088117144,
+       "low": 0.0015643179143365515,
+       "high": 0.004857086206931658,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "unseen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.019874804381846637,
+      "candidate": 0.01596244131455399,
+      "change": {
+       "value": -0.003912363067292646,
+       "low": -0.005944350734038684,
+       "high": -0.0020120102280089557,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "docci (unseen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.019874804381846637,
+      "candidate": 0.01596244131455399,
+      "change": {
+       "value": -0.003912363067292646,
+       "low": -0.005944350734038684,
+       "high": -0.0020120102280089557,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "imagenet (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 5296,
+      "baseline": 0.0009441087613293052,
+      "candidate": 0.0013217522658610272,
+      "change": {
+       "value": 0.00037764350453172205,
+       "low": -0.0007463405823377811,
+       "high": 0.0018754625365823177,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "laion (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2301,
+      "baseline": 0.003911342894393742,
+      "candidate": 0.009561060408518035,
+      "change": {
+       "value": 0.005649717514124293,
+       "low": 0.0008803822587043608,
+       "high": 0.00987046122230423,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "computational-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 603,
+      "baseline": 0.008291873963515755,
+      "candidate": 0.0845771144278607,
+      "change": {
+       "value": 0.07628524046434494,
+       "low": 0.05228165398651575,
+       "high": 0.11458690068493152,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2100,
+      "baseline": 0.11190476190476191,
+      "candidate": 0.02619047619047619,
+      "change": {
+       "value": -0.08571428571428572,
+       "low": -0.10151092554735587,
+       "high": -0.06557243738192454,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (domainnet-art)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1400,
+      "baseline": 0.027857142857142858,
+      "candidate": 0.014285714285714285,
+      "change": {
+       "value": -0.013571428571428573,
+       "low": -0.02190929088379263,
+       "high": -0.000714669456181569,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (wikiart)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 700,
+      "baseline": 0.28,
+      "candidate": 0.05,
+      "change": {
+       "value": -0.23000000000000004,
+       "low": -0.2703989437360082,
+       "high": -0.18559556786703602,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "phone-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 572,
+      "baseline": 0.027972027972027972,
+      "candidate": 0.01048951048951049,
+      "change": {
+       "value": -0.01748251748251748,
+       "low": -0.03334670231729054,
+       "high": 0.0034379280513301136,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "render",
+      "label": "real",
+      "metric": "fpr",
+      "n": 743,
+      "baseline": 0.02288021534320323,
+      "candidate": 0.06056527590847914,
+      "change": {
+       "value": 0.037685060565275916,
+       "low": 0.015272030323757416,
+       "high": 0.05976565676071225,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "retouched-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 775,
+      "baseline": 0.011612903225806452,
+      "candidate": 0.03225806451612903,
+      "change": {
+       "value": 0.02064516129032258,
+       "low": 0.003926063290191247,
+       "high": 0.036746822414964624,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "scanned-document",
+      "label": "real",
+      "metric": "fpr",
+      "n": 976,
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "change": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 652,
+      "baseline": 0.0,
+      "candidate": 0.0015337423312883436,
+      "change": {
+       "value": 0.0015337423312883436,
+       "low": 0.0,
+       "high": 0.004680737386235261,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "aigi-26 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.8526666666666667,
+      "candidate": 0.862,
+      "change": {
+       "value": 0.009333333333333305,
+       "low": -0.008943283726555694,
+       "high": 0.03337750979746756,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.6606666666666666,
+      "candidate": 0.764,
+      "change": {
+       "value": 0.10333333333333339,
+       "low": 0.07301584668672502,
+       "high": 0.1416052689680251,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "rrdataset fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.5873333333333334,
+      "candidate": 0.77,
+      "change": {
+       "value": 0.18266666666666664,
+       "low": 0.1575098923223546,
+       "high": 0.21921378671418568,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "aigi-26 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.037333333333333336,
+      "candidate": 0.05733333333333333,
+      "change": {
+       "value": 0.019999999999999997,
+       "low": 0.00459710974900453,
+       "high": 0.037277767099920714,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.05533333333333333,
+      "candidate": 0.07,
+      "change": {
+       "value": 0.014666666666666675,
+       "low": 0.0006847344209384048,
+       "high": 0.03407792755845607,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "rrdataset real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.008,
+      "candidate": 0.051333333333333335,
+      "change": {
+       "value": 0.043333333333333335,
+       "low": 0.02904099231516305,
+       "high": 0.06073345581613169,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "community-forensics-eval fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1635,
+      "baseline": 0.9486238532110092,
+      "candidate": 0.9418960244648318,
+      "change": {
+       "value": -0.006727828746177389,
+       "low": -0.021113618275543138,
+       "high": 0.011063647108883789,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "evalgen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 525,
+      "baseline": 0.9923809523809524,
+      "candidate": 0.9885714285714285,
+      "change": {
+       "value": -0.003809523809523818,
+       "low": -0.017095238095238142,
+       "high": 0.008774853801169616,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "openfake-core-v2 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5244,
+      "baseline": 0.7515255530129672,
+      "candidate": 0.9017925247902364,
+      "change": {
+       "value": 0.15026697177726922,
+       "low": 0.07617868027044805,
+       "high": 0.17655273001942448,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "so-fake-ood-v3 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 759,
+      "baseline": 0.8300395256916996,
+      "candidate": 0.9512516469038208,
+      "change": {
+       "value": 0.12121212121212122,
+       "low": 0.06660642570281129,
+       "high": 0.1548755072989152,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "synthbuster fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1647,
+      "baseline": 0.9538554948391014,
+      "candidate": 0.9295689131754705,
+      "change": {
+       "value": -0.024286581663630846,
+       "low": -0.040691449386842,
+       "high": -0.008318478906714222,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "t2i-corebench-images fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1054,
+      "baseline": 0.7495256166982922,
+      "candidate": 0.7182163187855788,
+      "change": {
+       "value": -0.03130929791271342,
+       "low": -0.07197896518375246,
+       "high": 0.022001102204408835,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "treasure-2026 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4027,
+      "baseline": 0.775018624286069,
+      "candidate": 0.8914824931710951,
+      "change": {
+       "value": 0.11646386888502602,
+       "low": 0.10048720431613394,
+       "high": 0.1428571428571429,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "community-forensics-eval real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2301,
+      "baseline": 0.003911342894393742,
+      "candidate": 0.009561060408518035,
+      "change": {
+       "value": 0.005649717514124293,
+       "low": 0.0008803822587043608,
+       "high": 0.00987046122230423,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "openfake-core-v2 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 11686,
+      "baseline": 0.011295567345541675,
+      "candidate": 0.009327400308060927,
+      "change": {
+       "value": -0.0019681670374807475,
+       "low": -0.002907766112738848,
+       "high": -0.0009365289494837982,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     }
+    ],
+    "not_gated": [
+     {
+      "rule": 4,
+      "check": "ECE rises by at most 0.01",
+      "baseline": 0.0630066191598219,
+      "candidate": 0.04399871710377562,
+      "change": {
+       "value": -0.019007902056046286,
+       "low": -0.02135145340676185,
+       "high": -0.016542057916535412,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 5,
+      "check": "runtime",
+      "passed": true,
+      "note": "not measured: not checked"
+     }
+    ]
+   }
+  }
+ },
+ "xlarge (ladder_5@1)": {
+  "kind": "fusion",
+  "benchmark_version": "2.0.0",
+  "split": "val",
+  "resamples": 1000,
+  "seed": 20261208,
+  "excluded_datasets": [
+   "genimage-sd14-test"
+  ],
+  "passed": false,
+  "gain": {
+   "check": "macro TPR at 1% FPR improves on the robust track or the original files (paired 95% CI above 0)",
+   "changes": {
+    "robust": {
+     "value": 0.1889516629231024,
+     "low": 0.17275328485115463,
+     "high": 0.2111239645332246,
+     "n": 43935,
+     "groups": 40246
+    },
+    "metadata": {
+     "value": 0.06972345206327202,
+     "low": 0.04836718548644962,
+     "high": 0.08331943934312967,
+     "n": 45706,
+     "groups": 41834
+    }
+   },
+   "gained": [
+    "robust",
+    "metadata"
+   ],
+   "passed": true
+  },
+  "tracks": {
+   "robust": {
+    "benchmark_version": "2.0.0",
+    "split": "val",
+    "track": "robust",
+    "resamples": 1000,
+    "seed": 20261208,
+    "n": 42683,
+    "excluded_datasets": [
+     "genimage-sd14-test"
+    ],
+    "passed": false,
+    "rules": [
+     {
+      "rule": 1,
+      "check": "macro TPR at 1% FPR loses at most 0.5 points (paired 95% CI above -0.5)",
+      "baseline": 0.49305333254134986,
+      "candidate": 0.6820049954644523,
+      "change": {
+       "value": 0.1889516629231024,
+       "low": 0.17275328485115463,
+       "high": 0.2111239645332246,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "check": "no fake slice of 500+ loses over 2 points of TPR (significantly)",
+      "slices": 35,
+      "failed": [],
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "check": "no real slice of 500+ rises significantly above the 1% FPR budget",
+      "slices": 32,
+      "failed": [
+       "unseen real",
+       "docci (unseen)",
+       "human-art",
+       "human-art (domainnet-art)",
+       "human-art (wikiart)",
+       "render",
+       "1 JPEG",
+       "last JPEG q80-95",
+       "sharpen"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 4,
+      "check": "ECE rises by at most 0.01",
+      "baseline": 0.047279194092775555,
+      "candidate": 0.064697779757297,
+      "change": {
+       "value": 0.017418585664521445,
+       "low": 0.014778036433394275,
+       "high": 0.02007138060900294,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 5,
+      "check": "standard-profile runtime at most 1.25x the baseline's",
+      "baseline": 291.8,
+      "candidate": 449.7,
+      "ratio": 1.5411240575736804,
+      "justified": false,
+      "passed": false
+     }
+    ],
+    "slices": [
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "dall-e",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 726,
+      "baseline": 0.5454545454545454,
+      "candidate": 0.6101928374655647,
+      "change": {
+       "value": 0.06473829201101933,
+       "low": 0.034735503899195184,
+       "high": 0.09244278624312796,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "flux",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1030,
+      "baseline": 0.32427184466019415,
+      "candidate": 0.5990291262135923,
+      "change": {
+       "value": 0.2747572815533981,
+       "low": 0.24315728384133561,
+       "high": 0.3144627731536269,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "gpt-image",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2034,
+      "baseline": 0.4759095378564405,
+      "candidate": 0.73992133726647,
+      "change": {
+       "value": 0.2640117994100295,
+       "low": 0.23993610023054282,
+       "high": 0.2980514518688378,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "ideogram",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 574,
+      "baseline": 0.25261324041811845,
+      "candidate": 0.4337979094076655,
+      "change": {
+       "value": 0.18118466898954705,
+       "low": 0.13454465004022528,
+       "high": 0.22894599303135887,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "midjourney",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 904,
+      "baseline": 0.39823008849557523,
+      "candidate": 0.5530973451327433,
+      "change": {
+       "value": 0.1548672566371681,
+       "low": 0.11321255159920407,
+       "high": 0.1993639687281077,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "nano-banana",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2079,
+      "baseline": 0.19913419913419914,
+      "candidate": 0.44492544492544495,
+      "change": {
+       "value": 0.2457912457912458,
+       "low": 0.2189913959219081,
+       "high": 0.2731144700133153,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "recraft",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 752,
+      "baseline": 0.3071808510638298,
+      "candidate": 0.5066489361702128,
+      "change": {
+       "value": 0.19946808510638298,
+       "low": 0.1664514850641326,
+       "high": 0.2431380585020894,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "seedream",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 678,
+      "baseline": 0.29646017699115046,
+      "candidate": 0.6194690265486725,
+      "change": {
+       "value": 0.32300884955752207,
+       "low": 0.28087468260685566,
+       "high": 0.36687818665484373,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "stable-diffusion",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 732,
+      "baseline": 0.7008196721311475,
+      "candidate": 0.6885245901639344,
+      "change": {
+       "value": -0.012295081967213073,
+       "low": -0.0469544900019632,
+       "high": 0.030460737594530173,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "veo",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 558,
+      "baseline": 0.40860215053763443,
+      "candidate": 0.6344086021505376,
+      "change": {
+       "value": 0.2258064516129032,
+       "low": 0.1822999527542353,
+       "high": 0.2693140902046546,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "seen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 6062,
+      "baseline": 0.4630484988452656,
+      "candidate": 0.6222368855163313,
+      "change": {
+       "value": 0.15918838667106566,
+       "low": 0.14148685952191278,
+       "high": 0.1852501532430917,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "unseen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 8644,
+      "baseline": 0.3940305414160111,
+      "candidate": 0.6377834335955576,
+      "change": {
+       "value": 0.24375289217954643,
+       "low": 0.22677756427476314,
+       "high": 0.266328216807474,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "seen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6968,
+      "baseline": 0.007032146957520092,
+      "candidate": 0.004448909299655569,
+      "change": {
+       "value": -0.0025832376578645237,
+       "low": -0.004381161221252834,
+       "high": -0.0008520540575514747,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "unseen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.013145539906103286,
+      "candidate": 0.01596244131455399,
+      "change": {
+       "value": 0.0028169014084507057,
+       "low": 0.0007902110064534566,
+       "high": 0.0047607613833435675,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "docci (unseen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.013145539906103286,
+      "candidate": 0.01596244131455399,
+      "change": {
+       "value": 0.0028169014084507057,
+       "low": 0.0007902110064534566,
+       "high": 0.0047607613833435675,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "imagenet (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4752,
+      "baseline": 0.007154882154882155,
+      "candidate": 0.0025252525252525255,
+      "change": {
+       "value": -0.004629629629629629,
+       "low": -0.0068243521287913765,
+       "high": -0.0025470546441202437,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "laion (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.00715648854961832,
+      "candidate": 0.008587786259541985,
+      "change": {
+       "value": 0.0014312977099236648,
+       "low": -0.0029284367631005146,
+       "high": 0.006047147062337746,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "computational-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 603,
+      "baseline": 0.02321724709784411,
+      "candidate": 0.026533996683250415,
+      "change": {
+       "value": 0.003316749585406304,
+       "low": -0.010017533409954616,
+       "high": 0.01926255244853707,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1823,
+      "baseline": 0.029621503017004936,
+      "candidate": 0.05650027427317608,
+      "change": {
+       "value": 0.026878771256171146,
+       "low": 0.01477571482116085,
+       "high": 0.040756243876456516,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (domainnet-art)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1123,
+      "baseline": 0.028495102404274265,
+      "candidate": 0.04096170970614425,
+      "change": {
+       "value": 0.012466607301869988,
+       "low": 0.0008626282502171791,
+       "high": 0.025510235083233808,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (wikiart)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 700,
+      "baseline": 0.03142857142857143,
+      "candidate": 0.08142857142857143,
+      "change": {
+       "value": 0.05,
+       "low": 0.027598819603117483,
+       "high": 0.07387164486107363,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "phone-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 572,
+      "baseline": 0.013986013986013986,
+      "candidate": 0.013986013986013986,
+      "change": {
+       "value": 0.0,
+       "low": -0.010657667680132486,
+       "high": 0.012598058084897388,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "render",
+      "label": "real",
+      "metric": "fpr",
+      "n": 743,
+      "baseline": 0.004037685060565276,
+      "candidate": 0.014804845222072678,
+      "change": {
+       "value": 0.010767160161507403,
+       "low": 0.0026414885273489375,
+       "high": 0.02086126717341013,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "retouched-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 775,
+      "baseline": 0.01935483870967742,
+      "candidate": 0.005161290322580645,
+      "change": {
+       "value": -0.014193548387096775,
+       "low": -0.02602278887856258,
+       "high": -0.0014050918006614217,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "scanned-document",
+      "label": "real",
+      "metric": "fpr",
+      "n": 976,
+      "baseline": 0.0,
+      "candidate": 0.0010245901639344263,
+      "change": {
+       "value": 0.0010245901639344263,
+       "low": 0.0,
+       "high": 0.004911833067772225,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 652,
+      "baseline": 0.006134969325153374,
+      "candidate": 0.009202453987730062,
+      "change": {
+       "value": 0.0030674846625766876,
+       "low": -0.004393196335790823,
+       "high": 0.01085313447927199,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "aigi-26 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.5593333333333333,
+      "candidate": 0.6706666666666666,
+      "change": {
+       "value": 0.11133333333333328,
+       "low": 0.08239729829755732,
+       "high": 0.14434962290625272,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1369,
+      "baseline": 0.4156318480642805,
+      "candidate": 0.5412710007304602,
+      "change": {
+       "value": 0.1256391526661797,
+       "low": 0.09357876187833558,
+       "high": 0.15392161107000615,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "rrdataset fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1244,
+      "baseline": 0.5120578778135049,
+      "candidate": 0.6872990353697749,
+      "change": {
+       "value": 0.17524115755627,
+       "low": 0.14893398306270997,
+       "high": 0.21498786613718895,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "aigi-26 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.02,
+      "candidate": 0.016666666666666666,
+      "change": {
+       "value": -0.003333333333333334,
+       "low": -0.010946551218828442,
+       "high": 0.0067254030321677516,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1366,
+      "baseline": 0.036603221083455345,
+      "candidate": 0.03806734992679356,
+      "change": {
+       "value": 0.0014641288433382138,
+       "low": -0.010463665230352982,
+       "high": 0.013222322853985015,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "rrdataset real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1496,
+      "baseline": 0.027406417112299464,
+      "candidate": 0.024732620320855617,
+      "change": {
+       "value": -0.002673796791443847,
+       "low": -0.012171985387178385,
+       "high": 0.008373487072587772,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "community-forensics-eval fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1635,
+      "baseline": 0.43730886850152906,
+      "candidate": 0.6030581039755352,
+      "change": {
+       "value": 0.1657492354740061,
+       "low": 0.14020974833801617,
+       "high": 0.19548516247793415,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "evalgen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 525,
+      "baseline": 0.6933333333333334,
+      "candidate": 0.7923809523809524,
+      "change": {
+       "value": 0.09904761904761905,
+       "low": 0.06421261704341243,
+       "high": 0.14655459770114942,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "openfake-core-v2 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5242,
+      "baseline": 0.4296070202212896,
+      "candidate": 0.6802747043113315,
+      "change": {
+       "value": 0.2506676840900419,
+       "low": 0.2316096531696871,
+       "high": 0.2744464483443699,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "so-fake-ood-v3 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 759,
+      "baseline": 0.33992094861660077,
+      "candidate": 0.5810276679841897,
+      "change": {
+       "value": 0.24110671936758893,
+       "low": 0.2027295986354672,
+       "high": 0.28571907957814,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "synthbuster fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1464,
+      "baseline": 0.5744535519125683,
+      "candidate": 0.6154371584699454,
+      "change": {
+       "value": 0.040983606557377095,
+       "low": 0.016618458561600196,
+       "high": 0.07564790575916225,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "t2i-corebench-images fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1054,
+      "baseline": 0.1869070208728653,
+      "candidate": 0.40417457305502846,
+      "change": {
+       "value": 0.21726755218216318,
+       "low": 0.1821706850926198,
+       "high": 0.2519215909090909,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "treasure-2026 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4027,
+      "baseline": 0.3938415694065061,
+      "candidate": 0.6329774025329029,
+      "change": {
+       "value": 0.2391358331263968,
+       "low": 0.22018748644638772,
+       "high": 0.2670767023768405,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "community-forensics-eval real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.00715648854961832,
+      "candidate": 0.008587786259541985,
+      "change": {
+       "value": 0.0014312977099236648,
+       "low": -0.0029284367631005146,
+       "high": 0.006047147062337746,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "openfake-core-v2 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 11142,
+      "baseline": 0.010590558248070365,
+      "candidate": 0.010231556273559504,
+      "change": {
+       "value": -0.0003590019745108603,
+       "low": -0.0012521661906201606,
+       "high": 0.00044899642508035054,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "1 JPEG",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4922,
+      "baseline": 0.4412840308817554,
+      "candidate": 0.7141405932547745,
+      "change": {
+       "value": 0.27285656237301914,
+       "low": 0.25554070463573275,
+       "high": 0.29761095260364767,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "2 JPEG",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4845,
+      "baseline": 0.41217750257997937,
+      "candidate": 0.6072239422084623,
+      "change": {
+       "value": 0.19504643962848295,
+       "low": 0.17440006124489688,
+       "high": 0.2178169476451278,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "3 JPEG",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4939,
+      "baseline": 0.4138489572788014,
+      "candidate": 0.5725855436323143,
+      "change": {
+       "value": 0.1587365863535129,
+       "low": 0.13952834895578234,
+       "high": 0.18586597517474368,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "blur",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 3722,
+      "baseline": 0.46507254164427725,
+      "candidate": 0.6402471789360559,
+      "change": {
+       "value": 0.17517463729177862,
+       "low": 0.15528702410721057,
+       "high": 0.20411307215803573,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "color",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5844,
+      "baseline": 0.41752224503764546,
+      "candidate": 0.615160848733744,
+      "change": {
+       "value": 0.19763860369609854,
+       "low": 0.1773794555204036,
+       "high": 0.2235619437602303,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "crop",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4370,
+      "baseline": 0.3887871853546911,
+      "candidate": 0.5645308924485126,
+      "change": {
+       "value": 0.17574370709382153,
+       "low": 0.15582353232920818,
+       "high": 0.20263017595736665,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "last JPEG q50-64",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4775,
+      "baseline": 0.37738219895287956,
+      "candidate": 0.5620942408376963,
+      "change": {
+       "value": 0.18471204188481677,
+       "low": 0.16552451720929942,
+       "high": 0.20849518912113457,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "last JPEG q65-79",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4722,
+      "baseline": 0.41190173655230833,
+      "candidate": 0.6166878441338416,
+      "change": {
+       "value": 0.20478610758153326,
+       "low": 0.18533885150599425,
+       "high": 0.23138470717986784,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "last JPEG q80-95",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5209,
+      "baseline": 0.4734114033403724,
+      "candidate": 0.7081973507391054,
+      "change": {
+       "value": 0.23478594739873299,
+       "low": 0.21557723086405076,
+       "high": 0.257088170672817,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "noise",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4442,
+      "baseline": 0.42075641602881586,
+      "candidate": 0.6013057181449797,
+      "change": {
+       "value": 0.18054930211616382,
+       "low": 0.16188299248644084,
+       "high": 0.2064606353434921,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "resize",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5802,
+      "baseline": 0.3764219234746639,
+      "candidate": 0.6084108927955877,
+      "change": {
+       "value": 0.23198896932092378,
+       "low": 0.21472447209813936,
+       "high": 0.2565168877506348,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "screenshot",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1464,
+      "baseline": 0.3510928961748634,
+      "candidate": 0.6133879781420765,
+      "change": {
+       "value": 0.2622950819672131,
+       "low": 0.23392549573148938,
+       "high": 0.2960618490832972,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "degradation",
+      "name": "sharpen",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1581,
+      "baseline": 0.3308032890575585,
+      "candidate": 0.6129032258064516,
+      "change": {
+       "value": 0.2820999367488931,
+       "low": 0.25438027255029205,
+       "high": 0.3142310124211084,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "1 JPEG",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4438,
+      "baseline": 0.01216764308246958,
+      "candidate": 0.01825146462370437,
+      "change": {
+       "value": 0.006083821541234791,
+       "low": 0.00328226414073149,
+       "high": 0.009205415659702428,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "2 JPEG",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4496,
+      "baseline": 0.008451957295373666,
+      "candidate": 0.006227758007117438,
+      "change": {
+       "value": -0.0022241992882562284,
+       "low": -0.004671883608994417,
+       "high": 0.0004432433111357294,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "3 JPEG",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4424,
+      "baseline": 0.009267631103074141,
+      "candidate": 0.0054249547920434,
+      "change": {
+       "value": -0.0038426763110307417,
+       "low": -0.00667646338514382,
+       "high": -0.0013555759376610774,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "blur",
+      "label": "real",
+      "metric": "fpr",
+      "n": 3303,
+      "baseline": 0.018165304268846504,
+      "candidate": 0.013321223130487435,
+      "change": {
+       "value": -0.004844081138359069,
+       "low": -0.008735203177002339,
+       "high": -0.0008803241588470471,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "color",
+      "label": "real",
+      "metric": "fpr",
+      "n": 5276,
+      "baseline": 0.011372251705837756,
+      "candidate": 0.008908263836239575,
+      "change": {
+       "value": -0.0024639878695981807,
+       "low": -0.0051136605805162825,
+       "high": 0.00018744406110899838,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "crop",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4110,
+      "baseline": 0.008029197080291971,
+      "candidate": 0.01070559610705596,
+      "change": {
+       "value": 0.0026763990267639898,
+       "low": -0.0007186406595037024,
+       "high": 0.006042336394628221,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "last JPEG q50-64",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4335,
+      "baseline": 0.00461361014994233,
+      "candidate": 0.002306805074971165,
+      "change": {
+       "value": -0.002306805074971165,
+       "low": -0.004782700586551457,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "last JPEG q65-79",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4377,
+      "baseline": 0.008681745487777016,
+      "candidate": 0.004797806716929404,
+      "change": {
+       "value": -0.0038839387708476123,
+       "low": -0.006512088729230269,
+       "high": -0.0009219833840775764,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "last JPEG q80-95",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4646,
+      "baseline": 0.016142918639690057,
+      "candidate": 0.021954369349978475,
+      "change": {
+       "value": 0.005811450710288418,
+       "low": 0.0028044752419881555,
+       "high": 0.008698127933364792,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "noise",
+      "label": "real",
+      "metric": "fpr",
+      "n": 3969,
+      "baseline": 0.011841773746535651,
+      "candidate": 0.010582010582010581,
+      "change": {
+       "value": -0.0012597631645250695,
+       "low": -0.004550136883916863,
+       "high": 0.0018005961436060019,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "resize",
+      "label": "real",
+      "metric": "fpr",
+      "n": 5443,
+      "baseline": 0.007348888480617307,
+      "candidate": 0.009920999448833364,
+      "change": {
+       "value": 0.0025721109682160575,
+       "low": 0.0005431658633516449,
+       "high": 0.005372453980239223,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1313,
+      "baseline": 0.005331302361005331,
+      "candidate": 0.00456968773800457,
+      "change": {
+       "value": -0.0007616146230007611,
+       "low": -0.004713368361766144,
+       "high": 0.006102212051868802,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "degradation",
+      "name": "sharpen",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1505,
+      "baseline": 0.0019933554817275745,
+      "candidate": 0.014617940199335547,
+      "change": {
+       "value": 0.012624584717607973,
+       "low": 0.00720343175361479,
+       "high": 0.019584278958291124,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     }
+    ]
+   },
+   "clean": {
+    "benchmark_version": "2.0.0",
+    "split": "val",
+    "track": "clean",
+    "resamples": 1000,
+    "seed": 20261208,
+    "n": 42683,
+    "excluded_datasets": [
+     "genimage-sd14-test"
+    ],
+    "passed": false,
+    "rules": [
+     {
+      "rule": 1,
+      "check": "macro TPR at 1% FPR loses at most 0.5 points (paired 95% CI above -0.5)",
+      "baseline": 0.6192595118872446,
+      "candidate": 0.8310514276947637,
+      "change": {
+       "value": 0.2117919158075191,
+       "low": 0.19807924893795034,
+       "high": 0.23276271621787376,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "check": "no fake slice of 500+ loses over 2 points of TPR (significantly)",
+      "slices": 22,
+      "failed": [],
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "check": "no real slice of 500+ rises significantly above the 1% FPR budget",
+      "slices": 19,
+      "failed": [
+       "unseen real",
+       "docci (unseen)",
+       "human-art",
+       "human-art (domainnet-art)",
+       "render",
+       "aigi-26 real"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 4,
+      "check": "ECE rises by at most 0.01",
+      "baseline": 0.05775626357598494,
+      "candidate": 0.032634668586181505,
+      "change": {
+       "value": -0.025121594989803438,
+       "low": -0.03079274464245392,
+       "high": -0.01912814419955864,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 5,
+      "check": "runtime",
+      "passed": true,
+      "note": "not measured: not checked"
+     }
+    ],
+    "slices": [
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "dall-e",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 726,
+      "baseline": 0.6721763085399449,
+      "candidate": 0.709366391184573,
+      "change": {
+       "value": 0.037190082644628086,
+       "low": 0.009420632841645111,
+       "high": 0.06824727579529936,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "flux",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1030,
+      "baseline": 0.4058252427184466,
+      "candidate": 0.6990291262135923,
+      "change": {
+       "value": 0.29320388349514565,
+       "low": 0.26456118972664516,
+       "high": 0.3327129082911527,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "gpt-image",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2034,
+      "baseline": 0.4862340216322517,
+      "candidate": 0.8151425762045231,
+      "change": {
+       "value": 0.3289085545722714,
+       "low": 0.3028731723968058,
+       "high": 0.37141953961080604,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "ideogram",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 574,
+      "baseline": 0.3153310104529617,
+      "candidate": 0.662020905923345,
+      "change": {
+       "value": 0.34668989547038326,
+       "low": 0.29873685588376453,
+       "high": 0.4041219622633175,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "midjourney",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 904,
+      "baseline": 0.5420353982300885,
+      "candidate": 0.8042035398230089,
+      "change": {
+       "value": 0.26216814159292035,
+       "low": 0.23003027907960513,
+       "high": 0.3056804371433193,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "nano-banana",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2079,
+      "baseline": 0.23184223184223185,
+      "candidate": 0.49687349687349686,
+      "change": {
+       "value": 0.265031265031265,
+       "low": 0.23897420473317119,
+       "high": 0.29435044437814717,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "recraft",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 752,
+      "baseline": 0.324468085106383,
+      "candidate": 0.6409574468085106,
+      "change": {
+       "value": 0.31648936170212766,
+       "low": 0.277766106442577,
+       "high": 0.3556445859536014,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "seedream",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 678,
+      "baseline": 0.41150442477876104,
+      "candidate": 0.7477876106194691,
+      "change": {
+       "value": 0.33628318584070804,
+       "low": 0.30128076932701614,
+       "high": 0.38095423239280163,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "stable-diffusion",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 732,
+      "baseline": 0.9521857923497268,
+      "candidate": 0.9863387978142076,
+      "change": {
+       "value": 0.03415300546448086,
+       "low": 0.019990837696335105,
+       "high": 0.048916293946328265,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "veo",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 558,
+      "baseline": 0.5089605734767025,
+      "candidate": 0.7652329749103942,
+      "change": {
+       "value": 0.2562724014336917,
+       "low": 0.2145266930301532,
+       "high": 0.30651412611451284,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "seen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 6062,
+      "baseline": 0.5932035631804685,
+      "candidate": 0.7939623886506103,
+      "change": {
+       "value": 0.2007588254701418,
+       "low": 0.1850927677067642,
+       "high": 0.22358656042068037,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "unseen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 8644,
+      "baseline": 0.46309578898658027,
+      "candidate": 0.7358861638130495,
+      "change": {
+       "value": 0.27279037482646923,
+       "low": 0.25571063956268336,
+       "high": 0.29752401474979434,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "seen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6968,
+      "baseline": 0.0025832376578645237,
+      "candidate": 0.001148105625717566,
+      "change": {
+       "value": -0.0014351320321469576,
+       "low": -0.0028473314699698094,
+       "high": -0.0004178932152195316,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "unseen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.017996870109546165,
+      "candidate": 0.019561815336463225,
+      "change": {
+       "value": 0.0015649452269170597,
+       "low": 0.00045682438760844435,
+       "high": 0.0031086115659334137,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "docci (unseen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.017996870109546165,
+      "candidate": 0.019561815336463225,
+      "change": {
+       "value": 0.0015649452269170597,
+       "low": 0.00045682438760844435,
+       "high": 0.0031086115659334137,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "imagenet (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 4752,
+      "baseline": 0.0025252525252525255,
+      "candidate": 0.00021043771043771043,
+      "change": {
+       "value": -0.002314814814814815,
+       "low": -0.003883205583446398,
+       "high": -0.001038977545781436,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "laion (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.0028625954198473282,
+      "candidate": 0.0033396946564885495,
+      "change": {
+       "value": 0.0004770992366412213,
+       "low": -0.0027499287400525535,
+       "high": 0.0028398682607576847,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "computational-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 603,
+      "baseline": 0.01824212271973466,
+      "candidate": 0.02155887230514096,
+      "change": {
+       "value": 0.0033167495854063006,
+       "low": -0.007949442042267068,
+       "high": 0.018398526284918247,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1823,
+      "baseline": 0.044980800877674164,
+      "candidate": 0.058694459681843114,
+      "change": {
+       "value": 0.01371365880416895,
+       "low": 0.0021659525613992973,
+       "high": 0.027073575863604576,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (domainnet-art)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1123,
+      "baseline": 0.020480854853072127,
+      "candidate": 0.03383793410507569,
+      "change": {
+       "value": 0.013357079252003565,
+       "low": 0.003474416469402496,
+       "high": 0.025390009769731738,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (wikiart)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 700,
+      "baseline": 0.08428571428571428,
+      "candidate": 0.09857142857142857,
+      "change": {
+       "value": 0.01428571428571429,
+       "low": -0.01171782402565711,
+       "high": 0.04029938969962427,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "phone-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 572,
+      "baseline": 0.005244755244755245,
+      "candidate": 0.012237762237762238,
+      "change": {
+       "value": 0.006993006993006993,
+       "low": -0.003386752420690813,
+       "high": 0.01940120963972554,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "render",
+      "label": "real",
+      "metric": "fpr",
+      "n": 743,
+      "baseline": 0.0026917900403768506,
+      "candidate": 0.020188425302826378,
+      "change": {
+       "value": 0.017496635262449527,
+       "low": 0.006613538193789185,
+       "high": 0.027202292834232138,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "retouched-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 775,
+      "baseline": 0.01032258064516129,
+      "candidate": 0.007741935483870968,
+      "change": {
+       "value": -0.0025806451612903226,
+       "low": -0.011539203084832904,
+       "high": 0.00808038241982642,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "scanned-document",
+      "label": "real",
+      "metric": "fpr",
+      "n": 976,
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "change": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 652,
+      "baseline": 0.0015337423312883436,
+      "candidate": 0.0,
+      "change": {
+       "value": -0.0015337423312883436,
+       "low": -0.004895173492505864,
+       "high": 0.0,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "aigi-26 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.6686666666666666,
+      "candidate": 0.7933333333333333,
+      "change": {
+       "value": 0.1246666666666667,
+       "low": 0.10047018918308197,
+       "high": 0.16175512939574765,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1369,
+      "baseline": 0.581446311176041,
+      "candidate": 0.7005113221329438,
+      "change": {
+       "value": 0.1190650109569028,
+       "low": 0.09305274024859422,
+       "high": 0.15192582025677603,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "rrdataset fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1244,
+      "baseline": 0.5868167202572347,
+      "candidate": 0.7717041800643086,
+      "change": {
+       "value": 0.18488745980707388,
+       "low": 0.15709497723227703,
+       "high": 0.21789577459234566,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "aigi-26 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.010666666666666666,
+      "candidate": 0.02,
+      "change": {
+       "value": 0.009333333333333334,
+       "low": 0.0019919328649616245,
+       "high": 0.017330864124483456,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1366,
+      "baseline": 0.036603221083455345,
+      "candidate": 0.027818448023426062,
+      "change": {
+       "value": -0.008784773060029283,
+       "low": -0.02044108884937469,
+       "high": 0.0029916041726932587,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "rrdataset real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1496,
+      "baseline": 0.016711229946524065,
+      "candidate": 0.022058823529411766,
+      "change": {
+       "value": 0.005347593582887701,
+       "low": -0.003345271996007395,
+       "high": 0.014296864157636268,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "community-forensics-eval fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1635,
+      "baseline": 0.5565749235474006,
+      "candidate": 0.782262996941896,
+      "change": {
+       "value": 0.22568807339449548,
+       "low": 0.1998731471003451,
+       "high": 0.2558439522055141,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "evalgen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 525,
+      "baseline": 0.8666666666666667,
+      "candidate": 0.9733333333333334,
+      "change": {
+       "value": 0.10666666666666669,
+       "low": 0.08305004796929967,
+       "high": 0.13978589780188408,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "openfake-core-v2 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5242,
+      "baseline": 0.509919877909195,
+      "candidate": 0.7987409385730637,
+      "change": {
+       "value": 0.2888210606638687,
+       "low": 0.2693609188925246,
+       "high": 0.31858008405267196,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "so-fake-ood-v3 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 759,
+      "baseline": 0.43610013175230566,
+      "candidate": 0.7404479578392622,
+      "change": {
+       "value": 0.30434782608695654,
+       "low": 0.2682146409690179,
+       "high": 0.3469721122837877,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "synthbuster fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1464,
+      "baseline": 0.7616120218579235,
+      "candidate": 0.819672131147541,
+      "change": {
+       "value": 0.05806010928961747,
+       "low": 0.04255031849225118,
+       "high": 0.07757033287790333,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "t2i-corebench-images fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1054,
+      "baseline": 0.19165085388994307,
+      "candidate": 0.4297912713472486,
+      "change": {
+       "value": 0.23814041745730552,
+       "low": 0.20610410465298454,
+       "high": 0.2774591503267974,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "treasure-2026 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4027,
+      "baseline": 0.4750434566674944,
+      "candidate": 0.7405016141047926,
+      "change": {
+       "value": 0.2654581574372982,
+       "low": 0.24546392026731087,
+       "high": 0.2913877152250688,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "community-forensics-eval real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2096,
+      "baseline": 0.0028625954198473282,
+      "candidate": 0.0033396946564885495,
+      "change": {
+       "value": 0.0004770992366412213,
+       "low": -0.0027499287400525535,
+       "high": 0.0028398682607576847,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "openfake-core-v2 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 11142,
+      "baseline": 0.0113983126907198,
+      "candidate": 0.011308562197092083,
+      "change": {
+       "value": -8.975049362771638e-05,
+       "low": -0.0005374634754002492,
+       "high": 0.0005363524190811301,
+       "n": 43935,
+       "groups": 40246
+      },
+      "passed": true
+     }
+    ]
+   },
+   "metadata": {
+    "benchmark_version": "2.0.0",
+    "split": "val",
+    "track": "metadata",
+    "resamples": 1000,
+    "seed": 20261208,
+    "n": 44419,
+    "excluded_datasets": [
+     "genimage-sd14-test"
+    ],
+    "passed": false,
+    "rules": [
+     {
+      "rule": 1,
+      "check": "macro TPR at 1% FPR loses at most 0.5 points (paired 95% CI above -0.5)",
+      "baseline": 0.8714729348846493,
+      "candidate": 0.9411963869479213,
+      "change": {
+       "value": 0.06972345206327202,
+       "low": 0.04836718548644962,
+       "high": 0.08331943934312967,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "check": "no fake slice of 500+ loses over 2 points of TPR (significantly)",
+      "slices": 22,
+      "failed": [
+       "dall-e"
+      ],
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "check": "no real slice of 500+ rises significantly above the 1% FPR budget",
+      "slices": 19,
+      "failed": [
+       "computational-photo",
+       "render",
+       "aigi-26 real",
+       "ntire-2026-robust-aigi real",
+       "rrdataset real"
+      ],
+      "passed": false
+     }
+    ],
+    "slices": [
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "dall-e",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 726,
+      "baseline": 0.9683195592286501,
+      "candidate": 0.9159779614325069,
+      "change": {
+       "value": -0.052341597796143224,
+       "low": -0.07670483222195039,
+       "high": -0.03456847548169113,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "flux",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1030,
+      "baseline": 0.7019417475728156,
+      "candidate": 0.8980582524271845,
+      "change": {
+       "value": 0.19611650485436893,
+       "low": 0.162215628090999,
+       "high": 0.22298624754420437,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "gpt-image",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2034,
+      "baseline": 0.7173058013765978,
+      "candidate": 0.9532940019665683,
+      "change": {
+       "value": 0.2359882005899705,
+       "low": 0.12677623370861463,
+       "high": 0.27039291957631184,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "ideogram",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 574,
+      "baseline": 0.9372822299651568,
+      "candidate": 0.9668989547038328,
+      "change": {
+       "value": 0.029616724738676048,
+       "low": 0.0040131469822519686,
+       "high": 0.05535729733069701,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "midjourney",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 904,
+      "baseline": 0.8207964601769911,
+      "candidate": 0.9701327433628318,
+      "change": {
+       "value": 0.1493362831858407,
+       "low": 0.09786935213961274,
+       "high": 0.18152915019762847,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "nano-banana",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 2079,
+      "baseline": 0.683982683982684,
+      "candidate": 0.7474747474747475,
+      "change": {
+       "value": 0.06349206349206349,
+       "low": 0.035116785933158555,
+       "high": 0.1051985653575276,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "recraft",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 752,
+      "baseline": 0.7194148936170213,
+      "candidate": 0.7579787234042553,
+      "change": {
+       "value": 0.03856382978723405,
+       "low": 0.0026903714422000413,
+       "high": 0.07926736819983186,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "seedream",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 678,
+      "baseline": 0.8141592920353983,
+      "candidate": 0.8893805309734514,
+      "change": {
+       "value": 0.0752212389380531,
+       "low": 0.04398060673160061,
+       "high": 0.11160469033428347,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "stable-diffusion",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 732,
+      "baseline": 0.9986338797814208,
+      "candidate": 1.0,
+      "change": {
+       "value": 0.001366120218579181,
+       "low": 0.0,
+       "high": 0.004631259780907685,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "family",
+      "name": "veo",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 560,
+      "baseline": 0.8160714285714286,
+      "candidate": 0.9232142857142858,
+      "change": {
+       "value": 0.1071428571428572,
+       "low": 0.07580545671765834,
+       "high": 0.14847003184592156,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "seen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 6245,
+      "baseline": 0.8658126501200961,
+      "candidate": 0.9468374699759808,
+      "change": {
+       "value": 0.08102481985588472,
+       "low": 0.06053895629628441,
+       "high": 0.09325695910828181,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "role",
+      "name": "unseen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 8646,
+      "baseline": 0.7770067083044182,
+      "candidate": 0.88352995604904,
+      "change": {
+       "value": 0.10652324774462185,
+       "low": 0.06361171736347054,
+       "high": 0.1305626911325457,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "seen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 7717,
+      "baseline": 0.0018141764934560061,
+      "candidate": 0.0031100168459245823,
+      "change": {
+       "value": 0.0012958403524685762,
+       "low": 0.00012872376376079438,
+       "high": 0.0028127691868336606,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "role",
+      "name": "unseen real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.019874804381846637,
+      "candidate": 0.018309859154929577,
+      "change": {
+       "value": -0.0015649452269170597,
+       "low": -0.0034800630565704027,
+       "high": 0.0,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "docci (unseen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 6390,
+      "baseline": 0.019874804381846637,
+      "candidate": 0.018309859154929577,
+      "change": {
+       "value": -0.0015649452269170597,
+       "low": -0.0034800630565704027,
+       "high": 0.0,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "imagenet (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 5296,
+      "baseline": 0.0009441087613293052,
+      "candidate": 0.0005664652567975831,
+      "change": {
+       "value": -0.00037764350453172205,
+       "low": -0.0013079222720478326,
+       "high": 0.0007574358908149857,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "source",
+      "name": "laion (seen)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2301,
+      "baseline": 0.003911342894393742,
+      "candidate": 0.00651890482398957,
+      "change": {
+       "value": 0.002607561929595828,
+       "low": -0.0008887132362686515,
+       "high": 0.006616649575936249,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "computational-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 603,
+      "baseline": 0.008291873963515755,
+      "candidate": 0.03648424543946932,
+      "change": {
+       "value": 0.028192371475953566,
+       "low": 0.013636170048009913,
+       "high": 0.049299424938787424,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2100,
+      "baseline": 0.11190476190476191,
+      "candidate": 0.048095238095238094,
+      "change": {
+       "value": -0.06380952380952382,
+       "low": -0.07934781613614932,
+       "high": -0.04611689023184886,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (domainnet-art)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1400,
+      "baseline": 0.027857142857142858,
+      "candidate": 0.027857142857142858,
+      "change": {
+       "value": 0.0,
+       "low": -0.008303690634504729,
+       "high": 0.011964462143711958,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "human-art (wikiart)",
+      "label": "real",
+      "metric": "fpr",
+      "n": 700,
+      "baseline": 0.28,
+      "candidate": 0.08857142857142856,
+      "change": {
+       "value": -0.19142857142857145,
+       "low": -0.23246191135734073,
+       "high": -0.1513180693859653,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "phone-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 572,
+      "baseline": 0.027972027972027972,
+      "candidate": 0.008741258741258742,
+      "change": {
+       "value": -0.019230769230769232,
+       "low": -0.0355887744939451,
+       "high": -0.0035008245892824436,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "render",
+      "label": "real",
+      "metric": "fpr",
+      "n": 743,
+      "baseline": 0.02288021534320323,
+      "candidate": 0.06460296096904442,
+      "change": {
+       "value": 0.04172274562584119,
+       "low": 0.01336898395721925,
+       "high": 0.06431676013805003,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "retouched-photo",
+      "label": "real",
+      "metric": "fpr",
+      "n": 775,
+      "baseline": 0.011612903225806452,
+      "candidate": 0.012903225806451613,
+      "change": {
+       "value": 0.0012903225806451604,
+       "low": -0.010026008417269588,
+       "high": 0.013006028771982378,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "scanned-document",
+      "label": "real",
+      "metric": "fpr",
+      "n": 976,
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "change": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "hard-negative",
+      "name": "screenshot",
+      "label": "real",
+      "metric": "fpr",
+      "n": 652,
+      "baseline": 0.0,
+      "candidate": 0.0,
+      "change": {
+       "value": 0.0,
+       "low": 0.0,
+       "high": 0.0,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "aigi-26 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.8526666666666667,
+      "candidate": 0.8893333333333333,
+      "change": {
+       "value": 0.036666666666666625,
+       "low": 0.019398416273416243,
+       "high": 0.057675022803439426,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.6606666666666666,
+      "candidate": 0.818,
+      "change": {
+       "value": 0.15733333333333333,
+       "low": 0.12686990476523166,
+       "high": 0.18861741414884492,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "reference",
+      "name": "rrdataset fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1500,
+      "baseline": 0.5873333333333334,
+      "candidate": 0.8033333333333333,
+      "change": {
+       "value": 0.21599999999999997,
+       "low": 0.19217145189803012,
+       "high": 0.24983436004616622,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "aigi-26 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.037333333333333336,
+      "candidate": 0.05333333333333334,
+      "change": {
+       "value": 0.016,
+       "low": 0.0038394448727297505,
+       "high": 0.03232296717008885,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "ntire-2026-robust-aigi real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.05533333333333333,
+      "candidate": 0.06933333333333333,
+      "change": {
+       "value": 0.013999999999999999,
+       "low": 0.0012811073359205929,
+       "high": 0.03199063585527988,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 3,
+      "kind": "reference",
+      "name": "rrdataset real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 1500,
+      "baseline": 0.008,
+      "candidate": 0.05,
+      "change": {
+       "value": 0.042,
+       "low": 0.029967480861554433,
+       "high": 0.05618050965704634,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": false
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "community-forensics-eval fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1635,
+      "baseline": 0.9486238532110092,
+      "candidate": 0.9596330275229358,
+      "change": {
+       "value": 0.011009174311926606,
+       "low": -0.0006554851338719564,
+       "high": 0.025806094479510492,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "evalgen fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 525,
+      "baseline": 0.9923809523809524,
+      "candidate": 1.0,
+      "change": {
+       "value": 0.007619047619047636,
+       "low": -0.002328417470221259,
+       "high": 0.01621778755499691,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "openfake-core-v2 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 5244,
+      "baseline": 0.7515255530129672,
+      "candidate": 0.9153318077803204,
+      "change": {
+       "value": 0.16380625476735322,
+       "low": 0.08857781109583288,
+       "high": 0.18792740713672226,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "so-fake-ood-v3 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 759,
+      "baseline": 0.8300395256916996,
+      "candidate": 0.9565217391304348,
+      "change": {
+       "value": 0.12648221343873522,
+       "low": 0.06956397016637982,
+       "high": 0.15797228073535044,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "synthbuster fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1647,
+      "baseline": 0.9538554948391014,
+      "candidate": 0.9593199757134183,
+      "change": {
+       "value": 0.005464480874316946,
+       "low": -0.007812121513779034,
+       "high": 0.01560751266798858,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "t2i-corebench-images fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 1054,
+      "baseline": 0.7495256166982922,
+      "candidate": 0.7201138519924098,
+      "change": {
+       "value": -0.02941176470588236,
+       "low": -0.06720688585607934,
+       "high": 0.022444689835309086,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 2,
+      "kind": "dataset",
+      "name": "treasure-2026 fake",
+      "label": "fake",
+      "metric": "tpr",
+      "n": 4027,
+      "baseline": 0.775018624286069,
+      "candidate": 0.8922274646138565,
+      "change": {
+       "value": 0.11720884032778744,
+       "low": 0.10140538242290162,
+       "high": 0.13946230462550183,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "community-forensics-eval real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 2301,
+      "baseline": 0.003911342894393742,
+      "candidate": 0.00651890482398957,
+      "change": {
+       "value": 0.002607561929595828,
+       "low": -0.0008887132362686515,
+       "high": 0.006616649575936249,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 3,
+      "kind": "dataset",
+      "name": "openfake-core-v2 real",
+      "label": "real",
+      "metric": "fpr",
+      "n": 11686,
+      "baseline": 0.011295567345541675,
+      "candidate": 0.010268697586856067,
+      "change": {
+       "value": -0.001026869758685607,
+       "low": -0.0018960208211930276,
+       "high": -0.00025625475211913,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     }
+    ],
+    "not_gated": [
+     {
+      "rule": 4,
+      "check": "ECE rises by at most 0.01",
+      "baseline": 0.0630066191598219,
+      "candidate": 0.04015522158304732,
+      "change": {
+       "value": -0.02285139757677459,
+       "low": -0.02495454607562923,
+       "high": -0.02066735630474486,
+       "n": 45706,
+       "groups": 41834
+      },
+      "passed": true
+     },
+     {
+      "rule": 5,
+      "check": "runtime",
+      "passed": true,
+      "note": "not measured: not checked"
+     }
+    ]
+   }
+  }
+ }
+}
