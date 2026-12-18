@@ -21,6 +21,45 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: A ladder rung as the default fusion (rejected by the fusion gate)
+
+- **Hypothesis, rules:** the entry below, written before the gates ran.
+- **Config:** `large` (`ladder_4` v1) and `xlarge` (`ladder_5` v1) each against stacker v2,
+  `scripts/gate.py --fusion`, on the scores of the committed `val` reports (stacker v2's
+  re-fused from the cache, identical to its reports), GenImage SD v1.4 left out on both sides;
+  runtimes 292 / 310 / 450 ms. Benchmark 2.0.0, `val`, 43,935 / 43,935 / 45,706 images per track
+  before the exclusion; paired 95% intervals from 1,000 group resamples. Gate tables:
+  `results/experiments/2026-12-18-ladder-default-gate.json`.
+- **Results** (change against stacker v2, points [paired 95% CI]):
+
+  | | Robust | Clean | Original files | Failed checks |
+  |---|---|---|---|---|
+  | `large` | +13.6 [+11.6, +16.4] | +17.6 [+15.5, +20.0] | +5.6 [+3.4, +7.2] | rules 2 and 3 on every track, rule 4 (robust ECE +0.021) |
+  | `xlarge` | +18.9 [+17.3, +21.1] | +21.2 [+19.8, +23.3] | +7.0 [+4.8, +8.3] | rule 3 on every track, rule 2 (originals), rule 4 (robust ECE +0.017), rule 5 (1.54x) |
+
+  - Both gain on every track, by far more than the gain condition asks. Both fail on real
+    images: at the threshold that flags 1% of the main pool's reals, they flag more of the
+    unusual ones than stacker v2. On the original files, `large`: computational photos 0.8% ->
+    8.5% (n = 603), RRDataset's reals 0.8% -> 5.1% (n = 1,500), renders 2.3% -> 6.1% (n = 743);
+    `xlarge`: RRDataset's reals 0.8% -> 5.0%, renders 2.3% -> 6.5%. On the robust track, WikiArt
+    3.1% -> 6.6% and 8.1% (n = 700).
+  - Fake slices lost: DALL-E on the original files, 96.8% -> 83.9% (`large`) and 91.6%
+    (`xlarge`, n = 726); Stable Diffusion on the robust track with `large`, 70.1% -> 54.2%
+    (n = 732).
+- **Gate:** **rejected** for both: stacker v2 stays the default (rules). `large` and `xlarge`
+  stay profiles, unchanged.
+- **Lesson:**
+  - The rungs' verdicts call almost no real image AI (entry below) because their held-out margin
+    puts the AI threshold high; their ranking, which the gate reads at a shared 1% threshold,
+    still places paintings, renders and computational photos above more fakes than stacker v2
+    does. A low verdict false-positive rate is not the same as a safer ranking.
+  - A likely cause, not tested here: FiSeR and Smaug carry most of the rungs' gain, and their
+    bank and training data hold few renders, paintings or computational photos. A default built
+    on them may need those kinds of real images in what it is fitted on.
+  - `xlarge` would also need a runtime justification (1.54x).
+
+---
+
 ### 2026-12-18: A ladder rung as the default fusion (rules only)
 
 - **Hypothesis:** `large` (ladder rung 4, 1.69 GB) or `xlarge` (rung 5, 4.40 GB) is a better
@@ -102,10 +141,11 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
   - FiSeR is what makes a small download accurate: `medium` (0.81 GB) is above the 4.05 GB
     default on the robust and clean tracks. Without it the two smallest rungs catch almost
     nothing on small degraded copies, though `small` already does well on original files.
-  - The held-out margin works: every rung keeps every real slice, paintings and phone photos
-    included, near or under the 1% budget, where stacker v2 (fitted before the margin existed)
-    calls nearly half of WikiArt AI. The price is a higher AI threshold: fewer AI originals get
-    a firm "AI".
+  - The held-out margin works on the verdicts: every rung's "AI" verdict keeps every real slice,
+    paintings and phone photos included, near or under the 1% budget, where stacker v2 (fitted
+    before the margin existed) calls nearly half of WikiArt AI. The price is a higher AI
+    threshold: fewer AI originals get a firm "AI". (The rungs' scores rank some unusual reals
+    higher than stacker v2's: see the gate entry above.)
   - DDA and B-Free add nothing once FiSeR and Smaug are in.
 
 ---

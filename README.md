@@ -261,8 +261,9 @@ adding one detector to the profile below it where that bought the most accuracy 
 The other profiles set their AI threshold so that unusual real images (paintings, phone photos,
 reference sets of real photos) stay under the false-positive budget even when left out of the
 fitting. So they call real images AI far more rarely than `default` does, and leave more AI images
-inconclusive. The two smallest profiles catch almost nothing on small degraded copies. `default`
-stays the default until another profile passes the merge gate against it.
+inconclusive. Their scores, though, rank some unusual real images (renders, computational photos,
+paintings) higher than the default's scores do, so none of them has passed the merge gate against
+`default` yet. The two smallest profiles catch almost nothing on small degraded copies.
 
 From Python:
 
