@@ -1,0 +1,168 @@
+{
+ "components": [
+  {
+   "pass_id": "community_forensics",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "nonescape_mini",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "patchcraft",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "c2pa",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "dwt_dct_watermark",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "unsigned_metadata",
+   "variant": "",
+   "version": "1"
+  }
+ ],
+ "fitted_on": {
+  "benchmark_version": "2.0.0",
+  "excluded_datasets": [
+   "genimage-sd14-test"
+  ],
+  "images": {
+   "clean": {
+    "fake": 12968,
+    "real": 13070
+   },
+   "metadata": {
+    "fake": 13607,
+    "real": 14322
+   },
+   "robust": {
+    "fake": 12968,
+    "real": 13070
+   }
+  },
+  "split": "calib",
+  "tracks": [
+   "robust",
+   "clean",
+   "metadata"
+  ]
+ },
+ "regimes": {
+  "all": {
+   "images": {
+    "fake": 39543,
+    "real": 40462
+   },
+   "models": {
+    "community_forensics": {
+     "bias": 1.6411357658821666,
+     "images": 80005,
+     "platt": [
+      0.9996458029901037,
+      4.857888377458747e-06
+     ],
+     "weights": {
+      "community_forensics": 0.26872848237204716
+     }
+    },
+    "community_forensics+nonescape_mini": {
+     "bias": 1.7302135888824848,
+     "images": 80005,
+     "platt": [
+      0.99971226294923,
+      5.8871491175799085e-06
+     ],
+     "weights": {
+      "community_forensics": 0.26037263657367654,
+      "nonescape_mini": 0.19170396985161686
+     }
+    },
+    "community_forensics+nonescape_mini+patchcraft": {
+     "bias": 1.7789917864276243,
+     "images": 80005,
+     "platt": [
+      0.9996220070602037,
+      -2.3925689584584058e-06
+     ],
+     "weights": {
+      "community_forensics": 0.2576651805457564,
+      "nonescape_mini": 0.1822752596476107,
+      "patchcraft": 0.027378669451014106
+     }
+    },
+    "community_forensics+patchcraft": {
+     "bias": 1.8013277627890616,
+     "images": 80005,
+     "platt": [
+      0.9996484031711427,
+      2.2061312385213215e-05
+     ],
+     "weights": {
+      "community_forensics": 0.26081773126217284,
+      "patchcraft": 0.07694873669361796
+     }
+    },
+    "nonescape_mini": {
+     "bias": 0.10647400085072337,
+     "images": 80005,
+     "platt": [
+      0.9990477381966786,
+      0.00019792332686689208
+     ],
+     "weights": {
+      "nonescape_mini": 0.21834154339531897
+     }
+    },
+    "nonescape_mini+patchcraft": {
+     "bias": 0.2527992299113422,
+     "images": 80005,
+     "platt": [
+      0.9991125382788149,
+      0.00021139797721812087
+     ],
+     "weights": {
+      "nonescape_mini": 0.1934746737086903,
+      "patchcraft": 0.06910102525663152
+     }
+    },
+    "patchcraft": {
+     "bias": 0.2755193285374581,
+     "images": 80005,
+     "platt": [
+      0.9984014611265976,
+      0.00013579473258345918
+     ],
+     "weights": {
+      "patchcraft": 0.11757323610814081
+     }
+    }
+   },
+   "thresholds": {
+    "ai": 0.9236318209811334,
+    "margin": {
+     "human-art": 0.8802501294527473,
+     "phone-photo": 0.9236318209811334,
+     "rrdataset real": 0.8881189014036932
+    },
+    "real": 0.11758083898628859,
+    "usual_ai": 0.8714816951698069
+   },
+   "votes": {
+    "community_forensics": 0.059035913459684515,
+    "nonescape_mini": 0.9824641839313467,
+    "patchcraft": 0.8832487224610129
+   }
+  }
+ },
+ "version": "1"
+}

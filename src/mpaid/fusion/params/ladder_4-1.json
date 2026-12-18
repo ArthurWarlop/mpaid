@@ -1,0 +1,488 @@
+{
+ "components": [
+  {
+   "pass_id": "community_forensics",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "smaug",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "fiser",
+   "variant": "mps-fp32",
+   "version": "2"
+  },
+  {
+   "pass_id": "nonescape_mini",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "patchcraft",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "c2pa",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "dwt_dct_watermark",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "unsigned_metadata",
+   "variant": "",
+   "version": "1"
+  }
+ ],
+ "fitted_on": {
+  "benchmark_version": "2.0.0",
+  "excluded_datasets": [
+   "genimage-sd14-test"
+  ],
+  "images": {
+   "clean": {
+    "fake": 12968,
+    "real": 13070
+   },
+   "metadata": {
+    "fake": 13607,
+    "real": 14322
+   },
+   "robust": {
+    "fake": 12968,
+    "real": 13070
+   }
+  },
+  "split": "calib",
+  "tracks": [
+   "robust",
+   "clean",
+   "metadata"
+  ]
+ },
+ "regimes": {
+  "all": {
+   "images": {
+    "fake": 39543,
+    "real": 40462
+   },
+   "models": {
+    "community_forensics": {
+     "bias": 1.6411357658821666,
+     "images": 80005,
+     "platt": [
+      0.9996458029901037,
+      4.857888377458747e-06
+     ],
+     "weights": {
+      "community_forensics": 0.26872848237204716
+     }
+    },
+    "community_forensics+fiser": {
+     "bias": 1.5225111355831886,
+     "images": 80005,
+     "platt": [
+      1.0419366120980866,
+      0.035859561845294166
+     ],
+     "weights": {
+      "community_forensics": 0.07428283762037732,
+      "fiser": 3.202149576855714
+     }
+    },
+    "community_forensics+fiser+nonescape_mini": {
+     "bias": 1.6589945292703199,
+     "images": 80005,
+     "platt": [
+      1.0488325491322144,
+      0.034883432389008165
+     ],
+     "weights": {
+      "community_forensics": 0.07118711659010965,
+      "fiser": 3.280394683309906,
+      "nonescape_mini": 0.22362150211702533
+     }
+    },
+    "community_forensics+fiser+nonescape_mini+patchcraft": {
+     "bias": 1.8120550614165118,
+     "images": 80005,
+     "platt": [
+      1.0520934361348897,
+      0.0359577389552176
+     ],
+     "weights": {
+      "community_forensics": 0.05374923419956626,
+      "fiser": 3.361568608188085,
+      "nonescape_mini": 0.18816325234076853,
+      "patchcraft": 0.11086571550389306
+     }
+    },
+    "community_forensics+fiser+nonescape_mini+patchcraft+smaug": {
+     "bias": 2.1191569326411397,
+     "images": 80005,
+     "platt": [
+      1.0447531942069197,
+      0.031638870557906526
+     ],
+     "weights": {
+      "community_forensics": 0.0043257105537941615,
+      "fiser": 2.9279248086603844,
+      "nonescape_mini": 0.20352653564156553,
+      "patchcraft": 0.1312282539905476,
+      "smaug": 0.1969243777798343
+     }
+    },
+    "community_forensics+fiser+nonescape_mini+smaug": {
+     "bias": 1.9381238852742524,
+     "images": 80005,
+     "platt": [
+      1.042193979600983,
+      0.030858647519020625
+     ],
+     "weights": {
+      "community_forensics": 0.024775552712373652,
+      "fiser": 2.8698877956657554,
+      "nonescape_mini": 0.24417979407384255,
+      "smaug": 0.19115004727940524
+     }
+    },
+    "community_forensics+fiser+patchcraft": {
+     "bias": 1.7897397166769071,
+     "images": 80005,
+     "platt": [
+      1.047105678577277,
+      0.036912920749028556
+     ],
+     "weights": {
+      "community_forensics": 0.0495234560537079,
+      "fiser": 3.3302272762314957,
+      "patchcraft": 0.16030993670695953
+     }
+    },
+    "community_forensics+fiser+patchcraft+smaug": {
+     "bias": 1.9554381909331477,
+     "images": 80005,
+     "platt": [
+      1.0387837787961245,
+      0.02954068829150893
+     ],
+     "weights": {
+      "community_forensics": -0.0058984502758591545,
+      "fiser": 2.872485654881156,
+      "patchcraft": 0.18431913533832214,
+      "smaug": 0.1851066367773806
+     }
+    },
+    "community_forensics+fiser+smaug": {
+     "bias": 1.629671589525845,
+     "images": 80005,
+     "platt": [
+      1.034331052593885,
+      0.027965028423356613
+     ],
+     "weights": {
+      "community_forensics": 0.022538769782601772,
+      "fiser": 2.782516098782529,
+      "smaug": 0.17276556963961495
+     }
+    },
+    "community_forensics+nonescape_mini": {
+     "bias": 1.7302135888824848,
+     "images": 80005,
+     "platt": [
+      0.99971226294923,
+      5.8871491175799085e-06
+     ],
+     "weights": {
+      "community_forensics": 0.26037263657367654,
+      "nonescape_mini": 0.19170396985161686
+     }
+    },
+    "community_forensics+nonescape_mini+patchcraft": {
+     "bias": 1.7789917864276243,
+     "images": 80005,
+     "platt": [
+      0.9996220070602037,
+      -2.3925689584584058e-06
+     ],
+     "weights": {
+      "community_forensics": 0.2576651805457564,
+      "nonescape_mini": 0.1822752596476107,
+      "patchcraft": 0.027378669451014106
+     }
+    },
+    "community_forensics+nonescape_mini+patchcraft+smaug": {
+     "bias": 1.9249688364078608,
+     "images": 80005,
+     "platt": [
+      1.000065863035227,
+      0.0001212884781158966
+     ],
+     "weights": {
+      "community_forensics": 0.13650899088313895,
+      "nonescape_mini": 0.17246561956583614,
+      "patchcraft": 0.09390307670398243,
+      "smaug": 0.26650420140605596
+     }
+    },
+    "community_forensics+nonescape_mini+smaug": {
+     "bias": 1.7938582247023553,
+     "images": 80005,
+     "platt": [
+      1.0002574314418973,
+      0.0002366917195657211
+     ],
+     "weights": {
+      "community_forensics": 0.15152590266678687,
+      "nonescape_mini": 0.20438873269421598,
+      "smaug": 0.2590738694007971
+     }
+    },
+    "community_forensics+patchcraft": {
+     "bias": 1.8013277627890616,
+     "images": 80005,
+     "platt": [
+      0.9996484031711427,
+      2.2061312385213215e-05
+     ],
+     "weights": {
+      "community_forensics": 0.26081773126217284,
+      "patchcraft": 0.07694873669361796
+     }
+    },
+    "community_forensics+patchcraft+smaug": {
+     "bias": 1.878863261678646,
+     "images": 80005,
+     "platt": [
+      1.0001474728007145,
+      0.00018760548305764207
+     ],
+     "weights": {
+      "community_forensics": 0.13052193451755492,
+      "patchcraft": 0.1430302932236046,
+      "smaug": 0.2666453313456734
+     }
+    },
+    "community_forensics+smaug": {
+     "bias": 1.625592163476105,
+     "images": 80005,
+     "platt": [
+      1.0001704312967434,
+      0.0002197852675163016
+     ],
+     "weights": {
+      "community_forensics": 0.1523263593092929,
+      "smaug": 0.2543826033915278
+     }
+    },
+    "fiser": {
+     "bias": 1.0812578391255496,
+     "images": 80005,
+     "platt": [
+      1.0448436529039793,
+      0.03694361865676658
+     ],
+     "weights": {
+      "fiser": 3.3848843650093103
+     }
+    },
+    "fiser+nonescape_mini": {
+     "bias": 1.2162317900086124,
+     "images": 80005,
+     "platt": [
+      1.051943869410012,
+      0.03576257565736189
+     ],
+     "weights": {
+      "fiser": 3.436048137653954,
+      "nonescape_mini": 0.22552715768864184
+     }
+    },
+    "fiser+nonescape_mini+patchcraft": {
+     "bias": 1.4890086345081064,
+     "images": 80005,
+     "platt": [
+      1.0545706820937835,
+      0.03651887072319685
+     ],
+     "weights": {
+      "fiser": 3.4768696799592447,
+      "nonescape_mini": 0.1867544323399161,
+      "patchcraft": 0.1184557254490486
+     }
+    },
+    "fiser+nonescape_mini+patchcraft+smaug": {
+     "bias": 2.0943518331709856,
+     "images": 80005,
+     "platt": [
+      1.044971325584595,
+      0.03179815761615318
+     ],
+     "weights": {
+      "fiser": 2.9350464027937258,
+      "nonescape_mini": 0.20330740217672902,
+      "patchcraft": 0.1318180730146884,
+      "smaug": 0.1974153384530966
+     }
+    },
+    "fiser+nonescape_mini+smaug": {
+     "bias": 1.7927219348463599,
+     "images": 80005,
+     "platt": [
+      1.043259139145283,
+      0.03148511619458503
+     ],
+     "weights": {
+      "fiser": 2.913311125404495,
+      "nonescape_mini": 0.24420254166583916,
+      "smaug": 0.19403069073875429
+     }
+    },
+    "fiser+patchcraft": {
+     "bias": 1.4983693543198924,
+     "images": 80005,
+     "platt": [
+      1.0492454978971546,
+      0.03740793433539735
+     ],
+     "weights": {
+      "fiser": 3.445198441868038,
+      "patchcraft": 0.16608734733071795
+     }
+    },
+    "fiser+patchcraft+smaug": {
+     "bias": 1.988557396703273,
+     "images": 80005,
+     "platt": [
+      1.038580388217061,
+      0.029493922447430296
+     ],
+     "weights": {
+      "fiser": 2.861895220457048,
+      "patchcraft": 0.18366512048914194,
+      "smaug": 0.1843659569330652
+     }
+    },
+    "fiser+smaug": {
+     "bias": 1.503499973810437,
+     "images": 80005,
+     "platt": [
+      1.0352584600232388,
+      0.028536095601466558
+     ],
+     "weights": {
+      "fiser": 2.8277396526837344,
+      "smaug": 0.17570395888861726
+     }
+    },
+    "nonescape_mini": {
+     "bias": 0.10647400085072337,
+     "images": 80005,
+     "platt": [
+      0.9990477381966786,
+      0.00019792332686689208
+     ],
+     "weights": {
+      "nonescape_mini": 0.21834154339531897
+     }
+    },
+    "nonescape_mini+patchcraft": {
+     "bias": 0.2527992299113422,
+     "images": 80005,
+     "platt": [
+      0.9991125382788149,
+      0.00021139797721812087
+     ],
+     "weights": {
+      "nonescape_mini": 0.1934746737086903,
+      "patchcraft": 0.06910102525663152
+     }
+    },
+    "nonescape_mini+patchcraft+smaug": {
+     "bias": 1.153447089249349,
+     "images": 80005,
+     "platt": [
+      1.000010488111264,
+      0.00013816310034974561
+     ],
+     "weights": {
+      "nonescape_mini": 0.1654911836971035,
+      "patchcraft": 0.12093023207755543,
+      "smaug": 0.29254106287429626
+     }
+    },
+    "nonescape_mini+smaug": {
+     "bias": 0.8779123285669742,
+     "images": 80005,
+     "platt": [
+      1.0001401962424754,
+      0.0002123537823940726
+     ],
+     "weights": {
+      "nonescape_mini": 0.20733336722535115,
+      "smaug": 0.2864716879552281
+     }
+    },
+    "patchcraft": {
+     "bias": 0.2755193285374581,
+     "images": 80005,
+     "platt": [
+      0.9984014611265976,
+      0.00013579473258345918
+     ],
+     "weights": {
+      "patchcraft": 0.11757323610814081
+     }
+    },
+    "patchcraft+smaug": {
+     "bias": 1.1492567817290391,
+     "images": 80005,
+     "platt": [
+      1.0001507724329584,
+      0.0001943958569243605
+     ],
+     "weights": {
+      "patchcraft": 0.16460182074391685,
+      "smaug": 0.29362247545231024
+     }
+    },
+    "smaug": {
+     "bias": 0.732487827626867,
+     "images": 80005,
+     "platt": [
+      1.000086263201727,
+      0.00018900275875652489
+     ],
+     "weights": {
+      "smaug": 0.28567881064725364
+     }
+    }
+   },
+   "thresholds": {
+    "ai": 0.9925047187246621,
+    "margin": {
+     "human-art": 0.9889026125713175,
+     "phone-photo": 0.9780483948325899,
+     "rrdataset real": 0.9925047187246621
+    },
+    "real": 0.06725786574840666,
+    "usual_ai": 0.9258193481757081
+   },
+   "votes": {
+    "community_forensics": 0.059035913459684515,
+    "fiser": 0.4519997432302892,
+    "nonescape_mini": 0.9824641839313467,
+    "patchcraft": 0.8832487224610129,
+    "smaug": 0.9668962529779718
+   }
+  }
+ },
+ "version": "1"
+}

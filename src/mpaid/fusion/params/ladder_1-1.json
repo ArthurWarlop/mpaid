@@ -1,0 +1,114 @@
+{
+ "components": [
+  {
+   "pass_id": "nonescape_mini",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "patchcraft",
+   "variant": "mps-fp32",
+   "version": "1"
+  },
+  {
+   "pass_id": "c2pa",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "dwt_dct_watermark",
+   "variant": "",
+   "version": "1"
+  },
+  {
+   "pass_id": "unsigned_metadata",
+   "variant": "",
+   "version": "1"
+  }
+ ],
+ "fitted_on": {
+  "benchmark_version": "2.0.0",
+  "excluded_datasets": [
+   "genimage-sd14-test"
+  ],
+  "images": {
+   "clean": {
+    "fake": 12968,
+    "real": 13070
+   },
+   "metadata": {
+    "fake": 13607,
+    "real": 14322
+   },
+   "robust": {
+    "fake": 12968,
+    "real": 13070
+   }
+  },
+  "split": "calib",
+  "tracks": [
+   "robust",
+   "clean",
+   "metadata"
+  ]
+ },
+ "regimes": {
+  "all": {
+   "images": {
+    "fake": 39543,
+    "real": 40462
+   },
+   "models": {
+    "nonescape_mini": {
+     "bias": 0.10647400085072337,
+     "images": 80005,
+     "platt": [
+      0.9990477381966786,
+      0.00019792332686689208
+     ],
+     "weights": {
+      "nonescape_mini": 0.21834154339531897
+     }
+    },
+    "nonescape_mini+patchcraft": {
+     "bias": 0.2527992299113422,
+     "images": 80005,
+     "platt": [
+      0.9991125382788149,
+      0.00021139797721812087
+     ],
+     "weights": {
+      "nonescape_mini": 0.1934746737086903,
+      "patchcraft": 0.06910102525663152
+     }
+    },
+    "patchcraft": {
+     "bias": 0.2755193285374581,
+     "images": 80005,
+     "platt": [
+      0.9984014611265976,
+      0.00013579473258345918
+     ],
+     "weights": {
+      "patchcraft": 0.11757323610814081
+     }
+    }
+   },
+   "thresholds": {
+    "ai": 0.792136284871608,
+    "margin": {
+     "human-art": 0.7679965923824799,
+     "phone-photo": 0.7722907103152904,
+     "rrdataset real": 0.7835646761458691
+    },
+    "real": 0.1646443502251538,
+    "usual_ai": 0.792136284871608
+   },
+   "votes": {
+    "nonescape_mini": 0.9824641839313467,
+    "patchcraft": 0.8832487224610129
+   }
+  }
+ },
+ "version": "1"
+}
