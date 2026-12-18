@@ -25,7 +25,40 @@ class Rung:
     design: Design
 
 
-RUNGS: Final[tuple[Rung, ...]] = ()
+def _rung(k: int, profile: str, summary: str, pixel: tuple[str, ...]) -> Rung:
+    design = Design(f"ladder_{k}", "1", pixel, routed=False, versions={"fiser": "2"})
+    return Rung(profile, summary, design)
+
+
+# Chosen on calib on 2026-12-18 by the rules written down before (EXPERIMENTS.md). None of the
+# rungs reads DDA, so none routes small and large inputs apart.
+RUNGS: Final[tuple[Rung, ...]] = (
+    _rung(1, "tiny", "nonescape mini and PatchCraft", ("nonescape_mini", "patchcraft")),
+    _rung(
+        2,
+        "small",
+        "tiny plus Community Forensics",
+        ("community_forensics", "nonescape_mini", "patchcraft"),
+    ),
+    _rung(
+        3,
+        "medium",
+        "small plus FiSeR",
+        ("community_forensics", "fiser", "nonescape_mini", "patchcraft"),
+    ),
+    _rung(
+        4,
+        "large",
+        "medium plus Smaug",
+        ("community_forensics", "smaug", "fiser", "nonescape_mini", "patchcraft"),
+    ),
+    _rung(
+        5,
+        "xlarge",
+        "large plus CuRe",
+        ("community_forensics", "cure", "smaug", "fiser", "nonescape_mini", "patchcraft"),
+    ),
+)
 """The rungs, smallest first."""
 BY_ID: Final[Mapping[str, Rung]] = {r.design.id: r for r in RUNGS}
 
