@@ -1,0 +1,1384 @@
+{
+ "metadata": {
+  "role:seen real": {
+   "stacker": [
+    0.69,
+    7717
+   ],
+   "ladder_1": [
+    0.21,
+    7717
+   ],
+   "ladder_2": [
+    0.03,
+    7717
+   ],
+   "ladder_3": [
+    0.08,
+    7717
+   ],
+   "ladder_4": [
+    0.01,
+    7717
+   ],
+   "ladder_5": [
+    0.0,
+    7717
+   ]
+  },
+  "role:unseen real": {
+   "stacker": [
+    6.78,
+    6390
+   ],
+   "ladder_1": [
+    0.0,
+    6390
+   ],
+   "ladder_2": [
+    0.0,
+    6390
+   ],
+   "ladder_3": [
+    0.06,
+    6390
+   ],
+   "ladder_4": [
+    0.03,
+    6390
+   ],
+   "ladder_5": [
+    0.11,
+    6390
+   ]
+  },
+  "source:docci (unseen)": {
+   "stacker": [
+    6.78,
+    6390
+   ],
+   "ladder_1": [
+    0.0,
+    6390
+   ],
+   "ladder_2": [
+    0.0,
+    6390
+   ],
+   "ladder_3": [
+    0.06,
+    6390
+   ],
+   "ladder_4": [
+    0.03,
+    6390
+   ],
+   "ladder_5": [
+    0.11,
+    6390
+   ]
+  },
+  "source:imagenet (seen)": {
+   "stacker": [
+    0.11,
+    5296
+   ],
+   "ladder_1": [
+    0.21,
+    5296
+   ],
+   "ladder_2": [
+    0.0,
+    5296
+   ],
+   "ladder_3": [
+    0.0,
+    5296
+   ],
+   "ladder_4": [
+    0.0,
+    5296
+   ],
+   "ladder_5": [
+    0.0,
+    5296
+   ]
+  },
+  "source:laion (seen)": {
+   "stacker": [
+    1.65,
+    2301
+   ],
+   "ladder_1": [
+    0.13,
+    2301
+   ],
+   "ladder_2": [
+    0.09,
+    2301
+   ],
+   "ladder_3": [
+    0.0,
+    2301
+   ],
+   "ladder_4": [
+    0.04,
+    2301
+   ],
+   "ladder_5": [
+    0.0,
+    2301
+   ]
+  },
+  "hard-negative:computational-photo": {
+   "stacker": [
+    3.98,
+    603
+   ],
+   "ladder_1": [
+    0.0,
+    603
+   ],
+   "ladder_2": [
+    0.66,
+    603
+   ],
+   "ladder_3": [
+    0.5,
+    603
+   ],
+   "ladder_4": [
+    0.33,
+    603
+   ],
+   "ladder_5": [
+    0.5,
+    603
+   ]
+  },
+  "hard-negative:human-art": {
+   "stacker": [
+    20.33,
+    2100
+   ],
+   "ladder_1": [
+    0.14,
+    2100
+   ],
+   "ladder_2": [
+    0.19,
+    2100
+   ],
+   "ladder_3": [
+    0.05,
+    2100
+   ],
+   "ladder_4": [
+    0.1,
+    2100
+   ],
+   "ladder_5": [
+    0.71,
+    2100
+   ]
+  },
+  "hard-negative:human-art (domainnet-art)": {
+   "stacker": [
+    6.64,
+    1400
+   ],
+   "ladder_1": [
+    0.14,
+    1400
+   ],
+   "ladder_2": [
+    0.0,
+    1400
+   ],
+   "ladder_3": [
+    0.07,
+    1400
+   ],
+   "ladder_4": [
+    0.07,
+    1400
+   ],
+   "ladder_5": [
+    0.29,
+    1400
+   ]
+  },
+  "hard-negative:human-art (wikiart)": {
+   "stacker": [
+    47.71,
+    700
+   ],
+   "ladder_1": [
+    0.14,
+    700
+   ],
+   "ladder_2": [
+    0.57,
+    700
+   ],
+   "ladder_3": [
+    0.0,
+    700
+   ],
+   "ladder_4": [
+    0.14,
+    700
+   ],
+   "ladder_5": [
+    1.57,
+    700
+   ]
+  },
+  "hard-negative:phone-photo": {
+   "stacker": [
+    9.44,
+    572
+   ],
+   "ladder_1": [
+    0.0,
+    572
+   ],
+   "ladder_2": [
+    0.17,
+    572
+   ],
+   "ladder_3": [
+    0.0,
+    572
+   ],
+   "ladder_4": [
+    0.0,
+    572
+   ],
+   "ladder_5": [
+    0.17,
+    572
+   ]
+  },
+  "hard-negative:render": {
+   "stacker": [
+    19.52,
+    743
+   ],
+   "ladder_1": [
+    0.54,
+    743
+   ],
+   "ladder_2": [
+    0.27,
+    743
+   ],
+   "ladder_3": [
+    1.21,
+    743
+   ],
+   "ladder_4": [
+    0.81,
+    743
+   ],
+   "ladder_5": [
+    0.13,
+    743
+   ]
+  },
+  "hard-negative:retouched-photo": {
+   "stacker": [
+    5.42,
+    775
+   ],
+   "ladder_1": [
+    0.13,
+    775
+   ],
+   "ladder_2": [
+    0.26,
+    775
+   ],
+   "ladder_3": [
+    0.26,
+    775
+   ],
+   "ladder_4": [
+    0.0,
+    775
+   ],
+   "ladder_5": [
+    0.0,
+    775
+   ]
+  },
+  "hard-negative:scanned-document": {
+   "stacker": [
+    0.0,
+    976
+   ],
+   "ladder_1": [
+    0.0,
+    976
+   ],
+   "ladder_2": [
+    0.0,
+    976
+   ],
+   "ladder_3": [
+    0.0,
+    976
+   ],
+   "ladder_4": [
+    0.0,
+    976
+   ],
+   "ladder_5": [
+    0.0,
+    976
+   ]
+  },
+  "hard-negative:screenshot": {
+   "stacker": [
+    1.07,
+    652
+   ],
+   "ladder_1": [
+    0.0,
+    652
+   ],
+   "ladder_2": [
+    0.0,
+    652
+   ],
+   "ladder_3": [
+    0.0,
+    652
+   ],
+   "ladder_4": [
+    0.0,
+    652
+   ],
+   "ladder_5": [
+    0.0,
+    652
+   ]
+  },
+  "reference:aigi-26 real": {
+   "stacker": [
+    11.13,
+    1500
+   ],
+   "ladder_1": [
+    0.0,
+    1500
+   ],
+   "ladder_2": [
+    0.53,
+    1500
+   ],
+   "ladder_3": [
+    0.53,
+    1500
+   ],
+   "ladder_4": [
+    0.67,
+    1500
+   ],
+   "ladder_5": [
+    0.87,
+    1500
+   ]
+  },
+  "reference:ntire-2026-robust-aigi real": {
+   "stacker": [
+    10.6,
+    1500
+   ],
+   "ladder_1": [
+    1.07,
+    1500
+   ],
+   "ladder_2": [
+    1.13,
+    1500
+   ],
+   "ladder_3": [
+    1.07,
+    1500
+   ],
+   "ladder_4": [
+    1.8,
+    1500
+   ],
+   "ladder_5": [
+    2.47,
+    1500
+   ]
+  },
+  "reference:rrdataset real": {
+   "stacker": [
+    3.93,
+    1500
+   ],
+   "ladder_1": [
+    0.13,
+    1500
+   ],
+   "ladder_2": [
+    0.13,
+    1500
+   ],
+   "ladder_3": [
+    0.27,
+    1500
+   ],
+   "ladder_4": [
+    0.13,
+    1500
+   ],
+   "ladder_5": [
+    0.6,
+    1500
+   ]
+  },
+  "dataset:community-forensics-eval real": {
+   "stacker": [
+    1.65,
+    2301
+   ],
+   "ladder_1": [
+    0.13,
+    2301
+   ],
+   "ladder_2": [
+    0.09,
+    2301
+   ],
+   "ladder_3": [
+    0.0,
+    2301
+   ],
+   "ladder_4": [
+    0.04,
+    2301
+   ],
+   "ladder_5": [
+    0.0,
+    2301
+   ]
+  },
+  "dataset:genimage-sd14-test real": {
+   "stacker": [
+    NaN,
+    0
+   ],
+   "ladder_1": [
+    NaN,
+    0
+   ],
+   "ladder_2": [
+    NaN,
+    0
+   ],
+   "ladder_3": [
+    NaN,
+    0
+   ],
+   "ladder_4": [
+    NaN,
+    0
+   ],
+   "ladder_5": [
+    NaN,
+    0
+   ]
+  },
+  "dataset:openfake-core-v2 real": {
+   "stacker": [
+    3.76,
+    11686
+   ],
+   "ladder_1": [
+    0.09,
+    11686
+   ],
+   "ladder_2": [
+    0.0,
+    11686
+   ],
+   "ladder_3": [
+    0.03,
+    11686
+   ],
+   "ladder_4": [
+    0.02,
+    11686
+   ],
+   "ladder_5": [
+    0.06,
+    11686
+   ]
+  }
+ },
+ "robust": {
+  "role:seen real": {
+   "stacker": [
+    0.3,
+    6968
+   ],
+   "ladder_1": [
+    0.8,
+    6968
+   ],
+   "ladder_2": [
+    0.32,
+    6968
+   ],
+   "ladder_3": [
+    0.0,
+    6968
+   ],
+   "ladder_4": [
+    0.01,
+    6968
+   ],
+   "ladder_5": [
+    0.01,
+    6968
+   ]
+  },
+  "role:unseen real": {
+   "stacker": [
+    0.61,
+    6390
+   ],
+   "ladder_1": [
+    0.31,
+    6390
+   ],
+   "ladder_2": [
+    0.2,
+    6390
+   ],
+   "ladder_3": [
+    0.02,
+    6390
+   ],
+   "ladder_4": [
+    0.05,
+    6390
+   ],
+   "ladder_5": [
+    0.03,
+    6390
+   ]
+  },
+  "source:docci (unseen)": {
+   "stacker": [
+    0.61,
+    6390
+   ],
+   "ladder_1": [
+    0.31,
+    6390
+   ],
+   "ladder_2": [
+    0.2,
+    6390
+   ],
+   "ladder_3": [
+    0.02,
+    6390
+   ],
+   "ladder_4": [
+    0.05,
+    6390
+   ],
+   "ladder_5": [
+    0.03,
+    6390
+   ]
+  },
+  "source:imagenet (seen)": {
+   "stacker": [
+    0.36,
+    4752
+   ],
+   "ladder_1": [
+    1.16,
+    4752
+   ],
+   "ladder_2": [
+    0.44,
+    4752
+   ],
+   "ladder_3": [
+    0.0,
+    4752
+   ],
+   "ladder_4": [
+    0.0,
+    4752
+   ],
+   "ladder_5": [
+    0.0,
+    4752
+   ]
+  },
+  "source:laion (seen)": {
+   "stacker": [
+    0.14,
+    2096
+   ],
+   "ladder_1": [
+    0.05,
+    2096
+   ],
+   "ladder_2": [
+    0.05,
+    2096
+   ],
+   "ladder_3": [
+    0.0,
+    2096
+   ],
+   "ladder_4": [
+    0.05,
+    2096
+   ],
+   "ladder_5": [
+    0.05,
+    2096
+   ]
+  },
+  "hard-negative:computational-photo": {
+   "stacker": [
+    1.33,
+    603
+   ],
+   "ladder_1": [
+    0.17,
+    603
+   ],
+   "ladder_2": [
+    0.17,
+    603
+   ],
+   "ladder_3": [
+    0.0,
+    603
+   ],
+   "ladder_4": [
+    0.33,
+    603
+   ],
+   "ladder_5": [
+    0.17,
+    603
+   ]
+  },
+  "hard-negative:human-art": {
+   "stacker": [
+    2.36,
+    1823
+   ],
+   "ladder_1": [
+    0.11,
+    1823
+   ],
+   "ladder_2": [
+    0.27,
+    1823
+   ],
+   "ladder_3": [
+    0.11,
+    1823
+   ],
+   "ladder_4": [
+    0.33,
+    1823
+   ],
+   "ladder_5": [
+    0.27,
+    1823
+   ]
+  },
+  "hard-negative:human-art (domainnet-art)": {
+   "stacker": [
+    2.14,
+    1123
+   ],
+   "ladder_1": [
+    0.0,
+    1123
+   ],
+   "ladder_2": [
+    0.27,
+    1123
+   ],
+   "ladder_3": [
+    0.09,
+    1123
+   ],
+   "ladder_4": [
+    0.09,
+    1123
+   ],
+   "ladder_5": [
+    0.18,
+    1123
+   ]
+  },
+  "hard-negative:human-art (wikiart)": {
+   "stacker": [
+    2.71,
+    700
+   ],
+   "ladder_1": [
+    0.29,
+    700
+   ],
+   "ladder_2": [
+    0.29,
+    700
+   ],
+   "ladder_3": [
+    0.14,
+    700
+   ],
+   "ladder_4": [
+    0.71,
+    700
+   ],
+   "ladder_5": [
+    0.43,
+    700
+   ]
+  },
+  "hard-negative:phone-photo": {
+   "stacker": [
+    0.7,
+    572
+   ],
+   "ladder_1": [
+    0.17,
+    572
+   ],
+   "ladder_2": [
+    0.52,
+    572
+   ],
+   "ladder_3": [
+    0.0,
+    572
+   ],
+   "ladder_4": [
+    0.0,
+    572
+   ],
+   "ladder_5": [
+    0.0,
+    572
+   ]
+  },
+  "hard-negative:render": {
+   "stacker": [
+    0.27,
+    743
+   ],
+   "ladder_1": [
+    0.13,
+    743
+   ],
+   "ladder_2": [
+    0.0,
+    743
+   ],
+   "ladder_3": [
+    0.0,
+    743
+   ],
+   "ladder_4": [
+    0.0,
+    743
+   ],
+   "ladder_5": [
+    0.0,
+    743
+   ]
+  },
+  "hard-negative:retouched-photo": {
+   "stacker": [
+    0.39,
+    775
+   ],
+   "ladder_1": [
+    0.13,
+    775
+   ],
+   "ladder_2": [
+    0.39,
+    775
+   ],
+   "ladder_3": [
+    0.0,
+    775
+   ],
+   "ladder_4": [
+    0.0,
+    775
+   ],
+   "ladder_5": [
+    0.0,
+    775
+   ]
+  },
+  "hard-negative:scanned-document": {
+   "stacker": [
+    0.0,
+    976
+   ],
+   "ladder_1": [
+    0.0,
+    976
+   ],
+   "ladder_2": [
+    0.0,
+    976
+   ],
+   "ladder_3": [
+    0.0,
+    976
+   ],
+   "ladder_4": [
+    0.0,
+    976
+   ],
+   "ladder_5": [
+    0.0,
+    976
+   ]
+  },
+  "hard-negative:screenshot": {
+   "stacker": [
+    0.15,
+    652
+   ],
+   "ladder_1": [
+    0.0,
+    652
+   ],
+   "ladder_2": [
+    0.0,
+    652
+   ],
+   "ladder_3": [
+    0.0,
+    652
+   ],
+   "ladder_4": [
+    0.0,
+    652
+   ],
+   "ladder_5": [
+    0.0,
+    652
+   ]
+  },
+  "reference:aigi-26 real": {
+   "stacker": [
+    0.53,
+    1500
+   ],
+   "ladder_1": [
+    0.13,
+    1500
+   ],
+   "ladder_2": [
+    0.07,
+    1500
+   ],
+   "ladder_3": [
+    0.0,
+    1500
+   ],
+   "ladder_4": [
+    0.07,
+    1500
+   ],
+   "ladder_5": [
+    0.07,
+    1500
+   ]
+  },
+  "reference:ntire-2026-robust-aigi real": {
+   "stacker": [
+    1.68,
+    1366
+   ],
+   "ladder_1": [
+    0.22,
+    1366
+   ],
+   "ladder_2": [
+    0.29,
+    1366
+   ],
+   "ladder_3": [
+    0.0,
+    1366
+   ],
+   "ladder_4": [
+    0.15,
+    1366
+   ],
+   "ladder_5": [
+    0.07,
+    1366
+   ]
+  },
+  "reference:rrdataset real": {
+   "stacker": [
+    0.67,
+    1496
+   ],
+   "ladder_1": [
+    0.0,
+    1496
+   ],
+   "ladder_2": [
+    0.0,
+    1496
+   ],
+   "ladder_3": [
+    0.07,
+    1496
+   ],
+   "ladder_4": [
+    0.07,
+    1496
+   ],
+   "ladder_5": [
+    0.13,
+    1496
+   ]
+  },
+  "dataset:community-forensics-eval real": {
+   "stacker": [
+    0.14,
+    2096
+   ],
+   "ladder_1": [
+    0.05,
+    2096
+   ],
+   "ladder_2": [
+    0.05,
+    2096
+   ],
+   "ladder_3": [
+    0.0,
+    2096
+   ],
+   "ladder_4": [
+    0.05,
+    2096
+   ],
+   "ladder_5": [
+    0.05,
+    2096
+   ]
+  },
+  "dataset:genimage-sd14-test real": {
+   "stacker": [
+    NaN,
+    0
+   ],
+   "ladder_1": [
+    NaN,
+    0
+   ],
+   "ladder_2": [
+    NaN,
+    0
+   ],
+   "ladder_3": [
+    NaN,
+    0
+   ],
+   "ladder_4": [
+    NaN,
+    0
+   ],
+   "ladder_5": [
+    NaN,
+    0
+   ]
+  },
+  "dataset:openfake-core-v2 real": {
+   "stacker": [
+    0.5,
+    11142
+   ],
+   "ladder_1": [
+    0.67,
+    11142
+   ],
+   "ladder_2": [
+    0.31,
+    11142
+   ],
+   "ladder_3": [
+    0.01,
+    11142
+   ],
+   "ladder_4": [
+    0.03,
+    11142
+   ],
+   "ladder_5": [
+    0.02,
+    11142
+   ]
+  },
+  "degradation:1 JPEG": {
+   "stacker": [
+    0.63,
+    4438
+   ],
+   "ladder_1": [
+    0.5,
+    4438
+   ],
+   "ladder_2": [
+    0.29,
+    4438
+   ],
+   "ladder_3": [
+    0.02,
+    4438
+   ],
+   "ladder_4": [
+    0.07,
+    4438
+   ],
+   "ladder_5": [
+    0.05,
+    4438
+   ]
+  },
+  "degradation:2 JPEG": {
+   "stacker": [
+    0.31,
+    4496
+   ],
+   "ladder_1": [
+    0.69,
+    4496
+   ],
+   "ladder_2": [
+    0.31,
+    4496
+   ],
+   "ladder_3": [
+    0.0,
+    4496
+   ],
+   "ladder_4": [
+    0.02,
+    4496
+   ],
+   "ladder_5": [
+    0.02,
+    4496
+   ]
+  },
+  "degradation:3 JPEG": {
+   "stacker": [
+    0.41,
+    4424
+   ],
+   "ladder_1": [
+    0.52,
+    4424
+   ],
+   "ladder_2": [
+    0.18,
+    4424
+   ],
+   "ladder_3": [
+    0.0,
+    4424
+   ],
+   "ladder_4": [
+    0.0,
+    4424
+   ],
+   "ladder_5": [
+    0.0,
+    4424
+   ]
+  },
+  "degradation:blur": {
+   "stacker": [
+    0.82,
+    3303
+   ],
+   "ladder_1": [
+    0.45,
+    3303
+   ],
+   "ladder_2": [
+    0.64,
+    3303
+   ],
+   "ladder_3": [
+    0.0,
+    3303
+   ],
+   "ladder_4": [
+    0.0,
+    3303
+   ],
+   "ladder_5": [
+    0.03,
+    3303
+   ]
+  },
+  "degradation:color": {
+   "stacker": [
+    0.51,
+    5276
+   ],
+   "ladder_1": [
+    0.51,
+    5276
+   ],
+   "ladder_2": [
+    0.25,
+    5276
+   ],
+   "ladder_3": [
+    0.02,
+    5276
+   ],
+   "ladder_4": [
+    0.02,
+    5276
+   ],
+   "ladder_5": [
+    0.0,
+    5276
+   ]
+  },
+  "degradation:crop": {
+   "stacker": [
+    0.54,
+    4110
+   ],
+   "ladder_1": [
+    0.75,
+    4110
+   ],
+   "ladder_2": [
+    0.15,
+    4110
+   ],
+   "ladder_3": [
+    0.0,
+    4110
+   ],
+   "ladder_4": [
+    0.0,
+    4110
+   ],
+   "ladder_5": [
+    0.02,
+    4110
+   ]
+  },
+  "degradation:last JPEG q50-64": {
+   "stacker": [
+    0.18,
+    4335
+   ],
+   "ladder_1": [
+    0.25,
+    4335
+   ],
+   "ladder_2": [
+    0.07,
+    4335
+   ],
+   "ladder_3": [
+    0.0,
+    4335
+   ],
+   "ladder_4": [
+    0.0,
+    4335
+   ],
+   "ladder_5": [
+    0.0,
+    4335
+   ]
+  },
+  "degradation:last JPEG q65-79": {
+   "stacker": [
+    0.43,
+    4377
+   ],
+   "ladder_1": [
+    0.55,
+    4377
+   ],
+   "ladder_2": [
+    0.18,
+    4377
+   ],
+   "ladder_3": [
+    0.0,
+    4377
+   ],
+   "ladder_4": [
+    0.0,
+    4377
+   ],
+   "ladder_5": [
+    0.0,
+    4377
+   ]
+  },
+  "degradation:last JPEG q80-95": {
+   "stacker": [
+    0.71,
+    4646
+   ],
+   "ladder_1": [
+    0.88,
+    4646
+   ],
+   "ladder_2": [
+    0.52,
+    4646
+   ],
+   "ladder_3": [
+    0.02,
+    4646
+   ],
+   "ladder_4": [
+    0.09,
+    4646
+   ],
+   "ladder_5": [
+    0.06,
+    4646
+   ]
+  },
+  "degradation:noise": {
+   "stacker": [
+    0.33,
+    3969
+   ],
+   "ladder_1": [
+    0.43,
+    3969
+   ],
+   "ladder_2": [
+    0.08,
+    3969
+   ],
+   "ladder_3": [
+    0.0,
+    3969
+   ],
+   "ladder_4": [
+    0.0,
+    3969
+   ],
+   "ladder_5": [
+    0.03,
+    3969
+   ]
+  },
+  "degradation:resize": {
+   "stacker": [
+    0.37,
+    5443
+   ],
+   "ladder_1": [
+    0.62,
+    5443
+   ],
+   "ladder_2": [
+    0.33,
+    5443
+   ],
+   "ladder_3": [
+    0.0,
+    5443
+   ],
+   "ladder_4": [
+    0.04,
+    5443
+   ],
+   "ladder_5": [
+    0.02,
+    5443
+   ]
+  },
+  "degradation:screenshot": {
+   "stacker": [
+    0.69,
+    1313
+   ],
+   "ladder_1": [
+    1.22,
+    1313
+   ],
+   "ladder_2": [
+    0.3,
+    1313
+   ],
+   "ladder_3": [
+    0.0,
+    1313
+   ],
+   "ladder_4": [
+    0.0,
+    1313
+   ],
+   "ladder_5": [
+    0.0,
+    1313
+   ]
+  },
+  "degradation:sharpen": {
+   "stacker": [
+    0.07,
+    1505
+   ],
+   "ladder_1": [
+    0.13,
+    1505
+   ],
+   "ladder_2": [
+    0.07,
+    1505
+   ],
+   "ladder_3": [
+    0.07,
+    1505
+   ],
+   "ladder_4": [
+    0.07,
+    1505
+   ],
+   "ladder_5": [
+    0.0,
+    1505
+   ]
+  }
+ }
+}

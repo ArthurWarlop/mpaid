@@ -30,8 +30,9 @@ not edit by hand. `make test` fails when this page is out of date._
 
 Every detector MPAID has evaluated, on the validation split of its own benchmark. The main number
 is **macro TPR at 1% FPR**: the share of AI images detected, averaged over generator families, when
-the threshold lets 1% of real images be flagged. `stacker` is MPAID's fusion; every other row is
-one detector on its own. The [README](../README.md#benchmark-results) has the short version.
+the threshold lets 1% of real images be flagged. `stacker` is MPAID's default fusion and the
+`ladder_*` rows are the fusions of its other profiles (`mpaid profiles`); every other row is one
+detector on its own. The [README](../README.md#benchmark-results) has the short version.
 
 """
 METRICS: Final = (

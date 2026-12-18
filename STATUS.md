@@ -170,9 +170,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
 - Scored v2 on `val` and `calib`. It fails the merge gate against v1 (-0.5 [-1.4, +0.2] points on
   the robust track); merged as a recorded exception to rule 1 (open question 16), which CI now
   accepts from `results/gate-exceptions.json`.
-- On branch `fusion/ladder`: fusions of more or fewer detectors to choose from by download size,
-  with `mpaid profiles` and `--profile` on `fetch` and `scan`. The rules for choosing them on
-  `calib` are written down; the choice waits for the small detectors' `calib` scores.
+- Profiles by download size: five fusions chosen on `calib` by gain per GB (rules written down
+  first), each measured once on `val`, listed by `mpaid profiles` and used with `--profile` on
+  `fetch` and `scan`. `medium` (0.81 GB, with FiSeR) is above the default on the robust and clean
+  tracks; `large` (1.69 GB) and `xlarge` (4.40 GB) are above it on all three tracks, and every
+  profile keeps paintings and phone photos near or under the 1% budget (`EXPERIMENTS.md`).
+  The default is still stacker v2.
+- CI accepts recorded exceptions to the merge gate (`results/gate-exceptions.json`), and its
+  detection check now finds an older version's reports (it crashed on every pass version change).
+- **Next:** gate `large` or `xlarge` against stacker v2 to become the default (fusion gate).
 
 ## Earlier session (2026-12-18, `mpaid scan`)
 

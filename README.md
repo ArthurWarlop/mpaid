@@ -243,14 +243,26 @@ uv run mpaid scan --profile NAME photo.jpg
 <!-- PROFILES:START -->
 | Profile | Download | Pixel detectors | Robust, % | Clean, % | Original files, % | AI originals called AI, % | Real originals called AI, % |
 |---|---|---|---|---|---|---|---|
+| `tiny` | 0.09 GB | nonescape_mini, patchcraft | 2.5 [2.1, 2.9] | 27.3 [25.2, 29.6] | 49.3 [47.3, 51.3] | 25.2 [24.5, 26.0] | 0.1 [0.1, 0.2] |
+| `small` | 0.17 GB | community_forensics, nonescape_mini, patchcraft | 5.2 [4.4, 5.9] | 36.7 [35.2, 38.3] | 84.3 [83.1, 85.4] | 50.1 [49.2, 50.9] | 0.0 [0.0, 0.0] |
+| `medium` | 0.81 GB | community_forensics, fiser, nonescape_mini, patchcraft | 57.7 [56.1, 59.2] | 78.6 [76.5, 81.0] | 86.6 [85.5, 87.8] | 61.6 [60.7, 62.5] | 0.1 [0.0, 0.1] |
+| `large` | 1.69 GB | community_forensics, smaug, fiser, nonescape_mini, patchcraft | 63.7 [61.8, 65.3] | 80.0 [78.3, 81.8] | 92.9 [92.1, 93.6] | 77.4 [76.6, 78.1] | 0.0 [0.0, 0.1] |
 | `default` (default) | 4.05 GB | community_forensics, cure, dda | 49.3 [47.1, 50.9] | 61.9 [59.9, 63.3] | 87.1 [85.8, 89.4] | 90.2 [89.7, 90.7] | 3.4 [3.2, 3.8] |
+| `xlarge` | 4.40 GB | community_forensics, cure, smaug, fiser, nonescape_mini, patchcraft | 68.2 [66.8, 69.7] | 83.1 [81.9, 84.4] | 94.1 [93.5, 94.7] | 79.0 [78.3, 79.7] | 0.0 [0.0, 0.1] |
 <!-- PROFILES:END -->
 
 The robust, clean and original-files columns give the share of AI images caught when 1% of real
 images are flagged (95% intervals in brackets), on small degraded copies, small clean copies and
 the original files. The last two columns are the verdict's rates on the original files: AI images
 it calls AI, and real images it wrongly calls AI. `default` is the default fusion; the other
-profiles were each chosen on calibration data and measured once on the validation split.
+profiles were each chosen on calibration data and measured once on the validation split, each
+adding one detector to the profile below it where that bought the most accuracy per extra GB.
+
+The other profiles set their AI threshold so that unusual real images (paintings, phone photos,
+reference sets of real photos) stay under the false-positive budget even when left out of the
+fitting. So they call real images AI far more rarely than `default` does, and leave more AI images
+inconclusive. The two smallest profiles catch almost nothing on small degraded copies. `default`
+stays the default until another profile passes the merge gate against it.
 
 From Python:
 
@@ -290,7 +302,8 @@ for path in ["a.jpg", "b.png"]:
 | Detection passes and a first fusion | Done |
 | Benchmark 2.0.0: more datasets and more kinds of real images | Done |
 | `mpaid scan` command with text and JSON output | Done |
-| HTML evidence report and hardware profiles for `mpaid scan` | Planned |
+| Profiles by download size: `mpaid profiles` and `--profile` | Done |
+| HTML evidence report for `mpaid scan` | Planned |
 | v0.1.0: first release, scored on the sealed test set and on public benchmarks | Planned |
 
 [`STATUS.md`](STATUS.md) tracks current work, and [`docs/PLAN.md`](docs/PLAN.md#8-roadmap) has the
