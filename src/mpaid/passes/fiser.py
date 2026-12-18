@@ -20,9 +20,15 @@ Run as upstream's evaluation and ``infer.py`` defaults:
 
 The paper's neighbours are WildFake's training images, which MPAID does not hold. Here they are
 MPAID's own ``train`` split, clean track (every image compressed once as JPEG, so a file format
-cannot tell the classes apart): ``scripts/build_fiser_bank.py`` embeds it once into the data root.
-That bank is the one thing fitted (CLAUDE.md rule 12, this checklist item); ``val`` and
-``test_sealed`` never enter it. Rebuilding it on other images is a new pass version.
+cannot tell the classes apart), from the datasets whose terms allow sharing derived data
+(:data:`BANK_DATASETS`): ``scripts/build_fiser_bank.py`` embeds them. That bank is the one thing
+fitted (CLAUDE.md rule 12, this checklist item); ``val`` and ``test_sealed`` never enter it.
+Rebuilding it on other images is a new pass version.
+
+The bank is published (open question 15 in ``STATUS.md``), so the pass needs no dataset: ``mpaid
+fetch`` downloads it with the encoder, pinned to a revision and checked by SHA-256 (:data:`BANK`).
+Version 1's bank also held RAISE-1k, Treasure and GenImage SD v1.4 images, whose terms do not
+allow sharing it.
 """
 
 from __future__ import annotations
@@ -39,21 +45,19 @@ from mpaid import paths
 from mpaid.device import get_device
 from mpaid.image import LoadedImage
 from mpaid.passes.base import Family, PassMeta, PassResult
-from mpaid.weights import WeightFile, load_safetensors
+from mpaid.weights import WeightFile, load_safetensors, verified_path
 
 if TYPE_CHECKING:
     import torch
 
 MODEL_ID: Final = "fiser-dinov3-vitl16"
-WEIGHTS: Final = (
-    WeightFile.hugging_face(
-        MODEL_ID,
-        "heyongxin233/FiSeR-DINOv3-ViT-L16",
-        "0c7bac7680d29bc2e1c5f338caa0ea949703a567",
-        "model.safetensors",
-        sha256="3bfda6c3040fe22f8fe82588bd4c8506572a6844a04c15bb5c8feebbbd9e11a5",
-        size=606_300_792,
-    ),
+ENCODER: Final = WeightFile.hugging_face(
+    MODEL_ID,
+    "heyongxin233/FiSeR-DINOv3-ViT-L16",
+    "0c7bac7680d29bc2e1c5f338caa0ea949703a567",
+    "model.safetensors",
+    sha256="3bfda6c3040fe22f8fe82588bd4c8506572a6844a04c15bb5c8feebbbd9e11a5",
+    size=606_300_792,
 )
 CONFIG: Final[Mapping[str, Any]] = {
     "hidden_size": 1024,
@@ -90,12 +94,32 @@ BANK_SPLIT: Final = "train"
 BANK_TRACK: Final = "clean"
 BANK_BENCHMARK: Final = "2.0.0"
 """The benchmark whose ``train`` split the bank holds. A new one needs a new pass version."""
+BANK_DATASETS: Final = (
+    "community-forensics-eval",
+    "evalgen",
+    "openfake-core-v2",
+    "so-fake-ood-v3",
+    "synthbuster",
+)
+"""The ``train`` datasets the bank holds: those whose terms allow sharing derived data."""
+BANK_FILE: Final = f"fiser-bank-{BANK_SPLIT}-{BANK_TRACK}-{BANK_BENCHMARK}.npz"
+BANK_REPO: Final = "WarlopA/mpaid-fiser-bank"
+BANK_REVISION: Final = "0688a32c0e8161209be88fca8920a97975cf31c7"
+BANK: Final = WeightFile(
+    "mpaid-fiser-bank",
+    f"https://huggingface.co/datasets/{BANK_REPO}/resolve/{BANK_REVISION}/{BANK_FILE}",
+    BANK_FILE,
+    "5f7ebea7c5a71f73b017eca226686154347585aab8f8e54666c7685c09ef48eb",
+    31_691_975,
+)
+"""The published bank, fetched by ``mpaid fetch`` like the encoder's weights."""
+WEIGHTS: Final = (ENCODER, BANK)
+"""What ``mpaid fetch fiser`` downloads: the encoder and the bank."""
 
 
 def bank_path() -> Path:
-    """Where ``scripts/build_fiser_bank.py`` writes the bank of ``train`` embeddings."""
-    name = f"{BANK_SPLIT}-{BANK_TRACK}-{BANK_BENCHMARK}.npz"
-    return paths.data_root() / "derived" / "fiser-bank" / name
+    """Where ``scripts/build_fiser_bank.py`` writes a newly built bank, before it is published."""
+    return paths.data_root() / "derived" / "fiser-bank" / BANK_FILE
 
 
 def preprocess(rgb: NDArray[np.uint8]) -> torch.Tensor:
@@ -172,12 +196,15 @@ class Bank:
 
     @classmethod
     def load(cls, path: Path | None = None) -> Bank:
-        source = path or bank_path()
-        if not source.is_file():
-            raise FileNotFoundError(
-                f"fiser: {source} is missing; build it with "
-                "`uv run python scripts/build_fiser_bank.py write`"
-            )
+        """The bank at ``path``, or else the published one (checked against its SHA-256)."""
+        if path is None:
+            source = verified_path(BANK)
+        else:
+            source = path
+            if not source.is_file():
+                raise FileNotFoundError(
+                    f"fiser: {source} is missing; fetch it with `mpaid fetch fiser`"
+                )
         with np.load(source, allow_pickle=False) as data:
             recipe = str(data["recipe"])
             if recipe != recipe_id():
@@ -195,7 +222,8 @@ class Bank:
 
 def recipe_id() -> str:
     """What a bank holds, stored in it and checked when it is read."""
-    return f"{MODEL_ID}:layer{LAYER}:{BANK_SPLIT}-{BANK_TRACK}@{BANK_BENCHMARK}"
+    sources = "+".join(BANK_DATASETS)
+    return f"{MODEL_ID}:layer{LAYER}:{BANK_SPLIT}-{BANK_TRACK}@{BANK_BENCHMARK}:{sources}"
 
 
 class FiSeR:
@@ -203,9 +231,9 @@ class FiSeR:
 
     meta: Final = PassMeta(
         id="fiser",
-        version="1",
+        version="2",
         family=Family.VFM,
-        license="MIT (code); DINOv3 License (weights)",
+        license="MIT (code); DINOv3 License (weights); CC-BY-NC-SA-4.0 (bank)",
         min_memory_gb=2.0,
     )
 
@@ -213,7 +241,7 @@ class FiSeR:
         self,
         *,
         device: str | None = None,
-        weights: WeightFile = WEIGHTS[0],
+        weights: WeightFile = ENCODER,
         bank: Bank | None = None,
     ) -> None:
         self._device = device

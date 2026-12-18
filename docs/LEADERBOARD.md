@@ -12,7 +12,7 @@ one detector on its own. The [README](../README.md#benchmark-results) has the sh
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
-| [fiser](../results/eval/fiser/val-robust.md) | **55.5 [53.9, 57.6]** | 54.2 [52.0, 56.9] | 57.0 [55.1, 59.0] | 35.3 [27.5, 39.2] | 0.923 [0.920, 0.926] | 0.758 [0.750, 0.767] | 0.179 [0.175, 0.184] | MIT (code); DINOv3 License (weights) (custom) |
+| [fiser](../results/eval/fiser/val-robust.md) | **55.5 [53.9, 57.6]** | 54.2 [52.0, 56.9] | 57.0 [55.1, 59.0] | 35.3 [27.5, 39.2] | 0.923 [0.920, 0.926] | 0.758 [0.750, 0.767] | 0.179 [0.175, 0.184] | MIT (code); DINOv3 License (weights); CC-BY-NC-SA-4.0 (bank) (custom, non-commercial, copyleft) |
 | [cure](../results/eval/cure/val-robust.md) (excl. genimage-sd14-test) | **49.3 [47.0, 50.9]** | 54.5 [51.9, 56.6] | 43.7 [41.4, 45.6] | 28.0 [23.2, 34.8] | 0.828 [0.822, 0.833] | 0.707 [0.696, 0.715] | 0.300 [0.295, 0.305] | Apache-2.0 |
 | [stacker](../results/eval/stacker/val-robust.md) (excl. genimage-sd14-test) | **49.3 [47.1, 50.9]** | 54.6 [52.0, 56.7] | 43.6 [41.3, 45.5] | 28.1 [23.2, 34.8] | 0.828 [0.822, 0.833] | 0.706 [0.696, 0.714] | 0.047 [0.043, 0.051] | Apache-2.0 (MPAID code; parameters fitted on calib) |
 | [simlbr](../results/eval/simlbr/val-robust.md) (excl. genimage-sd14-test) | **32.6 [31.2, 34.1]** | 33.8 [31.7, 36.0] | 31.4 [29.9, 33.0] | 25.5 [23.0, 27.3] | 0.773 [0.768, 0.779] | 0.643 [0.637, 0.649] | 0.194 [0.190, 0.200] | MIT heads; DINOv3 License backbone (custom) |
@@ -37,7 +37,7 @@ one detector on its own. The [README](../README.md#benchmark-results) has the sh
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
-| [fiser](../results/eval/fiser/val-clean.md) | **82.9 [81.4, 84.1]** | 85.7 [84.3, 87.0] | 79.8 [77.9, 81.3] | 50.6 [47.0, 59.4] | 0.976 [0.975, 0.978] | 0.882 [0.874, 0.889] | 0.222 [0.220, 0.225] | MIT (code); DINOv3 License (weights) (custom) |
+| [fiser](../results/eval/fiser/val-clean.md) | **82.9 [81.4, 84.1]** | 85.7 [84.3, 87.0] | 79.8 [77.9, 81.3] | 50.6 [47.0, 59.4] | 0.976 [0.975, 0.978] | 0.882 [0.874, 0.889] | 0.222 [0.220, 0.225] | MIT (code); DINOv3 License (weights); CC-BY-NC-SA-4.0 (bank) (custom, non-commercial, copyleft) |
 | [cure](../results/eval/cure/val-clean.md) (excl. genimage-sd14-test) | **61.9 [59.9, 63.3]** | 68.4 [66.4, 69.7] | 55.0 [52.5, 56.8] | 39.1 [30.1, 45.5] | 0.854 [0.849, 0.860] | 0.753 [0.743, 0.761] | 0.258 [0.253, 0.263] | Apache-2.0 |
 | [stacker](../results/eval/stacker/val-clean.md) (excl. genimage-sd14-test) | **61.9 [59.9, 63.3]** | 68.4 [66.4, 69.7] | 55.0 [52.5, 56.8] | 39.1 [30.1, 45.5] | 0.854 [0.849, 0.859] | 0.753 [0.743, 0.761] | 0.058 [0.054, 0.062] | Apache-2.0 (MPAID code; parameters fitted on calib) |
 | [simlbr](../results/eval/simlbr/val-clean.md) (excl. genimage-sd14-test) | **58.9 [57.5, 60.2]** | 61.3 [59.3, 63.0] | 56.2 [54.8, 57.8] | 46.7 [38.6, 52.0] | 0.858 [0.853, 0.863] | 0.756 [0.750, 0.761] | 0.093 [0.089, 0.098] | MIT heads; DINOv3 License backbone (custom) |
@@ -64,7 +64,7 @@ one detector on its own. The [README](../README.md#benchmark-results) has the sh
 |---|---|---|---|---|---|---|---|---|
 | [stacker](../results/eval/stacker/val-metadata.md) (excl. genimage-sd14-test) | **87.1 [85.8, 89.4]** | 90.0 [88.9, 91.6] | 83.9 [81.8, 86.8] | 70.0 [68.1, 73.4] | 0.981 [0.980, 0.983] | 0.902 [0.893, 0.920] | 0.063 [0.061, 0.065] | Apache-2.0 (MPAID code; parameters fitted on calib) |
 | [smaug](../results/eval/smaug/val-metadata.md) | **83.1 [82.0, 84.2]** | 82.5 [81.2, 83.8] | 83.8 [82.4, 85.3] | 63.5 [61.1, 68.2] | 0.978 [0.976, 0.979] | 0.903 [0.897, 0.910] | 0.075 [0.072, 0.079] | Apache-2.0 |
-| [fiser](../results/eval/fiser/val-metadata.md) | **80.1 [78.6, 81.8]** | 81.8 [80.0, 83.6] | 78.1 [76.3, 79.9] | 41.7 [33.0, 51.6] | 0.977 [0.975, 0.978] | 0.872 [0.865, 0.881] | 0.242 [0.240, 0.245] | MIT (code); DINOv3 License (weights) (custom) |
+| [fiser](../results/eval/fiser/val-metadata.md) | **80.1 [78.6, 81.8]** | 81.8 [80.0, 83.6] | 78.1 [76.3, 79.9] | 41.7 [33.0, 51.6] | 0.977 [0.975, 0.978] | 0.872 [0.865, 0.881] | 0.242 [0.240, 0.245] | MIT (code); DINOv3 License (weights); CC-BY-NC-SA-4.0 (bank) (custom, non-commercial, copyleft) |
 | [community_forensics](../results/eval/community_forensics/val-metadata.md) | **74.2 [72.7, 75.7]** | 84.7 [83.3, 85.8] | 62.2 [60.2, 64.5] | 53.7 [51.3, 57.8] | 0.955 [0.953, 0.957] | 0.816 [0.806, 0.825] | 0.230 [0.227, 0.235] | MIT |
 | [qwen3_vl](../results/eval/qwen3_vl/val-metadata.md) | **72.4 [71.3, 73.4]** | 73.1 [71.8, 74.4] | 71.6 [70.1, 73.0] | 60.9 [59.3, 63.9] | 0.924 [0.921, 0.927] | 0.822 [0.816, 0.827] | 0.061 [0.057, 0.064] | Apache-2.0 (weights, MLX 8-bit port); MIT (mlx-vlm) |
 | [simlbr](../results/eval/simlbr/val-metadata.md) (excl. genimage-sd14-test) | **69.8 [68.6, 71.1]** | 74.3 [72.8, 75.8] | 64.5 [63.0, 66.2] | 62.0 [60.1, 63.7] | 0.909 [0.905, 0.913] | 0.806 [0.801, 0.813] | 0.061 [0.057, 0.065] | MIT heads; DINOv3 License backbone (custom) |

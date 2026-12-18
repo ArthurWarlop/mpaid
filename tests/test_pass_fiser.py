@@ -111,7 +111,7 @@ def test_bank_needs_both_classes_and_enough_rows() -> None:
 
 
 def test_bank_load_checks_its_file_and_recipe(tmp_path: Path) -> None:
-    with pytest.raises(FileNotFoundError, match="build_fiser_bank"):
+    with pytest.raises(FileNotFoundError, match="mpaid fetch fiser"):
         fiser.Bank.load(tmp_path / "missing.npz")
     bank = _bank()
     good = tmp_path / "good.npz"
@@ -128,7 +128,7 @@ def test_bank_load_checks_its_file_and_recipe(tmp_path: Path) -> None:
 def test_bank_path_names_split_track_and_benchmark() -> None:
     path = fiser.bank_path()
     assert path.parent.name == "fiser-bank"
-    assert path.name == f"train-clean-{fiser.BANK_BENCHMARK}.npz"
+    assert path.name == f"fiser-bank-train-clean-{fiser.BANK_BENCHMARK}.npz" == fiser.BANK_FILE
     assert fiser.BANK_SPLIT == "train"
 
 
@@ -150,3 +150,21 @@ def test_pass_contract_and_registration() -> None:
     small = detector.run(_image(20, 200))
     assert small.score is None
     assert small.abstain_reason is not None
+
+
+def test_the_published_bank_is_fetched_with_the_encoder(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from mpaid import paths
+    from mpaid.weights import WeightsError
+
+    assert fiser.WEIGHTS == (fiser.ENCODER, fiser.BANK)
+    assert fiser.BANK.filename in fiser.BANK.url
+    monkeypatch.setenv(paths.DATA_ROOT_ENV_VAR, str(tmp_path))
+    with pytest.raises(WeightsError, match="missing"):
+        fiser.Bank.load()
+
+
+def test_the_bank_holds_only_datasets_that_allow_sharing_it() -> None:
+    assert set(fiser.BANK_DATASETS).isdisjoint({"raise-1k", "treasure-2026", "genimage-sd14-test"})
+    assert fiser.recipe_id().endswith("+".join(fiser.BANK_DATASETS))

@@ -249,8 +249,9 @@ entries:
     notes: >-
       Pass fiser (checklist rank 17, issue #28). Encoder only: the authors release no head, so the
       pass votes among the 25 nearest images of a bank of MPAID's own train split (clean track),
-      embedded by scripts/build_fiser_bank.py into the data root; that bank is this item's only
-      fitted part (CLAUDE.md rule 12). Not gated, but a fine-tune of DINOv3, so the DINOv3 License
+      embedded by scripts/build_fiser_bank.py; that bank is this item's only fitted part (CLAUDE.md
+      rule 12). From pass version 2 the bank is published (entry mpaid-fiser-bank) and fetched
+      with these weights. Not gated, but a fine-tune of DINOv3, so the DINOv3 License
       (custom) applies. The query and value biases were trained (not zero), so the weights run on
       transformers' DINOv3ViTModel, not timm's. Contamination: none of the benchmark's datasets is
       WildFake; web-scale pretraining overlap with LAION or web reals cannot be ruled out (flagged,
@@ -258,9 +259,35 @@ entries:
       Checked 2026-12-16 on 24 calib images (clean, robust and original files) against upstream's
       FiSeREncoder, the repo's image processor (transformers 5.27; 4.57 resizes the same way) and
       its legacy kNN rule: embeddings within 2.7e-6 and kNN probabilities within 1.2e-7 on CPU and
-      MPS. About 0.1 s per image on MPS. The bank used on val at 2.0.0 (built 2026-12-16):
+      MPS. About 0.1 s per image on MPS. Pass version 1's bank, never published (it held
+      RAISE-1k, Treasure and GenImage images too; built 2026-12-16):
       train-clean-2.0.0.npz, 8,263 embeddings (4,260 AI, 4,003 real), 35,970,031 bytes, SHA-256
       e4f8e1d16026b72998248a527f78836fe412f5f8611ffba61cb46d973aacfc4e.
+  - id: mpaid-fiser-bank
+    name: MPAID FiSeR bank (benchmark 2.0.0, train, clean track, five datasets)
+    url: https://huggingface.co/datasets/WarlopA/mpaid-fiser-bank
+    version: 0688a32c0e8161209be88fca8920a97975cf31c7
+    license: CC-BY-NC-SA-4.0
+    license_flags: [non-commercial, copyleft]
+    gating: none
+    size: 31.7 MB
+    sha256: {fiser-bank-train-clean-2.0.0.npz: 5f7ebea7c5a71f73b017eca226686154347585aab8f8e54666c7685c09ef48eb}
+    format: other
+    family: vfm
+    trained_on: [Community Forensics evaluation set (train split), EvalGEN (train split), OpenFake
+      core (train split), So-Fake-OOD v3 (train split), Synthbuster (train split)]
+    backbone: FiSeR DINOv3 ViT-L/16 (embeddings only)
+    paper: fiser-2026
+    repo: gh-heyongxin233-fiser
+    notes: >-
+      The kNN bank of pass fiser from version 2 (open question 15, option (a), decided on
+      2026-12-18): 7,123 L2-normalized layer-18 embeddings (3,442 real, 3,681 AI) of benchmark
+      2.0.0's train split, clean track, from the five datasets whose terms allow sharing derived
+      data; built by scripts/build_fiser_bank.py and published by me as a Hugging Face dataset, with
+      attribution in its card. NumPy .npz without pickles (np.load with allow_pickle=False).
+      CC-BY-NC-SA-4.0 because two sources are share-alike. Contamination: it holds train images
+      only, never calib, val or test_sealed.
+
   - id: dinov3-vitl16-lvd1689m
     name: DINOv3 ViT-L/16, LVD-1689M
     url: https://huggingface.co/facebook/dinov3-vitl16-pretrain-lvd1689m
