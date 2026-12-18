@@ -11,11 +11,15 @@ import importlib
 from collections.abc import Mapping
 from typing import Final
 
+from mpaid.fusion import ladder
 from mpaid.fusion.base import Fusion
 from mpaid.passes import registry as passes
 
-FUSIONS: Final[Mapping[str, str]] = {"stacker": "mpaid.fusion.stacker:Stacker"}
-"""Fusion id -> ``"module:Class"``."""
+FUSIONS: Final[Mapping[str, str]] = {
+    "stacker": "mpaid.fusion.stacker:Stacker",
+    **{fusion_id: f"mpaid.fusion.ladder:{fusion_id}" for fusion_id in ladder.BY_ID},
+}
+"""Fusion id -> ``"module:Class"`` (or a factory: the size ladder's rungs)."""
 
 DEFAULT: Final[tuple[str, ...]] = ("stacker",)
 """The fusions ``make eval`` scores and reports, after the default passes."""

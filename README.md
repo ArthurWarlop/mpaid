@@ -229,6 +229,29 @@ are the backbones of DDA and CuRe), and the signed manifest or watermark that de
 if one did. Here the file carries Adobe's signed C2PA manifest declaring it AI-generated. Add
 `--json results.json` to keep every pass's score and evidence, or `--json -` to print JSON only.
 
+### Choosing a profile
+
+A profile is a set of detectors: more detectors take more disk space and catch more AI images.
+`uv run mpaid profiles` lists them with their download size, what is still to download, and their
+accuracy on the benchmark's validation split; pick one with `--profile`:
+
+```bash
+uv run mpaid fetch --profile NAME
+uv run mpaid scan --profile NAME photo.jpg
+```
+
+<!-- PROFILES:START -->
+| Profile | Download | Pixel detectors | Robust, % | Clean, % | Original files, % | AI originals called AI, % | Real originals called AI, % |
+|---|---|---|---|---|---|---|---|
+| `default` (default) | 4.05 GB | community_forensics, cure, dda | 49.3 [47.1, 50.9] | 61.9 [59.9, 63.3] | 87.1 [85.8, 89.4] | 90.2 [89.7, 90.7] | 3.4 [3.2, 3.8] |
+<!-- PROFILES:END -->
+
+The robust, clean and original-files columns give the share of AI images caught when 1% of real
+images are flagged (95% intervals in brackets), on small degraded copies, small clean copies and
+the original files. The last two columns are the verdict's rates on the original files: AI images
+it calls AI, and real images it wrongly calls AI. `default` is the default fusion; the other
+profiles were each chosen on calibration data and measured once on the validation split.
+
 From Python:
 
 ```python

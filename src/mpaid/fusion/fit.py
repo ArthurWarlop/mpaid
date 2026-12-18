@@ -81,19 +81,33 @@ def _regime(
     labels: NDArray[np.int64],
     weights: NDArray[np.float64],
     fold: NDArray[np.int64],
+    design: st.Design = st.STACKER,
 ) -> dict[str, Any]:
     """One regime's regressions, votes and thresholds, from its rows only."""
+    return regime_out_of_fold(name, z, scores, labels, weights, fold, design)[0]
+
+
+def regime_out_of_fold(
+    name: str,
+    z: Mapping[str, NDArray[np.float64]],
+    scores: Mapping[str, NDArray[np.float64]],
+    labels: NDArray[np.int64],
+    weights: NDArray[np.float64],
+    fold: NDArray[np.int64],
+    design: st.Design = st.STACKER,
+) -> tuple[dict[str, Any], NDArray[np.float64]]:
+    """One regime's parameters, and each of its rows' out-of-fold P(AI) (NaN if none scored)."""
     y = (labels == mt.FAKE).astype(np.float64)
     models: dict[str, Any] = {}
     routed = np.full(len(y), np.nan)  # each image's out-of-fold P(AI), from the model it uses
-    scored = np.stack([~np.isnan(z[p]) for p in st.PIXEL], axis=1)
+    scored = np.stack([~np.isnan(z[p]) for p in design.pixel], axis=1)
     use_of = [
-        st.subset_key(st.used(name, [p for p, ok in zip(st.PIXEL, row, strict=True) if ok]))
+        st.subset_key(design.used(name, [p for p, ok in zip(design.pixel, row, strict=True) if ok]))
         if row.any()
         else ""
         for row in scored
     ]
-    for key in sorted(st.subsets(name)):
+    for key in sorted(design.subsets(name)):
         subset = key.split("+")
         rows = np.all([~np.isnan(z[p]) for p in subset], axis=0)
         x = np.stack([z[p][rows] for p in subset], axis=1)
@@ -119,7 +133,7 @@ def _regime(
     ai = mt.Scored(routed[ok], labels[ok]).threshold_at_fpr(st.AI_FPR, (weights * real)[ok])
     real_t = threshold_below(routed[fake], weights[fake], st.REAL_FNR)
     votes: dict[str, float] = {}
-    for p in st.PIXEL:
+    for p in design.pixel:
         has = ~np.isnan(scores[p])
         votes[p] = mt.Scored(scores[p][has], labels[has]).threshold_at_fpr(
             st.VOTE_FPR, weights[has] * (y[has] == 0)
@@ -129,18 +143,21 @@ def _regime(
         "votes": votes,
         "thresholds": {"ai": float(min(max(ai, real_t), 1.0)), "real": real_t},
         "images": {"real": int((y == 0).sum()), "fake": int((y == 1).sum())},
-    }
+    }, routed
 
 
 def _probabilities(
-    name: str, regime: Mapping[str, Any], z: Mapping[str, NDArray[np.float64]]
+    name: str,
+    regime: Mapping[str, Any],
+    z: Mapping[str, NDArray[np.float64]],
+    design: st.Design = st.STACKER,
 ) -> NDArray[np.float64]:
     """Each row's P(AI) under one fitted regime's models, NaN where no pixel pass scored."""
-    models = st.Regime.from_json(name, regime).models
+    models = st.Regime.from_json(name, regime, design).models
     out = np.full(len(next(iter(z.values()))), np.nan)
     for i in range(len(out)):
         present = {p: float(v[i]) for p, v in z.items() if v[i] == v[i]}
-        use = st.used(name, list(present))
+        use = design.used(name, list(present))
         if use:
             out[i] = models[st.subset_key(use)].probability(present)
     return out
@@ -154,6 +171,7 @@ def margin(
     weights: NDArray[np.float64],
     fold: NDArray[np.int64],
     held_out: Mapping[str, NDArray[np.bool_]],
+    design: st.Design = st.STACKER,
 ) -> dict[str, float]:
     """Per real set held out of a refit, the P(AI) above which at most :data:`st.AI_FPR` of it lies.
 
@@ -174,8 +192,9 @@ def margin(
             labels[keep],
             weights[keep],
             fold[keep],
+            design,
         )
-        p_ai = _probabilities(name, refit, {p: v[held] for p, v in z.items()})
+        p_ai = _probabilities(name, refit, {p: v[held] for p, v in z.items()}, design)
         ok = ~np.isnan(p_ai)
         if ok.any():
             out[set_name] = float(np.quantile(p_ai[ok], 1 - st.AI_FPR, method="higher"))
@@ -189,6 +208,7 @@ def fit(
     groups: Sequence[int],
     small: NDArray[np.bool_],
     held_out: Mapping[str, NDArray[np.bool_]] | None = None,
+    design: st.Design = st.STACKER,
 ) -> dict[str, Any]:
     """The parameters of :class:`~mpaid.fusion.stacker.Stacker`, as its JSON holds them.
 
@@ -200,11 +220,12 @@ def fit(
     """
     fold = folds(groups)
     z = {
-        p: np.array([st.logit(float(v)) if v == v else np.nan for v in scores[p]]) for p in st.PIXEL
+        p: np.array([st.logit(float(v)) if v == v else np.nan for v in scores[p]])
+        for p in design.pixel
     }
     regimes: dict[str, Any] = {}
-    for name in st.REGIMES:
-        rows = small if name == "small" else ~small
+    for name in design.regimes:
+        rows = small if name == "small" else ~small if name == "large" else np.ones_like(small)
         args = (
             {p: v[rows] for p, v in z.items()},
             {p: v[rows] for p, v in scores.items()},
@@ -212,18 +233,18 @@ def fit(
             weights[rows],
             fold[rows],
         )
-        regimes[name] = _regime(name, *args)
+        regimes[name] = _regime(name, *args, design)
         if held_out:
-            sets = margin(name, *args, {k: v[rows] for k, v in held_out.items()})
+            sets = margin(name, *args, {k: v[rows] for k, v in held_out.items()}, design)
             thresholds = regimes[name]["thresholds"]
             thresholds["usual_ai"] = thresholds["ai"]
             thresholds["margin"] = sets
             thresholds["ai"] = float(max([thresholds["ai"], *sets.values()]))
     return {
-        "version": st.VERSION,
+        "version": design.version,
         "components": [
             {"pass_id": c.pass_id, "version": c.version, "variant": c.variant}
-            for c in st.COMPONENTS
+            for c in design.components
         ],
         "regimes": regimes,
     }

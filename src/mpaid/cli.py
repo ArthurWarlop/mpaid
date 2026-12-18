@@ -1,7 +1,8 @@
-"""The ``mpaid`` command line: ``info``, ``fetch`` and ``scan``.
+"""The ``mpaid`` command line: ``info``, ``profiles``, ``fetch`` and ``scan``.
 
-``mpaid fetch`` downloads the weights of the default fusion's passes (the only command that uses
-the network); ``mpaid scan`` then detects AI-generated images offline. Neither needs the
+``mpaid profiles`` lists the fusions to choose from, by download size and accuracy on the
+benchmark; ``mpaid fetch`` downloads one profile's weights (the only command that uses the
+network); ``mpaid scan`` then detects AI-generated images offline. Neither needs the
 benchmark's datasets. Heavy modules are imported inside the commands, so ``mpaid --help`` stays
 light.
 """
@@ -15,7 +16,7 @@ import platform
 import sys
 from collections.abc import Sequence
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 from mpaid import __version__, device, paths
 
@@ -67,8 +68,68 @@ def _cmd_info(args: argparse.Namespace) -> int:
     return 0 if ok else 1
 
 
+def _fusion_of(args: argparse.Namespace, command: str) -> str | None:
+    """The fusion a command uses: its profile's (``--profile``), unless ``--fusion`` names one."""
+    from mpaid import profiles
+
+    if args.fusion:
+        return str(args.fusion)
+    try:
+        return profiles.get(args.profile).fusion_id
+    except KeyError as exc:
+        print(f"mpaid {command}: {exc.args[0]}", file=sys.stderr)
+        return None
+
+
+def _cmd_profiles(args: argparse.Namespace) -> int:
+    from mpaid import profiles
+
+    numbers = profiles.accuracy()
+    rows: list[dict[str, object]] = []
+    for p in profiles.profiles():
+        n: dict[str, Any] = numbers.get(p.fusion_id) or {}
+        rows.append(
+            {
+                "profile": p.name,
+                "fusion": p.fusion_id,
+                "download_gb": round(p.download_bytes() / 1e9, 3),
+                "to_download_gb": round(p.missing_bytes() / 1e9, 3),
+                "pixel_passes": p.passes(),
+                "val": n,
+            }
+        )
+    if args.json:
+        print(json.dumps(rows, indent=2))
+        return 0
+
+    def pct(track: str, key: str = "macro_tpr_at_1pct_fpr") -> str:
+        per: dict[str, Any] = val.get(track) or {}
+        e: dict[str, Any] = per.get(key) or {}
+        return "  n/a" if e.get("value") is None else f"{100 * float(e['value']):5.1f}"
+
+    print(
+        "Accuracy on the benchmark's validation split: the share of AI images caught when 1% of"
+        "\nreal images are flagged, on small degraded copies (robust), small clean copies (clean)"
+        "\nand the original files; then, on the original files, the share of real images that the"
+        "\nverdict calls AI.\n"
+    )
+    print(
+        f"{'profile':<10} {'download':>9} {'to fetch':>9} {'robust':>7} {'clean':>6} "
+        f"{'originals':>9} {'real->AI':>8}  pixel detectors"
+    )
+    for row in rows:
+        val = cast(dict[str, Any], row["val"])
+        passes = ", ".join(cast(list[str], row["pixel_passes"]))
+        print(
+            f"{row['profile']!s:<10} {row['download_gb']:>6.2f} GB {row['to_download_gb']:>6.2f} GB"
+            f" {pct('robust'):>7} {pct('clean'):>6} {pct('metadata'):>9}"
+            f" {pct('metadata', 'ai_rate_real'):>8}  {passes}"
+        )
+    return 0
+
+
 def _cmd_fetch(args: argparse.Namespace) -> int:
-    from mpaid.detect import DEFAULT_FUSION, Detector
+    from mpaid.detect import Detector
     from mpaid.passes.registry import weights_of
     from mpaid.weights import WeightFile, fetch_weights, models_dir
 
@@ -81,7 +142,10 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
                 print(f"mpaid fetch: {exc.args[0]}", file=sys.stderr)
                 return 2
     else:
-        files = list(Detector(args.fusion or DEFAULT_FUSION).weights())
+        fusion = _fusion_of(args, "fetch")
+        if fusion is None:
+            return 2
+        files = list(Detector(fusion).weights())
     total = sum(w.size for w in files)
     print(f"{len(files)} file(s), {total / 1e9:.2f} GB, into {models_dir()}")
     for w in files:
@@ -93,7 +157,7 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
 def _cmd_scan(args: argparse.Namespace) -> int:
     if args.device:
         os.environ[device.DEVICE_ENV_VAR] = args.device
-    from mpaid.detect import DEFAULT_FUSION, Detector, image_files
+    from mpaid.detect import Detector, image_files
 
     try:
         files = image_files(args.paths, recursive=args.recursive)
@@ -103,12 +167,16 @@ def _cmd_scan(args: argparse.Namespace) -> int:
     if not files:
         print("mpaid scan: no image files found", file=sys.stderr)
         return 2
-    detector = Detector(args.fusion or DEFAULT_FUSION)
+    fusion = _fusion_of(args, "scan")
+    if fusion is None:
+        return 2
+    detector = Detector(fusion)
     missing = detector.missing_weights()
     if missing:
         names = ", ".join(sorted({w.model_id for w in missing}))
+        fetch = "mpaid fetch" + ("" if args.profile == "default" else f" --profile {args.profile}")
         print(
-            f"mpaid scan: weights not downloaded yet ({names}); run `mpaid fetch` first",
+            f"mpaid scan: weights not downloaded yet ({names}); run `{fetch}` first",
             file=sys.stderr,
         )
         return 2
@@ -178,6 +246,17 @@ def build_parser() -> argparse.ArgumentParser:
     info.add_argument("--json", action="store_true", help="print JSON instead of text")
     info.set_defaults(handler=_cmd_info)
 
+    listing = commands.add_parser(
+        "profiles",
+        help="list the profiles to choose from, by download size and accuracy",
+        description=(
+            "List the profiles: fusions of more or fewer detectors, with their download size, "
+            "what is still to download, and their accuracy on the benchmark's validation split."
+        ),
+    )
+    listing.add_argument("--json", action="store_true", help="print JSON instead of text")
+    listing.set_defaults(handler=_cmd_profiles)
+
     fetch = commands.add_parser(
         "fetch",
         help="download the weights the detector needs (once; checked by SHA-256)",
@@ -187,7 +266,12 @@ def build_parser() -> argparse.ArgumentParser:
             "not downloaded again; an interrupted download resumes."
         ),
     )
-    fetch.add_argument("passes", nargs="*", metavar="PASS", help="pass ids (default: the fusion's)")
+    fetch.add_argument(
+        "passes", nargs="*", metavar="PASS", help="pass ids (default: the profile's passes)"
+    )
+    fetch.add_argument(
+        "--profile", default="default", help="which profile to download (see `mpaid profiles`)"
+    )
     fetch.add_argument("--fusion", help=argparse.SUPPRESS)
     fetch.set_defaults(handler=_cmd_fetch)
 
@@ -211,6 +295,9 @@ def build_parser() -> argparse.ArgumentParser:
     scan.add_argument(
         "--device",
         help=f"auto, cuda, mps or cpu (default: ${device.DEVICE_ENV_VAR}, else auto)",
+    )
+    scan.add_argument(
+        "--profile", default="default", help="which profile to use (see `mpaid profiles`)"
     )
     scan.add_argument("--fusion", help=argparse.SUPPRESS)
     scan.set_defaults(handler=_cmd_scan)

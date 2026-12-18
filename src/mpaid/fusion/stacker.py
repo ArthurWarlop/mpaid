@@ -45,7 +45,7 @@ from __future__ import annotations
 import json
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cached_property
 from pathlib import Path
 from typing import Any, Final
@@ -57,9 +57,14 @@ VERSION: Final = "2"
 PIXEL: Final = ("community_forensics", "cure", "dda")
 """The pixel passes the regression reads, in a fixed order."""
 GROUPS: Final[Mapping[str, str]] = {
+    "bfree": "dinov2",
     "community_forensics": "community_forensics",
     "cure": "pe_core",
     "dda": "dinov2",
+    "fiser": "dinov3",
+    "nonescape_mini": "efficientnet",
+    "patchcraft": "patchcraft",
+    "smaug": "embeddinggemma",
 }
 """Independent votes for the quorum: passes of one architecture family share a group."""
 SHORT_CIRCUIT: Final = ("c2pa", "dwt_dct_watermark")
@@ -74,6 +79,8 @@ EXCLUDED: Final = ("genimage-sd14-test",)
 """Datasets a component was trained on (CuRe: GenImage SD v1.4), left out of the fit and of the
 fusion's reports (the contamination ledger, ``docs/PLAN.md`` section 4.3)."""
 REGIMES: Final = ("small", "large")
+SINGLE: Final = "all"
+"""The one regime of a design that does not route inputs by size (:attr:`Design.routed`)."""
 ROUTER: Final = ("dda", "padded")
 """The pass and evidence key that say an input is small (below DDA's 336 px crop)."""
 SMALL_FIRST: Final = "cure"
@@ -105,27 +112,88 @@ def subset_key(passes: Sequence[str]) -> str:
     return "+".join(sorted(passes))
 
 
+@dataclass(frozen=True, slots=True)
+class Design:
+    """What one stacking fusion reads and how it routes its inputs.
+
+    Stacker v2 is one design (:data:`STACKER`); each rung of the size ladder
+    (:mod:`mpaid.fusion.ladder`) is another, fitted the same way on its own passes.
+    """
+
+    id: str
+    version: str
+    pixel: tuple[str, ...]
+    """The pixel passes the regression reads, in a fixed order."""
+    routed: bool = True
+    """Separate parameters for small and large inputs (needs DDA, the router); else one set."""
+    small_first: tuple[str, ...] = ()
+    """On a small input, the regression uses only these passes whenever one of them scored."""
+    versions: Mapping[str, str] = field(default_factory=dict[str, str])
+    """Pixel pass versions other than ``"1"``."""
+    license: str = "Apache-2.0 (MPAID code; parameters fitted on calib)"
+
+    def __post_init__(self) -> None:
+        unknown = [p for p in self.pixel if p not in GROUPS]
+        if unknown:
+            raise ValueError(f"{self.id}: no quorum group for {unknown}")
+        if self.routed and ROUTER[0] not in self.pixel:
+            raise ValueError(f"{self.id}: routing by size needs {ROUTER[0]!r}")
+
+    @property
+    def components(self) -> tuple[Component, ...]:
+        return (
+            *(Component(p, self.versions.get(p, "1"), PIXEL_VARIANT) for p in self.pixel),
+            *(Component(p, "1") for p in (*SHORT_CIRCUIT, DECLARED)),
+        )
+
+    @property
+    def regimes(self) -> tuple[str, ...]:
+        return REGIMES if self.routed else (SINGLE,)
+
+    @property
+    def params_path(self) -> Path:
+        return PARAMS_DIR / f"{self.id}-{self.version}.json"
+
+    def used(self, regime: str, scored: Sequence[str]) -> list[str]:
+        """The pixel passes whose regression a ``regime`` input uses, of those that ``scored``."""
+        read = sorted(p for p in scored if p in self.pixel)
+        if regime == "small" and self.small_first:
+            return [p for p in read if p in self.small_first] or read
+        return read
+
+    def subsets(self, regime: str) -> set[str]:
+        """The keys of every regression ``regime`` needs."""
+        n = len(self.pixel)
+        every = [[p for i, p in enumerate(self.pixel) if mask >> i & 1] for mask in range(1, 2**n)]
+        return {subset_key(self.used(regime, s)) for s in every}
+
+    def regime_of(self, results: Mapping[str, PassResult]) -> str:
+        """``small`` or ``large`` from the router's evidence (``small`` if it did not score)."""
+        if not self.routed:
+            return SINGLE
+        router = results.get(ROUTER[0])
+        if router is None or router.score is None:
+            return "small"
+        return "small" if router.evidence.get(ROUTER[1]) else "large"
+
+
+STACKER: Final = Design("stacker", VERSION, PIXEL, small_first=(SMALL_FIRST,))
+"""Stacker v2, the default fusion."""
+
+
 def used(regime: str, scored: Sequence[str]) -> list[str]:
-    """The pixel passes whose regression a ``regime`` input uses, of those that ``scored``."""
-    if regime == "small" and SMALL_FIRST in scored:
-        return [SMALL_FIRST]
-    return sorted(scored)
+    """:meth:`Design.used` of stacker v2."""
+    return STACKER.used(regime, scored)
 
 
 def subsets(regime: str) -> set[str]:
-    """The keys of every regression ``regime`` needs."""
-    every = [
-        [p for i, p in enumerate(PIXEL) if mask >> i & 1] for mask in range(1, 2 ** len(PIXEL))
-    ]
-    return {subset_key(used(regime, s)) for s in every}
+    """:meth:`Design.subsets` of stacker v2."""
+    return STACKER.subsets(regime)
 
 
 def regime_of(results: Mapping[str, PassResult]) -> str:
-    """``small`` or ``large``, from the router's evidence (``small`` if it did not score)."""
-    router = results.get(ROUTER[0])
-    if router is None or router.score is None:
-        return "small"
-    return "small" if router.evidence.get(ROUTER[1]) else "large"
+    """:meth:`Design.regime_of` of stacker v2."""
+    return STACKER.regime_of(results)
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,7 +221,8 @@ class Regime:
     real_threshold: float
 
     @classmethod
-    def from_json(cls, name: str, data: Mapping[str, Any]) -> Regime:
+    def from_json(cls, name: str, data: Mapping[str, Any], design: Design | None = None) -> Regime:
+        design = design or STACKER
         models = {
             key: Model(
                 weights={str(p): float(w) for p, w in m["weights"].items()},
@@ -162,16 +231,16 @@ class Regime:
             )
             for key, m in data["models"].items()
         }
-        if set(models) != subsets(name):
+        if set(models) != design.subsets(name):
             raise ValueError(
-                f"{name}: parameters need one model per subset {sorted(subsets(name))}"
+                f"{name}: parameters need one model per subset {sorted(design.subsets(name))}"
             )
         for key, model in models.items():
             if subset_key(list(model.weights)) != key:
                 raise ValueError(f"{name}: model {key} has weights for {sorted(model.weights)}")
         votes = {str(p): float(t) for p, t in data["votes"].items()}
-        if set(votes) != set(PIXEL):
-            raise ValueError(f"{name}: parameters need a vote threshold for each of {PIXEL}")
+        if set(votes) != set(design.pixel):
+            raise ValueError(f"{name}: parameters need a vote threshold for each of {design.pixel}")
         ai, real = float(data["thresholds"]["ai"]), float(data["thresholds"]["real"])
         if not 0.0 <= real <= ai <= 1.0:
             raise ValueError(f"{name}: thresholds out of order: real {real}, ai {ai}")
@@ -183,43 +252,49 @@ class Params:
     regimes: Mapping[str, Regime]
 
     @classmethod
-    def from_json(cls, data: Mapping[str, Any]) -> Params:
-        if data.get("version") != VERSION:
-            raise ValueError(f"parameters are for version {data.get('version')}, not {VERSION}")
+    def from_json(cls, data: Mapping[str, Any], design: Design | None = None) -> Params:
+        design = design or STACKER
+        if data.get("version") != design.version:
+            raise ValueError(
+                f"parameters are for version {data.get('version')}, not {design.version}"
+            )
         pinned = [Component(**c) for c in data["components"]]
-        if tuple(pinned) != COMPONENTS:
+        if tuple(pinned) != design.components:
             raise ValueError(f"parameters were fitted on other components: {pinned}")
-        if set(data["regimes"]) != set(REGIMES):
-            raise ValueError(f"parameters need the regimes {REGIMES}")
-        return cls({name: Regime.from_json(name, data["regimes"][name]) for name in REGIMES})
+        if set(data["regimes"]) != set(design.regimes):
+            raise ValueError(f"parameters need the regimes {design.regimes}")
+        return cls(
+            {name: Regime.from_json(name, data["regimes"][name], design) for name in design.regimes}
+        )
 
 
 class Stacker:
-    """The first fusion (see the module docstring)."""
+    """A stacking fusion of one :class:`Design` (see the module docstring); v2 by default."""
 
-    meta = FusionMeta(
-        id="stacker",
-        version=VERSION,
-        license="Apache-2.0 (MPAID code; parameters fitted on calib)",
-        components=COMPONENTS,
-    )
-
-    def __init__(self, params: Params | None = None) -> None:
+    def __init__(self, params: Params | None = None, design: Design | None = None) -> None:
+        self.design = design or STACKER
+        self.meta = FusionMeta(
+            id=self.design.id,
+            version=self.design.version,
+            license=self.design.license,
+            components=self.design.components,
+        )
         self._given = params
 
     @cached_property
     def params(self) -> Params:
         if self._given is not None:
             return self._given
-        path = PARAMS_DIR / f"stacker-{VERSION}.json"
-        return Params.from_json(json.loads(path.read_text(encoding="utf-8")))
+        text = self.design.params_path.read_text(encoding="utf-8")
+        return Params.from_json(json.loads(text), self.design)
 
     def fuse(self, results: Mapping[str, PassResult]) -> PassResult:
-        regime = regime_of(results)
+        design = self.design
+        regime = design.regime_of(results)
         params = self.params.regimes[regime]
         z = {
             p: logit(score)
-            for p in PIXEL
+            for p in design.pixel
             if (r := results.get(p)) is not None and (score := r.score) is not None
         }
         fired = [
@@ -230,7 +305,7 @@ class Stacker:
         candidates: list[float] = []
         evidence: dict[str, object] = {"regime": regime, "pixel_passes": sorted(z)}
         if z:
-            use = used(regime, list(z))
+            use = design.used(regime, list(z))
             pixel = params.models[subset_key(use)].probability(z)
             evidence["model"] = subset_key(use)
             candidates.append(pixel)
