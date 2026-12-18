@@ -4,11 +4,12 @@ Usage (from the repository root):
 
     uv run python scripts/build_fiser_bank.py [--out PATH]
 
-Reads every image of ``train``'s clean track, embeds it with the FiSeR encoder exactly as the pass
-does, and writes ``<data root>/derived/fiser-bank/train-clean-<benchmark>.npz`` with the
-normalized embeddings, the labels (0 real, 1 AI), the image ids and the bank's recipe, which the
-pass checks when it reads the bank. Only ``train`` is ever read: never ``calib``, ``val`` or
-``test_sealed`` (``CLAUDE.md`` rules 1, 3 and 12). About 10 minutes on MPS.
+Reads the images of ``train``'s clean track from the datasets the bank may hold
+(``fiser.BANK_DATASETS``), embeds each with the FiSeR encoder exactly as the pass does, and writes
+``fiser.bank_path()`` with the normalized embeddings, the labels (0 real, 1 AI), the image ids,
+their datasets and the bank's recipe, which the pass checks when it reads the bank. Only ``train``
+is ever read: never ``calib``, ``val`` or ``test_sealed`` (``CLAUDE.md`` rules 1, 3 and 12).
+About 10 minutes on MPS. The bank is then published, and the pass fetches it (``fiser.BANK``).
 """
 
 from __future__ import annotations
@@ -41,12 +42,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     out: Path = args.out or fiser.bank_path()
     table = slices.load(REPO / "manifests", fiser.BANK_SPLIT, fiser.BANK_TRACK)
+    wanted = np.flatnonzero(np.isin(table.datasets, fiser.BANK_DATASETS)).tolist()
     detector = fiser.FiSeR()
     rows: list[np.ndarray] = []
     labels: list[int] = []
     ids: list[str] = []
+    sources: list[str] = []
     start = time.time()
-    for done, (i, data) in enumerate(scoring.image_bytes(table, range(table.n)), start=1):
+    for done, (i, data) in enumerate(scoring.image_bytes(table, wanted), start=1):
         try:
             image = load_image(data)
         except ImageLoadError as exc:
@@ -55,8 +58,9 @@ def main(argv: list[str] | None = None) -> int:
         rows.append(detector.embedding(image))
         labels.append(int(table.labels[i]))
         ids.append(str(table.image_id[i]))
+        sources.append(str(table.datasets[i]))
         if done % 500 == 0:
-            print(f"  {done:,}/{table.n:,} ({done / (time.time() - start):.1f}/s)", flush=True)
+            print(f"  {done:,}/{len(wanted):,} ({done / (time.time() - start):.1f}/s)", flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
     partial = out.with_name(out.name + ".partial.npz")
     np.savez(
@@ -64,6 +68,7 @@ def main(argv: list[str] | None = None) -> int:
         embeddings=np.stack(rows).astype(np.float32),
         labels=np.array(labels, dtype=np.int8),
         image_ids=np.array(ids),
+        datasets=np.array(sources),
         recipe=np.array(fiser.recipe_id()),
     )
     partial.replace(out)
