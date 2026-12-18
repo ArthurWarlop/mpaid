@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from types import ModuleType
 
@@ -122,3 +123,60 @@ def test_a_new_fusion_is_gated_against_the_best_unchanged_pass(
     assert script.best_pass({"a": "1", "b": "2"}) == ("b", "2")
     assert script.best_pass({"a": "1", "b": "2", "c": "2"}) == ("b", "2")  # c's report is v1
     assert script.best_pass({}) is None
+
+
+def _pass_gate(*failed: int) -> dict[str, object]:
+    rules = [{"rule": r, "passed": r not in failed} for r in range(1, 6)]
+    return {"passed": not failed, "rules": rules}
+
+
+def test_failed_checks_name_rules_tracks_and_the_gain() -> None:
+    assert ci.failed_checks(_pass_gate()) == set()
+    assert ci.failed_checks(_pass_gate(1, 4)) == {"1", "4"}
+    fusion = {
+        "passed": False,
+        "gain": {"passed": False},
+        "tracks": {
+            "robust": {"rules": [{"rule": 3, "passed": False}, {"rule": 1, "passed": True}]}
+        },
+    }
+    assert ci.failed_checks(fusion) == {"robust:3", "gain"}
+    assert ci.failed_checks({"passed": False}) == {"unknown"}
+
+
+def test_an_exception_covers_only_its_pass_versions_and_checks() -> None:
+    e = ci.GateException("fiser", "1", "2", ("1",), "2026-12-18", "why")
+    assert e.covers(ci.Change("fiser", "1", "2"), _pass_gate(1))
+    assert not e.covers(ci.Change("fiser", "1", "2"), _pass_gate(1, 3))  # another check fails
+    assert not e.covers(ci.Change("fiser", "2", "3"), _pass_gate(1))  # another version
+    assert not e.covers(ci.Change("cure", "1", "2"), _pass_gate(1))
+
+
+def test_a_covered_failure_passes_and_the_comment_says_why() -> None:
+    e = ci.GateException("fiser", "1", "2", ("1",), "2026-12-18", "Its bank can be shared.")
+    change = ci.Change("fiser", "1", "2")
+    failing = ci.Outcome(change, (), "## Merge gate: **FAILED**", False)
+    covered = ci.Outcome(change, (), "## Merge gate: **FAILED**", False, e)
+    assert not failing.passed
+    assert covered.passed
+    assert not ci.Outcome(change, ("robust: x",), "gate", False, e).passed  # reports still match
+    text = ci.comment([covered], base_ref="main", commit="abcdef0")
+    assert "passed as a recorded exception" in text
+    assert "decided on 2026-12-18" in text
+    assert "Its bank can be shared." in text
+
+
+def test_recorded_exceptions_load_and_need_a_reason(tmp_path: Path) -> None:
+    assert ci.load_exceptions(tmp_path / "none.json") == []
+    path = tmp_path / "gate-exceptions.json"
+    entry = {"pass_id": "fiser", "base": "1", "head": "2", "checks": [1], "decided": "2026-12-18"}
+    path.write_text(json.dumps([entry | {"reason": "why"}]))
+    assert ci.load_exceptions(path) == [
+        ci.GateException("fiser", "1", "2", ("1",), "2026-12-18", "why")
+    ]
+    path.write_text(json.dumps([entry | {"reason": ""}]))
+    with pytest.raises(ValueError, match="reason"):
+        ci.load_exceptions(path)
+    for e in ci.load_exceptions(REPO / ci.EXCEPTIONS):  # the committed ones are well formed
+        assert e.reason
+        assert e.decided

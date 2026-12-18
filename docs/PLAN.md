@@ -324,6 +324,15 @@ tracks:
   and nothing in the rule saw it. Rule 4 is reported there, not gated. Version 2, merged under
   1.2.0, would have failed rule 3 there against CuRe; it stays the baseline of the next fusion.
 
+**Recorded exceptions** (decided on 2026-12-18, open question 16). A version change that fails the
+gate may still merge when I decide so, for a reason the gate cannot see (for example, a new
+version that can be shared where the old one cannot). The decision goes in
+`results/gate-exceptions.json`, in the pull request it applies to: the pass, its base and new
+versions, the checks it may fail (`"1"` for rule 1, `"robust:3"` for a fusion's rule 3 on the
+robust track, `"gain"`), the date and the reason. CI still runs the gate and posts its table; it
+passes only when every failed check is one the entry names (`mpaid.eval.ci.GateException`). The
+entry is also recorded under the experiment in `EXPERIMENTS.md`.
+
 In every gate, the datasets that either side's reports leave out (contamination, §4.3) are left
 out of the comparison (`--exclude`).
 
