@@ -166,6 +166,14 @@ def best_pass(unchanged: Mapping[str, str]) -> tuple[str, str] | None:
     return None if best is None else (best[1], best[2])
 
 
+def base_report_dir(base_dir: Path, base_id: str, old: str) -> Path:
+    """Where ``run_eval`` wrote the baseline's reports: under ``id@version`` when that version is
+    read from the score cache (an older version of a changed pass), under the bare id when it is
+    the current one (the best unchanged pass a new fusion is gated against)."""
+    cached = base_dir / old
+    return cached if cached.is_dir() else base_dir / base_id
+
+
 def check_pass(
     change: ci.Change,
     work: Path,
@@ -220,10 +228,8 @@ def check_pass(
     gate_tracks = TRACKS if is_fusion else ("robust", "clean")
     if not _evaluate(run_eval, old, gate_tracks, base_dir, base_common):
         return ci.Outcome(change, (*differences, f"{old}: not in the score cache"), None, False)
-    excluded = sorted(
-        set(_excluded(committed))
-        | set(_excluded(_report(base_dir / base_id / f"{SPLIT}-robust.json")))
-    )
+    base_robust = _report(base_report_dir(base_dir, base_id, old) / f"{SPLIT}-robust.json")
+    excluded = sorted(set(_excluded(committed)) | set(_excluded(base_robust)))
 
     def scores(detector: str, version: str, variant_: str, track: str) -> str:
         path = run_eval.scores_path(work / "scores", SPLIT, detector, version, variant_, track)
@@ -236,7 +242,7 @@ def check_pass(
         ]
 
     runtime = [
-        str(_report(base_dir / base_id / f"{SPLIT}-robust.json").get("runtime_ms_median")),
+        str(base_robust.get("runtime_ms_median")),
         str(_report(fresh_dir / change.pass_id / f"{SPLIT}-robust.json").get("runtime_ms_median")),
     ]
     gate_out = work / "gate" / change.pass_id

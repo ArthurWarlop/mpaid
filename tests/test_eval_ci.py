@@ -180,3 +180,11 @@ def test_recorded_exceptions_load_and_need_a_reason(tmp_path: Path) -> None:
     for e in ci.load_exceptions(REPO / ci.EXCEPTIONS):  # the committed ones are well formed
         assert e.reason
         assert e.decided
+
+
+def test_the_baseline_reports_are_found_under_either_name(tmp_path: Path) -> None:
+    module = _ci_detection()
+    (tmp_path / "fiser@1").mkdir()
+    assert module.base_report_dir(tmp_path, "fiser", "fiser@1") == tmp_path / "fiser@1"
+    (tmp_path / "cure").mkdir()  # the current version of the best pass: run_eval's bare id
+    assert module.base_report_dir(tmp_path, "cure", "cure@3") == tmp_path / "cure"
