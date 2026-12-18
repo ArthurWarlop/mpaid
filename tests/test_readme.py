@@ -176,10 +176,8 @@ def test_how_it_works_names_the_fusion_and_its_components() -> None:
 
 def test_the_install_command_fetches_the_weights_the_fusion_needs() -> None:
     section = _section("Getting started")
-    match = re.search(r"scripts/fetch_weights\.py (.+)", section)
-    assert match
+    assert "uv run mpaid fetch\n" in section, "`mpaid fetch` (no arguments) fetches the fusion's"
     files = {p: passes.weights_of(p) for p in _components()}
-    assert set(match.group(1).split()) == {p for p, weights in files.items() if weights}
     size = sum({w.filename: w.size for ws in files.values() for w in ws}.values()) / 1e9
     stated = re.search(r"About (\d+) GB", section)
     assert stated
@@ -196,7 +194,8 @@ def test_the_usage_example_matches_the_code() -> None:
             module = importlib.import_module(node.module)
             for alias in node.names:
                 assert hasattr(module, alias.name), f"{node.module} has no {alias.name}"
-    assert f'load_fusion("{FUSION}")' in match.group(1)
+    assert "detect(" in match.group(1)
+    assert "uv run mpaid scan " in _section("Getting started")
 
 
 @pytest.mark.parametrize("page", ["README.md", "docs/LEADERBOARD.md"])

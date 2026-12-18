@@ -18,9 +18,9 @@ locally, so no image leaves your computer.
 <!-- PIPELINE:END -->
 
 > [!IMPORTANT]
-> **Project status: pre-alpha.** The detection pipeline works from Python and is evaluated on a
-> validation benchmark. There is no packaged release or command-line scanner yet, and the sealed
-> test set has not been scored. See the [roadmap](#roadmap).
+> **Project status: pre-alpha.** The detector runs from the command line (`mpaid scan`) or from
+> Python, and is evaluated on a validation benchmark. There is no packaged release yet, and the
+> sealed test set has not been scored. See the [roadmap](#roadmap).
 
 **Contents:** [Key features](#key-features) · [How it works](#how-it-works) ·
 [Benchmark results](#benchmark-results) · [Detection passes](#detection-passes) ·
@@ -195,10 +195,14 @@ downloaded from their authors at install time and never redistributed here.
 git clone https://github.com/ArthurWarlop/mpaid.git
 cd mpaid
 make install-ml
-uv run python scripts/fetch_weights.py cure community_forensics dda
+uv run mpaid fetch
 ```
 
-Every downloaded file is verified against a SHA-256 checksum recorded in [`registry/`](registry/).
+`mpaid fetch` downloads the weights of the default fusion's passes into the data root
+(`~/mpaid-data` unless `MPAID_DATA_ROOT` says otherwise), once. Every downloaded file is verified
+against a SHA-256 checksum recorded in [`registry/`](registry/). Detecting needs nothing else:
+the fusion's fitted parameters ship with the code, and the benchmark's image datasets are needed
+only to evaluate detectors, not to use them. After `mpaid fetch`, nothing touches the network.
 
 The `qwen3_vl` pass runs a multimodal LLM with MLX, which needs Apple silicon and about 13 GB
 of memory: install it with `make install-mllm` instead of `make install-ml`. Elsewhere the pass
@@ -206,43 +210,37 @@ declines to score.
 
 ### Usage
 
-Until the `mpaid scan` command is available, the pipeline is called from Python. Save this as
-`detect.py`:
-
-```python
-import sys
-
-from mpaid.fusion.registry import load_fusion
-from mpaid.image import load_image
-from mpaid.passes.registry import load_pass
-
-image = load_image(sys.argv[1])
-fusion = load_fusion("stacker")
-results = {c.pass_id: load_pass(c.pass_id).run(image) for c in fusion.meta.components}
-answer = fusion.fuse(results)
-
-print("Verdict:       ", answer.evidence["verdict"])
-print("P(AI):         ", round(answer.score, 3) if answer.score is not None else "n/a")
-print("Votes for AI:  ", answer.evidence.get("votes"))
-print("Short-circuit: ", answer.evidence.get("short_circuit"))
-```
+Scan an image, several, or a folder (add `--recursive` for its subfolders):
 
 ```bash
-uv run python detect.py photo.jpg
+uv run mpaid scan firefly.png
 ```
 
 Output for an image generated with Adobe Firefly:
 
 ```text
-Verdict:        ai
-P(AI):          0.997
-Votes for AI:   ['community_forensics', 'dinov2', 'pe_core']
-Short-circuit:  None
+ai            0.991  firefly.png  (votes: community_forensics, dinov2)  (decided by: c2pa)
+1 image(s): 1 ai, 0 real, 0 inconclusive, 0 unreadable
 ```
 
-`Votes for AI` lists the independent detector groups that voted for AI (`dinov2` and `pe_core` are
-the backbones of DDA and CuRe). `Short-circuit` names a signed manifest or watermark when one
-decided the verdict.
+Each line gives the verdict (`ai`, `real` or `inconclusive`), the fused probability that the
+image is AI-generated, the independent detector groups that voted for AI (`dinov2` and `pe_core`
+are the backbones of DDA and CuRe), and the signed manifest or watermark that decided the verdict,
+if one did. Here the file carries Adobe's signed C2PA manifest declaring it AI-generated. Add
+`--json results.json` to keep every pass's score and evidence, or `--json -` to print JSON only.
+
+From Python:
+
+```python
+from mpaid.detect import Detector, detect
+
+found = detect("firefly.png")
+print(found.verdict, found.score, found.evidence.get("votes"))
+
+detector = Detector()  # loads the weights once, for many images
+for path in ["a.jpg", "b.png"]:
+    print(path, detector(path).verdict)
+```
 
 ## Limitations and responsible use
 
@@ -268,7 +266,8 @@ decided the verdict.
 | Evaluation harness and merge gate in CI | Done |
 | Detection passes and a first fusion | Done |
 | Benchmark 2.0.0: more datasets and more kinds of real images | Done |
-| `mpaid scan` command with HTML and JSON reports | Planned |
+| `mpaid scan` command with text and JSON output | Done |
+| HTML evidence report and hardware profiles for `mpaid scan` | Planned |
 | v0.1.0: first release, scored on the sealed test set and on public benchmarks | Planned |
 
 [`STATUS.md`](STATUS.md) tracks current work, and [`docs/PLAN.md`](docs/PLAN.md#8-roadmap) has the

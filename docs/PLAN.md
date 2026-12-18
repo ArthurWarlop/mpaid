@@ -118,8 +118,11 @@ one at a time). Profiles are auto-selected from available memory but can be over
 ### 3.4 Interfaces
 
 - CLI: `mpaid scan path/or/folder --profile standard --report out.html --json out.json` (Phase 5).
-  Available today: `mpaid info [--check] [--json]`.
-- Python API: `detect(image, profile=...) -> Verdict`.
+  Available today: `mpaid info [--check] [--json]`, `mpaid fetch [PASS ...]` and
+  `mpaid scan PATH ... [--recursive] [--json FILE] [--device D]` (the default fusion; the HTML
+  report and the profiles are still to come).
+- Python API: `detect(image, profile=...) -> Verdict`. Available today: `mpaid.detect.detect(image)`
+  and `mpaid.detect.Detector`, without profiles.
 - Later: a small local web UI. No telemetry, ever.
 
 ## 4. Data protocol

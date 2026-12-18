@@ -24,7 +24,11 @@ _Last updated: 2026-12-18_
       points), ECE 0.04 instead of 0.29. It passes the fusion rule (benchmark 1.2.0, open
       question 9); version 1 failed the gate. Its "AI" verdict calls 3.5% of real originals AI,
       over the 1% budget, on real sources `calib` does not have.
-- [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set.
+- [x] `mpaid fetch` and `mpaid scan` (2026-12-18): detection from the command line, with text
+      and JSON output, and `mpaid.detect` for Python. Checked from a fresh clone with an empty data
+      root: only the default fusion's weights (4.05 GB) are downloaded, no dataset.
+- [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set;
+      `mpaid scan`'s HTML report and hardware profiles.
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
 
@@ -143,7 +147,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   reaches a level.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
-## Last session (2026-12-18, stacker v6)
+## Last session (2026-12-18, `mpaid scan`)
+
+- Checked that the repository detects AI images without the benchmark's datasets: from a fresh
+  clone with an empty data root, `make install-ml`, the weights fetch (4.05 GB, about 2.5 min) and
+  a detection worked, and the data root then held only `models/`. The fusion's parameters ship in
+  the package.
+- Added `mpaid fetch` (the default fusion's weights, or the passes named) and `mpaid scan PATH ...`
+  (files or folders, `--recursive`, `--json FILE` or `-`, `--device`), on `mpaid.detect.Detector`,
+  which loads the passes once for many images. The README's "Getting started" uses them.
+- FiSeR is not usable without the datasets: its kNN bank is built from `train` images. Any fusion
+  that reads it needs the bank shipped (open question 15).
+
+## Earlier session (2026-12-18, stacker v6)
 
 - Stacker v6, rules written before fitting: FiSeR (and Smaug) read beside version 2's passes,
   admitted only if they gain on `calib` without raising false positives on its human art, phone
@@ -1046,6 +1062,17 @@ None.
     Detector portal is manual, with a daily quota, and its terms bar automated use, as does rule
     7. I check a fixed kit of 40 images by hand in the portal, with predictions sealed first
     (issue #125); 10 done, all as predicted.
+15. **How does FiSeR's bank reach people who do not have the datasets?** Open (2026-12-18). MPAID
+    detects without the benchmark's datasets, but FiSeR votes among 8,263 embeddings of `train`
+    images, built on this Mac (36 MB). A fusion that reads FiSeR would need that bank. Its images
+    come from eight datasets: five allow redistributing derived data under their own
+    non-commercial terms (Community Forensics eval, EvalGEN, OpenFake, So-Fake, Synthbuster); three
+    do not or only with conditions (RAISE-1k, Treasure, GenImage SD v1.4 with ImageNet's reals).
+    Options: (a) rebuild the bank from the five (a new FiSeR version, re-scored on `calib` and
+    `val`) and publish it, with attribution, in a Hugging Face dataset repository of mine, fetched
+    by `mpaid fetch` pinned by SHA-256; (b) the same bank as an asset of a GitHub release of this
+    repository; (c) keep FiSeR out of the default fusion, as a benchmarked pass that needs the
+    datasets. Recommended: (a).
 
 ## Environment (verified 2026-12-03)
 
