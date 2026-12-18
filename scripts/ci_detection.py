@@ -24,7 +24,8 @@ from its components' cached results, so they must be in the score cache):
    either side's reports leave out (contamination) are left out of the gate.
 
 Writes ``<work>/comment.md``, the comment CI posts on the pull request, and exits 1 when a
-report differs or a gate fails. ``--changes-only`` prints ``true`` or ``false``: whether the
+report differs or a gate fails, unless the failure is a recorded exception
+(``results/gate-exceptions.json``, ``mpaid.eval.ci``). ``--changes-only`` prints ``true`` or ``false``: whether the
 files changed since ``REF`` can change a score (``mpaid.eval.ci.DETECTION_PATHS``).
 """
 
@@ -269,7 +270,13 @@ def check_pass(
     markdown = (gate_out / "gate.md").read_text(encoding="utf-8")
     if note:
         markdown = f"{note}\n\n{markdown}"
-    return ci.Outcome(change, tuple(differences), markdown, result.returncode == 0)
+    passed = result.returncode == 0
+    exception = None
+    if not passed:
+        gate = json.loads((gate_out / "gate.json").read_text(encoding="utf-8"))
+        covering = [e for e in ci.load_exceptions(REPO / ci.EXCEPTIONS) if e.covers(change, gate)]
+        exception = covering[0] if covering else None
+    return ci.Outcome(change, tuple(differences), markdown, passed, exception)
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -5,13 +5,20 @@ passes whose version differs from the base branch's, re-evaluates them on ``val`
 score cache, checks that the reports committed in the pull request are the ones the cache gives,
 runs the merge gate of each changed pass against its version on the base branch, and writes the
 comment posted on the pull request. This module holds the parts that need no data root.
+
+A gate failure fails the check unless it is a **recorded exception**
+(:data:`EXCEPTIONS`, ``docs/PLAN.md`` §5): one pass, from one version to the next, with the gate
+checks it may fail, the date it was decided and why. Every other check still has to pass, and the
+gate's table is posted as usual.
 """
 
 from __future__ import annotations
 
+import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Final, cast
+from pathlib import Path
+from typing import Any, Final, cast
 
 COMMENT_MARKER: Final = "<!-- mpaid-detection-check -->"
 """The first line of the pull-request comment, so that a rerun edits it instead of adding one."""
@@ -22,6 +29,9 @@ MEASUREMENTS: Final = frozenset({"runtime_ms_median"})
 DETECTION_PATHS: Final = ("src/mpaid/passes/", "src/mpaid/fusion/", "src/mpaid/image.py")
 """Files whose change can change a score: the passes, the fusion and the image loader."""
 
+EXCEPTIONS: Final = Path("results") / "gate-exceptions.json"
+"""The recorded exceptions to the merge gate, relative to the repository root."""
+
 
 @dataclass(frozen=True)
 class Change:
@@ -31,6 +41,64 @@ class Change:
     base: str | None
     """The version on the base branch, or None for a pass the base branch does not evaluate."""
     head: str
+
+
+@dataclass(frozen=True)
+class GateException:
+    """A decision to merge one version change of one pass although named gate checks fail."""
+
+    pass_id: str
+    base: str
+    head: str
+    checks: tuple[str, ...]
+    """The checks it may fail, as :func:`failed_checks` names them (``"1"``, ``"robust:3"``)."""
+    decided: str
+    reason: str
+
+    def covers(self, change: Change, gate: Mapping[str, Any]) -> bool:
+        """Whether it applies to ``change`` and every check the gate failed is one it names."""
+        return (self.pass_id, self.base, self.head) == (
+            change.pass_id,
+            change.base,
+            change.head,
+        ) and failed_checks(gate) <= set(self.checks)
+
+
+def load_exceptions(path: Path) -> list[GateException]:
+    """The exceptions recorded in ``path`` (a JSON list), or none when it does not exist."""
+    if not path.is_file():
+        return []
+    found: list[GateException] = []
+    for entry in cast(list[dict[str, Any]], json.loads(path.read_text(encoding="utf-8"))):
+        checks = tuple(str(c) for c in entry["checks"])
+        if not checks or not all(entry.get(k) for k in ("decided", "reason")):
+            raise ValueError(f"{path}: {entry}: needs checks, a decision date and a reason")
+        found.append(
+            GateException(
+                str(entry["pass_id"]),
+                str(entry["base"]),
+                str(entry["head"]),
+                checks,
+                str(entry["decided"]),
+                str(entry["reason"]),
+            )
+        )
+    return found
+
+
+def failed_checks(gate: Mapping[str, Any]) -> set[str]:
+    """The gate checks that failed in a ``gate.json``: ``"1"`` for rule 1 of a pass's gate,
+    ``"robust:3"`` for rule 3 of a fusion's gate on the robust track, ``"gain"`` for the
+    fusion's gain."""
+    failed = {str(r["rule"]) for r in gate.get("rules", []) if not r["passed"]}
+    for track, result in cast(dict[str, dict[str, Any]], gate.get("tracks", {})).items():
+        failed |= {f"{track}:{r['rule']}" for r in result.get("rules", []) if not r["passed"]}
+    gain = gate.get("gain")
+    if isinstance(gain, dict) and not cast(dict[str, Any], gain).get("passed", True):
+        failed.add("gain")
+    if not gate.get("passed", True) and not failed:
+        failed.add("unknown")  # a failure this function cannot name is never covered
+    return failed
 
 
 def changes_detection(paths: Sequence[str]) -> bool:
@@ -84,10 +152,12 @@ class Outcome:
     gate_markdown: str | None
     """The gate's table, or None for a new pass (nothing on the base branch to compare with)."""
     gate_passed: bool | None
+    exception: GateException | None = None
+    """The recorded exception that covers the gate's failure, if any."""
 
     @property
     def passed(self) -> bool:
-        return not self.differences and self.gate_passed is not False
+        return not self.differences and (self.gate_passed is not False or bool(self.exception))
 
 
 def _demote(markdown: str) -> str:
@@ -111,6 +181,8 @@ def comment(outcomes: Sequence[Outcome], *, base_ref: str, commit: str) -> str:
         change = outcome.change
         old = f"`{change.base}`" if change.base is not None else "none"
         verdict = "passed" if outcome.passed else "**failed**"
+        if outcome.passed and outcome.exception is not None:
+            verdict = "passed as a recorded exception"
         lines += ["", f"### `{change.pass_id}`: version {old} -> `{change.head}` ({verdict})", ""]
         if outcome.differences:
             lines += [
@@ -130,6 +202,13 @@ def comment(outcomes: Sequence[Outcome], *, base_ref: str, commit: str) -> str:
                 "against: it enters as a new baseline."
             )
         else:
+            if outcome.exception is not None and outcome.gate_passed is False:
+                e = outcome.exception
+                lines += [
+                    f"The gate fails, but these checks are a recorded exception (`{EXCEPTIONS}`, "
+                    f"decided on {e.decided}): {', '.join(e.checks)}. {e.reason}",
+                    "",
+                ]
             lines.append(_demote(outcome.gate_markdown).strip())
     lines += ["", f"Commit `{commit[:7]}`, benchmark split `val`, score cache variant as reported."]
     return "\n".join(lines) + "\n"
