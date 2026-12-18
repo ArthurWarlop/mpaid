@@ -31,8 +31,8 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 - **Technique / issue:** roadmap step (Phase 5, the fusion before the release), no technique issue;
   FiSeR is from [#28](https://github.com/ArthurWarlop/mpaid/issues/28), Smaug from
   [#16](https://github.com/ArthurWarlop/mpaid/issues/16).
-- **These rules replace the ones written on 2026-12-14** (commit `6a53d24`, branch
-  `fusion/stacker-v6`, never merged): version 5's design (Smaug on small inputs) refitted on
+- **These rules replace the ones written on 2026-12-14** (commit `6a53d24`, kept as tag
+  `rules/stacker-v6-2026-12-14`, never merged): version 5's design (Smaug on small inputs) refitted on
   2.0.0's `calib`. That version was never fitted, scored or evaluated; FiSeR, merged since, is a
   stronger candidate, so it joins the candidates and Smaug stays one of them. Written before any
   FiSeR score on `calib` was read.
