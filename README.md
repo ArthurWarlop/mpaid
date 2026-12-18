@@ -88,7 +88,7 @@ generator families, so that no single generator dominates.
 
 <sub>Macro TPR at 1% FPR, in percent, with 95% confidence intervals. Validation split, 28,064 to 30,285
 images per cell. Datasets a detector is known to have trained on are left out of its score. The
-[full leaderboard](docs/LEADERBOARD.md) lists all 19 detectors with six more metrics.</sub>
+[full leaderboard](docs/LEADERBOARD.md) lists all 20 detectors with six more metrics.</sub>
 <!-- RESULTS:END -->
 
 The three tracks show each detector under different conditions:
@@ -199,6 +199,10 @@ uv run python scripts/fetch_weights.py cure community_forensics dda
 ```
 
 Every downloaded file is verified against a SHA-256 checksum recorded in [`registry/`](registry/).
+
+The `qwen3_vl` pass runs a multimodal LLM with MLX, which needs Apple silicon and about 13 GB
+of memory: install it with `make install-mllm` instead of `make install-ml`. Elsewhere the pass
+declines to score.
 
 ### Usage
 
