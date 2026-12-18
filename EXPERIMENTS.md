@@ -66,8 +66,8 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
   The change was never meant to gain: its point is that the pass runs outside my Mac. Whether
   version 2 replaces version 1 despite the gate is open question 16 in `STATUS.md`.
 - **Lesson:** removing 14% of the bank, including a whole real source (RAISE) and a fake source
-  (Treasure 2026), costs about one point on each track. The kNN vote depends on the bank, but mostly on
-  its larger sources; a bank from shareable data is nearly as good.
+  (Treasure 2026), costs about one point on each track. The kNN vote depends on the bank, but
+  mostly on its larger sources; a bank from shareable data is nearly as good.
 
 ---
 
