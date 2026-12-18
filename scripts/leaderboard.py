@@ -16,7 +16,9 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
+from mpaid import profiles
 from mpaid.data.manifest import arrow
 from mpaid.eval import leaderboard as lb
 from mpaid.eval import readme
@@ -82,9 +84,21 @@ def benchmark_datasets() -> int:
     return len({dataset for dataset, split in pairs if split in EVALUATED})
 
 
+def profile_numbers(found: list[tuple[Path, dict[str, Any]]]) -> dict[str, Any]:
+    """Each profile's fusion's ``val`` numbers, from its reports (:mod:`mpaid.profiles`)."""
+    wanted = {p.fusion_id for p in profiles.profiles()}
+    by_fusion: dict[str, list[dict[str, Any]]] = {}
+    for _, report in found:
+        if report["detector"] in wanted:
+            by_fusion.setdefault(str(report["detector"]), []).append(report)
+    return {f: profiles.summarize(reports) for f, reports in by_fusion.items()}
+
+
 def rendered() -> dict[Path, str]:
     found = lb.reports(REPO / "results")
     table = lb.rows(found, REPO)
+    numbers = profile_numbers(found)
+    files_profiles = {profiles.ACCURACY: profiles.to_json(numbers)}
     files = {PAGE: lb.to_page(table, licenses({r["detector"] for r in table}))}
     if table or JSON.exists():
         files[JSON] = lb.to_json(table)
@@ -93,8 +107,10 @@ def rendered() -> dict[Path, str]:
     if tri:
         view = readme.View(table, fusion_id, pixel_passes(fusion_id))
         generated = readme.blocks(view, tri, benchmark_datasets())
-        files[README] = readme.render(README.read_text(), generated)
+        text = readme.render(README.read_text(), generated)
+        files[README] = readme.replace_block(text, "PROFILES", profiles.table(numbers))
         files.update({REPO / path: svg for path, svg in readme.figure_files(view).items()})
+    files.update(files_profiles)
     return files
 
 
