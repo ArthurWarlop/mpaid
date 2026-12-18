@@ -73,13 +73,13 @@ generator families, so that no single generator dominates.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
-  <img alt="Bar chart of TPR at 1% FPR. Robust track: MPAID 49.3%, FiSeR 55.5%, CuRe 49.3%, SimLBR 32.6%, Smaug 31.6%, DDA 4.4%, Community Forensics 4.4%. Original files: MPAID 87.1%, FiSeR 80.1%, CuRe 67.0%, SimLBR 69.8%, Smaug 83.1%, DDA 64.0%, Community Forensics 74.2%." src="docs/assets/results-light.svg">
+  <img alt="Bar chart of TPR at 1% FPR. Robust track: MPAID 49.3%, FiSeR 55.1%, CuRe 49.3%, SimLBR 32.6%, Smaug 31.6%, DDA 4.4%, Community Forensics 4.4%. Original files: MPAID 87.1%, FiSeR 78.9%, CuRe 67.0%, SimLBR 69.8%, Smaug 83.1%, DDA 64.0%, Community Forensics 74.2%." src="docs/assets/results-light.svg">
 </picture>
 
 | Detector | Robust track (primary) | Clean track | Original files |
 |---|:---:|:---:|:---:|
 | **MPAID** (fusion `stacker` v2) | **49.3** [47.1, 50.9] | **61.9** [59.9, 63.3] | **87.1** [85.8, 89.4] |
-| FiSeR | 55.5 [53.9, 57.6] | 82.9 [81.4, 84.1] | 80.1 [78.6, 81.8] |
+| FiSeR | 55.1 [53.4, 56.9] | 81.6 [80.0, 82.9] | 78.9 [77.5, 80.6] |
 | CuRe | 49.3 [47.0, 50.9] | 61.9 [59.9, 63.3] | 67.0 [64.4, 68.5] |
 | SimLBR | 32.6 [31.2, 34.1] | 58.9 [57.5, 60.2] | 69.8 [68.6, 71.1] |
 | Smaug | 31.6 [29.3, 34.6] | 53.4 [51.8, 55.1] | 83.1 [82.0, 84.2] |
@@ -102,7 +102,7 @@ The three tracks show each detector under different conditions:
 What the results show:
 
 <!-- FINDINGS:START -->
-- **Robust track.** MPAID detects 49.3% of AI images. The best single detector, FiSeR, detects 55.5%.
+- **Robust track.** MPAID detects 49.3% of AI images. The best single detector, FiSeR, detects 55.1%.
 - **Original files.** MPAID detects 87.1%. The best single detector, Smaug, detects 83.1%.
 - **Unfamiliar generators.** For generator families absent from the data MPAID is fitted on, it detects 43.6% on the robust track and 83.9% on original files, against 54.6% and 90.0% for the families it was fitted on.
 - **Calibration.** On the robust track, MPAID's expected calibration error is 0.05 and FiSeR's is 0.18 (lower is better).
