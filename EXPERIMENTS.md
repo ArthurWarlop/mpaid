@@ -21,6 +21,40 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-18: Veritas++ (Qwen3-VL-8B tuned for detection), design (rules only)
+
+- **Hypothesis:** the same Qwen3-VL-8B as the zero-shot `qwen3_vl` pass, trained for AI-image
+  detection (on-policy distillation and RL), should rank AI images far better than the zero-shot
+  model (30.7% macro TPR at 1% FPR on the robust track), if its verdict survives being read
+  without its reasoning.
+- **Technique / issue:** [#141](https://github.com/ArthurWarlop/mpaid/issues/141), checklist
+  rank 18 (variant of #21). <https://github.com/EricTan7/VeritasPP> at `9a1f00b` (Apache-2.0,
+  nothing copied); weights `EricTan7/VeritasPP` at `22ba6c6` (Apache-2.0, bf16, 17.5 GB), pinned
+  by SHA-256.
+- **Written before** any image was scored by Veritas++.
+- **Rules:**
+  - **Pass `veritaspp` v1** (variant `mlx-fp32act`): the weights converted locally to 8-bit MLX
+    (mlx-vlm `convert`, affine, groups of 64), activations in float32, as `qwen3_vl`; the same
+    image cap (area between 256 x 256 and 512 x 512) and abstention below a 32 px side. Prompt:
+    upstream's system prompt and question ("Is this image real or fake?") verbatim, through the
+    model's chat template (identical to `qwen3_vl`'s).
+  - **Score, read without reasoning:** the assistant turn is prefilled with `<answer>`, and P(AI)
+    is the probability of "fake" against "real" in the next token (`fake`, `Fake`, ` fake`
+    against `real`, `Real`, ` real`), from its logits; nothing is generated.
+  - **Conversion check** (24 `calib` images): the 8-bit model with float32 activations against
+    the unconverted bf16 weights in MLX; reported, not tuned on.
+  - **Reasoning check** (a fixed sample of `calib`'s clean track, main pool: 100 real and 100 AI
+    images, seed 0): the score above against upstream's way, greedy generation of up to 2,048
+    tokens, then P(fake) read at the token after the generated `<answer>` (no tag: abstention).
+    ROC-AUC of both on the sample, and the time per image. `val` is scored the first way whatever
+    this shows: reasoning would take days to weeks per track. The check says what that costs.
+  - **Evaluation:** `val`, all three tracks, once; then `calib`, for the fusions. No fusion
+    here. Qwen3-VL's pretraining data and Veritas++'s training images are not disclosed in a
+    form MPAID can match: nothing can be excluded, and every number is flagged.
+  - Veritas++ and `qwen3_vl` share a backbone: in a fusion they count as one quorum vote.
+
+---
+
 ### 2026-12-18: A ladder rung as the default fusion (rejected by the fusion gate)
 
 - **Hypothesis, rules:** the entry below, written before the gates ran.
