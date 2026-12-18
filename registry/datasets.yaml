@@ -183,6 +183,27 @@ entries:
       scored once per finished design. The same 1,000 prompts also exist for 14 other generators
       upstream.
 
+  - id: kaupane-nano-banana-pro-gen
+    name: nano-banana-pro-gen (kaupane)
+    url: https://huggingface.co/datasets/kaupane/nano-banana-pro-gen
+    version: sha 5c61390
+    license: unknown
+    license_flags: [no-redistribution]
+    gating: none
+    size: >-
+      2.2 GB, 5 Parquet shards, 1,250 unique Nano Banana Pro images (mostly 1408 x 768; also
+      1584 x 672, 1376 x 768, 848 x 1264, 1200 x 896 and others), PNG or JPEG, with Chinese prompts
+    sha256: {registry/checksums/kaupane-nano-banana-pro-gen.sha256: 33ee2252929eb22dfd88876bc0c8c0bb46336748e7605ef7289f58c63a594bb6}
+    generators: [Nano Banana Pro]
+    real_sources: []
+    contamination: []
+    notes: >-
+      Outside the benchmark (no manifest, no split). Fetched on 2026-12-18 for the SynthID pattern
+      work (issue #125): wide Nano Banana Pro images that are in neither `train` nor `reserve`.
+      Its card states no licence, so it is flagged unlicensed: used only to measure, never
+      redistributed. Split in two halves by a hash of the row: one to look at the pattern, the
+      other to score. FlameF0X/nano-banana-pro-gen-zh-en (MIT) appears to be a copy.
+
   - id: synthid-research-2026
     name: SynthID Research Set (same-prompt renders)
     url: https://huggingface.co/datasets/bigdatamark/synthid-research
