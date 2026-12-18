@@ -83,6 +83,10 @@ VOTE_FPR: Final = 0.05
 AI_FPR: Final = 0.01
 REAL_FNR: Final = 0.01
 CLIP: Final = 10.0
+MARGIN_SETS: Final = ("human-art", "phone-photo", "rrdataset real")
+"""Slices of ``calib``'s real images that stand in for unseen sources when the AI threshold is
+fitted: each is held out of a refit in turn, and the threshold is raised until at most
+:data:`AI_FPR` of it is called AI (:func:`mpaid.fusion.fit.margin`)."""
 PARAMS_DIR: Final = Path(__file__).resolve().parent / "params"
 
 

@@ -236,6 +236,33 @@ def test_a_fit_on_synthetic_passes_loads_and_respects_its_budgets() -> None:
     assert real_ai <= 0.02  # 1% on out-of-fold scores, in-sample here
 
 
+def test_a_held_out_real_set_raises_the_ai_threshold_to_its_own_budget() -> None:
+    rng = np.random.default_rng(2)
+    n = 6_000
+    labels = np.array([0, 1] * (n // 2), dtype=np.int64)
+    small = rng.random(n) < 0.3
+    unusual = (labels == 0) & ~small & (rng.random(n) < 0.1)  # real images that look like fakes
+    scores: dict[str, np.ndarray] = {}
+    for k, p in enumerate(st.PIXEL):
+        signal = rng.normal(labels * (1.0 + k) + unusual * 2.0, 1.0)
+        scores[p] = 1 / (1 + np.exp(-signal))
+    plain = fit.fit(scores, labels, np.ones(n), list(range(n)), small)
+    held = fit.fit(scores, labels, np.ones(n), list(range(n)), small, {"unusual": unusual})
+    thresholds = held["regimes"]["large"]["thresholds"]
+    assert thresholds["usual_ai"] == pytest.approx(plain["regimes"]["large"]["thresholds"]["ai"])
+    assert thresholds["margin"]["unusual"] > thresholds["usual_ai"]
+    assert thresholds["ai"] == pytest.approx(thresholds["margin"]["unusual"])
+    assert "unusual" not in held["regimes"]["small"]["thresholds"]["margin"]  # no image there
+    loaded = st.Params.from_json(json.loads(json.dumps(held)))
+    flagged = [
+        st.Stacker(loaded).fuse(
+            _results_of({p: float(scores[p][i]) for p in st.PIXEL}, small=False)
+        )
+        for i in np.flatnonzero(unusual)
+    ]
+    assert np.mean([f.score is not None and f.score > thresholds["ai"] for f in flagged]) <= 0.02
+
+
 def test_the_registered_stacker_matches_the_passes_on_main() -> None:
     assert "stacker" in fusions.DEFAULT
     fusion = fusions.load_fusion("stacker")
