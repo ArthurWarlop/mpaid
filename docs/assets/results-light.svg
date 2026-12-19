@@ -5,7 +5,7 @@
 <text x="158.0" y="134.5" font-size="13" fill="#191919" text-anchor="end" font-weight="600">MPAID</text>
 <text x="158.0" y="170.5" font-size="13" fill="#191919" text-anchor="end">FiSeR</text>
 <text x="158.0" y="206.5" font-size="13" fill="#191919" text-anchor="end">CuRe</text>
-<text x="158.0" y="242.5" font-size="13" fill="#191919" text-anchor="end">SimLBR</text>
+<text x="158.0" y="242.5" font-size="13" fill="#191919" text-anchor="end">Veritas++</text>
 <text x="158.0" y="278.5" font-size="13" fill="#191919" text-anchor="end">Smaug</text>
 <text x="158.0" y="314.5" font-size="13" fill="#191919" text-anchor="end">DDA</text>
 <text x="158.0" y="350.5" font-size="13" fill="#191919" text-anchor="end">Community Forensics</text>
@@ -30,9 +30,9 @@
 <path d="M172.0 193.0h143.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-143.9z" fill="#b4b8be"/>
 <path d="M313.1 202.0H324.8M313.1 198.0v8M324.8 198.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="331.8" y="206.5" font-size="13" fill="#191919">49.3</text>
-<path d="M172.0 229.0h93.9a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-93.9z" fill="#b4b8be"/>
-<path d="M265.5 238.0H274.4M265.5 234.0v8M274.4 234.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
-<text x="281.4" y="242.5" font-size="13" fill="#191919">32.6</text>
+<path d="M172.0 229.0h140.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-140.7z" fill="#b4b8be"/>
+<path d="M312.0 238.0H321.0M312.0 234.0v8M321.0 234.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="328.0" y="242.5" font-size="13" fill="#191919">48.2</text>
 <path d="M172.0 265.0h90.8a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-90.8z" fill="#b4b8be"/>
 <path d="M259.9 274.0H275.7M259.9 270.0v8M275.7 270.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="282.7" y="278.5" font-size="13" fill="#191919">31.6</text>
@@ -63,9 +63,9 @@
 <path d="M536.0 193.0h197.0a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-197.0z" fill="#b4b8be"/>
 <path d="M729.1 202.0H741.6M729.1 198.0v8M741.6 198.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="748.6" y="206.5" font-size="13" fill="#191919">67.0</text>
-<path d="M536.0 229.0h205.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-205.3z" fill="#b4b8be"/>
-<path d="M741.9 238.0H749.3M741.9 234.0v8M749.3 234.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
-<text x="756.3" y="242.5" font-size="13" fill="#191919">69.8</text>
+<path d="M536.0 229.0h243.2a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-243.2z" fill="#b4b8be"/>
+<path d="M778.9 238.0H786.9M778.9 234.0v8M786.9 234.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
+<text x="793.9" y="242.5" font-size="13" fill="#191919">82.4</text>
 <path d="M536.0 265.0h245.3a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-245.3z" fill="#b4b8be"/>
 <path d="M781.9 274.0H788.7M781.9 270.0v8M788.7 270.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="795.7" y="278.5" font-size="13" fill="#191919">83.1</text>

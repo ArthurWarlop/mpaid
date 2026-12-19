@@ -73,7 +73,7 @@ generator families, so that no single generator dominates.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/results-dark.svg">
-  <img alt="Bar chart of TPR at 1% FPR. Robust track: MPAID 49.3%, FiSeR 55.1%, CuRe 49.3%, SimLBR 32.6%, Smaug 31.6%, DDA 4.4%, Community Forensics 4.4%. Original files: MPAID 87.1%, FiSeR 78.9%, CuRe 67.0%, SimLBR 69.8%, Smaug 83.1%, DDA 64.0%, Community Forensics 74.2%." src="docs/assets/results-light.svg">
+  <img alt="Bar chart of TPR at 1% FPR. Robust track: MPAID 49.3%, FiSeR 55.1%, CuRe 49.3%, Veritas++ 48.2%, Smaug 31.6%, DDA 4.4%, Community Forensics 4.4%. Original files: MPAID 87.1%, FiSeR 78.9%, CuRe 67.0%, Veritas++ 82.4%, Smaug 83.1%, DDA 64.0%, Community Forensics 74.2%." src="docs/assets/results-light.svg">
 </picture>
 
 | Detector | Robust track (primary) | Clean track | Original files |
@@ -81,14 +81,14 @@ generator families, so that no single generator dominates.
 | **MPAID** (fusion `stacker` v2) | **49.3** [47.1, 50.9] | **61.9** [59.9, 63.3] | **87.1** [85.8, 89.4] |
 | FiSeR | 55.1 [53.4, 56.9] | 81.6 [80.0, 82.9] | 78.9 [77.5, 80.6] |
 | CuRe | 49.3 [47.0, 50.9] | 61.9 [59.9, 63.3] | 67.0 [64.4, 68.5] |
-| SimLBR | 32.6 [31.2, 34.1] | 58.9 [57.5, 60.2] | 69.8 [68.6, 71.1] |
+| Veritas++ | 48.2 [46.7, 49.7] | 63.2 [61.5, 65.7] | 82.4 [81.0, 83.6] |
 | Smaug | 31.6 [29.3, 34.6] | 53.4 [51.8, 55.1] | 83.1 [82.0, 84.2] |
 | DDA | 4.4 [3.7, 5.1] | 8.2 [7.2, 9.5] | 64.0 [61.8, 65.7] |
 | Community Forensics | 4.4 [3.6, 5.2] | 21.1 [19.8, 22.9] | 74.2 [72.7, 75.7] |
 
 <sub>Macro TPR at 1% FPR, in percent, with 95% confidence intervals. Validation split, 28,064 to 30,285
 images per cell. Datasets a detector is known to have trained on are left out of its score. The
-[full leaderboard](docs/LEADERBOARD.md) lists all 20 detectors with six more metrics.</sub>
+[full leaderboard](docs/LEADERBOARD.md) lists all 21 detectors with six more metrics.</sub>
 <!-- RESULTS:END -->
 
 The three tracks show each detector under different conditions:
@@ -110,7 +110,7 @@ What the results show:
 
 On small images MPAID performs like CuRe, because CuRe is the only one of its detectors that is
 reliable below 336 px and the fusion relies on it alone there. Combining detectors pays off on
-larger images. FiSeR came after the current fusion and is not part of it yet.
+larger images. FiSeR and Veritas++ came after the current fusion and are not part of it yet.
 
 ### Verdict quality
 

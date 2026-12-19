@@ -50,6 +50,7 @@ NAMES: Final[Mapping[str, str]] = {
     "rigid": "RIGID",
     "simlbr": "SimLBR",
     "smaug": "Smaug",
+    "veritaspp": "Veritas++",
 }
 """Display names; a detector without one is shown by its id."""
 
