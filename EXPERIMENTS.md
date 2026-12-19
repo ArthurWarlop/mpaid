@@ -21,6 +21,77 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-19: Veritas++ on `val`, its verdict read without its reasoning (issue #141)
+
+- **Hypothesis:** Qwen3-VL-8B trained for AI-image detection ranks AI images far better than the
+  same model zero-shot (`qwen3_vl`), even when its verdict is read without its reasoning.
+- **Technique / issue:** [#141](https://github.com/ArthurWarlop/mpaid/issues/141), checklist
+  rank 18 (variant of #21); PR: the Veritas++ pass. Rules: the design entry below, written first.
+- **Config:**
+  - Pass `veritaspp` v1 (variant `mlx-fp32act`): `EricTan7/VeritasPP` at `22ba6c6` (Apache-2.0),
+    converted locally to 8-bit MLX with float32 activations; upstream's system prompt and
+    question; the assistant turn prefilled with `<answer>`; P(AI) is P("fake") against P("real")
+    in the next token. Image area clamped to [256 x 256, 512 x 512], as `qwen3_vl`.
+  - The upstream config is in transformers 5's layout; the conversion reads it rewritten to
+    mlx-vlm 0.8.5's (same values). Two conversions were byte-identical; their SHA-256 are pinned.
+    The bf16 comparison was dropped before any score (it needs 18 GB, which did not fit).
+  - Median 0.67 s per clean image; the original-files track ran at 0.8 to 1.0 image/s.
+  - Benchmark 2.0.0, `val`, all three tracks, evaluated once; no fusion. Training data (Qwen3-VL
+    pretraining; SynthScars, HydraFake and others for Veritas++) cannot be matched to MPAID's
+    sources: nothing is excluded, and every number is flagged.
+- **Reasoning check** (`calib`, clean track, main pool, 100 real and 100 AI images, seed 0;
+  `results/experiments/2026-12-18-veritaspp-reasoning-check.json`):
+
+  | Reading | ROC-AUC [95% CI] | Real called real | AI called AI | Median time |
+  |---|---|---|---|---|
+  | Verdict token after a prefilled `<answer>` (the pass) | 0.912 [0.865, 0.952] | 99% | 53% | 0.67 s |
+  | Greedy reasoning (480 tokens on median), then the verdict token | 0.886 [0.835, 0.930] | 100% | 55% | 36 s |
+
+  The two agree on 96.5% of the images at 0.5; the paired difference in ROC-AUC is +0.026
+  [-0.009, +0.062] (2,000 resamples within each label). Every reasoning ended with an answer
+  tag, in at most 636 tokens.
+- **Results** (`val`; 95% intervals from 1,000 group resamples; threshold at 1% FPR on the main
+  pool's real images, per track):
+
+  | Metric | Robust [95% CI] | Clean [95% CI] | Original files [95% CI] |
+  |---|---|---|---|
+  | **Macro TPR at 1% FPR**, % (n = 29,175 / 29,175 / 30,144) | 48.2 [46.7, 49.7] | 63.2 [61.5, 65.7] | 82.4 [81.0, 83.6] |
+  | Same, `qwen3_vl` (zero-shot, same backbone), % | 30.7 [29.1, 31.9] | 52.7 [51.0, 54.2] | 72.4 [71.3, 73.4] |
+  | Macro TPR, unseen families, % (n = 22,910 / 22,910 / 23,696) | 50.0 [48.2, 51.9] | 64.4 [62.5, 67.1] | 81.2 [79.3, 82.8] |
+  | Macro TPR at 0.1% FPR, % (same n) | 33.4 [31.2, 38.2] | 44.9 [41.1, 49.6] | 63.7 [59.8, 68.2] |
+  | ROC-AUC (n = 29,316 / 29,316 / 30,285) | 0.845 [0.840, 0.850] | 0.903 [0.899, 0.907] | 0.974 [0.973, 0.976] |
+  | ROC-AUC, NTIRE 2026 (n = 2,735 / 2,735 / 3,000) | 0.667 [0.647, 0.687] | 0.783 [0.767, 0.800] | 0.836 [0.821, 0.849] |
+  | ROC-AUC, RRDataset (n = 2,740 / 2,740 / 3,000) | 0.753 [0.734, 0.772] | 0.848 [0.834, 0.862] | 0.882 [0.870, 0.894] |
+  | ROC-AUC, AIGI-26 (n = 3,000 each) | 0.731 [0.711, 0.751] | 0.808 [0.792, 0.825] | 0.877 [0.863, 0.889] |
+  | Threshold at 1% FPR (P(fake)) | 0.488 | 0.590 | 0.606 |
+  | ECE | 0.193 | 0.128 | 0.067 |
+
+  - Third single detector on the robust track, after FiSeR (55.1%) and CuRe (49.3%); second on
+    the clean track, after FiSeR (81.6%); second on the original files, after Smaug (83.1%), level
+    within the intervals. 17.5, 10.5 and 10.0 points above the zero-shot model with the same
+    backbone.
+  - Unlike the zero-shot model, its own answer is nearly calibrated on real images: the 1% FPR
+    threshold sits at P(fake) = 0.49 on the robust track (0.996 for `qwen3_vl`).
+  - Unusual real images at that threshold, robust track: renders 22.2% [18.7, 25.9] and DomainNet
+    art 20.9% [17.7, 24.8] (n = 743, 1,123); computational photos 0.5%, phone photos 0.9%,
+    WikiArt 1.6%.
+  - Stable Diffusion is its worst family (15.4%, 27.4% and 81.1%, n = 982), as for `qwen3_vl`;
+    Illustrious (94.0% robust) and Wan (76.2%) are its best.
+  - By degradation on the robust track: one JPEG 47.2%, three JPEGs 38.9%, resize 38.2%, crop
+    34.3% (n = 4,451 to 5,911).
+- **Gate:** not applicable: a new pass, with no version on `main` to compare it with. It enters
+  outside the fusion; its `calib` scores are being computed for the next fusion's ablation. It
+  needs 13 GB of memory, Apple silicon and 27 GB of disk (the bf16 weights and their 8-bit
+  conversion), so it would be for a profile beyond `xlarge`.
+- **Lesson:**
+  - Detection training of an MLLM is worth 10 to 18 points over the same backbone zero-shot, and
+    the verdict does not need the reasoning: reading one token after a prefilled `<answer>` ranks
+    as well as 480 tokens of reasoning, 54 times faster.
+  - Its errors on real images are renders and stylized art, the same unusual reals that kept the
+    profiles out of the default; a fusion that adds it must be checked on those slices first.
+
+---
+
 ### 2026-12-18: Veritas++ (Qwen3-VL-8B tuned for detection), design (rules only)
 
 - **Hypothesis:** the same Qwen3-VL-8B as the zero-shot `qwen3_vl` pass, trained for AI-image

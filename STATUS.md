@@ -162,7 +162,19 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   images, then a held-out source other than `val`, with 2K and 4K images.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
-## Last session (2026-12-18, FiSeR v2 and profiles)
+## Last session (2026-12-19, Veritas++)
+
+- The `veritaspp` pass (issue #141, rank 18): Veritas++, Qwen3-VL-8B trained for AI-image
+  detection, converted locally to 8-bit MLX, its verdict read from one token after a prefilled
+  `<answer>`. On `calib`, that reading ranks as well as upstream's reasoning (ROC-AUC 0.912
+  against 0.886) at 0.67 s instead of 36 s per image.
+- On `val`: 48.2% / 63.2% / 82.4% macro TPR at 1% FPR on the robust, clean and original-files
+  tracks, 10 to 18 points above zero-shot Qwen3-VL; third on the robust track after FiSeR and
+  CuRe. It flags renders and DomainNet art as AI about 21% of the time at 1% FPR.
+- **Next:** `calib` scores of `veritaspp` and `qwen3_vl` (running) for the next fusion; then
+  rank 19 of `docs/CHECKLIST.md`.
+
+## Earlier session (2026-12-18, FiSeR v2 and profiles)
 
 - Rebuilt FiSeR's kNN bank from the five `train` sources that allow sharing it (7,123 embeddings),
   published it on Hugging Face (`WarlopA/mpaid-fiser-bank`, CC-BY-NC-SA-4.0, with attribution)
