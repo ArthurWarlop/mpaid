@@ -53,8 +53,8 @@ from typing import Any, Final
 from mpaid.fusion.base import Component, FusionMeta, Verdict
 from mpaid.passes.base import PassResult
 
-VERSION: Final = "2"
-PIXEL: Final = ("community_forensics", "cure", "dda")
+VERSION: Final = "7"
+PIXEL: Final = ("community_forensics", "cure", "dda", "fiser", "smaug")
 """The pixel passes the regression reads, in a fixed order."""
 GROUPS: Final[Mapping[str, str]] = {
     "bfree": "dinov2",
@@ -71,8 +71,10 @@ SHORT_CIRCUIT: Final = ("c2pa", "dwt_dct_watermark")
 DECLARED: Final = "unsigned_metadata"
 DECLARED_GROUP: Final = "metadata_label"
 PIXEL_VARIANT: Final = "mps-fp32"
+PIXEL_VERSIONS: Final[Mapping[str, str]] = {"fiser": "2"}
+"""Pixel pass versions other than ``"1"``."""
 COMPONENTS: Final = (
-    *(Component(p, "1", PIXEL_VARIANT) for p in PIXEL),
+    *(Component(p, PIXEL_VERSIONS.get(p, "1"), PIXEL_VARIANT) for p in PIXEL),
     *(Component(p, "1") for p in (*SHORT_CIRCUIT, DECLARED)),
 )
 EXCLUDED: Final = ("genimage-sd14-test",)
@@ -177,8 +179,10 @@ class Design:
         return "small" if router.evidence.get(ROUTER[1]) else "large"
 
 
-STACKER: Final = Design("stacker", VERSION, PIXEL, small_first=(SMALL_FIRST,))
-"""Stacker v2, the default fusion."""
+STACKER: Final = Design(
+    "stacker", VERSION, PIXEL, small_first=(SMALL_FIRST,), versions=PIXEL_VERSIONS
+)
+"""Stacker v7, the default fusion candidate."""
 
 
 def used(regime: str, scored: Sequence[str]) -> list[str]:
