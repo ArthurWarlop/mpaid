@@ -21,6 +21,62 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-20: Autoencoder distance in the style of AEROBLADE, design (rules only)
+
+- **Hypothesis:** an image made by a latent-diffusion model has already been through its
+  generator's autoencoder, so encoding and decoding it again changes it less than it changes a
+  real photo. The smallest LPIPS distance to the reconstruction over a bank of public autoencoders
+  should then flag unprocessed images from open latent-diffusion models (Stable Diffusion, FLUX
+  and the models that reuse their autoencoders), with no training. I expect little on the robust
+  track and on closed models: one independent study finds 5-9% TPR at 5% FPR on Chameleon and
+  Synthbuster.
+- **Technique / issue:** [#29](https://github.com/ArthurWarlop/mpaid/issues/29), checklist
+  rank 19. AEROBLADE (Ricker, Lukovnikov and Fischer, CVPR 2024); its repository has no license,
+  so this is my own implementation of the paper's rule, checked against diffusers and the `lpips`
+  package (below). Nothing is copied.
+- **Written before** any image was scored by this pass.
+- **Rules:**
+  - **Pass `aeroblade` v1**, fp32 (variant `mps-fp32`). The autoencoders and LPIPS are my own
+    PyTorch code loading the published safetensors; no new dependency.
+  - **Bank** (five autoencoders, all fetched pinned by SHA-256, none gated):
+    - SD 1.x (`kl-f8`): `stable-diffusion-v1-5/stable-diffusion-v1-5`, `vae/` (CreativeML
+      OpenRAIL-M, flagged; the same bytes as `CompVis/stable-diffusion-v1-4`'s).
+    - SD 2.x: `stabilityai/sd-vae-ft-mse` (MIT), byte-identical to the SD 2.1-base VAE, whose
+      Stability repository no longer downloads; also the usual replacement decoder for SD 1.x.
+    - SDXL: `stabilityai/sdxl-vae` (MIT); Illustrious and OmniGen v1 reuse it.
+    - FLUX.1: the copy in `Tongyi-MAI/Z-Image-Turbo`, `vae/` (Apache-2.0), byte-identical to
+      FLUX.1-schnell's, which is gated; Z-Image, HiDream and Lumina 2 reuse it.
+    - FLUX.2: `black-forest-labs/FLUX.2-klein-4B`, `vae/` (Apache-2.0).
+
+    The paper's third autoencoder, Kandinsky 2.1's MoVQ, is left out: no family in MPAID's splits
+    uses it.
+  - **Reconstruction:** encode, take the posterior mean (no sampling, so a score is
+    reproducible), decode, clamp to [-1, 1].
+  - **Distance:** LPIPS v0.1 on VGG-16, second layer only (the paper's choice): `relu2_2`
+    features of both images, unit-normalised over channels, squared difference weighted by
+    LPIPS's 128 learned weights, summed over channels, averaged over the image. VGG-16 is
+    torchvision's ImageNet weights (`timm/vgg16.tv_in1k`, BSD-3-Clause); the LPIPS weights are
+    `lpips/weights/v0.1/vgg.pth` of richzhang/PerceptualSimilarity at `082bb24` (BSD-2-Clause, a
+    7 kB pickle loaded with `weights_only=True`).
+  - **Score:** d = the smallest distance over the bank; P(AI) = 1 / (1 + d / 0.02), a fixed
+    decreasing map (the fusion calibrates it). Evidence: every autoencoder's distance and the
+    closest one.
+  - **Input:** the decoded RGB image at its native resolution (no resizing, which erases the
+    trace), centre square crop of side min(S, short side) rounded down to a multiple of 8; the
+    pass abstains below a 64 px short side.
+  - **Crop side S, chosen on `calib` only:** 256 or 512. A fixed sample of `calib` (main pool,
+    1,000 real and 1,000 AI images, seed 0) is scored at both sides on the robust track and the
+    original files. S = 512 only if its mean TPR at 1% FPR over those two tracks is more than one
+    point above 256's (512 costs four times as much); otherwise 256. Each autoencoder alone is
+    reported on the same sample, not tuned on: the bank stays as above.
+  - **Reference check** (20 `calib` images, before the pilot): each distance against diffusers'
+    `AutoencoderKL` / `AutoencoderKLFlux2` and the `lpips` package, in a throwaway environment;
+    the largest difference is reported.
+  - **Evaluation:** `val`, all three tracks, once; then `calib`, for the fusions. No fusion here.
+    Nothing is trained, so nothing is excluded.
+
+---
+
 ### 2026-12-19: Veritas++ on `val`, its verdict read without its reasoning (issue #141)
 
 - **Hypothesis:** Qwen3-VL-8B trained for AI-image detection ranks AI images far better than the
