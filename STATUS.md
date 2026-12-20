@@ -204,6 +204,8 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   reasons, each pass's score or abstention and evidence). No script, nothing fetched, and a
   Content Security Policy, because it shows strings from untrusted files; `--no-thumbnails`
   leaves the images out. Tried on six `calib` images with the default fusion (33 s, 135 KB).
+- The v0.1.0 release (approved 2026-12-20): package version 0.1.0 and the README's status note,
+  installation and roadmap; then the tag `v0.1.0`, whose workflow waits for my approval.
 - Found while doing it: the 501 Commons phone photos with a detected face are no longer on disk
   (removed on 2026-12-17; no record of it). Nothing reads them, as they are excluded; the face
   filter now reuses earlier results by location instead of reading every image again.
@@ -1054,7 +1056,8 @@ Earlier the same day (Phase 1):
    4. ~~the first `fresh` set~~: done (2026-12-20, benchmark 2.2.0, 570 images);
    5. ~~`mpaid scan`'s HTML report~~: done (2026-12-20, `mpaid scan --report FILE`).
 
-   Then ask me before creating the v0.1.0 release (`CLAUDE.md` rule 11).
+   Then ask me before creating the v0.1.0 release (`CLAUDE.md` rule 11): approved 2026-12-20,
+   without the official-benchmark comparisons, which come in a later release.
 3. After the release, back to the techniques by expected value (`docs/CHECKLIST.md`, lowest backlog
    rank first): first AEROBLADE (rank 19, branch `pass/aeroblade`, its `calib` pilot to resume),
    then rank 20.

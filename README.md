@@ -1,7 +1,7 @@
 # MPAID: Multi-Pass AI Image Detector
 
 [![CI](https://github.com/ArthurWarlop/mpaid/actions/workflows/ci.yml/badge.svg)](https://github.com/ArthurWarlop/mpaid/actions/workflows/ci.yml)
-[![Status: pre-alpha](https://img.shields.io/badge/status-pre--alpha-orange.svg)](#roadmap)
+[![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#roadmap)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 
@@ -18,9 +18,10 @@ locally, so no image leaves your computer.
 <!-- PIPELINE:END -->
 
 > [!IMPORTANT]
-> **Project status: pre-alpha.** The detector runs from the command line (`mpaid scan`) or from
-> Python, and is evaluated on a validation benchmark. There is no packaged release yet, and the
-> sealed test set has not been scored. See the [roadmap](#roadmap).
+> **Project status: alpha, version 0.1.0.** The detector runs from the command line (`mpaid scan`)
+> or from Python. Version 0.1.0 is the first release: a release workflow scores it once on the
+> sealed test set and on a set of newer generators, and its results go into `results/releases/`.
+> The numbers on this page come from the validation split. See the [roadmap](#roadmap).
 
 **Contents:** [Key features](#key-features) · [How it works](#how-it-works) ·
 [Benchmark results](#benchmark-results) · [Detection passes](#detection-passes) ·
@@ -195,6 +196,7 @@ downloaded from their authors at install time and never redistributed here.
 ```bash
 git clone https://github.com/ArthurWarlop/mpaid.git
 cd mpaid
+git checkout v0.1.0  # the release; skip this line for the latest development version
 make install-ml
 uv run mpaid fetch
 ```
@@ -298,8 +300,9 @@ for path in ["a.jpg", "b.png"]:
   data MPAID is fitted on.
 - **Whole images only.** MPAID targets fully generated images. Detecting AI-edited regions inside
   a real photo is not supported.
-- **Validation results only.** The numbers above come from the validation split, which also guides
-  development. Results on the sealed test set will be published with the first release.
+- **Validation results on this page.** The numbers above come from the validation split, which
+  also guides development. Each release is scored once on the sealed test set, starting with
+  v0.1.0, and those results are kept in `results/releases/`.
 
 ## Roadmap
 
@@ -312,7 +315,8 @@ for path in ["a.jpg", "b.png"]:
 | `mpaid scan` command with text and JSON output | Done |
 | Profiles by download size: `mpaid profiles` and `--profile` | Done |
 | HTML evidence report for `mpaid scan` | Done |
-| v0.1.0: first release, scored on the sealed test set and on public benchmarks | Planned |
+| v0.1.0: first release, scored on the sealed test set and on a set of newer generators | In progress |
+| Comparisons on the official test sets of public benchmarks | Planned |
 
 [`STATUS.md`](STATUS.md) tracks current work, and [`docs/PLAN.md`](docs/PLAN.md#8-roadmap) has the
 full roadmap.
