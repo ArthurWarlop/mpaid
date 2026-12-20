@@ -9,7 +9,7 @@ the threshold lets 1% of real images be flagged. `stacker` is MPAID's default fu
 `ladder_*` rows are the fusions of its other profiles (`mpaid profiles`); every other row is one
 detector on its own. The [README](../README.md#benchmark-results) has the short version.
 
-**Robust track (primary)**: benchmark 2.1.0, `val`, 28,064 images in 24,388 groups, 27 families.
+**Robust track (primary)**: benchmark 2.2.0, `val`, 28,064 images in 24,388 groups, 27 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@ detector on its own. The [README](../README.md#benchmark-results) has the short 
 | [dwt_dct_watermark](../results/eval/dwt_dct_watermark/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.010 [0.005, 0.015] | MIT |
 | [unsigned_metadata](../results/eval/unsigned_metadata/val-robust.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.010 [0.005, 0.015] | Apache-2.0 |
 
-**Clean-normalized track**: benchmark 2.1.0, `val`, 28,064 images in 24,388 groups, 27 families.
+**Clean-normalized track**: benchmark 2.2.0, `val`, 28,064 images in 24,388 groups, 27 families.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|
@@ -71,7 +71,7 @@ detector on its own. The [README](../README.md#benchmark-results) has the short 
 | [dwt_dct_watermark](../results/eval/dwt_dct_watermark/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.010 [0.005, 0.015] | MIT |
 | [unsigned_metadata](../results/eval/unsigned_metadata/val-clean.md) | **0.0 [0.0, 0.0]** | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.0 [0.0, 0.0] | 0.500 [0.500, 0.500] | 0.500 [0.500, 0.500] | 0.010 [0.005, 0.015] | Apache-2.0 |
 
-**With-metadata track (original files)**: benchmark 2.1.0, `val`, 28,998 images in 25,139 groups, 28 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
+**With-metadata track (original files)**: benchmark 2.2.0, `val`, 28,998 images in 25,139 groups, 28 families. The original files keep their formats, sizes and metadata, which tell many fakes from real photos on their own (`docs/datasets/leakage.md`): not comparable with the tracks above.
 
 | Detector | Macro TPR at 1% FPR, % | Seen, % | Unseen, % | TPR at 0.1% FPR, % | ROC-AUC | Balanced acc. | ECE | License |
 |---|---|---|---|---|---|---|---|---|

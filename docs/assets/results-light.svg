@@ -75,5 +75,5 @@
 <path d="M536.0 337.0h218.7a4.0 4.0 0 0 1 4.0 4.0v10.0a4.0 4.0 0 0 1 -4.0 4.0h-218.7z" fill="#b4b8be"/>
 <path d="M754.2 346.0H763.1M754.2 342.0v8M763.1 342.0v8" stroke="#191919" stroke-width="1.5" fill="none"/>
 <text x="770.1" y="350.5" font-size="13" fill="#191919">74.2</text>
-<text x="0.0" y="418.0" font-size="12" fill="#666666">Validation split, benchmark 2.1.0. The sealed test split is scored only at releases.</text>
+<text x="0.0" y="418.0" font-size="12" fill="#666666">Validation split, benchmark 2.2.0. The sealed test split is scored only at releases.</text>
 </svg>
