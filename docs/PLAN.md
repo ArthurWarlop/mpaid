@@ -126,8 +126,10 @@ available memory (the earlier `fast` / `standard` / `deep` idea) is not done.
 
 - CLI: `mpaid scan path/or/folder --profile standard --report out.html --json out.json` (Phase 5).
   Available today: `mpaid info [--check] [--json]`, `mpaid fetch [PASS ...]` and
-  `mpaid scan PATH ... [--recursive] [--json FILE] [--device D]` (the default fusion; the HTML
-  report and the profiles are still to come).
+  `mpaid scan PATH ... [--recursive] [--json FILE] [--report FILE] [--profile NAME]
+  [--device D]`. The HTML report (`mpaid.report.html`) is one self-contained file: thumbnails as
+  data URIs, no script, and a Content Security Policy that blocks any outside request, since it
+  shows strings read from untrusted files.
 - Python API: `detect(image, profile=...) -> Verdict`. Available today: `mpaid.detect.detect(image)`
   and `mpaid.detect.Detector`, without profiles.
 - Later: a small local web UI. No telemetry, ever.

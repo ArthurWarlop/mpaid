@@ -10,6 +10,7 @@ light.
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
 import os
 import platform
@@ -154,6 +155,20 @@ def _cmd_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def _write_report(path: Path, report: dict[str, Any], *, thumbnails: bool) -> None:
+    from mpaid.report import html
+
+    images = cast(list[dict[str, Any]], report["images"])
+    thumbs = [
+        html.thumbnail(str(i["path"]))
+        if thumbnails and i.get("path") and not i.get("error")
+        else None
+        for i in images
+    ]
+    created = datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    path.write_text(html.render(report, created=created, thumbnails=thumbs), encoding="utf-8")
+
+
 def _cmd_scan(args: argparse.Namespace) -> int:
     if args.device:
         os.environ[device.DEVICE_ENV_VAR] = args.device
@@ -209,6 +224,8 @@ def _cmd_scan(args: argparse.Namespace) -> int:
         print(json.dumps(report, indent=2))
     elif args.json:
         Path(args.json).write_text(json.dumps(report, indent=2) + "\n")
+    if args.report:
+        _write_report(Path(args.report), report, thumbnails=not args.no_thumbnails)
     if not to_stdout:
         counts = {v: sum(1 for d in found if d["verdict"] == v) for v in ("ai", "real")}
         other = len(found) - counts["ai"] - counts["real"] - errors
@@ -291,6 +308,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     scan.add_argument(
         "--json", metavar="FILE", help="also write every result as JSON (- for stdout only)"
+    )
+    scan.add_argument(
+        "--report",
+        metavar="FILE",
+        help="also write an HTML evidence report, one self-contained file with thumbnails",
+    )
+    scan.add_argument(
+        "--no-thumbnails",
+        action="store_true",
+        help="leave the images' thumbnails out of the HTML report",
     )
     scan.add_argument(
         "--device",

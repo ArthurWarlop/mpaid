@@ -231,6 +231,11 @@ are the backbones of DDA and CuRe), and the signed manifest or watermark that de
 if one did. Here the file carries Adobe's signed C2PA manifest declaring it AI-generated. Add
 `--json results.json` to keep every pass's score and evidence, or `--json -` to print JSON only.
 
+Add `--report report.html` for an evidence report to read in a browser: one self-contained file
+with a summary table, then a card per image with its thumbnail, verdict, fused score, the reasons
+for the verdict and what each detector found. It loads nothing from the internet and runs no
+script. It embeds small thumbnails of the images; `--no-thumbnails` leaves them out.
+
 ### Choosing a profile
 
 A profile is a set of detectors: more detectors take more disk space and catch more AI images.
@@ -306,7 +311,7 @@ for path in ["a.jpg", "b.png"]:
 | Benchmark 2.0.0: more datasets and more kinds of real images | Done |
 | `mpaid scan` command with text and JSON output | Done |
 | Profiles by download size: `mpaid profiles` and `--profile` | Done |
-| HTML evidence report for `mpaid scan` | Planned |
+| HTML evidence report for `mpaid scan` | Done |
 | v0.1.0: first release, scored on the sealed test set and on public benchmarks | Planned |
 
 [`STATUS.md`](STATUS.md) tracks current work, and [`docs/PLAN.md`](docs/PLAN.md#8-roadmap) has the
