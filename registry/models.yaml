@@ -591,3 +591,126 @@ entries:
       which is openfake-core-v2 here (GPT-Image 2, Nano Banana Pro, Midjourney 7, Z-Image, Recraft).
       The card also reports test numbers on OpenFake Core and Community Forensics. Nothing is
       excluded, since nothing is stated; "unseen" families are not unseen to this model.
+
+  - id: sd1-vae-kl-f8
+    name: Stable Diffusion 1.x autoencoder (kl-f8)
+    url: https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5/tree/main/vae
+    version: 451f4fe16113bff5a5d2269ed5ad43b0592e9a14
+    license: CreativeML OpenRAIL-M
+    license_flags: [custom]
+    gating: none
+    size: 334.6 MB
+    sha256:
+      diffusion_pytorch_model.safetensors: a2b5134f4dbc140d9c11f11cba3233099e00af40f262f136c691fb7d38d2194c
+    format: safetensors
+    family: zero_shot
+    trained_on: [OpenImages]
+    paper: aeroblade-2024
+    notes: >-
+      Pass aeroblade (checklist rank 19, issue #29), one of five autoencoders. The same bytes as
+      CompVis/stable-diffusion-v1-4's vae/ (SHA-256 checked 2026-12-20). OpenRAIL-M has use-based
+      restrictions (custom); fetched from upstream at install time, never redistributed. No detector
+      is trained: the autoencoder only reconstructs images.
+
+  - id: sd-vae-ft-mse
+    name: Stable Diffusion autoencoder, decoder fine-tuned with MSE (the SD 2.x autoencoder)
+    url: https://huggingface.co/stabilityai/sd-vae-ft-mse
+    version: 31f26fdeee1355a5c34592e401dd41e45d25a493
+    license: MIT
+    gating: none
+    size: 334.6 MB
+    sha256:
+      diffusion_pytorch_model.safetensors: a1d993488569e928462932c8c38a0760b874d166399b14414135bd9c42df5815
+    format: safetensors
+    family: zero_shot
+    trained_on: [OpenImages, LAION-Aesthetics, LAION-Humans]
+    paper: aeroblade-2024
+    notes: >-
+      Pass aeroblade. Byte-identical to vae/ of stable-diffusion-2-1-base (mirrors
+      sd2-community/stable-diffusion-2-1-base and sd-research/stable-diffusion-2-1-base; checked
+      2026-12-20), whose Stability repository no longer downloads, so it stands for SD 2.x; also
+      the usual replacement decoder for SD 1.x.
+
+  - id: sdxl-vae
+    name: SDXL autoencoder
+    url: https://huggingface.co/stabilityai/sdxl-vae
+    version: 6f5909a7e596173e25d4e97b07fd19cdf9611c76
+    license: MIT
+    gating: none
+    size: 334.6 MB
+    sha256:
+      diffusion_pytorch_model.safetensors: 1598f3d24932bcfe6634e8b618ea1e30ab1d57f5aad13a6d2de446d2199f2341
+    format: safetensors
+    family: zero_shot
+    trained_on: [not disclosed]
+    paper: aeroblade-2024
+    notes: >-
+      Pass aeroblade. Illustrious and OmniGen v1 reuse it.
+
+  - id: flux1-vae
+    name: FLUX.1 autoencoder (16 latent channels)
+    url: https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/tree/main/vae
+    version: f332072aa78be7aecdf3ee76d5c247082da564a6
+    license: Apache-2.0
+    gating: none
+    size: 167.7 MB
+    sha256:
+      diffusion_pytorch_model.safetensors: f5b59a26851551b67ae1fe58d32e76486e1e812def4696a4bea97f16604d40a3
+    format: safetensors
+    family: zero_shot
+    trained_on: [not disclosed]
+    paper: aeroblade-2024
+    notes: >-
+      Pass aeroblade. Byte-identical to vae/ of black-forest-labs/FLUX.1-schnell (Apache-2.0, but
+      gated by a click-through), so the ungated copy shipped with Z-Image-Turbo is fetched. Z-Image,
+      HiDream and Lumina 2 reuse it. Stored in bfloat16; run in float32.
+
+  - id: flux2-vae
+    name: FLUX.2 autoencoder (32 latent channels)
+    url: https://huggingface.co/black-forest-labs/FLUX.2-klein-4B/tree/main/vae
+    version: e7b7dc27f91deacad38e78976d1f2b499d76a294
+    license: Apache-2.0
+    gating: none
+    size: 168.1 MB
+    sha256:
+      diffusion_pytorch_model.safetensors: ca70d2202afe6415bdbcb8793ba8cd99fd159cfe6192381504d6c4d3036e0f04
+    format: safetensors
+    family: zero_shot
+    trained_on: [not disclosed]
+    paper: aeroblade-2024
+    notes: >-
+      Pass aeroblade. Its latent batch norm (bn.*) is part of the diffusion pipeline, not of a
+      reconstruction, and is not loaded. Stored in bfloat16; run in float32.
+
+  - id: vgg16-tv-in1k
+    name: VGG-16 (torchvision ImageNet weights, timm's safetensors copy)
+    url: https://huggingface.co/timm/vgg16.tv_in1k
+    version: b8d8aa2dd860af9233c8c67385a8097fd6c35d3f
+    license: BSD-3-Clause
+    gating: none
+    size: 553.4 MB
+    sha256:
+      model.safetensors: 57b026918159a6bf9faf8405c3a551903768e7138989d9c6224a14227203fad8
+    format: safetensors
+    family: zero_shot
+    trained_on: [ImageNet-1k]
+    backbone: VGG-16; only its first four convolutions are used (LPIPS layer 2)
+    notes: >-
+      Pass aeroblade: the LPIPS backbone. The whole file is downloaded for 0.26 M parameters.
+
+  - id: lpips-vgg-v0.1
+    name: LPIPS v0.1 linear weights for VGG
+    url: https://github.com/richzhang/PerceptualSimilarity/tree/master/lpips/weights/v0.1
+    version: 082bb24f84c091ea94de2867d34c4544f68e0963
+    license: BSD-2-Clause
+    gating: none
+    size: 7.3 kB
+    sha256:
+      vgg.pth: a78928a0af1e5f0fcb1f3b9e8f8c3a2a5a3de244d830ad5c1feddc79b8432868
+    format: pickle
+    family: zero_shot
+    trained_on: [BAPPS]
+    repo: gh-richzhang-perceptualsimilarity
+    notes: >-
+      Pass aeroblade: only lin1 (128 weights, VGG layer 2) is used. A pickle, loaded with
+      weights_only=True after the SHA-256 check (mpaid.weights.load_pickle).
