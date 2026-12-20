@@ -3,7 +3,8 @@
 Reads only the repository's manifests (``manifests/<dataset>.parquet``,
 ``manifests/splits.parquet``, ``manifests/tracks.parquet``); never an image. ``test_sealed`` is
 refused unless the release workflow sets :data:`RELEASE_ENV_VAR` (``CLAUDE.md`` rule 1,
-``docs/PLAN.md`` section 4.3).
+``docs/PLAN.md`` section 4.3). Its pixel tracks are built by the release workflow alone, and their
+record is kept in the data root (:func:`tracks_record`), never in the repository's manifests.
 
 Tracks (``docs/PLAN.md`` section 4.5): ``robust`` and ``clean`` hold the images built into the
 pixels-only tracks (``status == "ok"`` in ``manifests/tracks.parquet``); ``metadata`` holds every
@@ -31,6 +32,7 @@ from typing import Any, Final
 import numpy as np
 from numpy.typing import NDArray
 
+from mpaid import paths
 from mpaid.data import manifest as mf
 
 TRACKS: Final = ("robust", "clean", "metadata")
@@ -38,6 +40,21 @@ SPLITS: Final = ("train", "calib", "val", "test_sealed")
 RELEASE_ENV_VAR: Final = "MPAID_RELEASE_WORKFLOW"
 MAIN_ROLES: Final = frozenset({"seen", "unseen"})
 LOCATION: Final = ("dataset", "container", "member", "row")
+SEALED_TRACKS: Final = frozenset({"test_sealed"})
+"""Splits whose pixel tracks only the release workflow builds (``scripts/build_tracks.py
+sealed``)."""
+
+
+def tracks_record(manifests: Path, split: str) -> Path:
+    """The file recording which images of ``split`` are in the pixel tracks, and their SHA-256.
+
+    ``manifests/tracks.parquet`` for the splits built by ``scripts/build_tracks.py run``; for a
+    sealed split, ``$MPAID_DATA_ROOT/derived/<split>-tracks.parquet``, written by the release
+    workflow next to the track files.
+    """
+    if split in SEALED_TRACKS:
+        return paths.data_root() / "derived" / f"{split}-tracks.parquet"
+    return manifests / "tracks.parquet"
 
 
 @dataclass(frozen=True)
@@ -112,10 +129,13 @@ def load(manifests: Path, split: str, track: str) -> Table:
     }
     tracks: dict[tuple[Any, ...], dict[str, Any]] = {}
     if track != "metadata":
+        record = tracks_record(manifests, split)
+        if not record.exists():
+            raise FileNotFoundError(f"the {track} track of {split} is not built ({record})")
         tracks = {
             key(r): r
             for r in pq.read_table(
-                manifests / "tracks.parquet",
+                record,
                 columns=[*LOCATION, "split", "status", "robust_plan", f"{track}_sha256"],
             ).to_pylist()
             if r["split"] == split

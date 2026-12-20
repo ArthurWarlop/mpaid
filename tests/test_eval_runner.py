@@ -11,6 +11,7 @@ import pytest
 
 from mpaid import benchmark
 from mpaid.eval import runner, slices
+from mpaid.paths import DATA_ROOT_ENV_VAR
 
 REPO = Path(__file__).resolve().parents[1]
 
@@ -200,3 +201,15 @@ def test_every_image_needs_a_valid_verdict() -> None:
     del verdicts[table.image_id[0]]
     with pytest.raises(ValueError, match="have no verdict"):
         runner.evaluate(table, scores, detector="f", resamples=0, verdicts=verdicts)
+
+
+def test_sealed_pixel_tracks_are_read_from_the_data_root(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(DATA_ROOT_ENV_VAR, str(tmp_path))
+    record = slices.tracks_record(REPO / "manifests", "test_sealed")
+    assert record == tmp_path / "derived" / "test_sealed-tracks.parquet"
+    assert slices.tracks_record(REPO / "manifests", "val") == REPO / "manifests" / "tracks.parquet"
+    monkeypatch.setenv(slices.RELEASE_ENV_VAR, "1")
+    with pytest.raises(FileNotFoundError, match="not built"):
+        slices.load(REPO / "manifests", "test_sealed", "robust")

@@ -79,10 +79,21 @@ def splits_to_score(rehearse: bool) -> list[str]:
 
 def tracks_of(split: str, manifests: Path) -> list[str]:
     """The tracks built for ``split``: the original files always, the pixel tracks if built."""
-    built = set(
-        pq.read_table(manifests / "tracks.parquet", columns=["split"]).column("split").to_pylist()
-    )
+    record = slices.tracks_record(manifests, split)
+    built: set[str] = set()
+    if record.exists():
+        built = set(pq.read_table(record, columns=["split"]).column("split").to_pylist())
     return [*(PIXEL_TRACKS if split in built else ()), "metadata"]
+
+
+def track_counts(split: str, manifests: Path) -> dict[str, int]:
+    """Images of ``split`` in the pixel tracks, and those left out, by reason."""
+    rows = pq.read_table(slices.tracks_record(manifests, split), columns=["split", "status"])
+    counts: dict[str, int] = {}
+    for s, status in zip(rows.column(0).to_pylist(), rows.column(1).to_pylist(), strict=True):
+        if s == split:
+            counts[str(status)] = counts.get(str(status), 0) + 1
+    return dict(sorted(counts.items()))
 
 
 def detectors() -> list[str]:
@@ -207,6 +218,11 @@ def notes(tag: str, summary: dict[str, Any], fusion_id: str, skipped: Sequence[s
         excluded = sorted({d for r in rows for d in r["excluded_datasets"]})
         if excluded:
             lines += ["", f"Left out (contamination): {', '.join(excluded)}."]
+        counts = summary.get("track_images", {}).get(split)
+        if counts:
+            ok = counts.get("ok", 0)
+            out = ", ".join(f"{n:,} {status}" for status, n in counts.items() if status != "ok")
+            lines += ["", f"Pixel tracks: {ok:,} images" + (f"; left out: {out}." if out else ".")]
         lines.append("")
     for item in skipped:
         lines += [f"- Not scored: {item}.", ""]
@@ -258,14 +274,20 @@ def score(tag: str | None, out: Path, rehearse: bool) -> int:
             raise SystemExit(f"{d}: committed val reports are v{conf[d]['version']}, code is newer")
     split_tracks: dict[str, list[str]] = {}
     skipped: list[str] = []
+    track_images: dict[str, dict[str, int]] = {}
     for split in SEALED if not rehearse else ():
         if split not in slices.SPLITS:
             skipped.append(f"`{split}` (no such split yet)")
     for split in splits_to_score(rehearse):
         tracks = tracks_of(split, REPO / "manifests")
-        missing = [t for t in (*PIXEL_TRACKS, "metadata") if t not in tracks]
-        if missing:
-            skipped.append(f"`{split}` {', '.join(missing)} track(s) (not built yet)")
+        if tracks == ["metadata"]:
+            raise SystemExit(
+                f"the pixel tracks of {split} are not built: scripts/build_tracks.py sealed"
+            )
+        record = slices.tracks_record(REPO / "manifests", split)
+        if split in slices.SEALED_TRACKS:
+            (out / record.name).write_bytes(record.read_bytes())
+        track_images[split] = track_counts(split, REPO / "manifests")
         split_tracks[split] = tracks
         for d in names:
             code = run_eval.main(run_eval_args(d, split, tracks, conf[d], out / split))
@@ -274,6 +296,7 @@ def score(tag: str | None, out: Path, rehearse: bool) -> int:
     summary = summarize(out, split_tracks, names)
     summary["tag"] = tag
     summary["skipped"] = skipped
+    summary["track_images"] = track_images
     (out / "summary.json").write_text(json.dumps(summary, indent=1) + "\n", encoding="utf-8")
     fusion_id = fusions.DEFAULT[0]
     (out / "notes.md").write_text(notes(tag, summary, fusion_id, skipped), encoding="utf-8")

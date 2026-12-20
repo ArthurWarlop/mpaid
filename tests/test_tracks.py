@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import collections
 import importlib
+import importlib.util
 import io
 import json
 from pathlib import Path
@@ -175,3 +176,18 @@ def test_the_committed_tracks_match_the_splits() -> None:
             plan = json.loads(r["robust_plan"])
             assert plan == tr.robust_plan(r["image_id"])
             assert r["robust"] == tr.summary(plan)
+
+
+def test_the_sealed_tracks_are_built_only_by_the_release_workflow(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spec = importlib.util.spec_from_file_location(
+        "build_tracks", REPO / "scripts" / "build_tracks.py"
+    )
+    assert spec is not None
+    assert spec.loader is not None
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    monkeypatch.delenv("MPAID_RELEASE_WORKFLOW", raising=False)
+    with pytest.raises(SystemExit, match="release workflow"):
+        script.sealed(workers=1)

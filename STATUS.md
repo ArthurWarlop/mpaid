@@ -28,8 +28,9 @@ _Last updated: 2026-12-20_
       and JSON output, and `mpaid.detect` for Python. Checked from a fresh clone with an empty data
       root: only the default fusion's weights (4.05 GB) are downloaded, no dataset.
 - [ ] Before the release, in this order: the next fusion fitted on benchmark 2.0.0's `calib` (done:
-      stacker v7 rejected by the gate, v2 stays), the release workflow (done), the `test_sealed` tracks, the first `fresh` set, and `mpaid scan`'s HTML
-      report. New techniques wait until the v0.1.0 release (decided 2026-12-20).
+      stacker v7 rejected by the gate, v2 stays), the release workflow (done), the `test_sealed`
+      tracks (done, benchmark 2.1.0), the first `fresh` set, and `mpaid scan`'s HTML report. New
+      techniques wait until the v0.1.0 release (decided 2026-12-20).
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
 
@@ -180,8 +181,15 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   `release` (created, I am its reviewer, only `v*` tags), scores the default fusion and its passes
   once on `test_sealed` (and `fresh` when it exists), and drafts the GitHub release with its notes
   and a bundle of parameters and weight pins. Rehearsed on `val`: all 21 reports equal the
-  committed ones. Until the `test_sealed` pixel tracks are built, a release is scored on the
-  original files only.
+  committed ones.
+- The `test_sealed` tracks, benchmark 2.1.0: the release job now builds `test_sealed`'s clean and
+  robust tracks first (`scripts/build_tracks.py sealed`, refused without the release flag), with
+  the same code and parameters as the other splits, into the data root. Their record stays out of
+  the manifests, so the benchmark's defining files are unchanged; a minor version because no
+  published number changes. Rehearsed on 500 `val` images (480 in the tracks, 20 too small):
+  every status and SHA-256 equals `manifests/tracks.parquet`. The 78 committed `val` reports were
+  re-scored from the stored scores: every metric, slice and interval is unchanged, only the
+  version moved to 2.1.0.
 - Stacker v7 (the next fusion), **rejected by the fusion gate**. Rules first (tag
   `rules/stacker-v7-2026-12-20`): `calib`'s unusual real images weighted up in the fit, and a
   design admitted only if they stay as rarely flagged as under v2, each set held out in turn.
@@ -1022,7 +1030,7 @@ Earlier the same day (Phase 1):
    1. ~~the next fusion version on 2.0.0's `calib`~~: stacker v7 rejected (2026-12-20), stacker v2
       ships with v0.1.0;
    2. ~~the release workflow~~: done (2026-12-20, `docs/release.md`); rehearsed on `val`;
-   3. the `test_sealed` tracks;
+   3. ~~the `test_sealed` tracks~~: done (2026-12-20, benchmark 2.1.0); built by the release job;
    4. the first `fresh` set;
    5. `mpaid scan`'s HTML report.
 

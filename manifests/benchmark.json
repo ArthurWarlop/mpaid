@@ -83,6 +83,20 @@
         "manifests/tracks.parquet": "0949972c63fb818a50744621ab4c3e03c6c972dc4b936320c07fe108343f32a3",
         "results/leakage.json": "536e2f7c7959b496ae9fe6f5df7ea3f2d78a3728875f60ae92884b900cdb528b"
       }
+    },
+    "2.1.0": {
+      "images": {
+        "calib": 30016,
+        "test_sealed": 45684,
+        "train": 8782,
+        "val": 45706
+      },
+      "recorded": "2026-12-20",
+      "sha256": {
+        "manifests/splits.parquet": "353138dd8055e18a1662b14236fd7be8029eec6f12dac67742b43ca523350b57",
+        "manifests/tracks.parquet": "0949972c63fb818a50744621ab4c3e03c6c972dc4b936320c07fe108343f32a3",
+        "results/leakage.json": "536e2f7c7959b496ae9fe6f5df7ea3f2d78a3728875f60ae92884b900cdb528b"
+      }
     }
   }
 }

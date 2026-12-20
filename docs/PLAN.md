@@ -240,7 +240,10 @@ Split rules:
   don't inflate the pixel numbers.
 
 Both pixels-only tracks are built for `train`, `calib` and `val` by `scripts/build_tracks.py`;
-`test_sealed` is built only by the release workflow. The with-metadata track uses the files as
+`test_sealed` is built only by the release workflow (`scripts/build_tracks.py sealed`, which
+refuses to run without the release flag), with the same code and parameters. Its record stays in
+the data root, so the manifests that define a benchmark version do not change; a rehearsal on a
+sample of `val` checks that this build gives the committed files byte for byte. The with-metadata track uses the files as
 published.
 
 ### 4.6 Hard negatives (real images that are easy to mistake for AI)
@@ -439,8 +442,10 @@ survey supports.
   my approval in the protected environment `release` (only `v*` tags deploy to it), sets the
   release flag, scores the default fusion and its passes on every sealed split and track that
   exists, and drafts the GitHub release with the notes and a bundle of the fusion's parameters
-  and weight pins. The results reach `main` through a pull request, from the job's artifact. The
-  `test_sealed` pixel tracks, `fresh` and the official benchmarks are not in it yet.*
+  and weight pins. The results reach `main` through a pull request, from the job's artifact.
+  Since benchmark 2.1.0 the job first builds `test_sealed`'s clean and robust tracks
+  (`scripts/build_tracks.py sealed`), into the data root, outside the manifests. `fresh` and the
+  official benchmarks are not in it yet.*
 - Benchmark versions use semantic versioning (`mpaid.benchmark`): **major** when any number could
   change (the images of a split, the pixels of a track, how a metric is computed), **minor** for a
   new metric or slice on the same images, **patch** for changes that alter no number. Old numbers
@@ -738,3 +743,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-14 | The README is the project's front page, in a fixed format modelled on similar detection projects: a precise description, the pipeline, results with the metric explained, every pass with its source and license, a quickstart that runs, limits and a roadmap. Its numbers and figures are generated from the `val` reports and checked by `make test`; the full leaderboard moves to `docs/LEADERBOARD.md`. Its hand-written parts are updated in the PR that makes them wrong (`CLAUDE.md`, "README") | me |
 | 2026-12-14 | Benchmark 2.0.0 (major), built before the remaining techniques: adds Treasure, AIGI-26's training split, RAISE-1k, SCMI30, the Commons phone photos and WikiArt. `calib` gets hard cases (DomainNet art, SCMI30 phone photos, RRDataset's real and fake images) from groups that the evaluation splits leave over, because stackers v3 to v5 failed the gate on kinds of real images it lacked; WikiArt, the Commons photos, NTIRE and AIGI-26 stay unseen. A hard-negative category from several datasets gets a slice per dataset. Numbers are not comparable with 1.x (§4.3) | me |
 | 2026-12-15 | AIGI-26's official test split is used through a fixed random sample: 300 real and 300 AI images from each of its 26 generators (15,600 PNGs, about 19 GB), drawn once and pinned by SHA-256. The whole split (289.6 GB) does not fit on the disk; the release reports say that the numbers come from a sample (open question 12) | me |
+| 2026-12-20 | `test_sealed`'s clean and robust tracks are built by the release workflow, with the same code and parameters as the other splits, and recorded in the data root instead of `manifests/tracks.parquet`: the benchmark's defining files stay as they are, and nothing outside the release job reads a sealed image. Benchmark 2.1.0 (minor: no published number changes) | Phase 5 |
