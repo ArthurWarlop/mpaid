@@ -27,7 +27,7 @@ from mpaid.data import manifest as mf
 REPO = Path(__file__).resolve().parent.parent
 RECORD = REPO / "manifests" / "benchmark.json"
 DEFINING = ("manifests/splits.parquet", "manifests/tracks.parquet", "results/leakage.json")
-SPLITS = ("train", "calib", "val", "test_sealed")
+SPLITS = ("train", "calib", "val", "test_sealed", "fresh")
 
 
 def digests() -> dict[str, str]:

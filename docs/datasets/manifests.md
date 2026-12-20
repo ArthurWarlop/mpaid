@@ -13,6 +13,7 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 | `community-forensics-eval` | 27,860 | 13,764 | 14,096 | 0 | 268 | JPEG 16,272, PNG 11,348, WEBP 198, GIF 42 |
 | `domainnet-art` | 3,900 | 3,900 | 0 | 0 | 4 | JPEG 3,900 |
 | `evalgen` | 55,296 | 0 | 55,296 | 0 | 0 | JPEG 55,296 |
+| `frontier-2026-10` | 745 | 484 | 261 | 0 | 0 | JPEG 450, PNG 179, MPO 88, WEBP 28 |
 | `genimage-sd14-test` | 12,000 | 6,000 | 6,000 | 0 | 0 | JPEG 6,000, PNG 6,000 |
 | `hdrplus-final` | 2,000 | 2,000 | 0 | 0 | 0 | JPEG 2,000 |
 | `hypersim` | 1,500 | 1,500 | 0 | 0 | 9 | JPEG 1,500 |
@@ -58,6 +59,12 @@ One row per image. Columns: `mpaid.data.manifest.COLUMNS`. Splits are in
 
 - Generators: flux.1 11,060, got 11,060, infinity 11,060, nova 11,059, omnigen 11,057.
 - Median size 1.05 megapixels.
+
+## `frontier-2026-10`
+
+- Generators: nano-banana-pro 20, flux.2-pro 17, ideogram-4.5 17, hidream-o1 16, recraft-4.1 16, krea-2-turbo 16, qwen-image-3 15, nano-banana-2.1 14, seedream-5.0-pro 14, luma-uni-1 13, flux.2-dev 13, mai-image-2.5 12, gpt-image-2 12, muse-image 12, grok-imagine-2 12, flux.3 11, z-image-turbo 11, qwen-image-2512 10, kling-image-3 10.
+- Real sources: wikimedia-commons 484.
+- Median size 8.29 megapixels.
 
 ## `genimage-sd14-test`
 

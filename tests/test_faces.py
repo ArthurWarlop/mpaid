@@ -79,7 +79,8 @@ def test_the_committed_result_covers_every_filtered_image() -> None:
     expected = {
         tuple(r[k] for k in keys)
         for d in fc.FILTERED_DATASETS
-        for r in _read(REPO / "manifests" / f"{d}.parquet", keys)
+        for r in _read(REPO / "manifests" / f"{d}.parquet", [*keys, "label"])
+        if d not in fc.REAL_ONLY or r["label"] == "real"
     }
     assert checked == expected
     assert set(rows[0]) == {*keys, "faces", "score", "size"}

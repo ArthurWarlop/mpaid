@@ -173,7 +173,11 @@ Proposed layout of the data root (Phase 2 finalizes it):
 - **test_sealed**: release-only. Its manifest is in the repo, but evaluation code refuses to score it
   outside the release workflow (it checks an environment flag that only the release job sets).
 - **fresh**: a rolling in-the-wild set of newly released generators and recent real photos, added
-  quarterly and versioned.
+  quarterly and versioned. Sealed like `test_sealed`: only the release workflow scores it. Its
+  datasets (`mpaid.data.splits.FRESH_DATASETS`) go to `fresh` alone, and an image that duplicates
+  one of another dataset is left out, so adding a set moves no other image. The first set
+  (benchmark 2.2.0) is the public part of WasItAIGenerated's October 2026 benchmark: 261 images
+  from 19 generators of late 2026 and 309 Commons photos (`docs/datasets/frontier-2026-10.md`).
 - **reserve**: deduplicated images a benchmark version does not use (over a stratum's quota).
 
 The rules below are implemented in `mpaid.data.splits` (`scripts/make_splits.py`); the families
@@ -444,8 +448,8 @@ survey supports.
   exists, and drafts the GitHub release with the notes and a bundle of the fusion's parameters
   and weight pins. The results reach `main` through a pull request, from the job's artifact.
   Since benchmark 2.1.0 the job first builds `test_sealed`'s clean and robust tracks
-  (`scripts/build_tracks.py sealed`), into the data root, outside the manifests. `fresh` and the
-  official benchmarks are not in it yet.*
+  (`scripts/build_tracks.py sealed`), into the data root, outside the manifests; since 2.2.0 it
+  does the same for `fresh`. The official benchmarks are not in it yet.*
 - Benchmark versions use semantic versioning (`mpaid.benchmark`): **major** when any number could
   change (the images of a split, the pixels of a track, how a metric is computed), **minor** for a
   new metric or slice on the same images, **patch** for changes that alter no number. Old numbers
@@ -744,3 +748,4 @@ Newest last. Decisions that change scope, money, licensing or data storage are m
 | 2026-12-14 | Benchmark 2.0.0 (major), built before the remaining techniques: adds Treasure, AIGI-26's training split, RAISE-1k, SCMI30, the Commons phone photos and WikiArt. `calib` gets hard cases (DomainNet art, SCMI30 phone photos, RRDataset's real and fake images) from groups that the evaluation splits leave over, because stackers v3 to v5 failed the gate on kinds of real images it lacked; WikiArt, the Commons photos, NTIRE and AIGI-26 stay unseen. A hard-negative category from several datasets gets a slice per dataset. Numbers are not comparable with 1.x (§4.3) | me |
 | 2026-12-15 | AIGI-26's official test split is used through a fixed random sample: 300 real and 300 AI images from each of its 26 generators (15,600 PNGs, about 19 GB), drawn once and pinned by SHA-256. The whole split (289.6 GB) does not fit on the disk; the release reports say that the numbers come from a sample (open question 12) | me |
 | 2026-12-20 | `test_sealed`'s clean and robust tracks are built by the release workflow, with the same code and parameters as the other splits, and recorded in the data root instead of `manifests/tracks.parquet`: the benchmark's defining files stay as they are, and nothing outside the release job reads a sealed image. Benchmark 2.1.0 (minor: no published number changes) | Phase 5 |
+| 2026-12-20 | The first `fresh` set is the public part of WasItAIGenerated's October 2026 benchmark (19 generators of late 2026, 261 AI images; 309 Commons photos after the face filter and deduplication). It is small, so its intervals are wide; it is the only open set of these generators with real photos beside them. Fresh datasets go to `fresh` alone and duplicates of known images are dropped, so no other split moves. Benchmark 2.2.0 | Phase 5 |

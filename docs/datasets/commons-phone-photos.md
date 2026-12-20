@@ -91,9 +91,9 @@ _`manifests/commons-phone-photos.parquet`, `manifests/splits.parquet`, `manifest
 
 1,482 images in the manifest. Excluded from every split: 501 (face).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: phone-photo | hard-negative | 1,482 | 0 | 0 | 472 | 508 | 1 | 501 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: phone-photo | hard-negative | 1,482 | 0 | 0 | 472 | 508 | 0 | 1 | 501 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

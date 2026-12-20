@@ -53,13 +53,13 @@ _`manifests/evalgen.parquet`, `manifests/splits.parquet`, `manifests/tracks.parq
 
 55,296 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: flux.1 | flux (seen) | 11,060 | 85 | 243 | 105 | 111 | 10,516 | 0 |
-| fake: got | got (seen) | 11,060 | 85 | 243 | 105 | 111 | 10,516 | 0 |
-| fake: infinity | infinity (seen) | 11,060 | 85 | 243 | 105 | 111 | 10,516 | 0 |
-| fake: nova | nova (seen) | 11,059 | 85 | 243 | 105 | 111 | 10,515 | 0 |
-| fake: omnigen | omnigen (seen) | 11,057 | 85 | 243 | 105 | 111 | 10,513 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: flux.1 | flux (seen) | 11,060 | 85 | 243 | 105 | 111 | 0 | 10,516 | 0 |
+| fake: got | got (seen) | 11,060 | 85 | 243 | 105 | 111 | 0 | 10,516 | 0 |
+| fake: infinity | infinity (seen) | 11,060 | 85 | 243 | 105 | 111 | 0 | 10,516 | 0 |
+| fake: nova | nova (seen) | 11,059 | 85 | 243 | 105 | 111 | 0 | 10,515 | 0 |
+| fake: omnigen | omnigen (seen) | 11,057 | 85 | 243 | 105 | 111 | 0 | 10,513 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

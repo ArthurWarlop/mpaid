@@ -69,20 +69,20 @@ _`manifests/treasure-2026.parquet`, `manifests/splits.parquet`, `manifests/track
 
 9,600 images in the manifest. Excluded from every split: 1 (duplicate).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: flux.2 | flux (seen) | 800 | 83 | 271 | 213 | 232 | 1 | 0 |
-| fake: gpt-image-1.5 | gpt-image (unseen) | 800 | 0 | 0 | 397 | 403 | 0 | 0 |
-| fake: hunyuanimage-3.0 | hunyuan-image (unseen) | 800 | 0 | 0 | 410 | 390 | 0 | 0 |
-| fake: imagen-4 | imagen (seen) | 800 | 87 | 245 | 246 | 221 | 0 | 1 |
-| fake: longcat-image | longcat-image (unseen) | 800 | 0 | 0 | 404 | 396 | 0 | 0 |
-| fake: midjourney-7 | midjourney (seen) | 800 | 97 | 258 | 247 | 198 | 0 | 0 |
-| fake: nano-banana | nano-banana (unseen) | 800 | 0 | 0 | 405 | 395 | 0 | 0 |
-| fake: nano-banana-pro | nano-banana (unseen) | 800 | 0 | 0 | 376 | 424 | 0 | 0 |
-| fake: qwen-image | qwen-image (unseen) | 800 | 0 | 0 | 373 | 427 | 0 | 0 |
-| fake: seedream-4.0 | seedream (unseen) | 800 | 0 | 0 | 409 | 391 | 0 | 0 |
-| fake: sora-image | gpt-image (unseen) | 800 | 0 | 0 | 384 | 416 | 0 | 0 |
-| fake: z-image-turbo | z-image (seen) | 800 | 112 | 331 | 163 | 194 | 0 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: flux.2 | flux (seen) | 800 | 83 | 271 | 213 | 232 | 0 | 1 | 0 |
+| fake: gpt-image-1.5 | gpt-image (unseen) | 800 | 0 | 0 | 397 | 403 | 0 | 0 | 0 |
+| fake: hunyuanimage-3.0 | hunyuan-image (unseen) | 800 | 0 | 0 | 410 | 390 | 0 | 0 | 0 |
+| fake: imagen-4 | imagen (seen) | 800 | 87 | 245 | 246 | 221 | 0 | 0 | 1 |
+| fake: longcat-image | longcat-image (unseen) | 800 | 0 | 0 | 404 | 396 | 0 | 0 | 0 |
+| fake: midjourney-7 | midjourney (seen) | 800 | 97 | 258 | 247 | 198 | 0 | 0 | 0 |
+| fake: nano-banana | nano-banana (unseen) | 800 | 0 | 0 | 405 | 395 | 0 | 0 | 0 |
+| fake: nano-banana-pro | nano-banana (unseen) | 800 | 0 | 0 | 376 | 424 | 0 | 0 | 0 |
+| fake: qwen-image | qwen-image (unseen) | 800 | 0 | 0 | 373 | 427 | 0 | 0 | 0 |
+| fake: seedream-4.0 | seedream (unseen) | 800 | 0 | 0 | 409 | 391 | 0 | 0 | 0 |
+| fake: sora-image | gpt-image (unseen) | 800 | 0 | 0 | 384 | 416 | 0 | 0 | 0 |
+| fake: z-image-turbo | z-image (seen) | 800 | 112 | 331 | 163 | 194 | 0 | 0 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

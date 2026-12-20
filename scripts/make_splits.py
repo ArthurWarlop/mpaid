@@ -42,7 +42,7 @@ COLUMNS = [
     "prompt_key",
     "format",
 ]
-SHOWN = ("train", "calib", "val", "test_sealed", "reserve")
+SHOWN = ("train", "calib", "val", "test_sealed", "fresh", "reserve")
 
 
 def _datasets() -> list[str]:
@@ -71,8 +71,18 @@ def run() -> None:
         ).to_pylist()
         if r["faces"] > 0
     }
-    # a near-duplicate of a photo with a face shows the face too: exclude its whole cluster
+
+    # a near-duplicate of a photo with a face shows the face too: exclude its whole cluster (a
+    # fresh dataset's faces reach only fresh rows, so that adding one moves no other image)
+    def fresh(dataset: str) -> bool:
+        return dataset in sp.FRESH_DATASETS
+
     face_clusters = {
+        d["cluster"]
+        for loc, d in dedupe.items()
+        if loc in faces and d["cluster"] is not None and not fresh(loc[0])
+    }
+    fresh_face_clusters = {
         d["cluster"] for loc, d in dedupe.items() if loc in faces and d["cluster"] is not None
     }
     clusters: list[str | None] = []
@@ -81,7 +91,8 @@ def run() -> None:
     for row in rows:
         d = dedupe.get(_location(row))
         clusters.append(d["cluster"] if d else None)
-        face = _location(row) in faces or (d is not None and d["cluster"] in face_clusters)
+        clustered_faces = fresh_face_clusters if fresh(row["dataset"]) else face_clusters
+        face = _location(row) in faces or (d is not None and d["cluster"] in clustered_faces)
         duplicate = d is not None and not d["keep"]
         reasons.append("face" if face else "duplicate" if duplicate else None)
         r = sp.role(
@@ -95,8 +106,29 @@ def run() -> None:
                 kept=reasons[-1] is None,
             )
         )
-    group = sp.groups(clusters, [r["prompt_key"] for r in rows])
-    split = sp.assign(items, group, [r["image_id"] for r in rows])
+    main = [i for i, r in enumerate(rows) if not fresh(r["dataset"])]
+    new = [i for i, r in enumerate(rows) if fresh(r["dataset"])]
+    keys = [r["image_id"] for r in rows]
+    prompts = [r["prompt_key"] for r in rows]
+    group = [0] * len(rows)
+    split: list[sp.Split] = ["excluded"] * len(rows)
+    main_group = sp.groups([clusters[i] for i in main], [prompts[i] for i in main])
+    main_split = sp.assign([items[i] for i in main], main_group, [keys[i] for i in main])
+    for j, i in enumerate(main):
+        group[i], split[i] = int(main_group[j]), main_split[j]
+    # fresh: its own groups, numbered after the others; a duplicate of another dataset's image
+    # is excluded
+    known = {clusters[i] for i in main if clusters[i] is not None}
+    seen_before = [clusters[i] is not None and clusters[i] in known for i in new]
+    fresh_group = sp.groups([clusters[i] for i in new], [prompts[i] for i in new])
+    offset = max(group, default=-1) + 1
+    fresh_split = sp.assign_fresh(
+        [items[i] for i in new], fresh_group, [keys[i] for i in new], seen_before
+    )
+    for j, i in enumerate(new):
+        group[i], split[i] = offset + int(fresh_group[j]), fresh_split[j]
+        if seen_before[j] and reasons[i] is None:
+            reasons[i] = "duplicate"
 
     out = [
         {

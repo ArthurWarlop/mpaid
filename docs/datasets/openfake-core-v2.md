@@ -70,30 +70,30 @@ _`manifests/openfake-core-v2.parquet`, `manifests/splits.parquet`, `manifests/tr
 
 91,397 images in the manifest. Excluded from every split: 257 (duplicate).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: aurora | aurora (unseen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 |
-| fake: ernie-image | ernie-image (unseen) | 315 | 0 | 0 | 139 | 115 | 59 | 2 |
-| fake: ernie-image-turbo | ernie-image (unseen) | 687 | 0 | 0 | 328 | 329 | 29 | 1 |
-| fake: flux.2-klein-9b | flux (seen) | 8,249 | 200 | 600 | 250 | 250 | 6,942 | 7 |
-| fake: frames | frames (unseen) | 250 | 0 | 0 | 132 | 118 | 0 | 0 |
-| fake: gpt-image-1.5 | gpt-image (unseen) | 5,573 | 0 | 0 | 800 | 800 | 3,964 | 9 |
-| fake: gpt-image-2 | gpt-image (unseen) | 474 | 0 | 0 | 230 | 208 | 30 | 6 |
-| fake: halfmoon | halfmoon (unseen) | 190 | 0 | 0 | 94 | 96 | 0 | 0 |
-| fake: ideogram-2 | ideogram (seen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 |
-| fake: illustrious | illustrious (seen) | 6,694 | 200 | 600 | 250 | 250 | 5,377 | 17 |
-| fake: lumina | lumina (seen) | 543 | 34 | 112 | 195 | 202 | 0 | 0 |
-| fake: midjourney-7 | midjourney (seen) | 3,586 | 200 | 600 | 250 | 250 | 2,286 | 0 |
-| fake: nano-banana-pro | nano-banana (unseen) | 386 | 0 | 0 | 181 | 191 | 10 | 4 |
-| fake: recraft-2 | recraft (unseen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 |
-| fake: recraft-3 | recraft (unseen) | 1,000 | 0 | 0 | 511 | 489 | 0 | 0 |
-| fake: seedream-5.0 | seedream (unseen) | 372 | 0 | 0 | 117 | 105 | 89 | 61 |
-| fake: sora-2 | sora (unseen) | 557 | 0 | 0 | 255 | 263 | 35 | 4 |
-| fake: veo-3 | veo (unseen) | 2,169 | 0 | 0 | 560 | 576 | 991 | 42 |
-| fake: wan-2.5 | wan (unseen) | 1,174 | 0 | 0 | 261 | 261 | 634 | 18 |
-| fake: z-image-turbo | z-image (seen) | 12,633 | 200 | 600 | 250 | 250 | 11,328 | 5 |
-| real: docci | unseen | 14,847 | 0 | 0 | 6,390 | 6,258 | 2,199 | 0 |
-| real: imagenet | seen | 30,852 | 2,624 | 7,647 | 5,296 | 5,369 | 9,835 | 81 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: aurora | aurora (unseen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 | 0 |
+| fake: ernie-image | ernie-image (unseen) | 315 | 0 | 0 | 139 | 115 | 0 | 59 | 2 |
+| fake: ernie-image-turbo | ernie-image (unseen) | 687 | 0 | 0 | 328 | 329 | 0 | 29 | 1 |
+| fake: flux.2-klein-9b | flux (seen) | 8,249 | 200 | 600 | 250 | 250 | 0 | 6,942 | 7 |
+| fake: frames | frames (unseen) | 250 | 0 | 0 | 132 | 118 | 0 | 0 | 0 |
+| fake: gpt-image-1.5 | gpt-image (unseen) | 5,573 | 0 | 0 | 800 | 800 | 0 | 3,964 | 9 |
+| fake: gpt-image-2 | gpt-image (unseen) | 474 | 0 | 0 | 230 | 208 | 0 | 30 | 6 |
+| fake: halfmoon | halfmoon (unseen) | 190 | 0 | 0 | 94 | 96 | 0 | 0 | 0 |
+| fake: ideogram-2 | ideogram (seen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 | 0 |
+| fake: illustrious | illustrious (seen) | 6,694 | 200 | 600 | 250 | 250 | 0 | 5,377 | 17 |
+| fake: lumina | lumina (seen) | 543 | 34 | 112 | 195 | 202 | 0 | 0 | 0 |
+| fake: midjourney-7 | midjourney (seen) | 3,586 | 200 | 600 | 250 | 250 | 0 | 2,286 | 0 |
+| fake: nano-banana-pro | nano-banana (unseen) | 386 | 0 | 0 | 181 | 191 | 0 | 10 | 4 |
+| fake: recraft-2 | recraft (unseen) | 282 | 0 | 0 | 147 | 135 | 0 | 0 | 0 |
+| fake: recraft-3 | recraft (unseen) | 1,000 | 0 | 0 | 511 | 489 | 0 | 0 | 0 |
+| fake: seedream-5.0 | seedream (unseen) | 372 | 0 | 0 | 117 | 105 | 0 | 89 | 61 |
+| fake: sora-2 | sora (unseen) | 557 | 0 | 0 | 255 | 263 | 0 | 35 | 4 |
+| fake: veo-3 | veo (unseen) | 2,169 | 0 | 0 | 560 | 576 | 0 | 991 | 42 |
+| fake: wan-2.5 | wan (unseen) | 1,174 | 0 | 0 | 261 | 261 | 0 | 634 | 18 |
+| fake: z-image-turbo | z-image (seen) | 12,633 | 200 | 600 | 250 | 250 | 0 | 11,328 | 5 |
+| real: docci | unseen | 14,847 | 0 | 0 | 6,390 | 6,258 | 0 | 2,199 | 0 |
+| real: imagenet | seen | 30,852 | 2,624 | 7,647 | 5,296 | 5,369 | 0 | 9,835 | 81 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

@@ -21,6 +21,7 @@ of dropping a photo.
 | Dataset | Checked | With a face | Kept |
 |---|---:|---:|---:|
 | `commons-phone-photos` | 1,482 | 501 | 981 |
+| `frontier-2026-10` | 484 | 171 | 313 |
 | `hdrplus-final` | 2,000 | 793 | 1,207 |
 | `mit-adobe-fivek` | 2,000 | 419 | 1,581 |
 | `raise-1k` | 999 | 372 | 627 |
@@ -31,6 +32,7 @@ Largest face found, longer side:
 | Dataset | under 32 px | under 64 px | under 128 px | under 256 px | under 512 px | 512 px or more |
 |---|---:|---:|---:|---:|---:|---:|
 | `commons-phone-photos` | 29 | 87 | 120 | 114 | 86 | 65 |
+| `frontier-2026-10` | 16 | 19 | 41 | 41 | 24 | 30 |
 | `hdrplus-final` | 46 | 117 | 139 | 141 | 150 | 200 |
 | `mit-adobe-fivek` | 34 | 78 | 81 | 74 | 70 | 82 |
 | `raise-1k` | 24 | 68 | 96 | 87 | 55 | 42 |

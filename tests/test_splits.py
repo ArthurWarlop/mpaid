@@ -227,3 +227,33 @@ def test_the_committed_splits_match_their_inputs_and_rules() -> None:
             assert row["role"] == "seen"
             assert row["family"] is None or row["family"] not in sp.UNSEEN_FAMILIES
     assert all(len(v) == 1 for v in per_group.values())
+    for row in rows:
+        if row["split"] not in ("excluded", "reserve"):
+            assert (row["dataset"] in sp.FRESH_DATASETS) == (row["split"] == "fresh")
+
+
+def _fresh_item(label: Label, stratum: str, kept: bool = True) -> sp.Item:
+    return sp.Item(label=label, role="unseen", stratum=stratum, kept=kept)
+
+
+def test_fresh_takes_new_images_only_one_per_group_and_stratum() -> None:
+    items = [
+        _fresh_item("fake", "f/fake/a"),
+        _fresh_item("fake", "f/fake/a"),  # same group and stratum as the first
+        _fresh_item("fake", "f/fake/b"),
+        _fresh_item("real", "f/real/c", kept=False),  # a face, say
+        _fresh_item("real", "f/real/c"),  # duplicates an image of another dataset
+    ]
+    seen_before = [False, False, False, False, True]
+    split = sp.assign_fresh(items, [0, 0, 1, 2, 3], ["k1", "k2", "k3", "k4", "k5"], seen_before)
+    assert split == ["fresh", "reserve", "fresh", "excluded", "excluded"]
+    with pytest.raises(ValueError, match="differ in length"):
+        sp.assign_fresh(items, [0], ["k1"], [False])
+
+
+def test_fresh_datasets_have_families_and_roles() -> None:
+    assert sp.FRESH_DATASETS
+    assert "fresh" in sp.SPLITS
+    assert sp.role("frontier-2026-10", "real", None, "wikimedia-commons", None) == "unseen"
+    assert sp.role("frontier-2026-10", "fake", "kling-image-3", None, None) == "unseen"
+    assert sp.role("frontier-2026-10", "fake", "flux.3", None, None) == "seen"

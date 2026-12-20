@@ -55,23 +55,23 @@ _`manifests/so-fake-ood-v3.parquet`, `manifests/splits.parquet`, `manifests/trac
 
 2,233 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: flux.1-pro | flux (seen) | 223 | 32 | 102 | 37 | 52 | 0 | 0 |
-| fake: flux.2 | flux (seen) | 93 | 15 | 43 | 18 | 17 | 0 | 0 |
-| fake: gpt-4o | gpt-image (unseen) | 203 | 0 | 0 | 107 | 96 | 0 | 0 |
-| fake: gpt-image-1.5 | gpt-image (unseen) | 191 | 0 | 0 | 83 | 108 | 0 | 0 |
-| fake: gpt-image-2 | gpt-image (unseen) | 84 | 0 | 0 | 33 | 51 | 0 | 0 |
-| fake: hidream | hidream (seen) | 215 | 36 | 96 | 47 | 36 | 0 | 0 |
-| fake: ideogram-2 | ideogram (seen) | 78 | 10 | 34 | 11 | 23 | 0 | 0 |
-| fake: ideogram-3 | ideogram (seen) | 155 | 28 | 63 | 33 | 31 | 0 | 0 |
-| fake: imagen-3 | imagen (seen) | 169 | 25 | 65 | 41 | 38 | 0 | 0 |
-| fake: imagen-4 | imagen (seen) | 195 | 34 | 87 | 40 | 34 | 0 | 0 |
-| fake: nano-banana | nano-banana (unseen) | 75 | 0 | 0 | 35 | 40 | 0 | 0 |
-| fake: nano-banana-2 | nano-banana (unseen) | 63 | 0 | 0 | 28 | 35 | 0 | 0 |
-| fake: recraft-3 | recraft (unseen) | 193 | 0 | 0 | 94 | 99 | 0 | 0 |
-| fake: seedream-3.0 | seedream (unseen) | 223 | 0 | 0 | 117 | 106 | 0 | 0 |
-| fake: seedream-4.5 | seedream (unseen) | 73 | 0 | 0 | 35 | 38 | 0 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: flux.1-pro | flux (seen) | 223 | 32 | 102 | 37 | 52 | 0 | 0 | 0 |
+| fake: flux.2 | flux (seen) | 93 | 15 | 43 | 18 | 17 | 0 | 0 | 0 |
+| fake: gpt-4o | gpt-image (unseen) | 203 | 0 | 0 | 107 | 96 | 0 | 0 | 0 |
+| fake: gpt-image-1.5 | gpt-image (unseen) | 191 | 0 | 0 | 83 | 108 | 0 | 0 | 0 |
+| fake: gpt-image-2 | gpt-image (unseen) | 84 | 0 | 0 | 33 | 51 | 0 | 0 | 0 |
+| fake: hidream | hidream (seen) | 215 | 36 | 96 | 47 | 36 | 0 | 0 | 0 |
+| fake: ideogram-2 | ideogram (seen) | 78 | 10 | 34 | 11 | 23 | 0 | 0 | 0 |
+| fake: ideogram-3 | ideogram (seen) | 155 | 28 | 63 | 33 | 31 | 0 | 0 | 0 |
+| fake: imagen-3 | imagen (seen) | 169 | 25 | 65 | 41 | 38 | 0 | 0 | 0 |
+| fake: imagen-4 | imagen (seen) | 195 | 34 | 87 | 40 | 34 | 0 | 0 | 0 |
+| fake: nano-banana | nano-banana (unseen) | 75 | 0 | 0 | 35 | 40 | 0 | 0 | 0 |
+| fake: nano-banana-2 | nano-banana (unseen) | 63 | 0 | 0 | 28 | 35 | 0 | 0 | 0 |
+| fake: recraft-3 | recraft (unseen) | 193 | 0 | 0 | 94 | 99 | 0 | 0 | 0 |
+| fake: seedream-3.0 | seedream (unseen) | 223 | 0 | 0 | 117 | 106 | 0 | 0 | 0 |
+| fake: seedream-4.5 | seedream (unseen) | 73 | 0 | 0 | 35 | 38 | 0 | 0 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

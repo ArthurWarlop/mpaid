@@ -47,9 +47,9 @@ _`manifests/hypersim.parquet`, `manifests/splits.parquet`, `manifests/tracks.par
 
 1,500 images in the manifest. Excluded from every split: 10 (duplicate).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: render | hard-negative | 1,500 | 0 | 0 | 743 | 747 | 0 | 10 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: render | hard-negative | 1,500 | 0 | 0 | 743 | 747 | 0 | 0 | 10 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

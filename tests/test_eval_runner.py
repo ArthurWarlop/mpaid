@@ -133,8 +133,9 @@ def test_test_sealed_is_refused_outside_the_release_workflow(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv(slices.RELEASE_ENV_VAR, raising=False)
-    with pytest.raises(PermissionError, match="release workflow"):
-        slices.load(REPO / "manifests", "test_sealed", "metadata")
+    for split in ("test_sealed", "fresh"):
+        with pytest.raises(PermissionError, match="release workflow"):
+            slices.load(REPO / "manifests", split, "metadata")
 
 
 def test_the_committed_val_table_loads() -> None:

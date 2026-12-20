@@ -52,17 +52,17 @@ _`manifests/synthbuster.parquet`, `manifests/splits.parquet`, `manifests/tracks.
 
 9,000 images in the manifest. Excluded from every split: 4 (duplicate).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: dall-e-2 | dall-e (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
-| fake: dall-e-3 | dall-e (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
-| fake: firefly | firefly (seen) | 1,000 | 130 | 361 | 183 | 169 | 154 | 3 |
-| fake: glide | glide (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
-| fake: midjourney-5 | midjourney (seen) | 1,000 | 130 | 361 | 183 | 169 | 156 | 1 |
-| fake: stable-diffusion-1.3 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
-| fake: stable-diffusion-1.4 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
-| fake: stable-diffusion-2 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
-| fake: stable-diffusion-xl | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 157 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: dall-e-2 | dall-e (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 157 | 0 |
+| fake: dall-e-3 | dall-e (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 157 | 0 |
+| fake: firefly | firefly (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 154 | 3 |
+| fake: glide | glide (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 157 | 0 |
+| fake: midjourney-5 | midjourney (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 156 | 1 |
+| fake: stable-diffusion-1.3 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 157 | 0 |
+| fake: stable-diffusion-1.4 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 157 | 0 |
+| fake: stable-diffusion-2 | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 157 | 0 |
+| fake: stable-diffusion-xl | stable-diffusion (seen) | 1,000 | 130 | 361 | 183 | 169 | 0 | 157 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

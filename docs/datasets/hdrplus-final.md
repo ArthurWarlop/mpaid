@@ -54,9 +54,9 @@ _`manifests/hdrplus-final.parquet`, `manifests/splits.parquet`, `manifests/track
 
 2,000 images in the manifest. Excluded from every split: 795 (face).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: computational-photo | hard-negative | 2,000 | 0 | 0 | 603 | 588 | 14 | 795 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: computational-photo | hard-negative | 2,000 | 0 | 0 | 603 | 588 | 0 | 14 | 795 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

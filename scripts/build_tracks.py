@@ -12,7 +12,7 @@ into its clean and robust files, written to
 ``data``). ``manifests/tracks.parquet`` records, for each image, whether it entered the tracks,
 the SHA-256 of both files and its robust chain; ``docs/datasets/tracks.md`` summarizes them.
 
-``sealed``: the same for ``test_sealed``, run only by the release workflow (it refuses to run
+``sealed``: the same for ``test_sealed`` and ``fresh``, run only by the release workflow (it refuses to run
 without ``MPAID_RELEASE_WORKFLOW=1``). Its record goes to the data root
 (``mpaid.eval.slices.tracks_record``), not to the manifests, so building it changes no file of the
 benchmark's definition. A record that is already there, built from the same splits with the same
@@ -217,17 +217,21 @@ def _current(record: Path) -> bool:
     )
 
 
-def sealed(workers: int, split: str = "test_sealed") -> None:
-    """Build the pixel tracks of a sealed split, in the release workflow only."""
+def sealed(workers: int) -> None:
+    """Build the pixel tracks of the sealed splits, in the release workflow only."""
     if os.environ.get(slices.RELEASE_ENV_VAR) != "1":
-        raise SystemExit(f"{split} is built only by the release workflow (CLAUDE.md rule 1)")
-    record = slices.tracks_record(MANIFESTS, split)
-    if _current(record):
-        print(f"{record} is current: kept")
-        return
-    record.unlink(missing_ok=True)
-    out = build(_rows((split,)), workers, derived_dir())
-    _write_result(out, record)
+        raise SystemExit("sealed splits are built only by the release workflow (CLAUDE.md rule 1)")
+    for split in sorted(slices.SEALED_TRACKS):
+        record = slices.tracks_record(MANIFESTS, split)
+        if _current(record):
+            print(f"{record} is current: kept")
+            continue
+        record.unlink(missing_ok=True)
+        rows = _rows((split,))
+        if not rows:
+            print(f"{split}: no images")
+            continue
+        _write_result(build(rows, workers, derived_dir()), record)
 
 
 def rehearse(out_dir: Path, sample: int, workers: int) -> int:
@@ -371,7 +375,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p_run = sub.add_parser("run", help="build both tracks for train, calib and val")
     p_run.add_argument("--workers", type=int, default=8)
-    p_sealed = sub.add_parser("sealed", help="build both tracks for test_sealed (release only)")
+    p_sealed = sub.add_parser("sealed", help="build both tracks of the sealed splits (release)")
     p_sealed.add_argument("--workers", type=int, default=8)
     p_reh = sub.add_parser("rehearse", help="build a val sample as sealed would; compare")
     p_reh.add_argument("--out", type=Path, required=True)

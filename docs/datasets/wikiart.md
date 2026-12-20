@@ -47,9 +47,9 @@ _`manifests/wikiart.parquet`, `manifests/splits.parquet`, `manifests/tracks.parq
 
 1,600 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: human-art | hard-negative | 1,600 | 0 | 0 | 700 | 700 | 200 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: human-art | hard-negative | 1,600 | 0 | 0 | 700 | 700 | 0 | 200 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

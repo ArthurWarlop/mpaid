@@ -73,10 +73,10 @@ _`manifests/aigi-26.parquet`, `manifests/splits.parquet`, `manifests/tracks.parq
 
 12,660 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: unknown | reference | 6,330 | 0 | 0 | 1,500 | 1,500 | 3,330 | 0 |
-| real: laion-aesthetics | reference | 6,330 | 0 | 0 | 1,500 | 1,500 | 3,330 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: unknown | reference | 6,330 | 0 | 0 | 1,500 | 1,500 | 0 | 3,330 | 0 |
+| real: laion-aesthetics | reference | 6,330 | 0 | 0 | 1,500 | 1,500 | 0 | 3,330 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

@@ -1,10 +1,11 @@
 """The images of one split and track, and the slices every report breaks them into.
 
 Reads only the repository's manifests (``manifests/<dataset>.parquet``,
-``manifests/splits.parquet``, ``manifests/tracks.parquet``); never an image. ``test_sealed`` is
-refused unless the release workflow sets :data:`RELEASE_ENV_VAR` (``CLAUDE.md`` rule 1,
-``docs/PLAN.md`` section 4.3). Its pixel tracks are built by the release workflow alone, and their
-record is kept in the data root (:func:`tracks_record`), never in the repository's manifests.
+``manifests/splits.parquet``, ``manifests/tracks.parquet``); never an image. ``test_sealed`` and
+``fresh`` are refused unless the release workflow sets :data:`RELEASE_ENV_VAR` (``CLAUDE.md`` rule
+1, ``docs/PLAN.md`` section 4.3). Their pixel tracks are built by the release workflow alone, and
+their records are kept in the data root (:func:`tracks_record`), never in the repository's
+manifests.
 
 Tracks (``docs/PLAN.md`` section 4.5): ``robust`` and ``clean`` hold the images built into the
 pixels-only tracks (``status == "ok"`` in ``manifests/tracks.parquet``); ``metadata`` holds every
@@ -36,13 +37,14 @@ from mpaid import paths
 from mpaid.data import manifest as mf
 
 TRACKS: Final = ("robust", "clean", "metadata")
-SPLITS: Final = ("train", "calib", "val", "test_sealed")
+SPLITS: Final = ("train", "calib", "val", "test_sealed", "fresh")
 RELEASE_ENV_VAR: Final = "MPAID_RELEASE_WORKFLOW"
 MAIN_ROLES: Final = frozenset({"seen", "unseen"})
 LOCATION: Final = ("dataset", "container", "member", "row")
-SEALED_TRACKS: Final = frozenset({"test_sealed"})
-"""Splits whose pixel tracks only the release workflow builds (``scripts/build_tracks.py
-sealed``)."""
+SEALED: Final = frozenset({"test_sealed", "fresh"})
+"""Splits that only the release workflow loads, and whose pixel tracks only it builds
+(``scripts/build_tracks.py sealed``)."""
+SEALED_TRACKS: Final = SEALED
 
 
 def tracks_record(manifests: Path, split: str) -> Path:
@@ -115,10 +117,8 @@ def load(manifests: Path, split: str, track: str) -> Table:
         raise ValueError(f"unknown split {split!r}")
     if track not in TRACKS:
         raise ValueError(f"unknown track {track!r}")
-    if split == "test_sealed" and os.environ.get(RELEASE_ENV_VAR) != "1":
-        raise PermissionError(
-            "test_sealed is scored only by the release workflow (CLAUDE.md rule 1)"
-        )
+    if split in SEALED and os.environ.get(RELEASE_ENV_VAR) != "1":
+        raise PermissionError(f"{split} is scored only by the release workflow (CLAUDE.md rule 1)")
     _pa, pq = mf.arrow()
     splits = {
         key(r): r

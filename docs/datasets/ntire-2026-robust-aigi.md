@@ -56,10 +56,10 @@ _`manifests/ntire-2026-robust-aigi.parquet`, `manifests/splits.parquet`,
 
 15,000 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: unknown | reference | 7,550 | 0 | 0 | 1,500 | 1,500 | 4,550 | 0 |
-| real: ntire-2026 | reference | 7,450 | 0 | 0 | 1,500 | 1,500 | 4,450 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: unknown | reference | 7,550 | 0 | 0 | 1,500 | 1,500 | 0 | 4,550 | 0 |
+| real: ntire-2026 | reference | 7,450 | 0 | 0 | 1,500 | 1,500 | 0 | 4,450 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

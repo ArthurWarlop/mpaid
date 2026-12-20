@@ -53,14 +53,44 @@ def _datasets() -> list[str]:
 
 def _rows(dataset_id: str) -> list[dict[str, Any]]:
     _pa, pq = mf.arrow()
-    return pq.read_table(MANIFESTS / f"{dataset_id}.parquet", columns=LOCATION).to_pylist()
+    rows = pq.read_table(MANIFESTS / f"{dataset_id}.parquet", columns=[*LOCATION, "label"])
+    return [
+        {k: r[k] for k in LOCATION}
+        for r in rows.to_pylist()
+        if dataset_id not in fc.REAL_ONLY or r["label"] == "real"
+    ]
+
+
+def _previous() -> dict[tuple[Any, ...], dict[str, Any]]:
+    """The last result's rows, by location, if made with the same model and parameters.
+
+    The raw files are pinned by their SHA-256 (``registry/checksums/``), so an image found at the
+    same location is the same image: it is not read again.
+    """
+    if not RESULT.exists():
+        return {}
+    meta = mf.manifest_metadata(RESULT)
+    before: dict[str, Any] = json.loads(meta.get("parameters", "{}"))
+    now: dict[str, Any] = json.loads(json.dumps(fc.parameters()))
+    before.pop("datasets", None)
+    now.pop("datasets", None)  # adding a dataset changes nothing about the others
+    if meta.get("model_sha256") != fc.MODEL.sha256 or before != now:
+        return {}
+    _pa, pq = mf.arrow()
+    return {tuple(r[k] for k in LOCATION): r for r in pq.read_table(RESULT).to_pylist()}
 
 
 def run(workers: int) -> None:
     fc.fetch_model()
     out: list[dict[str, Any]] = []
+    previous = _previous()
     for dataset_id in _datasets():
         rows = _rows(dataset_id)
+        kept = [previous.get(tuple(r[k] for k in LOCATION)) for r in rows]
+        if all(k is not None for k in kept):
+            out += [k for k in kept if k is not None]
+            print(f"{dataset_id}: {len(rows):,} kept from the last run")
+            continue
         root = str(dl.raw_dir(dataset_id))
         for row, found in zip(
             rows, mf.map_ordered(_check, [(root, r) for r in rows], workers=workers), strict=True

@@ -107,6 +107,16 @@ Optional: Chameleon (AIDE) is available only by e-mail to its authors ("academic
 It is a common benchmark, so it would make MPAID's numbers comparable with published ones. The
 Google Drive copy posted in an issue is not endorsed by the authors and is not used.
 
+## Batch F: the `fresh` sets (release only)
+
+| Id | What | Download | Images |
+|---|---|---:|---:|
+| `frontier-2026-10` | WasItAIGenerated's October 2026 benchmark, public part: originals only, no social copies or videos (2026-12-20) | 2.7 GB | 747 |
+
+Under 20 GB and open (CC BY 4.0 for the AI images, Commons licenses for the photos), so no
+approval was needed (`CLAUDE.md` rule 11). Its images go to the sealed `fresh` split alone
+(`docs/datasets/frontier-2026-10.md`).
+
 ## Totals and disk
 
 - All three batches: about 283 GB transferred and about 266 GB kept under `~/mpaid-data/raw/`.
