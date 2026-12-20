@@ -1036,8 +1036,11 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Let the `calib` scoring of `veritaspp` finish (running). It is the only heavy job: one heavy
-   job at a time, never two model-loading or GPU jobs together, pilots included.
+1. ~~Let the `calib` scoring of `veritaspp` finish~~: done (2026-12-20). Its `calib` scores are in
+   the score cache (benchmark 2.0.0 `calib`, unchanged since), ready for a later fusion: macro TPR
+   at 1% FPR 44.0% [42.3, 46.0] robust, 62.6% [60.2, 64.5] clean (n = 23,885), 87.0%
+   [86.0, 87.8] on the original files (n = 25,320). Keep running one heavy job at a time, never
+   two model-loading or GPU jobs together, pilots included.
 2. Then Phase 5, in this order:
    1. ~~the next fusion version on 2.0.0's `calib`~~: stacker v7 rejected (2026-12-20), stacker v2
       ships with v0.1.0;
