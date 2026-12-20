@@ -54,6 +54,7 @@ NMS_THRESHOLD: Final = 0.3
 FILTERED_DATASETS: Final = frozenset(
     {
         "commons-phone-photos",
+        "frontier-2026-10",
         "hdrplus-final",
         "mit-adobe-fivek",
         "raise-1k",
@@ -61,6 +62,10 @@ FILTERED_DATASETS: Final = frozenset(
     }
 )
 """Datasets whose images with a detected face are excluded."""
+
+REAL_ONLY: Final = frozenset({"frontier-2026-10"})
+"""Datasets of :data:`FILTERED_DATASETS` whose real images alone are checked: their AI images
+show no real person."""
 
 
 @dataclass(frozen=True)

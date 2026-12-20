@@ -47,9 +47,9 @@ _`manifests/rico.parquet`, `manifests/splits.parquet`, `manifests/tracks.parquet
 
 1,500 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: screenshot | hard-negative | 1,500 | 0 | 0 | 652 | 755 | 93 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: screenshot | hard-negative | 1,500 | 0 | 0 | 652 | 755 | 0 | 93 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

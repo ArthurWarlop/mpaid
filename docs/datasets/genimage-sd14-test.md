@@ -51,10 +51,10 @@ _`manifests/genimage-sd14-test.parquet`, `manifests/splits.parquet`, `manifests/
 
 12,000 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: stable-diffusion-1.4 | stable-diffusion (seen) | 6,000 | 200 | 600 | 250 | 250 | 4,700 | 0 |
-| real: imagenet | seen | 6,000 | 525 | 1,487 | 1,037 | 1,033 | 1,918 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: stable-diffusion-1.4 | stable-diffusion (seen) | 6,000 | 200 | 600 | 250 | 250 | 0 | 4,700 | 0 |
+| real: imagenet | seen | 6,000 | 525 | 1,487 | 1,037 | 1,033 | 0 | 1,918 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

@@ -59,10 +59,10 @@ _`manifests/rrdataset.parquet`, `manifests/splits.parquet`, `manifests/tracks.pa
 
 50,999 images in the manifest. Excluded from every split: 39 (duplicate).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: unknown | reference | 25,500 | 0 | 1,500 | 1,500 | 1,500 | 21,000 | 0 |
-| real: rrdataset | reference | 25,499 | 0 | 1,500 | 1,500 | 1,500 | 20,960 | 39 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: unknown | reference | 25,500 | 0 | 1,500 | 1,500 | 1,500 | 0 | 21,000 | 0 |
+| real: rrdataset | reference | 25,499 | 0 | 1,500 | 1,500 | 1,500 | 0 | 20,960 | 39 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

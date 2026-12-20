@@ -12,6 +12,7 @@ is written by hand.
 | 2023-24 generators | [Community Forensics](community-forensics-eval.md), [Synthbuster](synthbuster.md), [GenImage SD 1.4](genimage-sd14-test.md) |
 | Robust references | [NTIRE 2026](ntire-2026-robust-aigi.md), [RRDataset](rrdataset.md), [AIGI-26](aigi-26.md) |
 | Camera and phone reals | [RAISE-1k](raise-1k.md), [SCMI30-IITRPR](scmi30-iitrpr.md), [Commons phone photos](commons-phone-photos.md) |
+| Fresh (sealed, release only) | [WasItAIGenerated frontier, October 2026](frontier-2026-10.md) |
 | Hard negatives | [HDR+](hdrplus-final.md), [FiveK](mit-adobe-fivek.md), [DomainNet art](domainnet-art.md), [WikiArt](wikiart.md), [Hypersim](hypersim.md), [Rico](rico.md), [RVL-CDIP](rvl-cdip-redact.md) |
 
 Pipeline pages: [`manifests.md`](manifests.md), [`dedupe.md`](dedupe.md), [`faces.md`](faces.md),

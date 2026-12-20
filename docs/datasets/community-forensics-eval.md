@@ -61,20 +61,20 @@ _`manifests/community-forensics-eval.parquet`, `manifests/splits.parquet`,
 
 27,860 images in the manifest. Excluded from every split: 273 (duplicate).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| fake: dall-e-2 | dall-e (seen) | 892 | 136 | 409 | 149 | 185 | 13 | 0 |
-| fake: dall-e-3 | dall-e (seen) | 982 | 138 | 423 | 211 | 200 | 10 | 0 |
-| fake: firefly-image-2 | firefly (seen) | 1,899 | 77 | 212 | 100 | 88 | 1,378 | 44 |
-| fake: firefly-image-3 | firefly (seen) | 1,679 | 65 | 231 | 100 | 85 | 1,179 | 19 |
-| fake: flux.1-dev | flux (seen) | 999 | 154 | 435 | 193 | 204 | 7 | 6 |
-| fake: flux.1-schnell | flux (seen) | 1,000 | 136 | 453 | 214 | 176 | 12 | 9 |
-| fake: ideogram-1 | ideogram (seen) | 952 | 143 | 425 | 173 | 192 | 19 | 0 |
-| fake: ideogram-2 | ideogram (seen) | 1,000 | 175 | 407 | 210 | 192 | 16 | 0 |
-| fake: imagen-3 | imagen (seen) | 1,053 | 37 | 111 | 61 | 62 | 778 | 4 |
-| fake: midjourney-5.2 | midjourney (seen) | 1,860 | 71 | 215 | 118 | 91 | 1,358 | 7 |
-| fake: midjourney-6.1 | midjourney (seen) | 1,780 | 70 | 215 | 106 | 104 | 1,277 | 8 |
-| real: laion | seen | 13,764 | 1,189 | 3,420 | 2,301 | 2,279 | 4,399 | 176 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| fake: dall-e-2 | dall-e (seen) | 892 | 136 | 409 | 149 | 185 | 0 | 13 | 0 |
+| fake: dall-e-3 | dall-e (seen) | 982 | 138 | 423 | 211 | 200 | 0 | 10 | 0 |
+| fake: firefly-image-2 | firefly (seen) | 1,899 | 77 | 212 | 100 | 88 | 0 | 1,378 | 44 |
+| fake: firefly-image-3 | firefly (seen) | 1,679 | 65 | 231 | 100 | 85 | 0 | 1,179 | 19 |
+| fake: flux.1-dev | flux (seen) | 999 | 154 | 435 | 193 | 204 | 0 | 7 | 6 |
+| fake: flux.1-schnell | flux (seen) | 1,000 | 136 | 453 | 214 | 176 | 0 | 12 | 9 |
+| fake: ideogram-1 | ideogram (seen) | 952 | 143 | 425 | 173 | 192 | 0 | 19 | 0 |
+| fake: ideogram-2 | ideogram (seen) | 1,000 | 175 | 407 | 210 | 192 | 0 | 16 | 0 |
+| fake: imagen-3 | imagen (seen) | 1,053 | 37 | 111 | 61 | 62 | 0 | 778 | 4 |
+| fake: midjourney-5.2 | midjourney (seen) | 1,860 | 71 | 215 | 118 | 91 | 0 | 1,358 | 7 |
+| fake: midjourney-6.1 | midjourney (seen) | 1,780 | 70 | 215 | 106 | 104 | 0 | 1,277 | 8 |
+| real: laion | seen | 13,764 | 1,189 | 3,420 | 2,301 | 2,279 | 0 | 4,399 | 176 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

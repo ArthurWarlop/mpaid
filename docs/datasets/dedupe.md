@@ -35,17 +35,17 @@ duplicates. The pixel check confirms none of the first; for the second:
 
 | Candidate pairs | Proposed by the hash | Confirmed on pixels |
 |---|---|---|
-| across datasets, real and fake | 14,826 | 0 |
-| across datasets, same label | 14,015 | 68 |
+| across datasets, real and fake | 14,873 | 0 |
+| across datasets, same label | 14,066 | 75 |
 | same dataset, real and fake | 1,531 | 0 |
-| same dataset, same label | 113,534 | 29,815 |
+| same dataset, same label | 113,535 | 29,815 |
 
 ## Result
 
-- 313,166 manifest rows. 607 are dropped (583 exact copies,
-  66 uniform images, some both), so 312,559 images are kept.
-- 18,191 clusters of two or more images (sizes: 2: 925, 3-5: 17,032, 6-20: 225, over 20: 9).
-- 59 clusters span datasets; 0 mix real and fake images.
+- 313,911 manifest rows. 607 are dropped (583 exact copies,
+  66 uniform images, some both), so 313,304 images are kept.
+- 18,198 clusters of two or more images (sizes: 2: 932, 3-5: 17,032, 6-20: 225, over 20: 9).
+- 66 clusters span datasets; 0 mix real and fake images.
 - 33,999 declared RRDataset links.
 
 Dropped per dataset:

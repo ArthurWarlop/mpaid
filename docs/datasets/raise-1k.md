@@ -55,9 +55,9 @@ _`manifests/raise-1k.parquet`, `manifests/splits.parquet`, `manifests/tracks.par
 
 999 images in the manifest. Excluded from every split: 372 (face).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: raise | seen | 999 | 54 | 155 | 120 | 98 | 200 | 372 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: raise | seen | 999 | 54 | 155 | 120 | 98 | 0 | 200 | 372 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

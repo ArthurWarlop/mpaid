@@ -49,9 +49,9 @@ _`manifests/rvl-cdip-redact.parquet`, `manifests/splits.parquet`, `manifests/tra
 
 2,000 images in the manifest. Excluded from every split: none.
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: scanned-document | hard-negative | 2,000 | 0 | 0 | 976 | 1,009 | 15 | 0 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: scanned-document | hard-negative | 2,000 | 0 | 0 | 976 | 1,009 | 0 | 15 | 0 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

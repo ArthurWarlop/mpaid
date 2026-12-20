@@ -54,9 +54,9 @@ _`manifests/domainnet-art.parquet`, `manifests/splits.parquet`, `manifests/track
 
 3,900 images in the manifest. Excluded from every split: 22 (duplicate).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: human-art | hard-negative | 3,900 | 0 | 1,000 | 1,400 | 1,400 | 78 | 22 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: human-art | hard-negative | 3,900 | 0 | 1,000 | 1,400 | 1,400 | 0 | 78 | 22 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

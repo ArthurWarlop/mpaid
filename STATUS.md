@@ -29,7 +29,8 @@ _Last updated: 2026-12-20_
       root: only the default fusion's weights (4.05 GB) are downloaded, no dataset.
 - [ ] Before the release, in this order: the next fusion fitted on benchmark 2.0.0's `calib` (done:
       stacker v7 rejected by the gate, v2 stays), the release workflow (done), the `test_sealed`
-      tracks (done, benchmark 2.1.0), the first `fresh` set, and `mpaid scan`'s HTML report. New
+      tracks (done, benchmark 2.1.0), the first `fresh` set (done, 2.2.0), and `mpaid scan`'s
+      HTML report. New
       techniques wait until the v0.1.0 release (decided 2026-12-20).
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -190,6 +191,17 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   every status and SHA-256 equals `manifests/tracks.parquet`. The 78 committed `val` reports were
   re-scored from the stored scores: every metric, slice and interval is unchanged, only the
   version moved to 2.1.0.
+- The first `fresh` set, benchmark 2.2.0 (`docs/datasets/frontier-2026-10.md`): the public part of
+  WasItAIGenerated's October 2026 benchmark, 2.7 GB. 261 AI images from 19 generators of late 2026
+  (six new families: Grok Imagine, Kling Image, Krea, Luma Uni, MAI-Image, Muse Image) and 309
+  Commons photos: the face filter took 171 of 484, four duplicated Commons phone photos already in
+  the benchmark, and two are too large to decode. `fresh` is sealed like `test_sealed`, and its
+  datasets go to `fresh` alone, so no image of the other splits moved (all 313,166 rows
+  unchanged). The track record and the leakage result, built from `train`, `calib` and `val`,
+  were restamped, not rebuilt. With about 15 images per generator its intervals will be wide.
+- Found while doing it: the 501 Commons phone photos with a detected face are no longer on disk
+  (removed on 2026-12-17; no record of it). Nothing reads them, as they are excluded; the face
+  filter now reuses earlier results by location instead of reading every image again.
 - Stacker v7 (the next fusion), **rejected by the fusion gate**. Rules first (tag
   `rules/stacker-v7-2026-12-20`): `calib`'s unusual real images weighted up in the fit, and a
   design admitted only if they stay as rarely flagged as under v2, each set held out in turn.
@@ -1031,7 +1043,7 @@ Earlier the same day (Phase 1):
       ships with v0.1.0;
    2. ~~the release workflow~~: done (2026-12-20, `docs/release.md`); rehearsed on `val`;
    3. ~~the `test_sealed` tracks~~: done (2026-12-20, benchmark 2.1.0); built by the release job;
-   4. the first `fresh` set;
+   4. ~~the first `fresh` set~~: done (2026-12-20, benchmark 2.2.0, 570 images);
    5. `mpaid scan`'s HTML report.
 
    Then ask me before creating the v0.1.0 release (`CLAUDE.md` rule 11).

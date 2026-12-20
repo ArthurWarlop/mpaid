@@ -55,9 +55,9 @@ _`manifests/scmi30-iitrpr.parquet`, `manifests/splits.parquet`, `manifests/track
 
 1,500 images in the manifest. Excluded from every split: 1 (duplicate), 150 (face).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: phone-photo | hard-negative | 1,500 | 0 | 600 | 100 | 100 | 549 | 151 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: phone-photo | hard-negative | 1,500 | 0 | 600 | 100 | 100 | 0 | 549 | 151 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

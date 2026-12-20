@@ -97,6 +97,21 @@
         "manifests/tracks.parquet": "0949972c63fb818a50744621ab4c3e03c6c972dc4b936320c07fe108343f32a3",
         "results/leakage.json": "536e2f7c7959b496ae9fe6f5df7ea3f2d78a3728875f60ae92884b900cdb528b"
       }
+    },
+    "2.2.0": {
+      "images": {
+        "calib": 30016,
+        "fresh": 570,
+        "test_sealed": 45684,
+        "train": 8782,
+        "val": 45706
+      },
+      "recorded": "2026-12-20",
+      "sha256": {
+        "manifests/splits.parquet": "d4385a327d275f466bae855d61a6bc6af39225355ffabe751b92380bf4d90b0e",
+        "manifests/tracks.parquet": "938c3b3802b74fd3a4a6e4722e76fa5682885272f5ca69a09e4f41e0ff0056a9",
+        "results/leakage.json": "490e2fd4051ac69e4e70d25deae074d28f09ec62aecf98d0e0b724d844b10a61"
+      }
     }
   }
 }

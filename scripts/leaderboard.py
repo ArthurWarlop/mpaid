@@ -33,7 +33,7 @@ README = REPO / "README.md"
 JSON = REPO / "results" / "leaderboard.json"
 PAGE = REPO / lb.PAGE
 SPLITS = REPO / "manifests" / "splits.parquet"
-EVALUATED = ("train", "calib", "val", "test_sealed")
+EVALUATED = ("train", "calib", "val", "test_sealed", "fresh")
 
 
 def licenses(detectors: set[str]) -> dict[str, str]:

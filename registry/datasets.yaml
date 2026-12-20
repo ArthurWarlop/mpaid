@@ -539,3 +539,31 @@ entries:
       scripts/sources/commons-phone-photos-ai-labels.txt and left out; the face filter runs
       before any split. Fetched through the API at most once a second.
     datasheet: docs/datasets/commons-phone-photos.md
+
+  # --- fresh: generators released after the benchmark's datasets ---
+
+  - id: frontier-2026-10
+    name: WasItAIGenerated frontier image and video benchmark (October 2026, public part)
+    url: https://huggingface.co/datasets/wasitaigeneratedcom/frontier-image-video-bench-2026-10
+    version: commit e6a8b83 (2026-11-02)
+    license: CC-BY-4.0 for the AI images; each real image keeps its Commons license (CC0, CC BY, CC BY-SA, public domain)
+    license_flags: [copyleft]
+    gating: none
+    size: >-
+      4.5 GB in all (images, social copies, videos); fetched the 747 public original images (261
+      AI, 486 real) and metadata.csv, about 2.7 GB
+    sha256: {registry/checksums/frontier-2026-10.sha256: e965d8aa38766a6ef0491dd425fd1877af4d2d9dc543bbdf95d2e2fb7a5d9efb}
+    generators: [gpt-image-2, nano-banana-2.1, nano-banana-pro, muse-image, mai-image-2.5,
+      grok-imagine-2, seedream-5.0-pro, qwen-image-3, qwen-image-2512, ideogram-4.5, flux.3,
+      flux.2-pro, flux.2-dev, kling-image-3, recraft-4.1, luma-uni-1, z-image-turbo, hidream-o1,
+      krea-2-turbo]
+    real_sources: [Wikimedia Commons]
+    contamination: []
+    datasheet: docs/datasets/frontier-2026-10.md
+    notes: >-
+      The public 60% of a benchmark split by file hash; the other 40% is held by the publisher.
+      Released after every detector MPAID uses, so no pass has trained on it. EXIF, XMP and C2PA
+      were stripped from every file. Each real image has an author, a license and a Commons URL in
+      metadata.csv, kept in the manifest for attribution; some show named people, so the face
+      filter runs before any of them enters a split. CC BY-SA images are copyleft (flagged); MPAID
+      never redistributes them. The WhatsApp, Instagram and reshared copies are not fetched.

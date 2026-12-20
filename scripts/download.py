@@ -331,6 +331,18 @@ def aigi26() -> list[dl.RemoteFile]:
     return [f for f in dl.hf_files(AIGI26, AIGI26_REV, "train") if f.path.endswith(".png")] + docs
 
 
+FRONTIER = "wasitaigeneratedcom/frontier-image-video-bench-2026-10"
+FRONTIER_REV = "e6a8b83d15fab1da958848368fcd07e943afafd0"
+
+
+def frontier() -> list[dl.RemoteFile]:
+    """The public originals and the metadata; not the social copies or the videos."""
+    docs = [
+        f for f in dl.hf_files(FRONTIER, FRONTIER_REV) if f.path in {"README.md", "metadata.csv"}
+    ]
+    return list(dl.hf_files(FRONTIER, FRONTIER_REV, "images")) + docs
+
+
 COMMONS = "commons-phone-photos"
 
 
@@ -388,6 +400,7 @@ RECIPES: dict[str, Recipe] = {
     "treasure-2026": Recipe("C", treasure, "800 PNGs from each of 12 generators (scripts/sources)"),
     "aigi-26": Recipe("C", aigi26, "the official training split, 12,660 PNGs (not the test split)"),
     "wikiart": Recipe("E", wikiart, "2 of 72 shards: the second source of human art"),
+    "frontier-2026-10": Recipe("F", frontier, "the 747 public originals and metadata.csv"),
     COMMONS: Recipe("D", commons_photos, "1,500 phone photos of 2023-26 (scripts/sources)"),
     "scmi30-iitrpr": Recipe(
         "C", None, "1,500 'Random' photos, 50 per phone (scripts/sources)", fetcher=fetch_scmi30

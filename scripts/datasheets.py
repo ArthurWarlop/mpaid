@@ -28,7 +28,7 @@ REPO = Path(__file__).resolve().parent.parent
 MANIFESTS = REPO / "manifests"
 DOCS = REPO / "docs" / "datasets"
 LOCATION = ("dataset", "container", "member", "row")
-SPLITS = ("train", "calib", "val", "test_sealed", "reserve", "excluded")
+SPLITS = ("train", "calib", "val", "test_sealed", "fresh", "reserve", "excluded")
 BLOCK = re.compile(r"(<!-- generated:(\w+) -->\n).*?(<!-- /generated -->)", re.DOTALL)
 
 
@@ -87,6 +87,7 @@ def numbers(
     excluded: collections.Counter[str] = collections.Counter()
     left_out: collections.Counter[tuple[str, str]] = collections.Counter()
     errors = 0
+    in_tracks = 0
     for r in rows:
         s = splits[_key(r)]
         stratum = _stratum(r)
@@ -107,6 +108,7 @@ def numbers(
         formats[r["label"]][fmt] += 1
         sides[r["label"]].append(min(int(r["width"]), int(r["height"])))
         t = tracks.get(_key(r))
+        in_tracks += t is not None
         if t is not None and t["status"] != "ok":
             left_out[(t["split"], t["status"])] += 1
     out = [
@@ -123,8 +125,8 @@ def numbers(
         + ".",
         "",
         "| Generator or source | Family (role) | Images | train | calib | val | test_sealed |"
-        " reserve | excluded |",
-        "|---|---|---:|---:|---:|---:|---:|---:|---:|",
+        " fresh | reserve | excluded |",
+        "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for stratum in sorted(per):
         c = per[stratum]
@@ -149,6 +151,11 @@ def numbers(
                 for (s, why), v in sorted(left_out.items(), key=lambda kv: SPLITS.index(kv[0][0]))
             )
             + "."
+        )
+    elif not in_tracks:
+        out.append(
+            "Its images are in sealed splits only: their pixels-only tracks are built by the"
+            " release workflow (`docs/release.md`)."
         )
     else:
         out.append("No image of this dataset is left out of the pixels-only tracks.")

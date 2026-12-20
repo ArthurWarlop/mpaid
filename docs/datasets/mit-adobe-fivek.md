@@ -52,9 +52,9 @@ _`manifests/mit-adobe-fivek.parquet`, `manifests/splits.parquet`, `manifests/tra
 
 2,000 images in the manifest. Excluded from every split: 419 (face).
 
-| Generator or source | Family (role) | Images | train | calib | val | test_sealed | reserve | excluded |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| real: retouched-photo | hard-negative | 2,000 | 0 | 0 | 775 | 806 | 0 | 419 |
+| Generator or source | Family (role) | Images | train | calib | val | test_sealed | fresh | reserve | excluded |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| real: retouched-photo | hard-negative | 2,000 | 0 | 0 | 775 | 806 | 0 | 0 | 419 |
 
 | Label | Formats | Short side, px (10th / 50th / 90th percentile) |
 |---|---|---|

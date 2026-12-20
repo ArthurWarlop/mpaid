@@ -547,6 +547,66 @@ def commons_photos(root: Path) -> Iterator[Item]:
         yield entry, path.read_bytes(), None
 
 
+FRONTIER = {
+    "alibaba/qwen-image-3": "qwen-image-3",
+    "blackforestlabs/flux-3": "flux.3",
+    "bytedance/seedream/v5/pro": "seedream-5.0-pro",
+    "flux-2": "flux.2-dev",
+    "flux-2-pro": "flux.2-pro",
+    "google/nano-banana-2.1": "nano-banana-2.1",
+    "hidream-o1-image": "hidream-o1",
+    "ideogram/v4.5": "ideogram-4.5",
+    "kling-image/v3": "kling-image-3",
+    "krea-2/turbo": "krea-2-turbo",
+    "luma/agent/uni-1/v1": "luma-uni-1",
+    "meta/muse-image": "muse-image",
+    "microsoft/mai-image-2.5": "mai-image-2.5",
+    "nano-banana-pro": "nano-banana-pro",
+    "openai/gpt-image-2": "gpt-image-2",
+    "qwen-image-2512": "qwen-image-2512",
+    "recraft/v4.1": "recraft-4.1",
+    "xai/grok-imagine-image/v2.0": "grok-imagine-2",
+    "z-image/turbo": "z-image-turbo",
+}
+
+
+FRONTIER_TOO_LARGE = frozenset({"images/i66dfe571bf71.jpg", "images/i90bff65232d9.jpg"})
+"""Two real JPEGs of 200 megapixels, over the decoder's safety limit: left out, not decoded."""
+
+
+def frontier(root: Path) -> Iterator[Item]:
+    """The public originals listed in metadata.csv; the social copies are not fetched.
+
+    Every real image is a Wikimedia Commons file with its author and license, kept for
+    attribution. The files carry no EXIF, XMP or C2PA: the publisher stripped them.
+    """
+    with (root / "metadata.csv").open(encoding="utf-8", newline="") as f:
+        rows = [
+            r for r in csv.DictReader(f) if r["media"] == "image" and r["variant"] == "original"
+        ]
+    for r in sorted(rows, key=lambda r: r["file"]):
+        if r["file"] in FRONTIER_TOO_LARGE:
+            continue
+        fake = r["label"] == "ai"
+        if not fake and r["label"] != "real":
+            raise ValueError(f"{r['file']}: unknown label {r['label']!r}")
+        entry = mf.Entry(
+            dataset="frontier-2026-10",
+            container=r["file"],
+            label="fake" if fake else "real",
+            generator=_generator(FRONTIER, r["generator"]) if fake else None,
+            generator_raw=r["generator"] or None,
+            source=None if fake else "wikimedia-commons",
+            attrs={
+                "id": r["id"],
+                "license": r["license"],
+                "author": r["author"],
+                "source_url": r["source_url"],
+            },
+        )
+        yield entry, (root / r["file"]).read_bytes(), None
+
+
 ADAPTERS: dict[str, Adapter] = {
     "openfake-core-v2": openfake,
     "so-fake-ood-v3": sofake,
@@ -569,6 +629,7 @@ ADAPTERS: dict[str, Adapter] = {
     "scmi30-iitrpr": scmi30,
     "commons-phone-photos": commons_photos,
     "wikiart": wikiart,
+    "frontier-2026-10": frontier,
 }
 
 

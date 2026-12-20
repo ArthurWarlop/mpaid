@@ -1,6 +1,6 @@
 # Releases
 
-A release is scored exactly once on the sealed splits (`test_sealed`, and `fresh` once it exists),
+A release is scored exactly once on the sealed splits (`test_sealed` and `fresh`),
 by a GitHub Actions workflow that waits for my approval (`docs/PLAN.md` §6). Nothing is tuned on
 those scores: the released system is the one on `main`, with the fusion and passes the `val` gate
 accepted.
@@ -23,11 +23,11 @@ accepted.
    approve it on the run's page in the Actions tab.
 5. **Tracks.** The job runs on the reference Mac (the self-hosted runner `mpaid-mac`, the only
    machine with the data). It is the only place that sets `MPAID_RELEASE_WORKFLOW=1`, without
-   which `test_sealed` refuses to load (`mpaid.eval.slices`) or be built.
-   `scripts/build_tracks.py sealed` builds the clean and robust tracks of `test_sealed` the way
-   `train`, `calib` and `val` were built (`docs/datasets/tracks.md`), into the data root. Their
-   record, `$MPAID_DATA_ROOT/derived/test_sealed-tracks.parquet`, stays out of the manifests, so
-   the benchmark's defining files do not change; a record already built from the same splits and
+   which `test_sealed` and `fresh` refuse to load (`mpaid.eval.slices`) or be built.
+   `scripts/build_tracks.py sealed` builds the clean and robust tracks of both the way `train`,
+   `calib` and `val` were built (`docs/datasets/tracks.md`), into the data root. Their records,
+   `$MPAID_DATA_ROOT/derived/<split>-tracks.parquet`, stay out of the manifests, so the
+   benchmark's defining files do not change; a record already built from the same splits and
    parameters is kept.
 6. **Scoring.** `scripts/release.py score`:
    - refuses a tag that is not `v` + the package version, or one that `results/releases/` already
@@ -36,7 +36,7 @@ accepted.
      every track built for it, through the score cache, with each detector's variant,
      abstention score and contamination exclusions taken from its committed `val` reports;
    - refuses to score a sealed split whose pixel tracks are not built;
-   - writes the usual reports, `summary.json`, `notes.md`, a copy of the `test_sealed` track
+   - writes the usual reports, `summary.json`, `notes.md`, a copy of each sealed split's track
      record and `mpaid-<tag>-bundle.tar.gz`: the
      fusion's parameters, every weight file it needs with its URL and SHA-256, the benchmark
      definition and the summary. The bundle holds no weights: they are fetched from their
@@ -64,5 +64,4 @@ aside). The workflow never passes `--rehearse`.
 
 ## Not in it yet
 
-- `fresh`, which does not exist yet: the notes say it was not scored.
 - The official-benchmark comparisons (`docs/PLAN.md` §5): a harness pull request of their own.

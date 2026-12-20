@@ -1,4 +1,4 @@
-"""Split assignment: train, calib, val and test_sealed (docs/PLAN.md section 4.3).
+"""Split assignment: train, calib, val, test_sealed and fresh (docs/PLAN.md section 4.3).
 
 Images are split by generator family and by real-image source, never at random:
 
@@ -36,6 +36,12 @@ Images are split by generator family and by real-image source, never at random:
   members out of every other split. Images dropped by deduplication or the face filter (``mpaid.data.faces``) are
   ``excluded``.
 
+**Fresh.** The datasets of ``FRESH_DATASETS`` (generators released after the benchmark's other
+datasets) never enter the assignment above: every image of theirs that is kept goes to ``fresh``,
+a sealed split that only the release workflow scores (:func:`assign_fresh`). An image of theirs
+that duplicates an image of any other dataset is excluded, so that ``fresh`` holds only images the
+benchmark has not seen. Adding a fresh dataset therefore moves no image of the other splits.
+
 Everything here is a split definition, part of the benchmark: changing it is a harness change
 (``CLAUDE.md`` rule 2) and bumps ``mpaid.benchmark.VERSION``.
 """
@@ -56,9 +62,9 @@ from mpaid.data.dedupe import components
 from mpaid.data.manifest import Label
 
 Role = Literal["seen", "unseen", "reference", "hard-negative"]
-Split = Literal["train", "calib", "val", "test_sealed", "reserve", "excluded"]
+Split = Literal["train", "calib", "val", "test_sealed", "fresh", "reserve", "excluded"]
 
-SPLITS: Final = ("train", "calib", "val", "test_sealed", "reserve", "excluded")
+SPLITS: Final = ("train", "calib", "val", "test_sealed", "fresh", "reserve", "excluded")
 EVALUATION_SPLITS: Final = ("val", "test_sealed")
 ROLES: Final = ("seen", "unseen", "reference", "hard-negative")
 
@@ -122,11 +128,21 @@ FAMILIES: Final[Mapping[str, tuple[str, ...]]] = {
     # seen: older commercial and open generators, and a few 2025-26 open ones
     "dall-e": ("dall-e-2", "dall-e-3"),
     "firefly": ("firefly", "firefly-image-2", "firefly-image-3"),
-    "flux": ("flux.1", "flux.1-dev", "flux.1-schnell", "flux.1-pro", "flux.2", "flux.2-klein-9b"),
+    "flux": (
+        "flux.1",
+        "flux.1-dev",
+        "flux.1-schnell",
+        "flux.1-pro",
+        "flux.2",
+        "flux.2-klein-9b",
+        "flux.2-dev",
+        "flux.2-pro",
+        "flux.3",
+    ),
     "glide": ("glide",),
     "got": ("got",),
-    "hidream": ("hidream",),
-    "ideogram": ("ideogram-1", "ideogram-2", "ideogram-3"),
+    "hidream": ("hidream", "hidream-o1"),
+    "ideogram": ("ideogram-1", "ideogram-2", "ideogram-3", "ideogram-4.5"),
     "illustrious": ("illustrious",),
     "imagen": ("imagen-3", "imagen-4"),
     "infinity": ("infinity",),
@@ -149,13 +165,26 @@ FAMILIES: Final[Mapping[str, tuple[str, ...]]] = {
     "halfmoon": ("halfmoon",),
     "hunyuan-image": ("hunyuanimage-3.0",),
     "longcat-image": ("longcat-image",),
-    "nano-banana": ("nano-banana", "nano-banana-2", "nano-banana-pro"),
-    "qwen-image": ("qwen-image",),
-    "recraft": ("recraft-2", "recraft-3"),
-    "seedream": ("seedream-3.0", "seedream-4.0", "seedream-4.5", "seedream-5.0"),
+    "nano-banana": ("nano-banana", "nano-banana-2", "nano-banana-2.1", "nano-banana-pro"),
+    "qwen-image": ("qwen-image", "qwen-image-2512", "qwen-image-3"),
+    "recraft": ("recraft-2", "recraft-3", "recraft-4.1"),
+    "seedream": (
+        "seedream-3.0",
+        "seedream-4.0",
+        "seedream-4.5",
+        "seedream-5.0",
+        "seedream-5.0-pro",
+    ),
     "sora": ("sora-2",),
     "veo": ("veo-3",),
     "wan": ("wan-2.5",),
+    # unseen, and only in fresh so far: model lines new in the second half of 2026
+    "grok-imagine": ("grok-imagine-2",),
+    "kling-image": ("kling-image-3",),
+    "krea": ("krea-2-turbo",),
+    "luma-uni": ("luma-uni-1",),
+    "mai-image": ("mai-image-2.5",),
+    "muse-image": ("muse-image",),
 }
 """Generator families: a family is a model line, whatever its version. ``sora-image`` is GPT-4o's
 image generation reached through Sora, not the Sora video model."""
@@ -166,9 +195,15 @@ UNSEEN_FAMILIES: Final = frozenset(
         "ernie-image",
         "frames",
         "gpt-image",
+        "grok-imagine",
         "halfmoon",
         "hunyuan-image",
+        "kling-image",
+        "krea",
         "longcat-image",
+        "luma-uni",
+        "mai-image",
+        "muse-image",
         "nano-banana",
         "qwen-image",
         "recraft",
@@ -179,12 +214,15 @@ UNSEEN_FAMILIES: Final = frozenset(
     }
 )
 
-UNSEEN_SOURCES: Final = frozenset({"docci"})
+UNSEEN_SOURCES: Final = frozenset({"docci", "wikimedia-commons"})
 """Real-image sources held out of train and calib; every other source of the main pool is seen."""
 
 SEEN_SOURCES: Final = frozenset({"imagenet", "laion", "raise"})
 
 REFERENCE_DATASETS: Final = frozenset({"aigi-26", "ntire-2026-robust-aigi", "rrdataset"})
+
+FRESH_DATASETS: Final = frozenset({"frontier-2026-10"})
+"""Datasets whose images all go to ``fresh`` (:func:`assign_fresh`), never to another split."""
 """External references without per-image generators, reported as their own slices."""
 
 _FAMILY_OF: Final = {g: f for f, gens in FAMILIES.items() for g in gens}
@@ -275,6 +313,7 @@ def parameters() -> dict[str, Any]:
         "seen_sources": sorted(SEEN_SOURCES),
         "unseen_sources": sorted(UNSEEN_SOURCES),
         "reference_datasets": sorted(REFERENCE_DATASETS),
+        "fresh_datasets": sorted(FRESH_DATASETS),
     }
 
 
@@ -394,4 +433,29 @@ def assign(
             out.append("excluded")
         else:
             out.append(chosen.get(index, "reserve"))
+    return out
+
+
+def assign_fresh(
+    items: Sequence[Item],
+    group: Sequence[int] | NDArray[np.int64],
+    keys: Sequence[str],
+    seen_before: Sequence[bool],
+) -> list[Split]:
+    """The split of every row of a fresh dataset: ``fresh``, ``reserve`` or ``excluded``.
+
+    A row that is not kept, or that duplicates an image of another dataset (``seen_before``), is
+    excluded. Of the others, ``fresh`` takes at most ``GROUP_CAP`` per group and stratum (the
+    smallest image ids); the rest of the group goes to ``reserve``.
+    """
+    if not len(items) == len(group) == len(keys) == len(seen_before):
+        raise ValueError("items, group, keys and seen_before differ in length")
+    taken: Counter[tuple[int, str]] = Counter()
+    out: list[Split] = ["excluded"] * len(items)
+    for i in sorted(range(len(items)), key=lambda i: keys[i]):
+        if not items[i].kept or seen_before[i]:
+            continue
+        slot = (int(group[i]), items[i].stratum)
+        out[i] = "fresh" if taken[slot] < GROUP_CAP else "reserve"
+        taken[slot] += 1
     return out
