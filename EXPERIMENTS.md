@@ -21,6 +21,72 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-20: Stacker v7, unusual real images weighted up and held out (rules only)
+
+- **Hypothesis:** every stronger fusion so far (versions 3 to 6, the `large` and `xlarge`
+  profiles) gained on fakes but ranked unusual real images (paintings, renders, computational
+  photos, RRDataset's real photos) above the 1% threshold more often than version 2, and failed
+  on them. Two changes target that directly. First, the fit gives `calib`'s unusual real images
+  (human art, phone photos, RRDataset's reals) more weight, so the regression learns to keep them
+  low. Second, a design is admitted only if the real sets it was not fitted on stay as rarely
+  flagged as under version 2: each set is held out of a refit in turn, a stand-in for a real source
+  `calib` does not have. Part of FiSeR's and Smaug's gain should survive both.
+- **Technique / issue:** roadmap step (Phase 5, the fusion before the release), no technique
+  issue. Follows the lessons of version 6 (rejected on `calib`) and of the ladder-rung gate
+  (rejected on `val`), both 2026-12-18.
+- **Written before** any fit of this version. FiSeR's and Smaug's `calib` scores were read for
+  version 6 and the ladder (entries below); weighted and held-out fits were never run.
+- **Rules:**
+  - **Fit** on 2.0.0's `calib` only, GenImage SD v1.4 left out, all three tracks, with version 2's
+    regression, folds, class balance, regimes (small and large inputs, routed by DDA) and Platt
+    scaling. Every number below is read on `calib`, out of fold.
+  - **Hard real sets:** `calib`'s human art, phone photos and RRDataset's real images (on the
+    robust track 756, 600 and 1,496 images; on the original files 1,000, 600 and 1,500).
+  - **Candidates**, per regime: a pass set and a weight m in {1, 4, 16} for the hard real sets.
+    Each hard real image weighs m times an ordinary real image of its track, and the real class is
+    then rescaled so that it weighs as much as the fakes, as in version 2.
+    - Small inputs: CuRe (version 2); CuRe + FiSeR; CuRe + Smaug; CuRe + FiSeR + Smaug.
+    - Large inputs: Community Forensics + CuRe + DDA (version 2); the same + FiSeR; + Smaug;
+      + FiSeR + Smaug.
+    - Version 2's design is the version 2 set with m = 1. FiSeR is version 2.
+    - Not candidates: Veritas++ (a 27 GB download that runs only on Apple silicon; it may join a
+      larger profile later), Qwen3-VL and OmniAID (no `calib` scores), and B-Free, nonescape mini
+      and PatchCraft (they added nothing to the ladder once FiSeR was in).
+  - **Measures**, each against version 2's design in the same regime, with paired 95% intervals
+    from 500 group resamples; the operating threshold is each design's own 1% FPR on the main
+    pool's real images of the track:
+    - **TPR** over all fakes;
+    - **in-sample FPR** of each hard real set;
+    - **held-out FPR** of each hard real set: the design is refitted without that set, which is
+      then scored by the refit and read at the refit's own threshold. Version 2's design gets the
+      same treatment.
+  - **Admission:**
+    1. gain: small inputs at least +1 point of TPR on both 256 px tracks, intervals above 0;
+       large inputs at least +0.5 points on the original files, interval above 0;
+    2. for each hard real set, neither its in-sample nor its held-out FPR change has an interval
+       entirely above 0, on the robust track for small inputs and on the original files for large
+       ones;
+    3. a design that reads Smaug also passes rule 1 with OpenFake's fakes left out of fit and
+       measure.
+  - **Choice:** per regime, the admitted design with the highest TPR on the robust track (small)
+    or the original files (large). Within 0.5 points, fewer passes first, then the smaller m. No
+    design admitted: version 2's design for that regime. If neither regime changes, there is no
+    version 7.
+  - **Verdict threshold with a margin for unseen sources:** as the ladder's (each hard real set
+    held out of a refit in turn; the AI threshold is the highest of their 1% thresholds and the
+    usual one). It changes verdicts, not the ranking the gate reads.
+  - **One evaluation on `val`**, of one version. It becomes the default only if the fusion gate
+    passes (`docs/PLAN.md` section 5) against stacker v2 at benchmark 2.0.0, GenImage SD v1.4
+    left out on both sides, and, if it reads Smaug, the robust-track gain is also significant with
+    OpenFake's fakes left out. Rule 5 (runtime): if Smaug is chosen, its extra time is accepted
+    beforehand only if the primary metric gains at least 2 points.
+  - If it fails, version 2 stays the default for v0.1.0, and no variant of this version is tried
+    on `val`.
+  - WikiArt, DomainNet art, renders, computational photos, the Commons phone photos, DOCCI, NTIRE
+    and AIGI-26 are in no fit: `val`'s answer on them is the one that counts for new sources.
+
+---
+
 ### 2026-12-19: Veritas++ on `val`, its verdict read without its reasoning (issue #141)
 
 - **Hypothesis:** Qwen3-VL-8B trained for AI-image detection ranks AI images far better than the
