@@ -136,6 +136,19 @@ def test_scan_prints_one_line_per_image_and_writes_json(
     assert [i["verdict"] for i in report["images"]] == ["real", "ai"]
 
 
+def test_scan_writes_a_self_contained_html_report(tmp_path: Path) -> None:
+    _png(tmp_path / "dark.png", 10)
+    _png(tmp_path / "light.png", 250)
+    out = tmp_path / "report.html"
+    assert cli.main(["scan", str(tmp_path), "--report", str(out)]) == 0
+    page = out.read_text(encoding="utf-8")
+    assert "2 image(s): 1 ai, 1 real" in page
+    assert str(tmp_path / "light.png") in page
+    assert page.count("data:image/jpeg;base64,") == 4  # two images, table and card
+    assert cli.main(["scan", str(tmp_path), "--report", str(out), "--no-thumbnails"]) == 0
+    assert "data:image/" not in out.read_text(encoding="utf-8")
+
+
 def test_scan_json_to_stdout_prints_only_json(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

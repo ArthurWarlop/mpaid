@@ -30,7 +30,7 @@ _Last updated: 2026-12-20_
 - [ ] Before the release, in this order: the next fusion fitted on benchmark 2.0.0's `calib` (done:
       stacker v7 rejected by the gate, v2 stays), the release workflow (done), the `test_sealed`
       tracks (done, benchmark 2.1.0), the first `fresh` set (done, 2.2.0), and `mpaid scan`'s
-      HTML report. New
+      HTML report (done). New
       techniques wait until the v0.1.0 release (decided 2026-12-20).
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -199,6 +199,11 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   datasets go to `fresh` alone, so no image of the other splits moved (all 313,166 rows
   unchanged). The track record and the leakage result, built from `train`, `calib` and `val`,
   were restamped, not rebuilt. With about 15 images per generator its intervals will be wide.
+- `mpaid scan --report FILE` (`mpaid.report.html`): an HTML evidence report, one self-contained
+  file with a summary table and a card per image (thumbnail, verdict, fused score, the fusion's
+  reasons, each pass's score or abstention and evidence). No script, nothing fetched, and a
+  Content Security Policy, because it shows strings from untrusted files; `--no-thumbnails`
+  leaves the images out. Tried on six `calib` images with the default fusion (33 s, 135 KB).
 - Found while doing it: the 501 Commons phone photos with a detected face are no longer on disk
   (removed on 2026-12-17; no record of it). Nothing reads them, as they are excluded; the face
   filter now reuses earlier results by location instead of reading every image again.
@@ -1047,7 +1052,7 @@ Earlier the same day (Phase 1):
    2. ~~the release workflow~~: done (2026-12-20, `docs/release.md`); rehearsed on `val`;
    3. ~~the `test_sealed` tracks~~: done (2026-12-20, benchmark 2.1.0); built by the release job;
    4. ~~the first `fresh` set~~: done (2026-12-20, benchmark 2.2.0, 570 images);
-   5. `mpaid scan`'s HTML report.
+   5. ~~`mpaid scan`'s HTML report~~: done (2026-12-20, `mpaid scan --report FILE`).
 
    Then ask me before creating the v0.1.0 release (`CLAUDE.md` rule 11).
 3. After the release, back to the techniques by expected value (`docs/CHECKLIST.md`, lowest backlog
