@@ -434,7 +434,13 @@ survey supports.
   and `fresh` exactly once for that release, publish the results in the release notes and
   `results/releases/`, and attach a model/config bundle. The same run scores the official
   benchmarks' test sets under their own protocols, with their comparison tables and graphs
-  (§5, "Official-benchmark comparisons").
+  (§5, "Official-benchmark comparisons"). *Since 2026-12-20 (`.github/workflows/release.yml`,
+  `scripts/release.py`, `docs/release.md`): a `v*` tag starts the job on the Mac, which waits for
+  my approval in the protected environment `release` (only `v*` tags deploy to it), sets the
+  release flag, scores the default fusion and its passes on every sealed split and track that
+  exists, and drafts the GitHub release with the notes and a bundle of the fusion's parameters
+  and weight pins. The results reach `main` through a pull request, from the job's artifact. The
+  `test_sealed` pixel tracks, `fresh` and the official benchmarks are not in it yet.*
 - Benchmark versions use semantic versioning (`mpaid.benchmark`): **major** when any number could
   change (the images of a split, the pixels of a track, how a metric is computed), **minor** for a
   new metric or slice on the same images, **patch** for changes that alter no number. Old numbers

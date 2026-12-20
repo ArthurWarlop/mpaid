@@ -28,7 +28,7 @@ _Last updated: 2026-12-20_
       and JSON output, and `mpaid.detect` for Python. Checked from a fresh clone with an empty data
       root: only the default fusion's weights (4.05 GB) are downloaded, no dataset.
 - [ ] Before the release, in this order: the next fusion fitted on benchmark 2.0.0's `calib` (done:
-      stacker v7 rejected by the gate, v2 stays), the release workflow, the `test_sealed` tracks, the first `fresh` set, and `mpaid scan`'s HTML
+      stacker v7 rejected by the gate, v2 stays), the release workflow (done), the `test_sealed` tracks, the first `fresh` set, and `mpaid scan`'s HTML
       report. New techniques wait until the v0.1.0 release (decided 2026-12-20).
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -175,6 +175,13 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   pilots included; coding and unit tests beside a job are fine. Two jobs together filled the
   swap and made the Mac unusable.
 - Decided 2026-12-20: finish Phase 5 before more techniques (see "Next steps").
+- The release workflow (`.github/workflows/release.yml`, `scripts/release.py`, `docs/release.md`):
+  a `v*` tag starts a job on the Mac that waits for my approval in the protected environment
+  `release` (created, I am its reviewer, only `v*` tags), scores the default fusion and its passes
+  once on `test_sealed` (and `fresh` when it exists), and drafts the GitHub release with its notes
+  and a bundle of parameters and weight pins. Rehearsed on `val`: all 21 reports equal the
+  committed ones. Until the `test_sealed` pixel tracks are built, a release is scored on the
+  original files only.
 - Stacker v7 (the next fusion), **rejected by the fusion gate**. Rules first (tag
   `rules/stacker-v7-2026-12-20`): `calib`'s unusual real images weighted up in the fit, and a
   design admitted only if they stay as rarely flagged as under v2, each set held out in turn.
@@ -1014,7 +1021,7 @@ Earlier the same day (Phase 1):
 2. Then Phase 5, in this order:
    1. ~~the next fusion version on 2.0.0's `calib`~~: stacker v7 rejected (2026-12-20), stacker v2
       ships with v0.1.0;
-   2. the release workflow;
+   2. ~~the release workflow~~: done (2026-12-20, `docs/release.md`); rehearsed on `val`;
    3. the `test_sealed` tracks;
    4. the first `fresh` set;
    5. `mpaid scan`'s HTML report.

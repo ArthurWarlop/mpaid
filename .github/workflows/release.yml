@@ -1,0 +1,56 @@
+# Scores a release once on its sealed splits and drafts its GitHub release (docs/release.md,
+# docs/PLAN.md section 6). Starts when a tag v* is pushed, then waits for my approval in the
+# protected "release" environment; runs on the reference Mac (self-hosted, label mac-mps), the
+# only machine with the data. This job alone sets MPAID_RELEASE_WORKFLOW=1, without which
+# test_sealed refuses to load (CLAUDE.md rule 1). It writes nothing to main: the results come
+# back through a pull request, from the artifact.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  score:
+    runs-on: [self-hosted, macOS, ARM64, mac-mps]
+    environment: release
+    timeout-minutes: 2880
+    concurrency:
+      group: mac-mps
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    env:
+      UV_LOCKED: "1"
+      MPAID_RELEASE_WORKFLOW: "1"
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the environment with the ml, provenance and watermark extras
+        run: uv sync --extra ml --extra provenance --extra watermark
+      - name: Score the sealed splits, write the notes and the bundle
+        run: |
+          rm -rf "$RUNNER_TEMP/release"
+          uv run python scripts/release.py score --tag "$TAG" --out "$RUNNER_TEMP/release/$TAG"
+      - name: Keep the results as an artifact
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-${{ github.ref_name }}
+          path: ${{ runner.temp }}/release/${{ github.ref_name }}
+          retention-days: 90
+      - name: Draft the GitHub release with the notes and the bundle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          dir="$RUNNER_TEMP/release/$TAG"
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --draft --verify-tag \
+            --title "MPAID $TAG" --notes-file "$dir/notes.md" "$dir/mpaid-$TAG-bundle.tar.gz"
