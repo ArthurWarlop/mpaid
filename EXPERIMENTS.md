@@ -21,6 +21,67 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2026-12-20: Stacker v7, unusual real images weighted up and held out (rejected by the fusion gate)
+
+- **Hypothesis, rules:** the entry below, written and tagged (`rules/stacker-v7-2026-12-20`)
+  before any fit.
+- **Config:** `scripts/choose_stacker_v7.py` on 2.0.0's `calib` (80,005 rows over the three
+  tracks, GenImage SD v1.4 left out; measures:
+  `results/experiments/2026-12-20-stacker-v7-calib.json`); the chosen design fitted by
+  `scripts/fit_fusion.py`, evaluated once on `val` (three tracks), and gated against stacker v2
+  with `scripts/gate.py --fusion --exclude genimage-sd14-test --runtime 291.802 543.043`
+  (`results/experiments/2026-12-20-stacker-v7-gate.json`). Benchmark 2.0.0; paired 95% intervals
+  from 500 (`calib`) and 1,000 (`val`) group resamples. The fitted code, parameters and reports
+  are kept as tag `rejected/stacker-v7-2026-12-20`, not merged.
+- **Choice on `calib`** (out of fold; TPR over all fakes at each design's own 1% FPR threshold,
+  version 2's design 48.1% robust, 64.1% clean, 90.3% on the original files):
+  - **Small inputs: no change.** Every candidate with FiSeR or Smaug gained (CuRe + FiSeR +19.3
+    points robust [17.9, 20.6]; CuRe + Smaug +7.0 [5.2, 8.3]) and failed rule 2 on human art,
+    in sample and held out (version 2 3.3%; CuRe + FiSeR 7.5% at m = 1, 7.3% at m = 16; CuRe +
+    FiSeR + Smaug 9.8%); FiSeR's candidates also on RRDataset's reals (3.3% to 6.3-6.6%).
+    Weighting the hard real sets up (m = 4, 16) moved those rates by half a point at most.
+  - **Large inputs:** FiSeR alone failed on RRDataset's reals held out (4.5% to 6.4-9.1%); every
+    Smaug design was admitted. Chosen by the rules: version 2's passes + FiSeR + Smaug, m = 1,
+    96.1% (+5.8 [5.2, 6.4]; +2.7 [2.4, 3.3] with OpenFake's fakes left out). Version 2's passes
+    + Smaug reached 95.1%, more than 0.5 points below.
+- **Results** (`val`; stacker v7 against v2, GenImage SD v1.4 left out; n = 42,683 / 42,683 /
+  44,419):
+
+  | Track | Stacker v2, % | Stacker v7, % | Change [paired 95% CI], points | Failed checks |
+  |---|---|---|---|---|
+  | Robust | 49.3 | 49.4 | +0.1 [+0.0, +0.5] | rule 5 (543 against 292 ms, x1.86) |
+  | Clean | 61.9 | 61.9 | +0.0 [+0.0, +0.0] | none |
+  | Original files | 87.1 | 96.7 | +9.6 [+7.5, +10.8] | rules 2 and 3 |
+
+  - Its own reports: 49.5% [47.6, 51.2] robust, 62.1% [60.5, 63.6] clean, 96.8% [96.2, 97.2] on
+    the original files.
+  - Original files, real slices that rose above the budget (rule 3): AIGI-26's reals 3.7% to
+    10.1% (+6.3 [+4.3, +7.9], n = 1,500), NTIRE 2026's 5.5% to 9.0%, RRDataset's 0.8% to 3.0%,
+    LAION's and Community Forensics' 0.4% to 1.0% (n = 2,301). Fake slice lost (rule 2):
+    DALL-E 96.8% to 94.4% (-2.5 [-4.3, -1.0], n = 726).
+  - Better than v2 on the original files: WikiArt 28.0% to 23.3%, phone photos 2.8% to 1.0%,
+    retouched photos 1.2% to 0.3%, DOCCI 2.0% to 1.6%; Recraft +12.4 points.
+- **Gate:** **rejected** (rules 2 and 3 on the original files, rule 5 on the robust track; the
+  rules accepted Smaug's extra time only with a 2-point gain on the primary metric, which stays
+  level since small inputs did not change). Stacker v2 stays the default for v0.1.0. By the rules,
+  no variant of this version is tried on `val`.
+- **Lesson:**
+  - Weighting the unusual real images up does not work with this design: a logistic regression
+    on two to five logits cannot push down the images one pass is confidently wrong about
+    without giving up that pass. A design that could would need a non-linear combination or a
+    feature that tells those images apart.
+  - Holding a real set out of the fit did not predict `val`. On `calib`, RRDataset's reals held
+    out were not flagged more by the chosen design; on `val`, RRDataset's reals rose from 0.8%
+    to 3.0%, and AIGI-26's and NTIRE's reals, never in a fit, rose most. The large-input gain of
+    Smaug and FiSeR comes with false positives on real sources `calib` does not have, as with
+    versions 4 and the ladder's `large` and `xlarge`.
+  - Four fusions in a row (versions 4 and 7, the `large` and `xlarge` rungs) gained on the original
+    files and failed on the same kinds of real images. Stacker v2 ships with v0.1.0; the next
+    fusion attempt comes after the release, and needs real images from more sources in `calib`
+    or a design that is not a weighted sum.
+
+---
+
 ### 2026-12-20: Stacker v7, unusual real images weighted up and held out (rules only)
 
 - **Hypothesis:** every stronger fusion so far (versions 3 to 6, the `large` and `xlarge`
