@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mpaid"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "MPAID: Multi-Pass AI Image Detector. Open, local-first, multi-pass AI-image detection, with honest benchmarks."
 readme = "README.md"
 license = "Apache-2.0"

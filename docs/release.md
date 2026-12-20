@@ -60,7 +60,8 @@ matched.
 `scripts/release.py score --rehearse --out DIR` runs the same steps on `val` instead of the sealed
 splits, with the tag `rehearsal` and without the tag check, so the workflow's script can be tested
 without reading a sealed image. Its reports must equal the committed `val` reports (runtime
-aside). The workflow never passes `--rehearse`.
+aside). The workflow never passes `--rehearse`. On 2026-12-20, at benchmark 2.2.0, all 21 of its reports equalled
+the committed ones.
 
 ## Not in it yet
 
