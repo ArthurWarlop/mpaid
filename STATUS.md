@@ -27,8 +27,8 @@ _Last updated: 2026-12-20_
 - [x] `mpaid fetch` and `mpaid scan` (2026-12-18): detection from the command line, with text
       and JSON output, and `mpaid.detect` for Python. Checked from a fresh clone with an empty data
       root: only the default fusion's weights (4.05 GB) are downloaded, no dataset.
-- [ ] Before the release, in this order: the next fusion fitted on benchmark 2.0.0's `calib`, the
-      release workflow, the `test_sealed` tracks, the first `fresh` set, and `mpaid scan`'s HTML
+- [ ] Before the release, in this order: the next fusion fitted on benchmark 2.0.0's `calib` (done:
+      stacker v7 rejected by the gate, v2 stays), the release workflow, the `test_sealed` tracks, the first `fresh` set, and `mpaid scan`'s HTML
       report. New techniques wait until the v0.1.0 release (decided 2026-12-20).
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
@@ -175,6 +175,14 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   pilots included; coding and unit tests beside a job are fine. Two jobs together filled the
   swap and made the Mac unusable.
 - Decided 2026-12-20: finish Phase 5 before more techniques (see "Next steps").
+- Stacker v7 (the next fusion), **rejected by the fusion gate**. Rules first (tag
+  `rules/stacker-v7-2026-12-20`): `calib`'s unusual real images weighted up in the fit, and a
+  design admitted only if they stay as rarely flagged as under v2, each set held out in turn.
+  Small inputs kept v2's design (FiSeR and Smaug again flag more human art); large inputs added
+  FiSeR and Smaug. On `val`: +9.6 points [+7.5, +10.8] on the original files, level on the
+  256 px tracks, but more real images flagged AI on AIGI-26, NTIRE, RRDataset, LAION and Community
+  Forensics, DALL-E -2.5 points and 1.86 times the runtime. Stacker v2 stays the default for
+  v0.1.0. The fitted code is kept as tag `rejected/stacker-v7-2026-12-20`.
 
 ## Earlier session (2026-12-19, Veritas++)
 
@@ -1004,8 +1012,8 @@ Earlier the same day (Phase 1):
 1. Let the `calib` scoring of `veritaspp` finish (running). It is the only heavy job: one heavy
    job at a time, never two model-loading or GPU jobs together, pilots included.
 2. Then Phase 5, in this order:
-   1. the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds that
-      leave a margin for unseen sources, by a rule fixed on `calib`);
+   1. ~~the next fusion version on 2.0.0's `calib`~~: stacker v7 rejected (2026-12-20), stacker v2
+      ships with v0.1.0;
    2. the release workflow;
    3. the `test_sealed` tracks;
    4. the first `fresh` set;

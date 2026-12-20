@@ -1,0 +1,1778 @@
+{
+ "rules": "rules/stacker-v7-2026-12-20",
+ "regimes": {
+  "small": {
+   "version 2": "small:cure:m1",
+   "candidates": [
+    {
+     "name": "small:cure:m4",
+     "passes": [
+      "cure"
+     ],
+     "m": 4.0,
+     "tpr robust": [
+      48.09,
+      48.06,
+      [
+       -0.1,
+       0.19
+      ],
+      false
+     ],
+     "tpr clean": [
+      64.12,
+      64.17,
+      [
+       -0.08,
+       0.08
+      ],
+      false
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      3.31,
+      [
+       -0.12,
+       0.47
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      3.31,
+      [
+       -0.27,
+       0.13
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.67,
+      [
+       0.0,
+       0.0
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      0.67,
+      [
+       0.0,
+       0.0
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      3.28,
+      [
+       -0.14,
+       0.2
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      3.28,
+      [
+       -0.07,
+       0.21
+      ],
+      true
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure:m16",
+     "passes": [
+      "cure"
+     ],
+     "m": 16.0,
+     "tpr robust": [
+      48.09,
+      48.06,
+      [
+       -0.27,
+       0.23
+      ],
+      false
+     ],
+     "tpr clean": [
+      64.12,
+      64.2,
+      [
+       -0.12,
+       0.12
+      ],
+      false
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      3.31,
+      [
+       -0.2,
+       0.4
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      3.31,
+      [
+       -0.38,
+       0.26
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.67,
+      [
+       0.0,
+       0.0
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      0.67,
+      [
+       -0.17,
+       0.0
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      3.21,
+      [
+       -0.2,
+       0.17
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      3.28,
+      [
+       -0.14,
+       0.23
+      ],
+      true
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+fiser:m1",
+     "passes": [
+      "cure",
+      "fiser"
+     ],
+     "m": 1.0,
+     "tpr robust": [
+      48.09,
+      67.4,
+      [
+       17.93,
+       20.64
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      90.93,
+      [
+       25.24,
+       28.18
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      7.54,
+      [
+       2.71,
+       6.31
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      7.67,
+      [
+       2.57,
+       6.11
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.5,
+      [
+       -1.0,
+       0.84
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      0.5,
+      [
+       -1.0,
+       0.85
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      6.42,
+      [
+       1.99,
+       4.72
+      ],
+      false
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      6.62,
+      [
+       2.06,
+       4.89
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+fiser:m4",
+     "passes": [
+      "cure",
+      "fiser"
+     ],
+     "m": 4.0,
+     "tpr robust": [
+      48.09,
+      67.23,
+      [
+       17.87,
+       20.5
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      90.81,
+      [
+       25.09,
+       28.01
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      7.41,
+      [
+       2.5,
+       6.07
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      7.54,
+      [
+       2.33,
+       6.0
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.67,
+      [
+       -0.88,
+       0.81
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      0.67,
+      [
+       -0.9,
+       0.85
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      6.48,
+      [
+       1.96,
+       4.4
+      ],
+      false
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      6.48,
+      [
+       1.96,
+       4.8
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+fiser:m16",
+     "passes": [
+      "cure",
+      "fiser"
+     ],
+     "m": 16.0,
+     "tpr robust": [
+      48.09,
+      66.98,
+      [
+       17.82,
+       20.34
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      90.79,
+      [
+       25.06,
+       27.97
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      7.28,
+      [
+       2.33,
+       5.98
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      6.88,
+      [
+       2.28,
+       5.84
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.5,
+      [
+       -1.01,
+       0.68
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      0.67,
+      [
+       -0.93,
+       0.8
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      6.35,
+      [
+       1.85,
+       4.39
+      ],
+      false
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      6.28,
+      [
+       1.8,
+       4.96
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+smaug:m1",
+     "passes": [
+      "cure",
+      "smaug"
+     ],
+     "m": 1.0,
+     "tpr robust": [
+      48.09,
+      55.05,
+      [
+       5.18,
+       8.33
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      71.38,
+      [
+       6.19,
+       8.62
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      6.35,
+      [
+       1.35,
+       4.69
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      6.35,
+      [
+       1.26,
+       4.64
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      1.33,
+      [
+       -0.18,
+       1.6
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      1.33,
+      [
+       -0.18,
+       1.7
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      2.54,
+      [
+       -1.67,
+       -0.07
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      2.67,
+      [
+       -1.48,
+       0.14
+      ],
+      true
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+smaug:m4",
+     "passes": [
+      "cure",
+      "smaug"
+     ],
+     "m": 4.0,
+     "tpr robust": [
+      48.09,
+      54.67,
+      [
+       4.93,
+       7.85
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      71.38,
+      [
+       6.22,
+       8.56
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      5.82,
+      [
+       1.06,
+       4.49
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      6.35,
+      [
+       1.22,
+       4.64
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      1.5,
+      [
+       -0.17,
+       1.94
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      1.67,
+      [
+       0.0,
+       2.15
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      2.27,
+      [
+       -1.9,
+       -0.26
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      2.67,
+      [
+       -1.51,
+       0.1
+      ],
+      true
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+smaug:m16",
+     "passes": [
+      "cure",
+      "smaug"
+     ],
+     "m": 16.0,
+     "tpr robust": [
+      48.09,
+      54.26,
+      [
+       4.66,
+       7.62
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      71.3,
+      [
+       6.14,
+       8.49
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      5.82,
+      [
+       1.03,
+       4.27
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      6.08,
+      [
+       1.13,
+       4.54
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      1.67,
+      [
+       0.0,
+       2.12
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      1.67,
+      [
+       0.0,
+       2.15
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      2.07,
+      [
+       -2.08,
+       -0.41
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      2.67,
+      [
+       -1.46,
+       0.07
+      ],
+      true
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+fiser+smaug:m1",
+     "passes": [
+      "cure",
+      "fiser",
+      "smaug"
+     ],
+     "m": 1.0,
+     "tpr robust": [
+      48.09,
+      68.87,
+      [
+       19.33,
+       22.53
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      92.55,
+      [
+       27.11,
+       29.62
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      9.79,
+      [
+       4.6,
+       8.75
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      9.92,
+      [
+       4.47,
+       8.77
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.83,
+      [
+       -0.66,
+       0.97
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      0.83,
+      [
+       -0.67,
+       0.97
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      4.88,
+      [
+       0.5,
+       2.97
+      ],
+      false
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      5.48,
+      [
+       1.09,
+       3.53
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+fiser+smaug:m4",
+     "passes": [
+      "cure",
+      "fiser",
+      "smaug"
+     ],
+     "m": 4.0,
+     "tpr robust": [
+      48.09,
+      69.12,
+      [
+       18.99,
+       22.58
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      92.54,
+      [
+       26.98,
+       29.6
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      9.92,
+      [
+       4.43,
+       8.85
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      9.66,
+      [
+       4.2,
+       8.74
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.83,
+      [
+       -0.52,
+       1.0
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      0.83,
+      [
+       -0.51,
+       1.2
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      4.95,
+      [
+       0.56,
+       2.74
+      ],
+      false
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      5.55,
+      [
+       0.92,
+       3.57
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "small:cure+fiser+smaug:m16",
+     "passes": [
+      "cure",
+      "fiser",
+      "smaug"
+     ],
+     "m": 16.0,
+     "tpr robust": [
+      48.09,
+      68.91,
+      [
+       18.85,
+       22.42
+      ],
+      true
+     ],
+     "tpr clean": [
+      64.12,
+      92.33,
+      [
+       26.74,
+       29.43
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      3.31,
+      9.79,
+      [
+       4.33,
+       9.02
+      ],
+      false
+     ],
+     "fpr held-out human-art": [
+      3.31,
+      9.26,
+      [
+       3.95,
+       8.75
+      ],
+      false
+     ],
+     "fpr in-sample phone-photo": [
+      0.67,
+      0.83,
+      [
+       -0.51,
+       1.01
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      0.67,
+      1.33,
+      [
+       -0.32,
+       1.65
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.28,
+      4.95,
+      [
+       0.5,
+       2.7
+      ],
+      false
+     ],
+     "fpr held-out rrdataset real": [
+      3.28,
+      5.68,
+      [
+       1.08,
+       3.76
+      ],
+      false
+     ],
+     "admitted": false
+    }
+   ],
+   "chosen": "small:cure:m1"
+  },
+  "large": {
+   "version 2": "large:community_forensics+cure+dda:m1",
+   "candidates": [
+    {
+     "name": "large:community_forensics+cure+dda:m4",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda"
+     ],
+     "m": 4.0,
+     "tpr metadata": [
+      90.34,
+      89.98,
+      [
+       -0.73,
+       -0.12
+      ],
+      false
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      8.7,
+      [
+       -2.2,
+       0.19
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      8.9,
+      [
+       -2.35,
+       0.2
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      6.83,
+      [
+       -3.69,
+       -0.48
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      8.0,
+      [
+       -3.33,
+       -0.47
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      3.53,
+      [
+       -1.12,
+       -0.2
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      3.73,
+      [
+       -1.66,
+       -0.2
+      ],
+      true
+     ],
+     "admitted": false
+    },
+    {
+     "name": "large:community_forensics+cure+dda:m16",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda"
+     ],
+     "m": 16.0,
+     "tpr metadata": [
+      90.34,
+      89.41,
+      [
+       -1.31,
+       -0.5
+      ],
+      false
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      7.9,
+      [
+       -2.97,
+       0.1
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      8.2,
+      [
+       -3.19,
+       0.1
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      5.0,
+      [
+       -5.64,
+       -1.93
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      7.0,
+      [
+       -5.07,
+       -1.33
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      2.67,
+      [
+       -2.0,
+       -0.6
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      3.27,
+      [
+       -2.22,
+       -0.61
+      ],
+      true
+     ],
+     "admitted": false
+    },
+    {
+     "name": "large:community_forensics+cure+dda+fiser:m1",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "fiser"
+     ],
+     "m": 1.0,
+     "tpr metadata": [
+      90.34,
+      92.61,
+      [
+       1.65,
+       2.73
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      7.3,
+      [
+       -4.45,
+       -0.44
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      7.5,
+      [
+       -4.47,
+       -0.7
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      4.83,
+      [
+       -6.51,
+       -1.25
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      5.17,
+      [
+       -7.52,
+       -2.52
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      7.27,
+      [
+       1.59,
+       4.57
+      ],
+      false
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      9.07,
+      [
+       2.65,
+       6.05
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "large:community_forensics+cure+dda+fiser:m4",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "fiser"
+     ],
+     "m": 4.0,
+     "tpr metadata": [
+      90.34,
+      91.74,
+      [
+       0.78,
+       2.0
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      6.3,
+      [
+       -5.3,
+       -1.01
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      6.3,
+      [
+       -5.24,
+       -1.22
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      3.67,
+      [
+       -7.69,
+       -2.85
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      4.17,
+      [
+       -8.07,
+       -3.35
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      5.07,
+      [
+       -0.07,
+       2.58
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      7.27,
+      [
+       1.26,
+       4.75
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "large:community_forensics+cure+dda+fiser:m16",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "fiser"
+     ],
+     "m": 16.0,
+     "tpr metadata": [
+      90.34,
+      91.22,
+      [
+       0.31,
+       1.4
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      5.4,
+      [
+       -5.96,
+       -1.82
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      5.6,
+      [
+       -6.0,
+       -1.79
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      2.67,
+      [
+       -8.44,
+       -3.54
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      3.67,
+      [
+       -8.64,
+       -3.99
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      4.47,
+      [
+       -1.03,
+       1.63
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      6.4,
+      [
+       0.29,
+       3.56
+      ],
+      false
+     ],
+     "admitted": false
+    },
+    {
+     "name": "large:community_forensics+cure+dda+smaug:m1",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "smaug"
+     ],
+     "m": 1.0,
+     "tpr metadata": [
+      90.34,
+      95.11,
+      [
+       4.28,
+       5.42
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      4.3,
+      [
+       -7.46,
+       -3.45
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      4.4,
+      [
+       -7.29,
+       -3.16
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      1.67,
+      [
+       -9.4,
+       -4.67
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      2.17,
+      [
+       -10.05,
+       -5.34
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      3.67,
+      [
+       -1.47,
+       0.69
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      3.93,
+      [
+       -1.94,
+       0.6
+      ],
+      true
+     ],
+     "tpr metadata without openfake": [
+      93.64,
+      95.55,
+      [
+       1.55,
+       2.46
+      ],
+      true
+     ],
+     "admitted": true
+    },
+    {
+     "name": "large:community_forensics+cure+dda+smaug:m4",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "smaug"
+     ],
+     "m": 4.0,
+     "tpr metadata": [
+      90.34,
+      94.66,
+      [
+       3.63,
+       5.05
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      3.7,
+      [
+       -7.79,
+       -3.68
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      3.7,
+      [
+       -8.18,
+       -3.76
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      1.33,
+      [
+       -9.9,
+       -5.03
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      1.5,
+      [
+       -10.65,
+       -5.76
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      3.07,
+      [
+       -2.17,
+       0.07
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      3.47,
+      [
+       -2.45,
+       0.23
+      ],
+      true
+     ],
+     "tpr metadata without openfake": [
+      93.64,
+      95.12,
+      [
+       1.1,
+       2.04
+      ],
+      true
+     ],
+     "admitted": true
+    },
+    {
+     "name": "large:community_forensics+cure+dda+smaug:m16",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "smaug"
+     ],
+     "m": 16.0,
+     "tpr metadata": [
+      90.34,
+      94.19,
+      [
+       3.15,
+       4.59
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      4.0,
+      [
+       -8.02,
+       -3.64
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      4.2,
+      [
+       -7.93,
+       -3.79
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      1.0,
+      [
+       -10.14,
+       -5.26
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      1.17,
+      [
+       -10.95,
+       -6.13
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      2.67,
+      [
+       -2.54,
+       -0.23
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      3.07,
+      [
+       -2.84,
+       -0.39
+      ],
+      true
+     ],
+     "tpr metadata without openfake": [
+      93.64,
+      94.76,
+      [
+       0.72,
+       1.76
+      ],
+      true
+     ],
+     "admitted": true
+    },
+    {
+     "name": "large:community_forensics+cure+dda+fiser+smaug:m1",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "fiser",
+      "smaug"
+     ],
+     "m": 1.0,
+     "tpr metadata": [
+      90.34,
+      96.1,
+      [
+       5.21,
+       6.35
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      4.4,
+      [
+       -7.09,
+       -3.17
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      4.5,
+      [
+       -7.24,
+       -3.26
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      1.83,
+      [
+       -9.42,
+       -4.45
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      2.17,
+      [
+       -9.95,
+       -5.25
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      5.07,
+      [
+       -0.23,
+       2.32
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      5.87,
+      [
+       -0.1,
+       2.9
+      ],
+      true
+     ],
+     "tpr metadata without openfake": [
+      93.64,
+      96.35,
+      [
+       2.36,
+       3.32
+      ],
+      true
+     ],
+     "admitted": true
+    },
+    {
+     "name": "large:community_forensics+cure+dda+fiser+smaug:m4",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "fiser",
+      "smaug"
+     ],
+     "m": 4.0,
+     "tpr metadata": [
+      90.34,
+      95.69,
+      [
+       4.73,
+       5.88
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      4.2,
+      [
+       -7.52,
+       -3.31
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      4.3,
+      [
+       -7.7,
+       -3.62
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      1.67,
+      [
+       -9.63,
+       -4.63
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      1.67,
+      [
+       -10.52,
+       -5.79
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      4.13,
+      [
+       -1.27,
+       1.21
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      5.0,
+      [
+       -1.05,
+       1.88
+      ],
+      true
+     ],
+     "tpr metadata without openfake": [
+      93.64,
+      95.92,
+      [
+       1.95,
+       2.93
+      ],
+      true
+     ],
+     "admitted": true
+    },
+    {
+     "name": "large:community_forensics+cure+dda+fiser+smaug:m16",
+     "passes": [
+      "community_forensics",
+      "cure",
+      "dda",
+      "fiser",
+      "smaug"
+     ],
+     "m": 16.0,
+     "tpr metadata": [
+      90.34,
+      95.23,
+      [
+       4.32,
+       5.48
+      ],
+      true
+     ],
+     "fpr in-sample human-art": [
+      9.7,
+      4.5,
+      [
+       -7.1,
+       -3.01
+      ],
+      true
+     ],
+     "fpr held-out human-art": [
+      10.0,
+      4.5,
+      [
+       -7.51,
+       -3.05
+      ],
+      true
+     ],
+     "fpr in-sample phone-photo": [
+      8.17,
+      1.5,
+      [
+       -9.81,
+       -4.91
+      ],
+      true
+     ],
+     "fpr held-out phone-photo": [
+      9.83,
+      1.5,
+      [
+       -10.73,
+       -6.01
+      ],
+      true
+     ],
+     "fpr in-sample rrdataset real": [
+      3.93,
+      3.27,
+      [
+       -1.97,
+       0.39
+      ],
+      true
+     ],
+     "fpr held-out rrdataset real": [
+      4.53,
+      4.2,
+      [
+       -1.79,
+       1.24
+      ],
+      true
+     ],
+     "tpr metadata without openfake": [
+      93.64,
+      95.57,
+      [
+       1.51,
+       2.52
+      ],
+      true
+     ],
+     "admitted": true
+    }
+   ],
+   "chosen": "large:community_forensics+cure+dda+fiser+smaug:m1"
+  }
+ }
+}
