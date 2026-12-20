@@ -37,6 +37,8 @@ jobs:
           persist-credentials: false
       - name: Install the environment with the ml, provenance and watermark extras
         run: uv sync --extra ml --extra provenance --extra watermark
+      - name: Build the clean and robust tracks of test_sealed
+        run: uv run python scripts/build_tracks.py sealed
       - name: Score the sealed splits, write the notes and the bundle
         run: |
           rm -rf "$RUNNER_TEMP/release"

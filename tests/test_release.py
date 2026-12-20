@@ -14,6 +14,7 @@ import pyarrow.parquet as pq
 import pytest
 
 from mpaid.eval import slices
+from mpaid.paths import DATA_ROOT_ENV_VAR
 
 REPO = Path(__file__).resolve().parent.parent
 
@@ -57,7 +58,8 @@ def _summary() -> dict[str, Any]:
             "ai_rate_real": _metric(0.02),
         },
     ]
-    return {"benchmark_version": "2.0.0", "rows": rows}
+    counts = {"test_sealed": {"ok": 900, "too-small": 100}}
+    return {"benchmark_version": "2.0.0", "rows": rows, "track_images": counts}
 
 
 def test_the_tag_must_name_the_package_version(tmp_path: Path) -> None:
@@ -74,10 +76,20 @@ def test_a_release_is_scored_once(tmp_path: Path) -> None:
         release.check_tag("v0.1.0", "0.1.0", tmp_path)
 
 
-def test_pixel_tracks_count_only_where_built(tmp_path: Path) -> None:
-    pq.write_table(pa.table({"split": ["val", "calib"]}), tmp_path / "tracks.parquet")
+def test_pixel_tracks_count_only_where_built(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv(DATA_ROOT_ENV_VAR, str(tmp_path / "data"))
+    table = pa.table({"split": ["val", "calib", "val"], "status": ["ok", "ok", "too-small"]})
+    pq.write_table(table, tmp_path / "tracks.parquet")
     assert release.tracks_of("val", tmp_path) == ["robust", "clean", "metadata"]
     assert release.tracks_of("test_sealed", tmp_path) == ["metadata"]
+    assert release.track_counts("val", tmp_path) == {"ok": 1, "too-small": 1}
+    sealed = slices.tracks_record(tmp_path, "test_sealed")
+    assert sealed.parent == tmp_path / "data" / "derived"
+    sealed.parent.mkdir(parents=True)
+    pq.write_table(pa.table({"split": ["test_sealed"], "status": ["ok"]}), sealed)
+    assert release.tracks_of("test_sealed", tmp_path) == ["robust", "clean", "metadata"]
 
 
 def test_the_sealed_splits_and_the_rehearsal() -> None:
@@ -97,6 +109,7 @@ def test_the_notes_put_the_fusion_first_with_its_verdicts() -> None:
     assert "AI images 85.0% [84.0, 86.0], real images 2.0% [1.0, 3.0]" in text
     assert "Left out (contamination): genimage-sd14-test." in text
     assert "Not scored: `fresh` (no such split yet)." in text
+    assert "Pixel tracks: 900 images; left out: 100 too-small." in text
 
 
 def test_the_bundle_holds_the_parameters_and_the_weight_pins(tmp_path: Path) -> None:

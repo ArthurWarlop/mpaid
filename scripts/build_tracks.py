@@ -3,12 +3,24 @@
 Usage (from the repository root):
 
     uv run python scripts/build_tracks.py run [--workers 8]
+    uv run python scripts/build_tracks.py sealed [--workers 8]          # release workflow only
+    uv run python scripts/build_tracks.py rehearse --out DIR [--sample 500]
 
-Every image of ``train``, ``calib`` and ``val`` in ``manifests/splits.parquet`` is made into its
-clean and robust files, written to ``$MPAID_DATA_ROOT/derived/<track>/<split>/<dataset>.parquet``
-(columns ``image_id`` and ``data``). ``manifests/tracks.parquet`` records, for each image, whether
-it entered the tracks, the SHA-256 of both files and its robust chain; ``docs/datasets/tracks.md``
-summarizes them. ``test_sealed`` is never built here: only the release workflow builds it.
+``run``: every image of ``train``, ``calib`` and ``val`` in ``manifests/splits.parquet`` is made
+into its clean and robust files, written to
+``$MPAID_DATA_ROOT/derived/<track>/<split>/<dataset>.parquet`` (columns ``image_id`` and
+``data``). ``manifests/tracks.parquet`` records, for each image, whether it entered the tracks,
+the SHA-256 of both files and its robust chain; ``docs/datasets/tracks.md`` summarizes them.
+
+``sealed``: the same for ``test_sealed``, run only by the release workflow (it refuses to run
+without ``MPAID_RELEASE_WORKFLOW=1``). Its record goes to the data root
+(``mpaid.eval.slices.tracks_record``), not to the manifests, so building it changes no file of the
+benchmark's definition. A record that is already there, built from the same splits with the same
+parameters, is kept.
+
+``rehearse``: builds an evenly spaced sample of ``val`` the way ``sealed`` builds ``test_sealed``,
+into ``DIR``, and checks that every file has the SHA-256 that ``manifests/tracks.parquet``
+records: the sealed build makes the same pixels as the committed tracks.
 """
 
 from __future__ import annotations
@@ -17,6 +29,7 @@ import argparse
 import collections
 import hashlib
 import json
+import os
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -26,6 +39,7 @@ from mpaid import benchmark, paths
 from mpaid.data import download as dl
 from mpaid.data import manifest as mf
 from mpaid.data import tracks as tr
+from mpaid.eval import slices
 
 REPO = Path(__file__).resolve().parent.parent
 MANIFESTS = REPO / "manifests"
@@ -61,13 +75,23 @@ def _make(job: tuple[str, bytes | None]) -> dict[str, Any]:
     }
 
 
-def _rows() -> dict[str, list[dict[str, Any]]]:
+def _sort_key(r: dict[str, Any]) -> tuple[Any, ...]:
+    return (r["dataset"], r["container"], r["member"] or "", r["row"] or 0)
+
+
+def _rows(
+    splits: tuple[str, ...] = BUILT_SPLITS, sample: int | None = None
+) -> dict[str, list[dict[str, Any]]]:
+    """The images of ``splits`` by dataset; with ``sample``, about that many, evenly spaced."""
     _pa, pq = mf.arrow()
     chosen = [
         r
         for r in pq.read_table(SPLITS, columns=[*LOCATION, "split", "role"]).to_pylist()
-        if r["split"] in BUILT_SPLITS
+        if r["split"] in splits
     ]
+    if sample is not None:
+        chosen.sort(key=_sort_key)
+        chosen = chosen[:: max(1, len(chosen) // sample)][:sample]
     by_dataset: dict[str, list[dict[str, Any]]] = collections.defaultdict(list)
     for r in chosen:
         by_dataset[r["dataset"]].append(r)
@@ -109,7 +133,8 @@ def _jobs(dataset_id: str, rows: list[dict[str, Any]]) -> Iterator[tuple[str, by
 class _Writers:
     """One Parquet writer per (track, split, dataset), opened on first use."""
 
-    def __init__(self) -> None:
+    def __init__(self, root: Path) -> None:
+        self.root = root
         pa, _pq = mf.arrow()
         self.schema = pa.schema([("image_id", pa.string()), ("data", pa.binary())])
         self.open: dict[tuple[str, str, str], Any] = {}
@@ -126,7 +151,7 @@ class _Writers:
         pa, pq = mf.arrow()
         if key not in self.open:
             track, split, dataset_id = key
-            path = derived_dir() / track / split / f"{dataset_id}.parquet"
+            path = self.root / track / split / f"{dataset_id}.parquet"
             path.parent.mkdir(parents=True, exist_ok=True)
             self.open[key] = pq.ParquetWriter(path, self.schema, compression="none")
         if self.pending[key]:
@@ -140,10 +165,13 @@ class _Writers:
             writer.close()
 
 
-def run(workers: int) -> None:
+def build(
+    rows_by_dataset: dict[str, list[dict[str, Any]]], workers: int, root: Path
+) -> list[dict[str, Any]]:
+    """Make the track files of ``rows_by_dataset`` under ``root``; return one record per image."""
     out: list[dict[str, Any]] = []
-    writers = _Writers()
-    for dataset_id, rows in _rows().items():
+    writers = _Writers(root)
+    for dataset_id, rows in rows_by_dataset.items():
         made = mf.map_ordered(
             _make, _jobs(dataset_id, rows), workers=workers, in_flight=4 * workers
         )
@@ -168,11 +196,65 @@ def run(workers: int) -> None:
         statuses = collections.Counter(o["status"] for o in out[-len(rows) :])
         print(f"{dataset_id}: {dict(statuses)}", flush=True)
     writers.close()
-    _write_result(out)
+    return out
+
+
+def run(workers: int) -> None:
+    out = build(_rows(), workers, derived_dir())
+    _write_result(out, RESULT)
     _write_doc(out, _rows())
 
 
-def _write_result(out: list[dict[str, Any]]) -> None:
+def _current(record: Path) -> bool:
+    """Whether ``record`` was built from the current splits with the current parameters."""
+    if not record.exists():
+        return False
+    meta = mf.manifest_metadata(record)
+    return (
+        meta.get("splits_sha256") == mf.sha256_file(SPLITS)
+        and json.loads(meta.get("parameters", "null")) == json.loads(json.dumps(tr.parameters()))
+        and benchmark.same_data(str(meta.get("mpaid_benchmark_version")))
+    )
+
+
+def sealed(workers: int, split: str = "test_sealed") -> None:
+    """Build the pixel tracks of a sealed split, in the release workflow only."""
+    if os.environ.get(slices.RELEASE_ENV_VAR) != "1":
+        raise SystemExit(f"{split} is built only by the release workflow (CLAUDE.md rule 1)")
+    record = slices.tracks_record(MANIFESTS, split)
+    if _current(record):
+        print(f"{record} is current: kept")
+        return
+    record.unlink(missing_ok=True)
+    out = build(_rows((split,)), workers, derived_dir())
+    _write_result(out, record)
+
+
+def rehearse(out_dir: Path, sample: int, workers: int) -> int:
+    """Build a sample of ``val`` as ``sealed`` would; compare it with the committed record."""
+    if out_dir.exists() and any(out_dir.iterdir()):
+        raise SystemExit(f"{out_dir} is not empty")
+    out = build(_rows(("val",), sample), workers, out_dir / "derived")
+    _write_result(out, out_dir / "val-tracks.parquet")
+    _pa, pq = mf.arrow()
+    committed = {
+        tuple(r[k] for k in LOCATION): r
+        for r in pq.read_table(
+            RESULT, columns=[*LOCATION, "status", "clean_sha256", "robust_sha256"]
+        ).to_pylist()
+    }
+    fields = ("status", "clean_sha256", "robust_sha256")
+    wrong = [
+        o for o in out if any(o[f] != committed[tuple(o[k] for k in LOCATION)][f] for f in fields)
+    ]
+    ok = sum(o["status"] == "ok" for o in out)
+    print(f"rehearsal: {len(out):,} val images ({ok:,} in the tracks), {len(wrong):,} differ")
+    for o in wrong[:10]:
+        print(f"  differs: {o['image_id']} ({o['dataset']})")
+    return 1 if wrong or not ok else 0
+
+
+def _write_result(out: list[dict[str, Any]], path: Path) -> None:
     pa, pq = mf.arrow()
     schema = pa.schema(
         [
@@ -197,8 +279,9 @@ def _write_result(out: list[dict[str, Any]]) -> None:
         }
     )
     table = pa.Table.from_pylist(out, schema=schema)
-    pq.write_table(table, RESULT, compression="zstd", compression_level=19)
-    print(f"wrote {RESULT.relative_to(REPO)}: {len(out):,} rows")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pq.write_table(table, path, compression="zstd", compression_level=19)
+    print(f"wrote {path}: {len(out):,} rows")
 
 
 def _write_doc(out: list[dict[str, Any]], rows: dict[str, list[dict[str, Any]]]) -> None:
@@ -288,9 +371,19 @@ def main(argv: list[str] | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     p_run = sub.add_parser("run", help="build both tracks for train, calib and val")
     p_run.add_argument("--workers", type=int, default=8)
+    p_sealed = sub.add_parser("sealed", help="build both tracks for test_sealed (release only)")
+    p_sealed.add_argument("--workers", type=int, default=8)
+    p_reh = sub.add_parser("rehearse", help="build a val sample as sealed would; compare")
+    p_reh.add_argument("--out", type=Path, required=True)
+    p_reh.add_argument("--sample", type=int, default=500)
+    p_reh.add_argument("--workers", type=int, default=8)
     args = parser.parse_args(argv)
     if args.command == "run":
         run(args.workers)
+    elif args.command == "sealed":
+        sealed(args.workers)
+    else:
+        return rehearse(args.out, args.sample, args.workers)
     return 0
 
 

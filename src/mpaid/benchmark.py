@@ -9,7 +9,8 @@ every harness change (``CLAUDE.md`` rule 2), in its own PR:
   or how a metric is computed. Numbers from different major versions are never compared without
   re-scoring. Adding batch C made 2.0.0.
 - **minor** for additions that leave every published number unchanged: a new metric or a new
-  slice computed on the same images.
+  slice computed on the same images. Letting the release workflow build ``test_sealed``'s pixel
+  tracks made 2.1.0.
 - **patch** for fixes that change no number (documentation, refactoring).
 
 ``manifests/benchmark.json`` records, for each version, the SHA-256 of the files that define it
@@ -20,7 +21,7 @@ import json
 from pathlib import Path
 from typing import Final
 
-VERSION: Final = "2.0.0"
+VERSION: Final = "2.1.0"
 RECORD: Final = Path(__file__).resolve().parents[2] / "manifests" / "benchmark.json"
 
 
