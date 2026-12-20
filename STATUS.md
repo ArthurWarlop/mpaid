@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-20_
 
 ## Current phase
 
@@ -27,8 +27,9 @@ _Last updated: 2026-12-18_
 - [x] `mpaid fetch` and `mpaid scan` (2026-12-18): detection from the command line, with text
       and JSON output, and `mpaid.detect` for Python. Checked from a fresh clone with an empty data
       root: only the default fusion's weights (4.05 GB) are downloaded, no dataset.
-- [ ] Before the release: the release workflow, the `test_sealed` tracks and the first `fresh` set;
-      `mpaid scan`'s HTML report and hardware profiles.
+- [ ] Before the release, in this order: the next fusion fitted on benchmark 2.0.0's `calib`, the
+      release workflow, the `test_sealed` tracks, the first `fresh` set, and `mpaid scan`'s HTML
+      report. New techniques wait until the v0.1.0 release (decided 2026-12-20).
 
 **Phase 4 (CI/CD) is done (2026-12-09).** Phase 4 steps:
 
@@ -162,7 +163,20 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   images, then a held-out source other than `val`, with 2K and 4K images.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
-## Last session (2026-12-19, Veritas++)
+## Last session (2026-12-20, AEROBLADE started, then Phase 5 first)
+
+- Rank 19 (issue #29), an autoencoder distance in the style of AEROBLADE, is started and **on
+  hold** on branch `pass/aeroblade` (pushed, no PR): the rules entry, written before any score,
+  and the pass. Five public autoencoders (SD 1.x, SD 2.x, SDXL, FLUX.1, FLUX.2) and LPIPS's second
+  VGG layer, written on `torch.nn.functional`; it matches diffusers and `lpips` within 7e-7 on 20
+  `calib` images. The `calib` pilot that picks the crop side (256 or 512 px) was stopped at 1,369
+  of 4,000 rows; it resumes from its file. Nothing is scored on `val`.
+- Decided 2026-12-20: one heavy job at a time. Never two model-loading or GPU jobs at once,
+  pilots included; coding and unit tests beside a job are fine. Two jobs together filled the
+  swap and made the Mac unusable.
+- Decided 2026-12-20: finish Phase 5 before more techniques (see "Next steps").
+
+## Earlier session (2026-12-19, Veritas++)
 
 - The `veritaspp` pass (issue #141, rank 18): Veritas++, Qwen3-VL-8B trained for AI-image
   detection, converted locally to 8-bit MLX, its verdict read from one token after a prefilled
@@ -987,12 +1001,21 @@ Earlier the same day (Phase 1):
 
 ## Next steps
 
-1. Phase 5: the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds
-   that leave a margin for unseen sources, by a rule fixed on `calib`), then the release workflow,
-   the `test_sealed` tracks and the first `fresh` set.
-2. The next techniques by expected value (`docs/CHECKLIST.md`, lowest backlog rank first),
-   prepared while evaluations run.
-3. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
+1. Let the `calib` scoring of `veritaspp` finish (running). It is the only heavy job: one heavy
+   job at a time, never two model-loading or GPU jobs together, pilots included.
+2. Then Phase 5, in this order:
+   1. the next fusion version, fitted on benchmark 2.0.0's `calib` (with verdict thresholds that
+      leave a margin for unseen sources, by a rule fixed on `calib`);
+   2. the release workflow;
+   3. the `test_sealed` tracks;
+   4. the first `fresh` set;
+   5. `mpaid scan`'s HTML report.
+
+   Then ask me before creating the v0.1.0 release (`CLAUDE.md` rule 11).
+3. After the release, back to the techniques by expected value (`docs/CHECKLIST.md`, lowest backlog
+   rank first): first AEROBLADE (rank 19, branch `pass/aeroblade`, its `calib` pilot to resume),
+   then rank 20.
+4. Track every technique as `CLAUDE.md` "Tracking techniques" says: status label and project
    Status at the start; an `EXPERIMENTS.md` entry for every run; at the end the Result link, the
    merged or rejected label, a closed issue, a regenerated `docs/CHECKLIST.md`
    (`uv run python scripts/gen_checklist.py`) and the issue for the next rank of `top15.md`.
