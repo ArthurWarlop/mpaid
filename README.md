@@ -65,7 +65,7 @@ The fusion follows four rules:
 
 <!-- RESULTS:START -->
 MPAID is evaluated on its own benchmark, built from 21 public datasets and split so that some image
-generators are never seen before evaluation. The results below are on the validation split of benchmark 2.0.0.
+generators are never seen before evaluation. The results below are on the validation split of benchmark 2.1.0.
 
 The headline metric is **TPR at 1% FPR**: the share of AI images detected (true-positive rate) when
 the threshold is set so that 1% of real images are flagged (false-positive rate). It is averaged over
