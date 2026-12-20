@@ -1,6 +1,6 @@
 {
  "ladder_1": {
-  "benchmark_version": "2.0.0",
+  "benchmark_version": "2.1.0",
   "clean": {
    "ai_rate_fake": {
     "groups": 11280,
@@ -79,7 +79,7 @@
   "split": "val"
  },
  "ladder_2": {
-  "benchmark_version": "2.0.0",
+  "benchmark_version": "2.1.0",
   "clean": {
    "ai_rate_fake": {
     "groups": 11280,
@@ -158,7 +158,7 @@
   "split": "val"
  },
  "ladder_3": {
-  "benchmark_version": "2.0.0",
+  "benchmark_version": "2.1.0",
   "clean": {
    "ai_rate_fake": {
     "groups": 11280,
@@ -237,7 +237,7 @@
   "split": "val"
  },
  "ladder_4": {
-  "benchmark_version": "2.0.0",
+  "benchmark_version": "2.1.0",
   "clean": {
    "ai_rate_fake": {
     "groups": 11280,
@@ -316,7 +316,7 @@
   "split": "val"
  },
  "ladder_5": {
-  "benchmark_version": "2.0.0",
+  "benchmark_version": "2.1.0",
   "clean": {
    "ai_rate_fake": {
     "groups": 11030,
@@ -395,7 +395,7 @@
   "split": "val"
  },
  "stacker": {
-  "benchmark_version": "2.0.0",
+  "benchmark_version": "2.1.0",
   "clean": {
    "ai_rate_fake": {
     "groups": 11030,
