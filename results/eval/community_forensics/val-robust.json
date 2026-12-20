@@ -1,5 +1,5 @@
 {
- "benchmark_version": "2.1.0",
+ "benchmark_version": "2.2.0",
  "split": "val",
  "track": "robust",
  "detector": "community_forensics",
