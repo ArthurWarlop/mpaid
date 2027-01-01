@@ -21,6 +21,70 @@ bootstrap confidence interval (rule 4). Machine-readable results go in `results/
 
 ---
 
+### 2027-01-01: SynthID detector v0.4, JPEG on wide images, and its held-out test (issue #125)
+
+- **Hypothesis:** v0.3 finds over 90% of square design images after JPEG 75 but 14 to 18% of wide
+  ones, because its JPEG filter was learned on square images only. A filter that fits wide images
+  should close most of that gap.
+- **Technique / issue:** [#125](https://github.com/ArthurWarlop/mpaid/issues/125);
+  [detector PR #8](https://github.com/ArthurWarlop/SynthID-AI-Watermark-Detector/pull/8).
+- **Config:** outside the benchmark; nothing from `val` or `test_sealed` was used to design or tune.
+  Learned from the looking half of kaupane-nano-banana-pro-gen (537 PNGs at 1408 x 768), measured
+  on its scoring half. Thresholds by the same fixed rule on the same 1,450 real and 320 other
+  images. Held-out test: saunakss-nano-banana-1500, new to this work, 528 of its 1,044 unique
+  images; negatives are 300 real photos and 112 images of three other generators from the v0.2
+  held-out test (`val`, seen), cropped to 1376 x 768 or 1408 x 768. The protocol was committed with
+  the frozen detector (`3323d45`) before any score.
+- **Found in design:** the `google-b` pattern has two parts. One stretches with the image. The other
+  sits at fixed pixels from the top-left corner at any size: between the square and the 1408 x 768
+  JPEG averages (RGB), the unstretched match is the stronger (PCE 2,772 against 715).
+- **Variants,** JPEG 75, share above z 3.95 (%; 1408 x 768, n = 200 / other wide sizes, n = 63):
+
+  | Variant | 1408 x 768 | Other wide |
+  |---|---:|---:|
+  | v0.3 | 17 | 13 |
+  | Square filter stretched, read on the native pixel grid | 28 | 16 |
+  | Same, with the noise measured at 1408 x 768 | 27 | - |
+  | Filter learned at 1408 x 768 only | 84 to 86 | 11 |
+  | Square filter in both placements | 53 | 46 |
+  | Parts separated with 2048 px averages | 43 | 38 |
+  | Parts separated by joint least squares | 85 | 8 |
+  | **Both averages in both placements (v0.4)** | **92** | **60** |
+
+  Both placements in the phase-only search as well was **negative** at other wide sizes (JPEG 95
+  then crop 57 -> 44), so that search keeps the stretched placement only. Chosen on the looking
+  half, confirmed once on the scoring half.
+- **Results, design** (Wilson 95% intervals, %): JPEG 75 at 1408 x 768 (n = 150) 18.0 -> 91.3
+  [85.7, 94.9]; other wide sizes (n = 63) 14.3 -> 57.1 [44.9, 68.6]; Pro images stored as JPEG, as
+  they are (n = 39) 38.5 -> 87.2 [73.3, 94.4]. JPEG 95 then crop at 1408 x 768 65.3 -> 91.3. Every
+  condition at most 0.8% of real images and 0.9% of other generators. Thresholds: z 3.95 -> 4.05,
+  PCE unchanged.
+- **Results, held out** (Wilson 95% intervals, %; v0.3 on the same images in brackets):
+
+  | Images | n | none | crop | JPEG 75 | half | screenshot | JPEG 95 |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | All watermarked | 528 | 68.8 [64.7, 72.6] (68.4) | 50.2 [45.9, 54.4] (49.4) | 23.1 [19.7, 26.9] (20.5) | 69.7 [65.6, 73.5] (69.3) | 59.3 [55.0, 63.4] (58.1) | 39.6 [35.5, 43.8] (39.6) |
+  | Wide PNG | 132 | 95.5 [90.4, 97.9] (93.2) | 87.9 [81.2, 92.4] (85.6) | 21.2 [15.1, 28.9] (6.8) | 92.4 [86.6, 95.8] (91.7) | 93.9 [88.5, 96.9] (91.7) | 47.7 [39.4, 56.2] (40.9) |
+  | Wide JPEG | 150 | 86.0 [79.5, 90.7] (84.7) | 83.3 [76.6, 88.4] (82.7) | 5.3 [2.7, 10.2] (3.3) | 85.3 [78.8, 90.1] (84.0) | 85.3 [78.8, 90.1] (84.0) | 24.0 [17.9, 31.4] (28.0) |
+  | Square JPEG | 150 | 66.0 [58.1, 73.1] (67.3) | 14.7 [9.9, 21.2] (14.7) | 54.0 [46.0, 61.8] (58.7) | 72.0 [64.3, 78.6] (72.7) | 37.3 [30.0, 45.3] (36.7) | 69.3 [61.5, 76.2] (71.3) |
+  | Other sizes | 96 | 9.4 [5.0, 16.9] (10.4) | 2.1 [0.6, 7.3] (2.1) | 5.2 [2.2, 11.6] (6.2) | 10.4 [5.8, 18.1] (10.4) | 5.2 [2.2, 11.6] (5.2) | 6.2 [2.9, 13.0] (6.2) |
+  | Real photos | 300 | 0.0 [0.0, 1.3] | 0.3 [0.1, 1.9] | 0.3 [0.1, 1.9] | 0.0 [0.0, 1.3] | 1.0 [0.3, 2.9] | 0.0 [0.0, 1.3] |
+  | Other generators | 112 | 0.0 [0.0, 3.3] | 0.9 [0.2, 4.9] | 0.0 [0.0, 3.3] | 0.0 [0.0, 3.3] | 0.0 [0.0, 3.3] | 1.8 [0.5, 6.3] |
+
+  Paired against v0.3 (sign test): JPEG 75 gains 31 and loses 17 (p = 0.06); on wide PNGs 24 and 5
+  (p = 0.0005). JPEG 95 then half gets worse: 3 gained, 17 lost (p = 0.003). Square JPEGs lose 7 of
+  150 at JPEG 75, from the higher z threshold.
+- **Why it did not carry over** (looked at after scoring, nothing changed): the average of 119 of
+  the new 1408 x 768 PNGs matches the stretched part (PCE 29,377) at about 0.24 of the design
+  strength, and shows no fixed part (PCE 31, against 39,566 for 119 design images).
+- **Gate:** **no level reached** (level 1 needs 95% as stored, level 2 needs 80% after each edit;
+  level 3 cannot be tested on this set). MPAID does not wrap it as a pass yet.
+- **Lesson:** a second part of a pattern learned from two sources can belong to those models, or to
+  how they were served, and not to the watermark. Check that every part of a template shows up in
+  the average of an independent source before building on it. This set is now seen.
+
+---
+
 ### 2026-12-20: Stacker v7, unusual real images weighted up and held out (rejected by the fusion gate)
 
 - **Hypothesis, rules:** the entry below, written and tagged (`rules/stacker-v7-2026-12-20`)

@@ -200,9 +200,29 @@ entries:
     notes: >-
       Outside the benchmark (no manifest, no split). Fetched on 2026-12-18 for the SynthID pattern
       work (issue #125): wide Nano Banana Pro images that are in neither `train` nor `reserve`.
-      Its card states no licence, so it is flagged unlicensed: used only to measure, never
+      Its card states no licence, so it is flagged unlicensed; no image of it is ever
       redistributed. Split in two halves by a hash of the row: one to look at the pattern, the
-      other to score. FlameF0X/nano-banana-pro-gen-zh-en (MIT) appears to be a copy.
+      other to score. Since detector v0.4 (2027-01-01), an average over 537 images of the first half
+      ships with the detector as a pattern file; it shows no image content. FlameF0X/nano-banana-pro-gen-zh-en (MIT) appears to be a copy.
+
+  - id: saunakss-nano-banana-1500
+    name: nano-banana-synthetic-images-1500 (SaunakSS)
+    url: https://huggingface.co/datasets/SaunakSS/nano-banana-synthetic-images-1500
+    version: sha ad3a848
+    license: CC-BY-4.0
+    gating: none
+    size: >-
+      849 MB, one zip of 1,500 Nano Banana images, 1,044 of them unique (1024 x 1024 JPEG; 1376 x 768
+      JPEG; 1408 x 768 and 1376 x 768 PNG; 1024 x 559 JPEG and a few others)
+    sha256: {registry/checksums/saunakss-nano-banana-1500.sha256: 003a16c69db8e7eab4bbaa4c2b93c15b5a09b2cf183a3967edb6a2bd71869954}
+    generators: [Nano Banana (version not stated)]
+    real_sources: []
+    contamination: []
+    notes: >-
+      Outside the benchmark (no manifest, no split). Fetched on 2027-01-01 as the held-out set of
+      SynthID detector v0.4 (issue #125): 528 images scored once, so it counts as seen for that
+      detector. Its card says every image carries SynthID. 456 files are exact duplicates; none is
+      in kaupane-nano-banana-pro-gen.
 
   - id: synthid-research-2026
     name: SynthID Research Set (same-prompt renders)
