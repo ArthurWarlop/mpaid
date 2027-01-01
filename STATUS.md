@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-20_
+_Last updated: 2027-01-01_
 
 ## Current phase
 
@@ -129,7 +129,7 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
       `status:*` labels; it also has Rank, Score, Family and Flag fields.
 - [x] `docs/CHECKLIST.md`, generated from the issues in rank order by `scripts/gen_checklist.py`.
 
-## Side effort (2026-12-15 to 18, SynthID patterns, issue #125)
+## Side effort (2026-12-15 to 2027-01-01, SynthID patterns, issue #125)
 
 - An offline detector for the SynthID image watermark, worked on beside the roadmap. Details and
   numbers in `EXPERIMENTS.md` (2026-12-15 and 2026-12-16).
@@ -163,6 +163,12 @@ Phase 1 (literature and repository survey) is done. I reviewed `docs/survey/top1
   Pro's sizes in the unscaled search; v0.3 adds them. JPEG 95 then crop on 1408 x 768 Pro images:
   38% -> 65%, false positives still within 1%. Design numbers only. Next: JPEG 75 on non-square
   images, then a held-out source other than `val`, with 2K and 4K images.
+- Version 0.4 (2027-01-01): reads JPEGs of wide images on their own pixel grid, with a filter that
+  also holds a part of the pattern that does not stretch. Design set: JPEG 75 on 1408 x 768 Pro
+  images 18% -> 91%. Held-out test on saunakss-nano-banana-1500 (528 images, scored once): no level
+  reached, 68.8% [64.7, 72.6] as stored and 23.1% [19.7, 26.9] after JPEG 75 (v0.3: 20.5%). Those
+  images carry the pattern at a quarter of the strength and lack the fixed part. Next: a JPEG
+  filter learned from several public sources, then another held-out source, with 2K and 4K images.
 - The remaining 30 images of the manual portal check go in at about 10 a day (portal quota).
 
 ## Last session (2026-12-20, AEROBLADE started, then Phase 5 first)
